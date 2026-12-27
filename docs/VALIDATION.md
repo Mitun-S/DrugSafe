@@ -1,5 +1,19 @@
 # Validation
 
+## Run every measure
+
+```
+python -m venv .venv
+.venv/Scripts/python -m pip install "splink==4.0.17" "duckdb==2.0.1"
+python -m ledger.fetch
+python -m eval.run
+```
+
+It takes about a minute and a half and writes `eval_manifest.json`: each number, its pass mark, what it was measured on, and fingerprints of the code and the list. The app's About page and the README read that file. `npm test` fails when the file is older than the code. Speeds are kept apart in `times`, because they change from run to run.
+
+The 60 made photos must also be there: `python eval/make_packs.py tune` makes them.
+
+
 Pass marks are in `eval/gates.yaml`. They were fixed before the code was written, and a test fails if that file changes.
 
 ## PDF reader
@@ -34,6 +48,27 @@ The reading errors are simulated: 3 in 100 characters on 70% of packs and 8 in 1
 **Run 3, after a rule change.** A new test types every ninth listed code alone. It found listed codes of one or two characters that the app passed over without asking. The rule now is: when the very same code is on the list and no read field speaks against it, the app asks. The list also grew from 2025 to 2019 onward. On November this moved MATCH from 76.8% to 77.1%, MATCH or NEAR from 91.6% to 92.6%, and questions on unlisted packs from 6.1% to 6.4%. False matches stayed at 0.0%, and 0.2% for codes one character away. No weight or limit was set on November, but the test that led to the rule covered the whole list, so this is not a blind score.
 
 **Run 4, short names and rare words.** Two changes: short names on bills (PCM, HCL, Inj) are read as the full word, and a common word such as paracetamol now counts for less than a rare one. Weights come from lists to August 2026. The NEAR limit is set on September and October, just under the 5% mark for extra questions (4.2% there). On the same September and October packs, at the old limit, the changes raised MATCH or NEAR from 92.9% to 94.3%. On November, MATCH or NEAR went from 92.6% to 94.3%, but questions on unlisted packs rose from 6.4% to 7.1%, which misses the 5% mark by more than before. False matches stayed at 0.0%, and 0.2% for codes one character away. November has now been scored four times, so it is not a blind test. The next blind test is the December 2026 list, once.
+
+**Run 5, less credit for two wrong characters.** September and October showed that a new batch often shares its maker, medicine and expiry with an older listed one, so a code two characters away is weaker proof than the points said. We take 4 points off it. On September and October this raised listed packs found or asked from 94.5% to 96.0% at the same share of extra questions, and any cut from 2 to 8 points did about the same. We decided to keep it before looking at November. On the same November packs, found or asked went from 94.0% to 95.4%, and questions on unlisted packs from 6.4% to 6.9%. November has now been scored five times.
+
+**Against other methods.** Each method sets its limit on September and October so that at most 1% of unlisted packs are called listed, then is scored on November (table in the README). The limit does not land on exactly 1% in November: wrong alerts were 1.4% for ours, 0.8% for Splink, 1.9% for Jaro-Winkler and 0.7% for the exact code, so small gaps between methods mean little. Two things to know:
+
+- *Points alone rank badly.* Ours find 44.6% at that limit, less than looking up the exact code (70.0%), because of the older neighbours described above. The match rule (the code must agree, the expiry must not be another one, and other fields must agree) is what fixes it: 82.4%.
+- *Splink* gets the same fields and pairs and learns its weights without being told which pairs are true. With the same rule it finds 78.7%, and its PR-AUC is 0.979 against our 0.973. The two are close, which is a fair sign that our weights are not far off. Splink cannot run inside the phone app.
+
+At this limit both also raise about a third (ours) or a fifth (Splink) of the codes one character away. In the app those become questions, not matches: 0.1% are wrongly matched.
+
+**What each part adds.** In `tables.parts` of the results file. The rule adds most, then the medicine name, the rarity of words and the expiry. The maker's name adds nothing at this limit (82.5% without it). We keep it because it lowers wrong alerts on look-alike codes from 40.5% to 31.9%.
+
+**More wrong characters.** With 5, 10 and 15 wrong characters in 100, found or asked is 97.0%, 86.1% and 75.3%. Exact lookup finds 67.9%, 40.9% and 26.0%. These use one draw of 296 packs each, so they move by a few points.
+
+**New makers.** 94.8% of 135 packs from makers never listed before, against 95.8% for known ones.
+
+**Do the points mean what they say?** Turned into a chance with two numbers set on September and October, the average gap is 2.7 points in 100 (ECE 0.027). This holds for a test where half the packs are listed. In a real shop far fewer are, so the app shows points, never a percentage.
+
+**Photos.** 60 made pack photos: 1.9% of batch characters wrong on clear print, 6.2% on worn print. The picture check raises matches on listed packs from 90.0% to 93.3%, with no false match. That is one pack in 30, so it is a small sign and not proof. These photos were also used for tuning. A separate made set is kept for the end.
+
+**600 pairs for two people.** Open `eval/pairs.html`, label alone, save, then run `python -m eval.pairs score labels_a.json labels_b.json`. It prints the agreement (Cohen's kappa) and how our matcher does on the pairs both agree on. Not labelled yet.
 
 **Whole shop.** A made-up shop file of 1,000 lines with 24 listed November batches typed with small changes, 24 codes one character away, and 952 other lines. Scored after the method was fixed on another made-up shop. Found: 24 of 24. False matches: 0. Lines to look at: 2.7% (mark 10%). Time: 0.7 s on a laptop (mark 2 s). Both shops come from the same program, `ledger/demo_shop.py`, so a real shop's file can be harder. Command: `node eval/shop.ts test`.
 

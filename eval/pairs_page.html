@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Label 600 pairs</title>
+<style>
+body{font:17px/1.5 system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;background:#e8ebf3;color:#131a33}
+table{width:100%;background:#fff;border-collapse:collapse;border-radius:12px;overflow:hidden;table-layout:fixed}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #e8ebf3;vertical-align:top;overflow-wrap:anywhere}th:first-child{width:90px;color:#5a6484;font-weight:500}
+.batch td{font:600 22px ui-monospace,monospace}button{font:inherit;font-weight:600;padding:12px 18px;border-radius:10px;border:1px solid #b9c0d6;background:#fff;cursor:pointer;margin:16px 8px 0 0}
+button.on{background:#2346b0;color:#fff}input{font:inherit;padding:10px;border-radius:10px;border:1px solid #b9c0d6}
+</style>
+<h1>Is it the same batch?</h1>
+<p>Each side is copied from an official list. Say <b>Same</b> only if both rows are about the same batch of the same medicine. Small spelling differences are fine. Label alone. Do not compare answers with the other person until both of you are done.</p>
+<p><label>Your name: <input id="who" autocomplete="off"></label> <span id="count" role="status"></span></p>
+<table><thead><tr><th></th><th>List A</th><th>List B</th></tr></thead><tbody id="rows"></tbody></table>
+<div id="keys"><button data-a="same">Same (S)</button><button data-a="different">Different (D)</button><button data-a="unsure">Not sure (U)</button></div>
+<button id="back">Back</button><button id="next">Next not labelled</button><button id="save">Save my file</button>
+<script>
+const P = [/*PAIRS*/], $ = id => document.getElementById(id), KEY = 'pairs-labels'
+let kept = {}; try { kept = JSON.parse(localStorage.getItem(KEY)) || {} } catch {}
+const ans = kept.answers || {}; $('who').value = kept.name || ''
+const open = () => { const i = P.findIndex(p => !ans[p.id]); return i < 0 ? P.length - 1 : i }
+let at = open()
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ name: $('who').value, answers: ans })) } catch {} }
+function show() {
+  const p = P[at], body = $('rows'); body.textContent = ''
+  for (const [k, t] of [['batch', 'Batch'], ['exp', 'Expiry'], ['product', 'Medicine'], ['maker', 'Maker']]) {
+    const tr = body.insertRow(); tr.className = k
+    const th = document.createElement('th'); th.textContent = t; tr.append(th)
+    for (const s of [p.a, p.b]) tr.insertCell().textContent = s[k] || 'not given'
+  }
+  $('count').textContent = `Pair ${at + 1} of ${P.length}. Labelled: ${Object.keys(ans).length}.`
+  document.querySelectorAll('[data-a]').forEach(b => b.classList.toggle('on', ans[p.id] === b.dataset.a))
+}
+const answer = a => { ans[P[at].id] = a; keep(); at = Math.min(P.length - 1, at + 1); show() }
+document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => answer(b.dataset.a))
+$('back').onclick = () => { at = Math.max(0, at - 1); show() }
+$('next').onclick = () => { at = open(); show() }
+$('who').oninput = keep
+$('save').onclick = () => {
+  const name = $('who').value.trim(); if (!name) return $('who').focus()
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ name, answers: ans }, null, 1)], { type: 'application/json' }))
+  a.download = `labels_${name.replace(/\W+/g, '_')}.json`; a.click()
+}
+onkeydown = e => { if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return; const a = { s: 'same', d: 'different', u: 'unsure' }[e.key.toLowerCase()]; if (a) answer(a) }
+show()
+</script></html>

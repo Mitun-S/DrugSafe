@@ -31,4 +31,4 @@ for (const m of meta) {
   out.push({ ...m, read: f.batches[0] ?? '', labelled: f.labelled, expRead: f.exp, readOk: f.batches.some(x => norm(x) === norm(m.printed)), plain: plain.answer, pic: pic.answer,
     right: pic.best?.row.id === m.id, margin: pic.best?.margin?.toFixed(2), lines: lines.length, ms, text: f.text.slice(0, 160) })
 }
-writeFileSync(`${dir}/out_${process.env.ONLY ? 'z' : a}.json`, JSON.stringify(out))
+writeFileSync(process.env.OUT ?? `${dir}/out_${process.env.ONLY ? 'z' : a}.json`, JSON.stringify(out))

@@ -1,0 +1,478 @@
+{
+ "note": "Written by python -m eval.run. Do not edit by hand. Packs, photos and the shop are made up around real listed codes.",
+ "commit": "cba4cf0",
+ "seed": 42,
+ "code_sha256": "8d19744b2f27576279479da2506245f7a6760383fe542460b7ad7f4c94919e7c",
+ "code_files": [
+  "web/src/core/score.ts",
+  "web/src/core/weights.ts",
+  "web/src/core/salts.ts",
+  "web/src/core/verdict.ts",
+  "web/src/core/pack.ts",
+  "web/src/core/picture_check.ts",
+  "web/src/core/fields.ts",
+  "web/src/core/ocr.ts",
+  "web/src/core/stock.ts",
+  "eval/cases.ts",
+  "eval/measure.ts",
+  "eval/splink_check.py",
+  "eval/photos.ts",
+  "eval/shop.ts",
+  "eval/run.py",
+  "ledger/read_pdf.py",
+  "ledger/score_pdf.py",
+  "ledger/clean.py"
+ ],
+ "data_sha256": "e82b10cfc641891e6b7baf7724f18c626cd598416f06b7bca26e28115285ec78",
+ "metrics": {
+  "pdf_rows_found": {
+   "value": 99.5,
+   "mark": 98.0,
+   "met": true,
+   "data": "June 2025 PDFs against the portal, held out"
+  },
+  "pdf_field_accuracy": {
+   "value": 100.0,
+   "mark": 97.0,
+   "met": true,
+   "data": "June 2025 PDFs against the portal, lowest field"
+  },
+  "pdf_rows_passing": {
+   "value": 98.3,
+   "mark": 95,
+   "met": true,
+   "data": "April to June 2025 PDFs"
+  },
+  "match_or_asked": {
+   "value": 95.4,
+   "mark": 97,
+   "met": false,
+   "data": "made packs, real November 2026 codes"
+  },
+  "match": {
+   "value": 75.5,
+   "mark": 95.0,
+   "met": false,
+   "data": "made packs, real November 2026 codes"
+  },
+  "match_precision": {
+   "value": 100,
+   "mark": 98,
+   "met": true,
+   "data": "made packs, real November 2026 codes"
+  },
+  "unlisted_match": {
+   "value": 0,
+   "mark": 1.0,
+   "met": true,
+   "data": "made packs, real November 2026 codes"
+  },
+  "look_alike_match": {
+   "value": 0.1,
+   "mark": 1.0,
+   "met": true,
+   "data": "made packs, real November 2026 codes"
+  },
+  "unlisted_asked": {
+   "value": 6.9,
+   "mark": 5.0,
+   "met": false,
+   "data": "made packs, real November 2026 codes"
+  },
+  "recall_at_1pct": {
+   "value": 82.4,
+   "mark": null,
+   "met": null,
+   "data": "made packs, real November 2026 codes"
+  },
+  "pr_auc": {
+   "value": 0.973,
+   "mark": null,
+   "met": null,
+   "data": "made packs, real November 2026 codes"
+  },
+  "f1": {
+   "value": 0.943,
+   "mark": null,
+   "met": null,
+   "data": "made packs, real November 2026 codes"
+  },
+  "macro_f1": {
+   "value": 0.943,
+   "mark": null,
+   "met": null,
+   "data": "made packs, real November 2026 codes"
+  },
+  "new_makers": {
+   "value": 94.8,
+   "mark": null,
+   "met": null,
+   "data": "135 made packs from makers first listed in November"
+  },
+  "calibration_error": {
+   "value": 0.027,
+   "mark": null,
+   "met": null,
+   "data": "made packs, real November 2026 codes"
+  },
+  "shop_found": {
+   "value": 100.0,
+   "mark": null,
+   "met": null,
+   "data": "made-up shop of 1,000 lines"
+  },
+  "shop_precision": {
+   "value": 100,
+   "mark": 98,
+   "met": true,
+   "data": "made-up shop of 1,000 lines"
+  },
+  "shop_review": {
+   "value": 2.7,
+   "mark": 10,
+   "met": true,
+   "data": "made-up shop of 1,000 lines"
+  },
+  "batch_wrong_clear": {
+   "value": 1.9,
+   "mark": 3.0,
+   "met": true,
+   "data": "60 made pack photos, also used for tuning"
+  },
+  "batch_wrong_worn": {
+   "value": 6.2,
+   "mark": null,
+   "met": null,
+   "data": "60 made pack photos, also used for tuning"
+  },
+  "expiry_read": {
+   "value": 96.7,
+   "mark": null,
+   "met": null,
+   "data": "60 made pack photos, also used for tuning"
+  }
+ },
+ "to_do": [
+  "600 pairs labelled by two people",
+  "20 real strip photos, bright and dim",
+  "time on a phone",
+  "10 batches by hand against by scan",
+  "December 2026 list, once"
+ ],
+ "tables": {
+  "methods": {
+   "exact batch code": {
+    "pr_auc": 0.693,
+    "pr_auc_with_look_alikes": 0.69,
+    "recall_at_1pct": 70,
+    "false_alerts_there": 0.7,
+    "look_alike_alerts_there": 0.2,
+    "f1": 0.821,
+    "macro_f1": 0.843
+   },
+   "Jaro-Winkler on the batch code": {
+    "pr_auc": 0.913,
+    "pr_auc_with_look_alikes": 0.848,
+    "recall_at_1pct": 74.4,
+    "false_alerts_there": 1.9,
+    "look_alike_alerts_there": 6.3,
+    "f1": 0.861,
+    "macro_f1": 0.857
+   },
+   "Splink, points alone": {
+    "pr_auc": 0.941,
+    "pr_auc_with_look_alikes": 0.562,
+    "recall_at_1pct": 29.8,
+    "false_alerts_there": 0.8,
+    "look_alike_alerts_there": 20.3,
+    "f1": 0.928,
+    "macro_f1": 0.924
+   },
+   "Splink, with our rule": {
+    "pr_auc": 0.979,
+    "pr_auc_with_look_alikes": 0.897,
+    "recall_at_1pct": 78.7,
+    "false_alerts_there": 0.8,
+    "look_alike_alerts_there": 20.4,
+    "f1": 0.929,
+    "macro_f1": 0.928
+   },
+   "ours, points alone": {
+    "pr_auc": 0.96,
+    "pr_auc_with_look_alikes": 0.732,
+    "recall_at_1pct": 44.6,
+    "false_alerts_there": 1.4,
+    "look_alike_alerts_there": 31.8,
+    "f1": 0.942,
+    "macro_f1": 0.94
+   },
+   "ours, with our rule": {
+    "pr_auc": 0.973,
+    "pr_auc_with_look_alikes": 0.897,
+    "recall_at_1pct": 82.4,
+    "false_alerts_there": 1.4,
+    "look_alike_alerts_there": 31.9,
+    "f1": 0.942,
+    "macro_f1": 0.94
+   }
+  },
+  "parts": {
+   "all parts": {
+    "recall_at_1pct": 82.4,
+    "false_alerts_there": 1.4,
+    "look_alike_alerts_there": 31.9,
+    "pr_auc": 0.973
+   },
+   "without the rule, points alone": {
+    "recall_at_1pct": 44.6,
+    "false_alerts_there": 1.4,
+    "look_alike_alerts_there": 31.8,
+    "pr_auc": 0.96
+   },
+   "without word rarity": {
+    "recall_at_1pct": 75.5,
+    "false_alerts_there": 0,
+    "look_alike_alerts_there": 0.1,
+    "pr_auc": 0.972
+   },
+   "without expiry": {
+    "recall_at_1pct": 77.5,
+    "false_alerts_there": 2.6,
+    "look_alike_alerts_there": 36,
+    "pr_auc": 0.964
+   },
+   "without maker": {
+    "recall_at_1pct": 82.5,
+    "false_alerts_there": 1.5,
+    "look_alike_alerts_there": 40.5,
+    "pr_auc": 0.972
+   },
+   "without medicine name": {
+    "recall_at_1pct": 70.9,
+    "false_alerts_there": 0,
+    "look_alike_alerts_there": 0.1,
+    "pr_auc": 0.969
+   },
+   "batch code only": {
+    "recall_at_1pct": 76.9,
+    "false_alerts_there": 0.9,
+    "look_alike_alerts_there": 0.2,
+    "pr_auc": 0.951
+   }
+  },
+  "noise": [
+   {
+    "wrong_characters": 5,
+    "packs": 296,
+    "exact_code": 67.9,
+    "match": 73.3,
+    "match_or_asked": 97,
+    "unlisted_match": 0,
+    "unlisted_asked": 7.4
+   },
+   {
+    "wrong_characters": 10,
+    "packs": 296,
+    "exact_code": 40.9,
+    "match": 53,
+    "match_or_asked": 86.1,
+    "unlisted_match": 0.3,
+    "unlisted_asked": 4.7
+   },
+   {
+    "wrong_characters": 15,
+    "packs": 296,
+    "exact_code": 26,
+    "match": 40.2,
+    "match_or_asked": 75.3,
+    "unlisted_match": 0.3,
+    "unlisted_asked": 3.4
+   }
+  ],
+  "curve": [
+   {
+    "false_alerts": 0.5,
+    "recall": 75.5
+   },
+   {
+    "false_alerts": 1,
+    "recall": 81
+   },
+   {
+    "false_alerts": 2,
+    "recall": 83.1
+   },
+   {
+    "false_alerts": 5,
+    "recall": 91.9
+   },
+   {
+    "false_alerts": 10,
+    "recall": 97.5
+   }
+  ],
+  "makers": {
+   "new_in_november": {
+    "packs": 135,
+    "match": 76.3,
+    "match_or_asked": 94.8
+   },
+   "seen_before": {
+    "packs": 687,
+    "match": 75.5,
+    "match_or_asked": 95.8
+   }
+  },
+  "calibration": {
+   "packs": 1202,
+   "ece": 0.027,
+   "brier": 0.062,
+   "bins": [
+    {
+     "from": 0,
+     "packs": 186,
+     "said": 0.02,
+     "was": 0.01
+    },
+    {
+     "from": 0.1,
+     "packs": 47,
+     "said": 0.12,
+     "was": 0.09
+    },
+    {
+     "from": 0.2,
+     "packs": 3,
+     "said": 0.22,
+     "was": 0
+    },
+    {
+     "from": 0.3,
+     "packs": 11,
+     "said": 0.36,
+     "was": 0.64
+    },
+    {
+     "from": 0.4,
+     "packs": 29,
+     "said": 0.44,
+     "was": 0.41
+    },
+    {
+     "from": 0.5,
+     "packs": 24,
+     "said": 0.53,
+     "was": 0.46
+    },
+    {
+     "from": 0.6,
+     "packs": 20,
+     "said": 0.67,
+     "was": 0.7
+    },
+    {
+     "from": 0.7,
+     "packs": 11,
+     "said": 0.76,
+     "was": 1
+    },
+    {
+     "from": 0.8,
+     "packs": 132,
+     "said": 0.87,
+     "was": 0.8
+    },
+    {
+     "from": 0.9,
+     "packs": 739,
+     "said": 0.98,
+     "was": 0.96
+    }
+   ]
+  },
+  "packs": {
+   "tune": {
+    "listed": 630,
+    "fresh": 629,
+    "sisters": 630
+   },
+   "test": {
+    "listed": 888,
+    "fresh": 888,
+    "sisters": 888
+   }
+  },
+  "tuning_months": {
+   "match": 79,
+   "match_or_asked": 96.5,
+   "match_precision": 99.6,
+   "unlisted_match": 0.2,
+   "unlisted_asked": 4.3,
+   "look_alike_match": 0.3,
+   "match_only": {
+    "f1": 0.881,
+    "macro_f1": 0.892
+   },
+   "match_or_asked_f1": {
+    "f1": 0.961,
+    "macro_f1": 0.96
+   }
+  },
+  "picture_check": {
+   "listed_match_with": 93.3,
+   "listed_match_without": 90.0,
+   "look_alike_match": 0.0,
+   "photos": 60
+  },
+  "pdf": [
+   {
+    "month": "JUN-2025",
+    "pdf_rows_read": 189,
+    "serials_missed": 0,
+    "rows_to_review": 2,
+    "portal_rows": 188,
+    "rows_found": 0.9947,
+    "fields": {
+     "batch": 1.0,
+     "expiry": 1.0,
+     "product": 1.0,
+     "maker": 1.0
+    }
+   },
+   {
+    "month": "APR-2025",
+    "pdf_rows_read": 196,
+    "serials_missed": 0,
+    "rows_to_review": 4,
+    "portal_rows": 196,
+    "rows_found": 1.0,
+    "fields": {
+     "batch": 0.9949,
+     "expiry": 0.9949,
+     "product": 1.0,
+     "maker": 1.0
+    }
+   },
+   {
+    "month": "MAY-2025",
+    "pdf_rows_read": 188,
+    "serials_missed": 0,
+    "rows_to_review": 4,
+    "portal_rows": 188,
+    "rows_found": 1.0,
+    "fields": {
+     "batch": 0.9787,
+     "expiry": 1.0,
+     "product": 1.0,
+     "maker": 1.0
+    }
+   }
+  ]
+ },
+ "times": {
+  "shop_1000_lines_s": 0.84,
+  "shop_mark_s": 2,
+  "photo_read_median_s": 1.06,
+  "note": "On one laptop. Not a phone. Changes from run to run."
+ }
+}

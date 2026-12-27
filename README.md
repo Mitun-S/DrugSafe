@@ -23,17 +23,32 @@ It gives three answers: **MATCH**, **NEAR MATCH** and **NOT LISTED**. NOT LISTED
 
 ## Results so far
 
-PDF reader, held-out month June 2025, scored against the portal: 188 of 189 rows found (99.5%); batch, expiry, product and maker agreed on all 188.
+Everything below comes from one command, `python -m eval.run`, which writes [eval_manifest.json](eval_manifest.json). A test fails when that file does not fit the code. The packs, photos and shop are **made up around real listed codes**. No real pack has been tested yet, and November 2026 has been scored before, so this is not a blind test.
 
-Matching, held-out month November 2026. The codes are real, **the reading errors are simulated, and this is not a photo test**:
+<!-- scores: written by python -m eval.run -->
+| Measure | We got | Mark | |
+|---|---|---|---|
+| Rows found in the government PDFs (June 2025, held out) | 99.5% | 98.0% | met |
+| Listed packs found, or asked about | 95.4% | 97% | **missed** |
+| Listed packs matched without a question | 75.5% | 95.0% | **missed** |
+| Matches that were right | 100% | 98% | met |
+| Unlisted packs wrongly called listed | 0% | 1.0% | met |
+| Codes one character away wrongly called listed | 0.1% | 1.0% | met |
+| Unlisted packs that get an extra question | 6.9% | 5.0% | **missed** |
+| Shop file: lines a person must look at | 2.7% | 10% | met |
+| Batch characters misread, clear made photos | 1.9% | 3.0% | met |
 
-| Method | Listed, MATCH | Listed, MATCH or NEAR | Not listed, false MATCH | One character away, false MATCH |
-|---|---|---|---|---|
-| Exact lookup | 71.2% | 71.2% | 0.6% | 0.2% |
-| One-character fuzzy | 96.8% | 96.8% | 15.9% | 82.7% |
-| Ours | 76.8% | 91.6% | 0.0% | 0.2% |
+| Method, limit set for 1% wrong alerts | Listed packs found | PR-AUC | F1 |
+|---|---|---|---|
+| exact batch code | 70% | 0.693 | 0.821 |
+| Jaro-Winkler on the batch code | 74.4% | 0.913 | 0.861 |
+| Splink, points alone | 29.8% | 0.941 | 0.928 |
+| Splink, with our rule | 78.7% | 0.979 | 0.929 |
+| ours, points alone | 44.6% | 0.96 | 0.942 |
+| ours, with our rule | 82.4% | 0.973 | 0.942 |
+<!-- end of scores -->
 
-Two pass marks are missed: MATCH on listed packs (76.8%, mark 95%) and unlisted packs sent to NEAR (6.1%, mark 5%). Details, including a tuning bug and a second run, are in [docs/VALIDATION.md](docs/VALIDATION.md).
+Three marks are missed. Splink, a free record-matching tool that learned its own weights, does slightly better than ours on PR-AUC. How each number was made, and what is not measured, is in [docs/VALIDATION.md](docs/VALIDATION.md).
 
 ## Run it
 

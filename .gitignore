@@ -7,3 +7,4 @@ node_modules/
 dist/
 INCURSION2027_*.pptx
 data/ledger.sqlite
+eval/labels_*.json

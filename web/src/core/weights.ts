@@ -18,7 +18,7 @@ export const WEIGHTS: Weights = {
    "exact": 18.36,
    "lookalike": 16.55,
    "one": 11.31,
-   "two": 6.56
+   "two": 2.56
   }
  },
  "exp": {
@@ -38,7 +38,7 @@ export const WEIGHTS: Weights = {
   "missing": 0
  },
  "match": 5,
- "near": 18,
+ "near": 15.5,
  "common": {
   "paracetamol": 3.32,
   "vitamin": 3.86,
