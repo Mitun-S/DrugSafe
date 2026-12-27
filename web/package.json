@@ -6,7 +6,8 @@
   "dev": "vite",
   "build": "tsc --noEmit && vite build",
   "preview": "vite preview --port 4173",
-  "test": "vitest run --reporter=dot"
+  "test": "vitest run test --reporter=dot --testTimeout=30000",
+  "e2e": "playwright test"
  },
  "dependencies": {
   "@fontsource-variable/catamaran": "^6.0.0",
@@ -19,6 +20,8 @@
   "zxing-wasm": "^3.1.9"
  },
  "devDependencies": {
+  "@axe-core/playwright": "^4.14.1",
+  "@playwright/test": "^1.66.1",
   "@types/node": "^26.6.12",
   "@types/react": "^19.3.4",
   "@types/react-dom": "^19.3.0",

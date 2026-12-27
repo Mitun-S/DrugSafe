@@ -25,7 +25,7 @@ function StateMap({ states, w }: { states: Count[]; w: Words }) {
   const other = states.filter(([s]) => !PLACE[s])
   return <div className="mapbox">
     <div className="map">{Object.entries(PLACE).map(([name, [short, x, y]]) => { const v = n.get(name) ?? 0
-      return <button key={name} className={`s${STEPS.filter(e => v >= e).length}`} style={{ gridColumn: x, gridRow: y }} aria-label={`${name}: ${v}`} aria-pressed={at === name} onClick={() => setAt(name)} onPointerEnter={() => setAt(name)}><b>{short}</b>{v > 0 && <small>{v}</small>}</button> })}</div>
+      return <button key={name} className={`s${STEPS.filter(e => v >= e).length}`} style={{ gridColumn: x, gridRow: y }} aria-label={`${short} ${v || ''} ${name}: ${v}`} aria-pressed={at === name} onClick={() => setAt(name)} onPointerEnter={() => setAt(name)}><b>{short}</b>{v > 0 && <small>{v}</small>}</button> })}</div>
     <p className="reading" role="status"><b>{at}</b> {(n.get(at) ?? 0).toLocaleString('en-IN')} {w.batches}</p>
     <p className="key" aria-hidden>{STEPS.map((e, i) => <span key={e}><i className={`s${i + 1}`} />{STEPS[i + 1] ? `${e} to ${STEPS[i + 1] - 1}` : `${e}+`}</span>)}</p>
     <p className="quiet">{other.map(([s, v]) => `${s === 'Not known' ? w.unknown : w.abroad}: ${v}`).join('. ')}</p>
@@ -49,7 +49,7 @@ export function Radar({ w, lang }: { w: Words; lang: Lang }) {
     <Figure w={w} title={w.r5} says={fill(w.r5s, { n: d.left.median })} head={[w.months, w.count]} rows={left.map(b => [b.name, b.value])}><Columns label={w.r5} unit={w.batches} bars={left} /><p className="axis">{w.months}</p></Figure>
     <Figure wide w={w} title={w.r6} says={w.r6s} head={[w.state, ...d.missing.months.map(m => month(m, lang))]} rows={d.missing.states.map(([s, v]) => [clean(s), ...v.map(x => (x ? '0' : '1'))])}>
       <div className="grid12"><p aria-hidden><span /><span className="run">{d.missing.months.map(m => <small key={m}>{month(m, lang).split(' ')[0]}</small>)}</span></p>
-        {quiet.map(([s, v]) => <p key={s} aria-label={`${clean(s)}: ${v.filter(x => !x).length} / ${v.length}`}><span>{clean(s)}</span><span className="run" aria-hidden>{v.map((x, i) => <i key={i} className={x ? 'hollow' : ''} />)}</span></p>)}</div>
+        {quiet.map(([s, v]) => <p key={s} role="img" aria-label={`${clean(s)}: ${v.filter(x => !x).length} / ${v.length}`}><span>{clean(s)}</span><span className="run" aria-hidden>{v.map((x, i) => <i key={i} className={x ? 'hollow' : ''} />)}</span></p>)}</div>
       <button className="plain" onClick={() => setEvery(!every)}>{every ? w.showLess : w.showAll}</button></Figure>
     <section className="figure wide"><h2>{w.r7}</h2><p>{fill(w.r7s, { a: d.repeat.two_plus, b: d.repeat.all })}</p>
       <div className="tablebox" tabIndex={0}><table><thead><tr><th scope="col">{w.maker}</th><th scope="col">{w.state}</th><th scope="col">{w.count}</th><th scope="col">{w.why}</th></tr></thead>

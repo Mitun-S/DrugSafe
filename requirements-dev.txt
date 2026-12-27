@@ -1,0 +1,14 @@
+# Everything for tests, measures and scans. The app needs none of it; the server needs only server/requirements.txt
+-r requirements.txt
+-r server/requirements.txt
+bandit==1.9.4
+duckdb==2.0.1
+httpx==0.29.0
+hypothesis==6.179.0
+locust==2.48.0
+pandas==3.1.2
+pillow==13.0.0
+pip_audit==2.10.1
+schemathesis==4.36.5
+semgrep==1.190.0
+splink==4.0.17

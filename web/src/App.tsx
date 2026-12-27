@@ -8,6 +8,7 @@ import type { Pack, Row } from './core/score.ts'
 import { decide, type Verdict } from './core/verdict.ts'
 import { fill, month, T, type Lang } from './i18n.ts'
 import { banNotices, newest, recheck, start, update } from './lists.ts'
+import { prepare } from './reader.ts'
 import { sync } from './share.ts'
 import { shelf, type Entry } from './store.ts'
 import { AuditScreen } from './screens/Audit.tsx'
@@ -38,7 +39,10 @@ export function App() {
   const w = T[lang]
   const reload = useCallback(async () => setEntries(await shelf.all()), [])
   const fail = (e: unknown) => setError(String((e as Error)?.message ?? e))
-  useEffect(() => { start().then(async l => { setLedger(l); setLast(await newest()); setFound(await recheck(l)); await reload() }).catch(fail) }, [reload])
+  useEffect(() => { start().then(async l => { setLedger(l); setLast(await newest()); setFound(await recheck(l)); await reload() }).catch(fail).finally(() => setTimeout(() => { // the list first, then the big files
+    void prepare().catch(() => {})
+    if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register('./sw.js')
+  }, 300)) }, [reload])
   useEffect(() => { stock.saved().then(a => setAudit(a ?? null)).catch(fail); banNotices().then(setBans).catch(fail) }, [])
   // a new list, or going back a month for practice: check the whole stock again
   useEffect(() => { if (ledger && audit && audit.month !== ledger.month) stock.again(audit, ledger, bans).then(setAudit).catch(fail) }, [ledger, audit, bans])

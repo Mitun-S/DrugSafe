@@ -119,4 +119,33 @@ Tests are in `server/test_server.py`. The figures below are from one laptop, wit
 | Locust, 50 users, 40 seconds, 1,924 requests (49 a second) | 95% answered within 33 ms, no errors |
 | Server stopped, two steps marked in the app, server started again | app opened, both steps arrived by themselves |
 
-Limits: most of the made requests to `/stock` were refused as not valid, so the fuzz run tests refusals more than saving. Someone who controls the whole database could rewrite the whole log, or cut lines from its end; keep a copy of the last fingerprint elsewhere. PostgreSQL is supported in the code but **has not been run**. Request limits are counted in memory, for one process. The five demo shops are made up. No drugs office has used the board.
+Limits: most of the made requests to `/stock` were refused as not valid, so the fuzz run tests refusals more than saving. Someone who controls the whole database could rewrite the whole log, or cut lines from its end; keep a copy of the last fingerprint elsewhere. The same 25 server tests also pass on PostgreSQL 18, and the Docker stack starts and answers; the load test was run on SQLite only. Request limits are counted in memory, for one process. The five demo shops are made up. No drugs office has used the board.
+
+## The app in a real browser
+
+`npm --prefix web run e2e` opens the built app in Chrome at phone size, waits until the files are kept, cuts the network, and then uses the app. 27 December 2026, one laptop:
+
+| Check, network off | Result |
+|---|---|
+| All 9 screens open in under 2 seconds and fit a phone, English and Tamil | yes |
+| Accessibility faults (axe, WCAG 2.2 A and AA) on every screen, both languages, and with a result, cases and a stock file open | 0 |
+| A pack photo is read and matched | yes |
+| An answer with the keyboard only | yes |
+| Five fast taps on "Set all aside" | each case opens once |
+| A broken Excel file | a message, no crash |
+
+The first run found two faults, now fixed: a table heading too pale to read, and state buttons that voice users could not name. The inspector board was checked once with axe: 0 faults. axe finds only part of all accessibility problems. No person with a disability has tried the app.
+
+| Lighthouse 13.9, simulated slow phone, first visit | We got | Mark |
+|---|---|---|
+| Performance | 86 | 90, **missed** |
+| Accessibility | 100 | 90, met |
+| Best practices | 100 | none set |
+| Main text shown | 4.2 s | none set |
+| Page movement while loading | 0 | none set |
+
+Loading the 11 MB reading models after the list cut the time the page is blocked from 170 to about 20 ms, but the main text is no earlier.
+
+## A fresh copy
+
+`START_APP.bat` in a clean copy, in a folder with a space in its name: the app answered after 44 seconds (mark 10 minutes). The npm packages were already in this laptop's cache, so a first download takes longer.

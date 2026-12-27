@@ -6,7 +6,7 @@ import { packCode, type PackCode } from '../core/gs1.ts'
 import { quality, type Img } from '../core/ocr.ts'
 import { isFrame } from '../core/relay.ts'
 import { type Words } from '../i18n.ts'
-import { readPhoto, ready as readerReady } from '../reader.ts'
+import { readPhoto, prepare } from '../reader.ts'
 
 const FRAME = { w: 0.92, h: 0.62 } // share of the camera picture that is read
 
@@ -28,7 +28,7 @@ export function Scan({ w, ready, type, take, check }: { w: Words; ready: boolean
   }
   const now = useRef({ use, check }); now.current = { use, check }
 
-  useEffect(() => { readerReady.then(() => setLoaded(true), e => setTip(String(e.message))) }, [])
+  useEffect(() => { prepare().then(() => setLoaded(true), e => setTip(String(e.message))) }, [])
   useEffect(() => {
     let stream: MediaStream | undefined, gone = false
     navigator.mediaDevices?.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } }).then(s => {

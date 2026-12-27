@@ -1,5 +1,6 @@
 import base64
 import json
+import os
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 
@@ -19,7 +20,8 @@ ago = lambda h: (NOW - timedelta(hours=h)).isoformat()
 
 @pytest.fixture(scope="module")
 def world(tmp_path_factory):
-    db = prepare(f"sqlite:///{(tmp_path_factory.mktemp('db') / 's.sqlite').as_posix()}")
+    # DS_TEST_DB: an empty PostgreSQL database, to run the same tests there
+    db = prepare(os.environ.get("DS_TEST_DB") or f"sqlite:///{(tmp_path_factory.mktemp('db') / 's.sqlite').as_posix()}")
     with db.write.begin() as s:
         keys = {n: services.add_key(s, n, r)[1] for n, r in (("one", "shop"), ("two", "shop"), ("insp", "inspector"), ("lists", "lists"))}
         row = next(e for e in s.query(Entry).where(Entry.batch == "SR-13"))

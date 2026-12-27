@@ -1,0 +1,10 @@
+*
+!server
+!web
+!eval_manifest.json
+web/node_modules
+web/dist
+web/e2e
+web/test
+**/__pycache__
+server/test_server.py
