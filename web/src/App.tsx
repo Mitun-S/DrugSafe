@@ -1,12 +1,15 @@
 import { ChartNoAxesColumn, ClipboardCheck, House, Info, ScanLine, Store } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
+import * as stock from './audit.ts'
+import type { Ban } from './core/bans.ts'
 import type { Fields } from './core/fields.ts'
 import type { Ledger } from './core/pack.ts'
 import type { Pack, Row } from './core/score.ts'
 import { decide, type Verdict } from './core/verdict.ts'
 import { fill, month, T, type Lang } from './i18n.ts'
-import { newest, recheck, start, update } from './lists.ts'
+import { banNotices, newest, recheck, start, update } from './lists.ts'
 import { shelf, type Entry } from './store.ts'
+import { AuditScreen } from './screens/Audit.tsx'
 import { Home } from './screens/Home.tsx'
 import { Radar } from './screens/Radar.tsx'
 import { Recalls } from './screens/Recalls.tsx'
@@ -29,10 +32,14 @@ export function App() {
   const [error, setError] = useState('')
   const [result, setResult] = useState<Result | null>(null), [first, setFirst] = useState<Start>({ b: '', e: '', t: '' })
   const [entries, setEntries] = useState<Entry[]>([]), [record, setRecord] = useState<Entry | null>(null), [found, setFound] = useState<Entry[]>([])
+  const [audit, setAudit] = useState<stock.Audit | null>(null), [bans, setBans] = useState<Ban[]>([])
   const w = T[lang]
   const reload = useCallback(async () => setEntries(await shelf.all()), [])
   const fail = (e: unknown) => setError(String((e as Error)?.message ?? e))
   useEffect(() => { start().then(async l => { setLedger(l); setLast(await newest()); setFound(await recheck(l)); await reload() }).catch(fail) }, [reload])
+  useEffect(() => { stock.saved().then(a => setAudit(a ?? null)).catch(fail); banNotices().then(setBans).catch(fail) }, [])
+  // a new list, or going back a month for practice: check the whole stock again
+  useEffect(() => { if (ledger && audit && audit.month !== ledger.month) stock.again(audit, ledger, bans).then(setAudit).catch(fail) }, [ledger, audit, bans])
   useEffect(() => { localStorage.lang = lang; document.documentElement.lang = lang }, [lang])
   // the address keeps the page, so the phone's back button goes one page back and not out of the app
   useEffect(() => { const f = () => { setAt(here()); scrollTo(0, 0) }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
@@ -67,12 +74,14 @@ export function App() {
       {ledger && last > ledger.month && <p className="notice">{fill(w.practice, { m: month(ledger.month, lang) })} <button onClick={() => update().then(u => changed(u.ledger, u.found)).catch(fail)}>{w.takeNew}</button></p>}
       {late && last <= ledger!.month && <p className="notice">{w.old}</p>}
       {found.length > 0 && view !== 'recalls' && <p className="notice bad" role="alert">{found.length} {w.foundNow} <button onClick={() => { setFound([]); go('recalls') }}>{w.recalls}</button></p>}
+      {audit && audit.fresh.length > 0 && view !== 'shop' && <p className="notice bad" role="alert">{audit.fresh.length} {w.stockFresh} <button onClick={() => go('shop')}>{w.see}</button></p>}
       {ledger && <>
         {view === 'home' && <Home ledger={ledger} w={w} lang={lang} have={have} go={go} type={b => type({ b })} />}
         {view === 'scan' && <Scan w={w} ready check={check} type={() => type({})} />}
         {view === 'type' && <Typed w={w} start={first} check={check} close={() => history.back()} />}
         {view === 'result' && result && <VerdictScreen key={`${result.pack.batches.join()}${result.seconds}`} result={result} ledger={ledger} w={w} lang={lang} keep={keep} record={async r => { setRecord(await keep(r, true)); go('record') }} again={() => go('scan')} fix={type} />}
-        {view === 'shop' && <Shelf entries={entries} w={w} lang={lang} open={() => go('recalls')} drop={async id => { await shelf.drop(id); await reload() }} scan={() => go('scan')} />}
+        {view === 'shop' && <div className="shop"><AuditScreen audit={audit} ledger={ledger} bans={bans} entries={entries} w={w} lang={lang} set={async a => { setAudit(a); await stock.keep(a) }} aside={async c => { await stock.setAside(c, ledger); await reload() }} />
+          <Shelf entries={entries} w={w} lang={lang} open={() => go('recalls')} drop={async id => { await shelf.drop(id); await reload() }} scan={() => go('scan')} /></div>}
         {view === 'recalls' && <Recalls entries={entries} w={w} lang={lang} open={e => { setRecord(e); go('record') }} changed={reload} scan={() => go('scan')} />}
         {view === 'record' && record && <Record entry={record} row={ledger.rows.find(r => r.id === record.rowId)} w={w} lang={lang} done={async () => { await reload(); go('recalls') }} />}
         {view === 'radar' && <Radar w={w} lang={lang} />}

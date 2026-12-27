@@ -3,40 +3,70 @@ import type { Weights } from './score.ts'
 export const WEIGHTS: Weights = {
  "batch": {
   "short": {
-   "exact": 14.25,
-   "lookalike": 13.82,
-   "one": 9.73,
-   "two": 9.73
+   "exact": 14.66,
+   "lookalike": 11.41,
+   "one": 10.13,
+   "two": 10.13
   },
   "mid": {
-   "exact": 19.91,
-   "lookalike": 16.07,
-   "one": 10.39,
-   "two": 9.73
+   "exact": 17.53,
+   "lookalike": 16.93,
+   "one": 11.03,
+   "two": 10.14
   },
   "long": {
-   "exact": 18.28,
-   "lookalike": 16.64,
-   "one": 10.73,
-   "two": 6.06
+   "exact": 18.36,
+   "lookalike": 16.55,
+   "one": 11.31,
+   "two": 6.56
   }
  },
  "exp": {
-  "same": 4.87,
-  "digit": -2.48,
-  "different": -12.08,
+  "same": 5.27,
+  "digit": -2.13,
+  "different": -12.55,
   "missing": 0
  },
  "maker": {
-  "found": 7.25,
-  "not_found": -1.57,
+  "found": 7.27,
+  "not_found": -1.56,
   "missing": 0
  },
  "product": {
-  "found": 5.97,
-  "not_found": -2.54,
+  "found": 6.05,
+  "not_found": -2.82,
   "missing": 0
  },
  "match": 5,
- "near": 20
+ "near": 18,
+ "common": {
+  "paracetamol": 3.32,
+  "vitamin": 3.86,
+  "calcium": 4.1,
+  "guaiphenesin": 4.54,
+  "telmisartan": 4.55,
+  "ambroxol": 4.58,
+  "amoxicillin": 4.65,
+  "potassium": 4.73,
+  "pantoprazole": 4.93,
+  "clavulanate": 4.98,
+  "folic": 5.06,
+  "menthol": 5.1,
+  "aceclofenac": 5.15,
+  "rabeprazole": 5.19,
+  "terbutaline": 5.26,
+  "chlorpheniramine": 5.31,
+  "phenylephrine": 5.35,
+  "domperidone": 5.38,
+  "albendazole": 5.44,
+  "levocetirizine": 5.48,
+  "carbonate": 5.55,
+  "diclofenac": 5.67,
+  "plus": 5.85,
+  "glimepiride": 5.88,
+  "montelukast": 5.88,
+  "cefixime": 5.88,
+  "ofloxacin": 5.92,
+  "levosalbutamol": 5.92
+ }
 }

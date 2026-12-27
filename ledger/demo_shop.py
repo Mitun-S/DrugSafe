@@ -7,6 +7,7 @@ import csv
 import json
 import random
 import re
+import shutil
 import sys
 
 from ledger.build import ROOT
@@ -84,6 +85,9 @@ def main(name):
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["Item Name", "Batch No", "Expiry", "Qty", "MRP", "Mfr", "Supplier"])
         w.writerows(lines[i] for i in order)
+    if name == "test":  # the app offers this one to try
+        (ROOT / "web" / "public" / "demo").mkdir(exist_ok=True)
+        shutil.copyfile(out, ROOT / "web" / "public" / "demo" / "shop.csv")
     (ROOT / "eval" / f"shop_{name}_answers.json").write_text(json.dumps([truth[i] for i in order]), newline="\n")
     print(out.name, {k: sum(t[0] == k for t in truth) for k in ("listed", "sister", "other")}, lines[0], lines[1], lines[60])
 

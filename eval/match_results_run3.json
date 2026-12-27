@@ -1,0 +1,52 @@
+{
+ "note": "Real November 2026 codes, simulated reading errors, 3 draws per pack. Not a photo test. Second run: the first (match_results_run1.json) had a NEAR limit the tuning loop never set; it was then set on Sep and Oct only.",
+ "packs": {
+  "listed": 888,
+  "not_listed": 888,
+  "one_character_away": 888
+ },
+ "methods": {
+  "exact lookup of the batch": {
+   "listed_match": 71.2,
+   "listed_match_or_near": 71.2,
+   "not_listed_false_match": 0.8,
+   "not_listed_near": 0,
+   "one_character_away_false_match": 0.2,
+   "match_precision": 98.9
+  },
+  "one-character fuzzy batch": {
+   "listed_match": 96.8,
+   "listed_match_or_near": 96.8,
+   "not_listed_false_match": 17.1,
+   "not_listed_near": 0,
+   "one_character_away_false_match": 82.8,
+   "match_precision": 85
+  },
+  "ours: batch, expiry, maker, product": {
+   "listed_match": 77.1,
+   "listed_match_or_near": 92.6,
+   "not_listed_false_match": 0,
+   "not_listed_near": 6.4,
+   "one_character_away_false_match": 0.2,
+   "match_precision": 100
+  }
+ },
+ "ms_per_lookup": 0.6,
+ "a_miss": [
+  {
+   "listed": "PN1806001",
+   "read": "PN1808801",
+   "exp": "2028-02"
+  },
+  {
+   "listed": "18261454A",
+   "read": "18261L54J",
+   "exp": "2029-09"
+  },
+  {
+   "listed": "26B006",
+   "read": "26006",
+   "exp": ""
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "note": "Made-up shop, real listed codes with typing changes.",
+ "lines": 1000,
+ "seconds": 0.73,
+ "columns": {
+  "batch": 1,
+  "exp": 2,
+  "name": 0,
+  "maker": 5,
+  "qty": 3,
+  "price": 4,
+  "from": 6
+ },
+ "listed": {
+  "match": 24,
+  "near": 0,
+  "missed": 0
+ },
+ "one_character_away": {
+  "match": 0,
+  "near": 21,
+  "not_listed": 3
+ },
+ "other": {
+  "match": 0,
+  "near": 6,
+  "not_listed": 946
+ },
+ "precision": 100,
+ "review_share": 2.7
+}

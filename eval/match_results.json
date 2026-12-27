@@ -23,15 +23,15 @@
    "match_precision": 85
   },
   "ours: batch, expiry, maker, product": {
-   "listed_match": 77.1,
-   "listed_match_or_near": 92.6,
+   "listed_match": 77.3,
+   "listed_match_or_near": 94.3,
    "not_listed_false_match": 0,
-   "not_listed_near": 6.4,
+   "not_listed_near": 7.1,
    "one_character_away_false_match": 0.2,
    "match_precision": 100
   }
  },
- "ms_per_lookup": 0.6,
+ "ms_per_lookup": 1,
  "a_miss": [
   {
    "listed": "PN1806001",

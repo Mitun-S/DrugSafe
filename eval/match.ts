@@ -52,7 +52,7 @@ function learn() {
   const count = (o: Record<string, number>, k: string) => { o[k] = (o[k] ?? 0) + 1 }
   const B = { short: [{}, {}], mid: [{}, {}], long: [{}, {}] } as Record<string, Record<string, number>[]>
   const F = { exp: [{}, {}], maker: [{}, {}], product: [{}, {}] } as Record<string, Record<string, number>[]>
-  const open = { ...WEIGHTS }
+  const open = { ...WEIGHTS, common: undefined }
   const fields = (p: Pack, r: Row, side: 0 | 1) => {
     const s = compare({ ...p, batches: [r.batch] }, words(p.text), r, open)
     if (s) for (const k of ['exp', 'maker', 'product'] as const) if (s[k] !== 'missing') count(F[k][side], s[k])
@@ -75,11 +75,16 @@ function learn() {
     maker: { ...ratio(F.maker, ['found', 'not_found']), missing: 0 },
     product: { ...ratio(F.product, ['found', 'not_found']), missing: 0 }, match: 0, near: 0,
   } as unknown as Weights
-  // limits: the lowest that keep half of the allowed false alerts on Sep and Oct packs
-  const { listed, fresh, sisters } = sets(['2026-09', '2026-10'], '2026-08')
+  // a common name such as paracetamol says less than a rare one: points by the share of listed medicines that carry the word
+  const held = new Map<string, number>()
+  for (const r of rows) for (const x of words(r.product + ' ' + r.brand)) held.set(x, (held.get(x) ?? 0) + 1)
+  const m = F.product[0].found / (F.product[0].found + F.product[0].not_found)
+  w.common = Object.fromEntries([...held].map(([x, n]) => [x, +Math.log2(m / (n / rows.length)).toFixed(2)] as const).filter(([, p]) => p < w.product.found).sort((a, b) => a[1] - b[1]))
+  // limits: the lowest that keep half of the allowed false matches, and just under the allowed 5% of extra questions, on Sep and Oct packs
+  const { listed, fresh, sisters } = sets(['2026-09', '2026-10'], '2026-08', 3)
   const share = (list: Case[], want: string) => list.filter(c => decide(c.pack, c.rows, w).answer === want).length / list.length
   for (w.match = 5; share(fresh, 'MATCH') > 0.005 || share(sisters, 'MATCH') > 0.005; w.match += 0.5) if (w.match > 60) break
-  for (w.near = 5; w.near < 40 && share(fresh, 'NEAR') > 0.03; w.near += 0.5);
+  for (w.near = 12; w.near < 40 && share(fresh, 'NEAR') > 0.045; w.near += 0.5);
   console.log('Sep and Oct: unlisted NEAR', share(fresh, 'NEAR'), 'listed caught', 1 - share(listed, 'NOT_LISTED'), 'listed MATCH', share(listed, 'MATCH'))
   writeFileSync(new URL('../web/src/core/weights.ts', import.meta.url),
     `// Written by: node eval/match.ts learn. Do not edit by hand.\nimport type { Weights } from './score.ts'\nexport const WEIGHTS: Weights = ${JSON.stringify(w, null, 1)}\n`)

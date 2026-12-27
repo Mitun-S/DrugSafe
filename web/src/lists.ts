@@ -1,5 +1,6 @@
 // Load the signed lists, take updates, and re-check the shelf whenever the list changes.
 import { merge, open, type Ledger, type Manifest } from './core/pack.ts'
+import type { Ban, BanFile } from './core/bans.ts'
 import { decide } from './core/verdict.ts'
 import { kv, shelf, type Entry } from './store.ts'
 
@@ -9,6 +10,12 @@ const manifest = async (): Promise<Manifest> => (await fetch(at('manifest.json')
 async function load(names: string[], man: Manifest): Promise<Ledger> {
   const use = man.files.filter(f => names.includes(f.file))
   return merge(await Promise.all(use.map(async f => open(new Uint8Array(await (await fetch(at(f.file))).arrayBuffer()), f.sig))))
+}
+/** The signed file of banned combinations. */
+export async function banNotices(): Promise<Ban[]> {
+  const get = (f: string) => fetch(new URL(`data/${f}`, document.baseURI).href)
+  const [raw, sig] = await Promise.all([get('fdc.json').then(r => r.arrayBuffer()), get('fdc.sig').then(r => r.text())])
+  return (await open<BanFile>(new Uint8Array(raw), sig.trim())).rows
 }
 /** The newest month among the list files on this phone. */
 export const newest = async () => (await manifest()).files.at(-1)!.month

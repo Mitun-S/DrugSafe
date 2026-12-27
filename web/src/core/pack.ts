@@ -11,7 +11,7 @@ export type Ledger = { month: string; rows: Row[]; missing: string[] }
 const bytes = (hex: string) => Uint8Array.from(hex.match(/../g) ?? [], h => parseInt(h, 16))
 
 /** Throws when even one byte was changed. */
-export async function open(raw: Uint8Array, sig: string, key = PUBLIC_KEY): Promise<ListFile> {
+export async function open<T = ListFile>(raw: Uint8Array, sig: string, key = PUBLIC_KEY): Promise<T> {
   const good = await verifyAsync(bytes(sig), raw, bytes(key)).catch(() => false)
   if (!good) throw new Error('BAD_SIGNATURE')
   return JSON.parse(new TextDecoder().decode(raw))

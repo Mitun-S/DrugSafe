@@ -1,5 +1,6 @@
 // Matching: how strongly does what we read on a pack agree with each listed row?
 // Each field adds log2(m/u): how often it agrees on true pairs against chance pairs.
+import { plain } from './salts.ts'
 import { WEIGHTS } from './weights.ts'
 
 export type Row = {
@@ -13,6 +14,8 @@ export type DateLevel = 'same' | 'digit' | 'different' | 'missing'
 export type TextLevel = 'found' | 'not_found' | 'missing'
 export type Scored = {
   row: Row; read: string; total: number
+  /** Points from each field but the batch. A rare medicine name counts for more than a common one. */
+  points: { exp: number; maker: number; product: number }
   batch: BatchLevel; exp: DateLevel; maker: TextLevel; product: TextLevel
   /** Picture check: log chance of the listed code against the reader's own guess. */
   margin?: number
@@ -21,6 +24,8 @@ export type Weights = {
   batch: Record<'short' | 'mid' | 'long', Record<Exclude<BatchLevel, 'none'>, number>>
   exp: Record<DateLevel, number>; maker: Record<TextLevel, number>; product: Record<TextLevel, number>
   match: number; near: number
+  /** Points for the common words, learned from how many listed medicines carry them. */
+  common?: Record<string, number>
 }
 
 /** Capitals and digits only. Leading zeros go: the official portal drops them itself. */
@@ -98,12 +103,14 @@ const COMMON = new Set(('tablet tablets capsule capsules injection syrup suspens
 
 /** The words that tell one maker or product from another. */
 export const words = (s: string) =>
-  [...new Set(s.toLowerCase().replace(/[^a-z]+/g, ' ').split(' ').filter(w => w.length >= 4 && !COMMON.has(w)))]
+  [...new Set(plain(s).filter(w => w.length >= 4 && !COMMON.has(w)))]
 
-function textLevel(listed: string[], pack: string[]): TextLevel {
-  if (!listed.length || !pack.length) return 'missing'
-  const hit = listed.filter(w => pack.some(p => p === w || (w.length >= 5 && edits(p, w) <= (w.length >= 8 ? 2 : 1)))).length
-  return hit >= Math.max(1, Math.ceil(listed.length / 2)) ? 'found' : 'not_found'
+/** Bills cut long names short, so the start of a word counts as the word. */
+const sameWord = (p: string, w: string) => p === w || (p.length >= 5 && w.startsWith(p)) || (w.length >= 5 && edits(p, w) <= (w.length >= 8 ? 2 : 1))
+function agreeing(listed: string[], pack: string[]): { level: TextLevel; hits: string[] } {
+  if (!listed.length || !pack.length) return { level: 'missing', hits: [] }
+  const hits = listed.filter(w => pack.some(p => sameWord(p, w)))
+  return { level: hits.length >= Math.max(1, Math.ceil(listed.length / 2)) ? 'found' : 'not_found', hits }
 }
 
 const cache = new WeakMap<Row, { code: Code; maker: string[]; product: string[] }>()
@@ -122,8 +129,10 @@ export function compare(pack: Pack, packWords: string[], row: Row, w: Weights = 
   })
   if (batch === 'none') return null
   const exp = dateLevel(pack.exp, row.exp)
-  const maker = textLevel(rw.maker, packWords), product = textLevel(rw.product, packWords)
-  return { row, read, batch, exp, maker, product, total: best + w.exp[exp] + w.maker[maker] + w.product[product] }
+  const maker = agreeing(rw.maker, packWords).level, { level: product, hits } = agreeing(rw.product, packWords)
+  const name = product === 'found' && w.common ? Math.max(...hits.map(h => w.common![h] ?? w.product.found)) : w.product[product]
+  const points = { exp: w.exp[exp], maker: w.maker[maker], product: name }
+  return { row, read, batch, exp, maker, product, points, total: best + points.exp + points.maker + points.product }
 }
 
 /** Every row is scored. Best first. */

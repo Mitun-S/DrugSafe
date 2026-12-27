@@ -2,9 +2,9 @@ import { Volume2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { Result } from '../App.tsx'
 import type { Ledger } from '../core/pack.ts'
-import { differing, type Scored } from '../core/score.ts'
-import { decide } from '../core/verdict.ts'
-import { WEIGHTS } from '../core/weights.ts'
+import type { Spot } from '../core/fields.ts'
+import { differing, type Pack, type Row, type Scored } from '../core/score.ts'
+import { decide, type Verdict } from '../core/verdict.ts'
 import { fill, month, type Lang, type Words } from '../i18n.ts'
 import { Code, Pocket } from '../ui.tsx'
 import { speak } from '../voice.ts'
@@ -12,6 +12,20 @@ import type { Start } from './Scan.tsx'
 
 /** What the person still has to confirm about the closest listed batch. */
 const question = (s: Scored) => (s.batch !== 'exact' ? 'batch' : s.row.exp && s.exp !== 'same' ? 'expiry' : 'name')
+
+type Asked = Pack & { spots?: Spot[] }
+/** What the answer to the question changes: the pack, the verdict, or both. */
+export function settle<P extends Asked>(pack: P, s: Scored, same: boolean, rows: Row[]): { pack: P; verdict: Verdict } {
+  const step = question(s)
+  if (!same) { // the person looked and it is another pack: leave this row out and decide again
+    const verdict = decide(pack, rows.filter(r => r.id !== s.row.id), undefined, pack.spots)
+    return { pack, verdict: verdict.answer === 'MATCH' ? verdict : { answer: 'NOT_LISTED', best: null, others: verdict.others } }
+  }
+  const next: P = step === 'batch' ? { ...pack, batches: [s.row.batch.toUpperCase()], spots: [] } : step === 'expiry' ? { ...pack, exp: s.row.exp } : { ...pack, text: `${s.row.product} ${s.row.brand} ${s.row.maker}` }
+  const verdict = decide(next, [s.row])
+  // batch, expiry and name were each confirmed by eye: that is a match even when the row holds too few words to score
+  return { pack: next, verdict: step === 'name' && verdict.best ? { ...verdict, answer: 'MATCH' } : verdict }
+}
 
 type Props = { result: Result; ledger: Ledger; w: Words; lang: Lang; keep: (r: Result) => Promise<unknown>; record: (r: Result) => void; again: () => void; fix: (s: Start) => void }
 export function VerdictScreen({ result, ledger, w, lang, keep, record, again, fix }: Props) {
@@ -21,17 +35,7 @@ export function VerdictScreen({ result, ledger, w, lang, keep, record, again, fi
   const say = async () => setMute(!(await speak(lang, fake ? 'spurious' : v.answer.toLowerCase(), `${w[v.answer]}. ${says}`)))
   useEffect(() => { void say(); return () => window.speechSynthesis?.cancel() }, [v.answer, lang]) // eslint-disable-line
 
-  function answer(same: boolean, s: Scored) {
-    const step = question(s)
-    if (!same) { // the person looked and it is another pack: leave this row out and decide again
-      const verdict = decide(now.pack, ledger.rows.filter(r => r.id !== s.row.id), undefined, now.pack.spots)
-      return setNow({ ...now, verdict: verdict.answer === 'MATCH' ? verdict : { answer: 'NOT_LISTED', best: null, others: verdict.others } })
-    }
-    const pack = step === 'batch' ? { ...now.pack, batches: [s.row.batch.toUpperCase()], spots: [] } : step === 'expiry' ? { ...now.pack, exp: s.row.exp } : { ...now.pack, text: `${s.row.product} ${s.row.brand} ${s.row.maker}` }
-    const verdict = decide(pack, [s.row])
-    // batch, expiry and name were each confirmed by eye: that is a match even when the row holds too few words to score
-    setNow({ ...now, pack, verdict: step === 'name' && verdict.best ? { ...verdict, answer: 'MATCH' } : verdict })
-  }
+  const answer = (same: boolean, s: Scored) => setNow({ ...now, ...settle(now.pack, s, same, ledger.rows) })
   const state = v.answer === 'MATCH' ? 'popped' : v.answer === 'NEAR' ? 'dented' : v.answer === 'NOT_LISTED' ? 'sealed' : 'empty'
   return <div className={`verdict ${v.answer}`}>
     <section className="stamp">
@@ -55,7 +59,7 @@ export function VerdictScreen({ result, ledger, w, lang, keep, record, again, fi
         </div>
       </div>
       <div className="col">
-        {b && <Evidence s={b} now={now} w={w} lang={lang} />}
+        {b && <Evidence s={b} exp={now.pack.exp} w={w} lang={lang} />}
         {now.photo && <Photo result={now} w={w} />}
         <Fits result={result} w={w} />
       </div>
@@ -63,7 +67,7 @@ export function VerdictScreen({ result, ledger, w, lang, keep, record, again, fi
   </div>
 }
 
-function Ask({ s, crop, w, lang, answer }: { s: Scored; crop: string; w: Words; lang: Lang; answer: (same: boolean, s: Scored) => void }) {
+export function Ask({ s, crop, w, lang, answer }: { s: Scored; crop: string; w: Words; lang: Lang; answer: (same: boolean, s: Scored) => void }) {
   const step = question(s), mark = step === 'batch' ? differing(s.read, s.row.batch) : [], back = step === 'batch' ? differing(s.row.batch, s.read) : []
   const one = mark.length === 1 && back.length === 1
   return <section className="ask">
@@ -80,12 +84,12 @@ function Ask({ s, crop, w, lang, answer }: { s: Scored; crop: string; w: Words; 
 }
 
 /** Each field's points, laid end to end, from the batch to the total. */
-function Evidence({ s, now, w, lang }: { s: Scored; now: Result; w: Words; lang: Lang }) {
-  const exp = WEIGHTS.exp[s.exp], maker = WEIGHTS.maker[s.maker], product = WEIGHTS.product[s.product]
+export function Evidence({ s, exp: onPack, w, lang }: { s: Scored; exp: string; w: Words; lang: Lang }) {
+  const { exp, maker, product } = s.points
   const seen = { found: w.agree, not_found: w.unseen, missing: w.unseen, same: w.agree, digit: w.differ, different: w.differ }
   const rows = [
     { k: w.batch, listed: <Code text={s.row.batch} mark={s.batch === 'exact' ? [] : differing(s.read, s.row.batch)} />, pack: s.batch === 'exact' ? w.agree : `${w.differ}: ${s.read}`, p: s.total - exp - maker - product },
-    { k: w.expiry, listed: month(s.row.exp, lang) || '?', pack: seen[s.exp] + (now.pack.exp && s.exp !== 'same' ? `: ${month(now.pack.exp, lang)}` : ''), p: exp },
+    { k: w.expiry, listed: month(s.row.exp, lang) || '?', pack: seen[s.exp] + (onPack && s.exp !== 'same' ? `: ${month(onPack, lang)}` : ''), p: exp },
     { k: w.maker, listed: s.row.maker, pack: seen[s.maker], p: maker }, { k: w.product, listed: s.row.product, pack: seen[s.product], p: product },
   ]
   let sum = 0

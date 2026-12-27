@@ -11,7 +11,7 @@ export function csv(entries: Entry[]) {
 export function Shelf({ entries, w, lang, open, drop, scan }: { entries: Entry[]; w: Words; lang: Lang; open: () => void; drop: (id: number) => void; scan: () => void }) {
   const save = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv(entries)], { type: 'text/csv' })); a.download = 'drugsafe-records.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000) }
   return <div className="shelf">
-    <div className="line"><h1>{w.packs}</h1>{entries.length > 0 && <button onClick={save}><Download aria-hidden />{w.csv}</button>}</div>
+    <div className="line"><h2>{w.packs}</h2>{entries.length > 0 && <button onClick={save}><Download aria-hidden />{w.csv}</button>}</div>
     {!entries.length && <section className="empty"><Pocket state="empty" /><p>{w.shelfEmpty}</p><button className="main" onClick={scan}>{w.scanPack}</button></section>}
     <ul className="packs">{entries.map(e => <li key={e.id} className={e.answer}>
       <Pocket state={e.answer === 'MATCH' ? 'popped' : e.answer === 'NEAR' ? 'dented' : 'sealed'} />
