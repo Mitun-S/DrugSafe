@@ -1,0 +1,19 @@
+# Pass marks, fixed before any code they judge. eval/FROZEN.sha256 holds this file's hash.
+ledger:
+  tune_months: [APR-2025, MAY-2025]
+  held_out_month: JUN-2025
+  rows_found_min: 0.98
+  field_accuracy_min: 0.97       # batch, expiry, product, maker, each
+matching:
+  learn_until: AUG-2026
+  limits_months: [SEP-2026, OCT-2026]
+  held_out_month: NOV-2026
+  false_alert_max: 0.01
+  recall_min: 0.95               # listed packs given MATCH at that false-alert rate
+  match_precision_min: 0.99
+  non_listed_near_max: 0.05
+reading:
+  batch_char_error_clear_print_max: 0.03
+time:
+  verdict_median_s_max: 3
+  verdict_p95_s_max: 5

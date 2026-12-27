@@ -1,0 +1,10 @@
+# First group whose word appears in the official result wins. Plain words are in web/src/i18n.
+contaminated: [ethylene glycol, diethylene, adulterat, toxic]
+not_sterile: [steril, endotoxin, pyrogen, microbial, bacterial]
+fake: [spurious]
+wrong_medicine: [identification]
+wrong_strength: [assay, content, strength, potency, uniformity]
+dissolves_badly: [dissolution, disintegration]
+impure: [related substance, impurit, particulate, clarity, foreign]
+label: [misbrand, label]
+looks_or_ph: [description, ph, viscosity, weight, volume, water, leak, hardness, friab]

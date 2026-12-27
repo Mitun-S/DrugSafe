@@ -1,0 +1,9 @@
+data/raw/
+.keys/
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+dist/
+INCURSION2027_*.pptx
+data/ledger.sqlite
