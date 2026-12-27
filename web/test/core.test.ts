@@ -37,6 +37,12 @@ test('a batch code alone never gives MATCH, for every listed row', () => {
   const seen = ledger.rows.filter((_, i) => i % 15 === 0).filter(r => ask(r.batch).answer === 'MATCH')
   expect(seen).toEqual([])
 })
+test('a listed code typed alone always asks, and with its expiry and name always matches', () => {
+  const silent = ledger.rows.filter((_, i) => i % 9 === 0).filter(r => ask(r.batch).answer !== 'NEAR')
+  expect(silent.map(r => r.batch)).toEqual([])
+  const missed = ledger.rows.filter((r, i) => i % 9 === 0 && r.exp).filter(r => ask(r.batch, r.exp, r.product + ' ' + r.maker).answer !== 'MATCH')
+  expect(missed.map(r => r.batch)).toEqual([])
+})
 test('a different expiry never gives MATCH', () => {
   expect(ask('SR-13', '2029-11', 'Coldrif Sresan').answer).not.toBe('MATCH')
 })
@@ -106,4 +112,13 @@ test('the picture settles a doubtful character, and only when it is really doubt
   expect(margin(close.spots[0], 'SR-13')).toBeGreaterThan(-0.7)
   expect(decide(close, ledger.rows, undefined, close.spots).answer).toBe('MATCH')
   expect(decide(sure, ledger.rows, undefined, sure.spots).answer).toBe('NOT_LISTED') // four characters: too short to call near
+})
+import { search } from '../src/core/search.ts'
+test('search finds a listed batch by its code, by part of it, and by name', () => {
+  expect(search(ledger.rows, 'sr-13')[0].id).toBe(coldrif.id)
+  expect(search(ledger.rows, 'coldrif').map(r => r.id)).toContain(coldrif.id)
+  const silent = ledger.rows.filter((_, i) => i % 40 === 0).filter(r => r.batch.replace(/[^A-Za-z0-9]/g, '').replace(/^0+(?=.)/, '').length > 1 && !search(ledger.rows, r.batch).slice(0, 8).some(x => x.batch === r.batch))
+  expect(silent.map(r => r.batch)).toEqual([])
+  expect(search(ledger.rows, '<script>')).toEqual([])
+  expect(search(ledger.rows, 'a')).toEqual([])
 })

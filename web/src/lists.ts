@@ -10,6 +10,8 @@ async function load(names: string[], man: Manifest): Promise<Ledger> {
   const use = man.files.filter(f => names.includes(f.file))
   return merge(await Promise.all(use.map(async f => open(new Uint8Array(await (await fetch(at(f.file))).arrayBuffer()), f.sig))))
 }
+/** The newest month among the list files on this phone. */
+export const newest = async () => (await manifest()).files.at(-1)!.month
 export async function start(): Promise<Ledger> {
   const man = await manifest()
   let names = await kv.get<string[]>('lists')
@@ -29,7 +31,7 @@ export async function recheck(ledger: Ledger): Promise<Entry[]> {
     if (e.checkedTo === ledger.month || !e.batch) continue
     const v = decide({ batches: [e.batch], exp: e.exp, text: e.text }, ledger.rows)
     const rank = { UNREAD: 0, NOT_LISTED: 0, NEAR: 1, MATCH: 2 }, worse = rank[v.answer] > rank[e.answer]
-    const now = { ...e, checkedTo: ledger.month, ...(worse ? { answer: v.answer, rowId: v.best!.row.id, foundLater: ledger.month } : {}) }
+    const now = { ...e, checkedTo: ledger.month, ...(worse ? { answer: v.answer, rowId: v.best!.row.id, foundLater: ledger.month, foundAt: new Date().toISOString() } : {}) }
     await shelf.put(now)
     if (worse) found.push(now)
   }
@@ -42,7 +44,7 @@ export async function goBack(): Promise<Ledger> {
   const ledger = await load(names, man)
   for (const e of await shelf.all()) if (e.checkedTo > ledger.month) {
     const v = decide({ batches: [e.batch], exp: e.exp, text: e.text }, ledger.rows)
-    await shelf.put({ ...e, checkedTo: ledger.month, answer: v.answer, rowId: v.best?.row.id ?? '', foundLater: undefined })
+    await shelf.put({ ...e, checkedTo: ledger.month, answer: v.answer, rowId: v.best?.row.id ?? '', foundLater: undefined, foundAt: undefined, steps: undefined })
   }
   return ledger
 }

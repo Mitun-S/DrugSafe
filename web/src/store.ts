@@ -6,6 +6,9 @@ export type Entry = {
   answer: Answer; rowId: string; listMonth: string; checkedTo: string
   /** Set when an update, not the first scan, found this pack. */
   foundLater?: string
+  foundAt?: string
+  /** When each recall step was marked, as ISO times. */
+  steps?: { aside?: string; told?: string; back?: string }
   record?: { held: string; sold: string; from: string; setAside: string; told: string; returned: string; note: string }
 }
 const db = new Promise<IDBDatabase>((ok, no) => {

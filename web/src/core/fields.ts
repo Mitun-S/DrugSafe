@@ -4,7 +4,7 @@ import type { Pack } from './score.ts'
 
 /** Where on the photo a batch was read, so the picture check can look again. */
 export type Spot = { line: Line; from: number; to: number }
-export type Fields = Pack & { mfg: string; spots: Spot[]; labelled: boolean }
+export type Fields = Pack & { mfg: string; spots: Spot[]; labelled: boolean; boxes?: Line['quad'][]; size?: [number, number] }
 
 const MON = 'JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ')
 const DATE = /(?:\b|^|[^A-Z])((JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]{0,6}[\s.,\-/']{0,3}(20[0-4]\d|[0-4]\d)|(?:[0-3]?\d[/\-.])?(0?[1-9]|1[0-2])\s?[/\-.]\s?(20[0-4]\d|[0-4]\d))(?!\d)/g

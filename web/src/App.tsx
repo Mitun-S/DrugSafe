@@ -1,66 +1,83 @@
+import { ChartNoAxesColumn, ClipboardCheck, House, Info, ScanLine, Store } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
-import type { Ledger } from './core/pack.ts'
 import type { Fields } from './core/fields.ts'
-import type { Pack } from './core/score.ts'
+import type { Ledger } from './core/pack.ts'
+import type { Pack, Row } from './core/score.ts'
 import { decide, type Verdict } from './core/verdict.ts'
-import { month, T, type Lang } from './i18n.ts'
-import { recheck, start } from './lists.ts'
-import { kv, shelf, type Entry } from './store.ts'
-import { About } from './screens/About.tsx'
+import { fill, month, T, type Lang } from './i18n.ts'
+import { newest, recheck, start, update } from './lists.ts'
+import { shelf, type Entry } from './store.ts'
+import { Home } from './screens/Home.tsx'
+import { Radar } from './screens/Radar.tsx'
+import { Recalls } from './screens/Recalls.tsx'
 import { Record } from './screens/Record.tsx'
-import { Scan } from './screens/Scan.tsx'
+import { Scan, Typed, type Start } from './screens/Scan.tsx'
 import { Shelf } from './screens/Shelf.tsx'
 import { VerdictScreen } from './screens/Verdict.tsx'
+import { Works } from './screens/Works.tsx'
 
 export type Result = { pack: Pack & Partial<Fields>; verdict: Verdict; seconds: number; photo: string; crop: string }
-type View = 'scan' | 'shelf' | 'about'
+const VIEWS = ['home', 'scan', 'shop', 'recalls', 'radar', 'works', 'type', 'result', 'record'] as const
+type View = (typeof VIEWS)[number]
+const MENU = [['home', House, 'home'], ['scan', ScanLine, 'scan'], ['shop', Store, 'myShop'], ['recalls', ClipboardCheck, 'recalls'], ['radar', ChartNoAxesColumn, 'radar'], ['works', Info, 'info']] as const
+const here = (): View => VIEWS.find(v => v === location.hash.slice(1)) ?? 'home'
 
 export function App() {
   const [lang, setLang] = useState<Lang>(() => (localStorage.lang === 'ta' ? 'ta' : 'en'))
-  const [view, setView] = useState<View>('scan')
-  const [ledger, setLedger] = useState<Ledger | null>(null)
+  const [at, setAt] = useState<View>(here)
+  const [ledger, setLedger] = useState<Ledger | null>(null), [last, setLast] = useState('')
   const [error, setError] = useState('')
-  const [result, setResult] = useState<Result | null>(null)
-  const [entries, setEntries] = useState<Entry[]>([])
-  const [record, setRecord] = useState<Entry | null>(null)
-  const [found, setFound] = useState<Entry[]>([])
+  const [result, setResult] = useState<Result | null>(null), [first, setFirst] = useState<Start>({ b: '', e: '', t: '' })
+  const [entries, setEntries] = useState<Entry[]>([]), [record, setRecord] = useState<Entry | null>(null), [found, setFound] = useState<Entry[]>([])
   const w = T[lang]
   const reload = useCallback(async () => setEntries(await shelf.all()), [])
-  useEffect(() => { start().then(async l => { setLedger(l); setFound(await recheck(l)); await reload() }).catch(e => setError(String(e.message ?? e))) }, [reload])
+  const fail = (e: unknown) => setError(String((e as Error)?.message ?? e))
+  useEffect(() => { start().then(async l => { setLedger(l); setLast(await newest()); setFound(await recheck(l)); await reload() }).catch(fail) }, [reload])
   useEffect(() => { localStorage.lang = lang; document.documentElement.lang = lang }, [lang])
+  // the address keeps the page, so the phone's back button goes one page back and not out of the app
+  useEffect(() => { const f = () => { setAt(here()); scrollTo(0, 0) }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
+  const go = (v: View) => { if (here() === v) setAt(v); else location.hash = v }
+  const view: View = (at === 'result' && !result) || (at === 'record' && !record) ? 'home' : at
 
-  function check(pack: Result['pack'], seconds: number, photo = '', crop = '') {
-    if (ledger) setResult({ pack, seconds, photo, crop, verdict: decide(pack, ledger.rows, undefined, pack.spots) })
-  }
-  async function keep(r: Result): Promise<Entry> {
-    const b = r.verdict.best
+  function show(pack: Result['pack'], verdict: Verdict, seconds: number, photo = '', crop = '') { setResult({ pack, seconds, photo, crop, verdict }); go('result') }
+  function check(pack: Result['pack'], seconds: number, photo = '', crop = '') { if (ledger) show(pack, decide(pack, ledger.rows, undefined, pack.spots), seconds, photo, crop) }
+  /** The person says they hold this listed batch: ask for the expiry and the name before saying more. */
+  const have = (r: Row) => { const pack = { batches: [r.batch], exp: '', text: '' }; show(pack, decide(pack, [r]), 0) }
+  const type = (s: Partial<Start>) => { setFirst({ b: '', e: '', t: '', ...s }); go('type') }
+  async function keep(r: Result, aside = false): Promise<Entry> {
+    const b = r.verdict.best, at = new Date().toISOString()
     const e: Entry = {
-      id: Date.now(), at: new Date().toISOString(), name: b?.row.brand || b?.row.product || r.pack.text.slice(0, 40), batch: b?.read || r.pack.batches[0] || '', exp: r.pack.exp, text: r.pack.text,
-      photo: r.crop, answer: r.verdict.answer, rowId: b?.row.id ?? '', listMonth: ledger!.month, checkedTo: ledger!.month,
+      id: Date.now(), at, name: b?.row.brand || b?.row.product || r.pack.text.slice(0, 40), batch: b?.row.batch || r.pack.batches[0] || '', exp: r.pack.exp, text: r.pack.text,
+      photo: r.crop, answer: r.verdict.answer, rowId: b?.row.id ?? '', listMonth: ledger!.month, checkedTo: ledger!.month, ...(aside ? { steps: { aside: at } } : {}),
     }
     await shelf.put(e); await reload()
     return e
   }
-  const late = ledger && Date.now() - new Date(+ledger.month.slice(0, 4), +ledger.month.slice(5), 1).getTime() > 35 * 864e5
-  const go = (v: View) => { setResult(null); setRecord(null); setView(v) }
+  const changed = async (l: Ledger, f: Entry[]) => { setLedger(l); setFound(f); await reload() }
+  const late = ledger && Date.now() - new Date(+ledger.month.slice(0, 4), +ledger.month.slice(5), 1).getTime() > 45 * 864e5 // counted from the end of the listed month
+  const open = entries.filter(e => e.answer === 'MATCH' && !e.steps?.back).length
 
   return <div className="app">
-    <header className="top">
-      <strong>DrugSafe-Link</strong>
-      {ledger && <span className="upto">{w.month} {month(ledger.month, lang)}</span>}
-      <button className="lang" onClick={() => setLang(lang === 'en' ? 'ta' : 'en')} lang={lang === 'en' ? 'ta' : 'en'}>{lang === 'en' ? 'தமிழ்' : 'English'}</button>
-    </header>
-    {error && <p className="notice bad" role="alert">{error === 'BAD_SIGNATURE' ? w.refused : error}</p>}
-    {late && <p className="notice">{w.old}</p>}
-    {found.length > 0 && !record && <button className="notice bad" onClick={() => { go('shelf'); setFound([]) }}>{found.length} {w.foundNow}</button>}
+    <header className="top"><a href="#home" className="brand"><svg viewBox="0 0 40 24" aria-hidden><rect width="40" height="24" rx="5" /><circle cx="11.5" cy="12" r="6.5" /><circle className="hole" cx="28.5" cy="12" r="6.5" /></svg>DrugSafe-Link</a>
+      <button className="lang" onClick={() => setLang(lang === 'en' ? 'ta' : 'en')} lang={lang === 'en' ? 'ta' : 'en'}>{lang === 'en' ? 'தமிழ்' : 'English'}</button></header>
+    <nav aria-label={w.menu}>{MENU.map(([v, Icon, k]) => <a key={v} href={`#${v}`} aria-current={view === v ? 'page' : undefined}><Icon aria-hidden /><span>{w[k]}</span>{v === 'recalls' && open > 0 && <i>{open}</i>}</a>)}
+      {ledger && <p>{w.month} {month(ledger.month, lang)}<br />{ledger.rows.length.toLocaleString('en-IN')} {w.rows}</p>}</nav>
     <main>
-      {record && ledger ? <Record entry={record} row={ledger.rows.find(r => r.id === record.rowId)} w={w} lang={lang} done={async () => { await reload(); go('shelf') }} />
-        : result && ledger ? <VerdictScreen key={result.pack.batches.join()} result={result} ledger={ledger} w={w} lang={lang} keep={keep} record={async r => setRecord(await keep(r))} again={() => go('scan')} />
-        : view === 'scan' ? <Scan w={w} ready={!!ledger} check={check} />
-        : view === 'shelf' ? <Shelf entries={entries} w={w} lang={lang} open={setRecord} drop={async id => { await shelf.drop(id); await reload() }} />
-        : ledger && <About ledger={ledger} w={w} lang={lang} changed={async (l, f) => { setLedger(l); setFound(f); await reload() }} />}
+      {error && <p className="notice bad" role="alert">{error === 'BAD_SIGNATURE' ? w.refused : error}</p>}
+      {ledger && last > ledger.month && <p className="notice">{fill(w.practice, { m: month(ledger.month, lang) })} <button onClick={() => update().then(u => changed(u.ledger, u.found)).catch(fail)}>{w.takeNew}</button></p>}
+      {late && last <= ledger!.month && <p className="notice">{w.old}</p>}
+      {found.length > 0 && view !== 'recalls' && <p className="notice bad" role="alert">{found.length} {w.foundNow} <button onClick={() => { setFound([]); go('recalls') }}>{w.recalls}</button></p>}
+      {ledger && <>
+        {view === 'home' && <Home ledger={ledger} w={w} lang={lang} have={have} go={go} type={b => type({ b })} />}
+        {view === 'scan' && <Scan w={w} ready check={check} type={() => type({})} />}
+        {view === 'type' && <Typed w={w} start={first} check={check} close={() => history.back()} />}
+        {view === 'result' && result && <VerdictScreen key={`${result.pack.batches.join()}${result.seconds}`} result={result} ledger={ledger} w={w} lang={lang} keep={keep} record={async r => { setRecord(await keep(r, true)); go('record') }} again={() => go('scan')} fix={type} />}
+        {view === 'shop' && <Shelf entries={entries} w={w} lang={lang} open={() => go('recalls')} drop={async id => { await shelf.drop(id); await reload() }} scan={() => go('scan')} />}
+        {view === 'recalls' && <Recalls entries={entries} w={w} lang={lang} open={e => { setRecord(e); go('record') }} changed={reload} scan={() => go('scan')} />}
+        {view === 'record' && record && <Record entry={record} row={ledger.rows.find(r => r.id === record.rowId)} w={w} lang={lang} done={async () => { await reload(); go('recalls') }} />}
+        {view === 'radar' && <Radar w={w} lang={lang} />}
+        {view === 'works' && <Works ledger={ledger} w={w} lang={lang} changed={changed} />}
+      </>}
     </main>
-    <nav>{(['scan', 'shelf', 'about'] as const).map(v => <button key={v} aria-current={view === v && !record ? 'page' : undefined} onClick={() => go(v)}>{w[v]}{v === 'shelf' && entries.length > 0 && <i>{entries.length}</i>}</button>)}</nav>
   </div>
 }
-export { kv }

@@ -19,6 +19,9 @@ self.onmessage = async (e: MessageEvent<{ models?: [string, string]; id?: number
       await reader
       self.postMessage({ ready: true })
     }
-    if (img) self.postMessage({ id, fields: pickFields(await (await reader!).read(img)) })
+    if (img) {
+      const lines = await (await reader!).read(img)
+      self.postMessage({ id, fields: { ...pickFields(lines), boxes: lines.map(l => l.quad), size: [img.width, img.height] } })
+    }
   } catch (err) { self.postMessage({ id, error: String(err) }) }
 }

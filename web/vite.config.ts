@@ -8,6 +8,8 @@ import { defineConfig, type Plugin } from 'vite'
 function offline(): Plugin {
   return {
     name: 'offline', apply: 'build',
+    // only our own files may run or be fetched, whatever text a list holds
+    transformIndexHtml: () => [{ tag: 'meta', injectTo: 'head-prepend', attrs: { 'http-equiv': 'Content-Security-Policy', content: "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'" } }],
     closeBundle() {
       const out = 'dist', files: string[] = [], hash = createHash('sha256')
       const walk = (d: string) => { for (const f of readdirSync(d).sort()) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (f !== 'sw.js') { files.push(relative(out, p).replaceAll('\\', '/')); hash.update(readFileSync(p)) } } }

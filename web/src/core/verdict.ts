@@ -18,7 +18,7 @@ export function mayMatch(s: Scored): boolean {
 }
 
 export function decide(pack: Pack, rows: Row[], w: Weights = WEIGHTS, spots: Spot[] = []): Verdict {
-  if (!pack.batches.some(b => fold(b).length >= 2)) return { answer: 'UNREAD', best: null, others: [] }
+  if (!pack.batches.some(b => fold(b))) return { answer: 'UNREAD', best: null, others: [] }
   let ranked = rank(pack, rows, w, spots.length > 0)
   if (spots.length) { // picture check on the 50 closest rows
     for (const s of ranked.slice(0, 50)) {
@@ -33,7 +33,9 @@ export function decide(pack: Pack, rows: Row[], w: Weights = WEIGHTS, spots: Spo
   }
   const match = ranked.find(s => s.total >= w.match && mayMatch(s))
   if (match) return { answer: 'MATCH', best: match, others: ranked.filter(s => s !== match).slice(0, 4) }
-  const best = ranked[0]
-  if (best && best.total >= w.near) return { answer: 'NEAR', best, others: ranked.slice(1, 5) }
+  // The very same code is on the list and nothing read speaks against it: always ask, whatever the points say.
+  const same = ranked.find(s => s.batch === 'exact' && s.exp !== 'different')
+  const best = ranked[0]?.total >= w.near ? ranked[0] : same
+  if (best) return { answer: 'NEAR', best, others: ranked.filter(s => s !== best).slice(0, 4) }
   return { answer: 'NOT_LISTED', best: null, others: ranked.slice(0, 4) }
 }
