@@ -9,18 +9,18 @@
   "exact lookup of the batch": {
    "listed_match": 71.2,
    "listed_match_or_near": 71.2,
-   "not_listed_false_match": 0.6,
+   "not_listed_false_match": 0.8,
    "not_listed_near": 0,
    "one_character_away_false_match": 0.2,
-   "match_precision": 99.2
+   "match_precision": 98.9
   },
   "one-character fuzzy batch": {
    "listed_match": 96.8,
    "listed_match_or_near": 96.8,
-   "not_listed_false_match": 15.9,
+   "not_listed_false_match": 17.1,
    "not_listed_near": 0,
-   "one_character_away_false_match": 82.7,
-   "match_precision": 85.9
+   "one_character_away_false_match": 82.8,
+   "match_precision": 85
   },
   "ours: batch, expiry, maker, product": {
    "listed_match": 76.8,
@@ -31,7 +31,7 @@
    "match_precision": 100
   }
  },
- "ms_per_lookup": 4.8,
+ "ms_per_lookup": 0.7,
  "a_miss": [
   {
    "listed": "PN1806001",

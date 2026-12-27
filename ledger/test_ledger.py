@@ -54,3 +54,24 @@ def test_every_list_is_signed():
         key.verify(raw, bytes.fromhex(f["sig"]))
         with pytest.raises(BadSignatureError):
             key.verify(raw[:-1] + b" ", bytes.fromhex(f["sig"]))
+
+
+@pytest.mark.parametrize("address,want", [
+    ("M/s X, Delhi Rohtak Road, Bahadurgarh, Haryana", "Haryana"), ("Y Labs, Baddi, Dist. Solan (H.P.)", "Himachal Pradesh"),
+    ("Plot 11, Selaqui, Dehradun, U.K-248011", "Uttarakhand"), ("Trichy, 620007", "Tamil Nadu"), ("Foshan city, China.", "Outside India"), ("Poonia Brothers Pvt Ltd", "")])
+def test_state(address, want):
+    from ledger.makers import state
+    assert state(address) == want
+
+
+def test_same_maker_different_spelling():
+    from ledger.makers import key
+    assert key("M/s. Zee Laboratories Ltd, Paonta") == key("ZEE LABORATORIES LIMITED") != key("Zen Labs")
+
+
+def test_every_official_row_is_counted():
+    raw = ROOT / "data" / "raw"
+    if not raw.exists():
+        pytest.skip("raw lists not on this computer")
+    n = sum(len(json.loads(f.read_text(encoding="utf8"))) for k in ("nsq", "spurious") for f in raw.glob(f"{k}_*.json"))
+    assert json.loads((ROOT / "data" / "ledger_stats.json").read_text())["listed"] == n

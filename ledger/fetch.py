@@ -1,6 +1,6 @@
 """Download the official lists into data/raw. Skips files already there.
 
-python -m ledger.fetch            all months from JAN-2025 to the newest
+python -m ledger.fetch            all months from JAN-2019 to the newest
 """
 import datetime as dt
 import json
@@ -38,7 +38,7 @@ def decode(raw):
     return json.loads(out, strict=False) if isinstance(out, str) else out
 
 
-def months(start=(2025, 1), today=None):
+def months(start=(2019, 1), today=None):
     today = today or dt.date.today()
     y, m = start
     while (y, m) < (today.year, today.month):
@@ -74,8 +74,9 @@ def main():
         # source=All on purpose: the portal's State filter leaves rows out
         q = urllib.parse.urlencode({"month": m, "source": "All"})
         jobs += [(f"nsq_{m}.json", f"{PORTAL}filteredNsqDrugTable?{q}&tab=nsq", True),
-                 (f"spurious_{m}.json", f"{PORTAL}filteredSpuriousDrugTable?{q}&tab=spurious", True),
-                 (f"pending_{m}.json", f"{PORTAL}statesPendingSubmission?month={m}", True)]
+                 (f"spurious_{m}.json", f"{PORTAL}filteredSpuriousDrugTable?{q}&tab=spurious", True)]
+        if int(m[4:]) >= 2025:  # the portal tracks which states reported only from 2025
+            jobs.append((f"pending_{m}.json", f"{PORTAL}statesPendingSubmission?month={m}", True))
     jobs += [(f"{k}.pdf", PDF + v, False) for k, v in PDFS.items()]
     with ThreadPoolExecutor(3) as ex:
         done = list(ex.map(job, jobs))
