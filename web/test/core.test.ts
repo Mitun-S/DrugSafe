@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { merge, open, type Manifest } from '../src/core/pack.ts'
-import { batchLevel, dateLevel, differing, type Row } from '../src/core/score.ts'
+import { batchLevel, dateLevel, differing, edits, type Row } from '../src/core/score.ts'
 import { decide } from '../src/core/verdict.ts'
 
 const dir = new URL('../public/ledger/', import.meta.url)
@@ -50,4 +50,21 @@ test('levels', () => {
   expect(batchLevel('T24H459A', 'T24H458A')).toBe('one')
   expect(dateLevel('2027-04', '2027-05')).toBe('digit')
   expect(differing('SR-18', 'SR-13')).toEqual([4])
+})
+test('the fast edit distance equals the plain one', () => {
+  const plain = (a: string, b: string): number => {
+    const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i ? (j ? 0 : i) : j)))
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    return Math.min(3, d[a.length][b.length])
+  }
+  let n = 7
+  const r = (k: number) => (n = (n * 48271) % 2147483647) % k
+  const wrong = []
+  for (let i = 0; i < 20000; i++) {
+    const make = () => Array.from({ length: r(9) }, () => 'AEK3479T'[r(8)]).join('')
+    const a = make(), b = i % 2 ? make() : a.slice(0, r(9)) + 'K' + a.slice(r(9))
+    if (edits(a, b) !== plain(a, b)) wrong.push([a, b])
+  }
+  expect(wrong).toEqual([])
 })

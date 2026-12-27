@@ -76,10 +76,11 @@ function learn() {
     product: { ...ratio(F.product, ['found', 'not_found']), missing: 0 }, match: 0, near: 0,
   } as unknown as Weights
   // limits: the lowest that keep half of the allowed false alerts on Sep and Oct packs
-  const { fresh, sisters } = sets(['2026-09', '2026-10'], '2026-08')
+  const { listed, fresh, sisters } = sets(['2026-09', '2026-10'], '2026-08')
   const share = (list: Case[], want: string) => list.filter(c => decide(c.pack, c.rows, w).answer === want).length / list.length
   for (w.match = 5; share(fresh, 'MATCH') > 0.005 || share(sisters, 'MATCH') > 0.005; w.match += 0.5) if (w.match > 60) break
-  for (w.near = 5; w.near < w.match && share(fresh, 'NEAR') > 0.03; w.near += 0.5);
+  for (w.near = 5; w.near < 40 && share(fresh, 'NEAR') > 0.03; w.near += 0.5);
+  console.log('Sep and Oct: unlisted NEAR', share(fresh, 'NEAR'), 'listed caught', 1 - share(listed, 'NOT_LISTED'), 'listed MATCH', share(listed, 'MATCH'))
   writeFileSync(new URL('../web/src/core/weights.ts', import.meta.url),
     `// Written by: node eval/match.ts learn. Do not edit by hand.\nimport type { Weights } from './score.ts'\nexport const WEIGHTS: Weights = ${JSON.stringify(w, null, 1)}\n`)
   console.log(JSON.stringify(w))
@@ -107,7 +108,9 @@ function test() {
   type Fn = (c: Case) => string
   const codes = new Map<Row[], Set<string>>()
   const has = (c: Case) => { let s = codes.get(c.rows); if (!s) codes.set(c.rows, (s = new Set(c.rows.map(r => norm(r.batch))))); return s.has(norm(c.pack.batches[0])) }
-  const near1 = (c: Case) => { const a = fold(c.pack.batches[0]); return c.rows.some(r => edits(a, fold(r.batch)) <= 1) }
+  const memo = new Map<Row, string>()
+  const folded = (r: Row) => { let f = memo.get(r); if (f === undefined) memo.set(r, (f = fold(r.batch))); return f }
+  const near1 = (c: Case) => { const a = fold(c.pack.batches[0]); return c.rows.some(r => edits(a, folded(r)) <= 1) }
   const methods: Record<string, Fn> = {
     'exact lookup of the batch': c => (has(c) ? 'MATCH' : 'NOT_LISTED'),
     'one-character fuzzy batch': c => (near1(c) ? 'MATCH' : 'NOT_LISTED'),
@@ -115,11 +118,12 @@ function test() {
   }
   const pct = (n: number, d: number) => +(100 * n / d).toFixed(1)
   const out: Record<string, unknown> = {
-    note: 'Real November 2026 codes, simulated reading errors, 3 draws per pack. Not a photo test.',
+    note: 'Real November 2026 codes, simulated reading errors, 3 draws per pack. Not a photo test. Second run: the first (match_results_run1.json) had a NEAR limit the tuning loop never set; it was then set on Sep and Oct only.',
     packs: { listed: listed.length, not_listed: fresh.length, one_character_away: sisters.length }, methods: {},
   }
   for (const [name, fn] of Object.entries(methods)) {
-    const n = (l: Case[], a: string) => l.filter(c => fn(c) === a).length
+    const done = new Map([listed, fresh, sisters].map(l => [l, l.map(fn)]))
+    const n = (l: Case[], a: string) => done.get(l)!.filter(x => x === a).length
     const tp = n(listed, 'MATCH'), fp = n(fresh, 'MATCH')
     ;(out.methods as Record<string, unknown>)[name] = {
       listed_match: pct(tp, listed.length), listed_match_or_near: pct(tp + n(listed, 'NEAR'), listed.length),

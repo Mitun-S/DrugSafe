@@ -38,5 +38,5 @@ export const WEIGHTS: Weights = {
   "missing": 0
  },
  "match": 5,
- "near": 5
+ "near": 20
 }

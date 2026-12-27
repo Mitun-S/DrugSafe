@@ -28,29 +28,51 @@ const LOOK: Record<string, string> = { O: '0', Q: '0', D: '0', I: '1', L: '1', S
 export const fold = (s: string) =>
   s.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/[OQDILSBZG]/g, c => LOOK[c]).replace(/^0+(?=.)/, '')
 
-/** Edit distance, or 3 when it is more than 2. */
+/** Which characters a code holds, as bits. */
+function kinds(s: string): number {
+  let m = 0
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i)
+    m |= 1 << ((c < 58 ? c - 48 : (c | 32) - 87) & 31)
+  }
+  return m
+}
+const moreThanTwo = (m: number) => { m &= m - 1; m &= m - 1; return m !== 0 }
+const grid = [new Uint8Array(256), new Uint8Array(256)]
+
+/** Edit distance, or 3 when it is more than 2. Most pairs leave early: every kind of character
+ *  that only one side holds costs at least one edit. */
 export function edits(a: string, b: string): number {
-  if (Math.abs(a.length - b.length) > 2) return 3
-  let prev = Array.from({ length: b.length + 1 }, (_, j) => j)
+  if (Math.abs(a.length - b.length) > 2 || b.length > 254) return 3
+  const ka = kinds(a), kb = kinds(b)
+  if (moreThanTwo(ka & ~kb) || moreThanTwo(kb & ~ka)) return 3
+  let [prev, cur] = grid
+  for (let j = 0; j <= b.length; j++) prev[j] = j
   for (let i = 1; i <= a.length; i++) {
-    const cur = [i]
+    cur[0] = i
     let low = i
+    const c = a.charCodeAt(i - 1)
     for (let j = 1; j <= b.length; j++) {
-      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
-      if (cur[j] < low) low = cur[j]
+      const v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (c === b.charCodeAt(j - 1) ? 0 : 1))
+      cur[j] = v
+      if (v < low) low = v
     }
     if (low > 2) return 3
-    prev = cur
+    const t = prev; prev = cur; cur = t
   }
   return Math.min(prev[b.length], 3)
 }
 
 export const size = (folded: string) => (folded.length <= 4 ? 'short' : folded.length <= 6 ? 'mid' : 'long')
 
-export function batchLevel(read: string, listed: string): BatchLevel {
-  if (!read || !listed) return 'none'
-  if (norm(read) === norm(listed)) return 'exact'
-  const a = fold(read), b = fold(listed)
+type Code = { norm: string; fold: string }
+const code = (s: string): Code => ({ norm: norm(s), fold: fold(s) })
+export const batchLevel = (read: string, listed: string) => codeLevel(code(read), code(listed))
+
+function codeLevel(r: Code, l: Code): BatchLevel {
+  if (!r.norm || !l.norm) return 'none'
+  if (r.norm === l.norm) return 'exact'
+  const a = r.fold, b = l.fold
   if (a === b) return 'lookalike'
   if (size(b) === 'short') return 'none' // one change in four characters says nothing
   const d = edits(a, b)
@@ -81,22 +103,21 @@ function textLevel(listed: string[], pack: string[]): TextLevel {
   return hit >= Math.max(1, Math.ceil(listed.length / 2)) ? 'found' : 'not_found'
 }
 
-const cache = new WeakMap<Row, { maker: string[]; product: string[] }>()
+const cache = new WeakMap<Row, { code: Code; maker: string[]; product: string[] }>()
 function rowWords(r: Row) {
   let w = cache.get(r)
-  if (!w) cache.set(r, (w = { maker: words(r.maker), product: words(r.product + ' ' + r.brand) }))
+  if (!w) cache.set(r, (w = { code: code(r.batch), maker: words(r.maker), product: words(r.product + ' ' + r.brand) }))
   return w
 }
 
-export function compare(pack: Pack, packWords: string[], row: Row, w: Weights = WEIGHTS): Scored | null {
+export function compare(pack: Pack, packWords: string[], row: Row, w: Weights = WEIGHTS, codes = pack.batches.map(code)): Scored | null {
   let batch: BatchLevel = 'none', read = '', best = -Infinity
-  const key = size(fold(row.batch))
-  for (const b of pack.batches) {
-    const level = batchLevel(b, row.batch)
-    if (level !== 'none' && w.batch[key][level] > best) { best = w.batch[key][level]; batch = level; read = b }
-  }
+  const rw = rowWords(row), key = size(rw.code.fold)
+  codes.forEach((c, i) => {
+    const level = codeLevel(c, rw.code)
+    if (level !== 'none' && w.batch[key][level] > best) { best = w.batch[key][level]; batch = level; read = pack.batches[i] }
+  })
   if (batch === 'none') return null
-  const rw = rowWords(row)
   const exp = dateLevel(pack.exp, row.exp)
   const maker = textLevel(rw.maker, packWords), product = textLevel(rw.product, packWords)
   return { row, read, batch, exp, maker, product, total: best + w.exp[exp] + w.maker[maker] + w.product[product] }
@@ -104,10 +125,10 @@ export function compare(pack: Pack, packWords: string[], row: Row, w: Weights = 
 
 /** Every row is scored. Best first. */
 export function rank(pack: Pack, rows: Row[], w: Weights = WEIGHTS): Scored[] {
-  const pw = words(pack.text)
+  const pw = words(pack.text), codes = pack.batches.map(code)
   const out: Scored[] = []
   for (const r of rows) {
-    const s = compare(pack, pw, r, w)
+    const s = compare(pack, pw, r, w, codes)
     if (s) out.push(s)
   }
   return out.sort((a, b) => b.total - a.total)
