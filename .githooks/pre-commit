@@ -1,0 +1,7 @@
+#!/bin/sh
+# Stops a commit under the wrong account, or one that carries a secret.
+who=$(git var GIT_AUTHOR_IDENT | sed 's/ <.*//')
+if [ "$who" != "Mitun-S" ]; then echo "Stopped: author is '$who', expected Mitun-S."; exit 1; fi
+if git diff --cached --name-only | grep -E '(^|/)(\.keys/|\.env$|.*\.pem$)'; then echo "Stopped: a secret file is staged."; exit 1; fi
+if git diff --cached -U0 | grep -E '^\+' | grep -E 'BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|DRUGSAFE_KEY *= *["'"'"']?[0-9a-f]{64}'; then echo "Stopped: this looks like a secret."; exit 1; fi
+if [ -f .keys/ed25519.hex ] && git diff --cached -U0 | grep -qF "$(cat .keys/ed25519.hex)"; then echo "Stopped: the signing key is in this commit."; exit 1; fi

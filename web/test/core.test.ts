@@ -2,6 +2,11 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { merge, open, type Manifest } from '../src/core/pack.ts'
 import { batchLevel, dateLevel, differing, edits, type Row } from '../src/core/score.ts'
+import { T } from '../src/i18n.ts'
+import { LETTERS } from '../src/core/letters.ts'
+import { decode } from '../src/core/ocr.ts'
+import { pickFields } from '../src/core/fields.ts'
+import { margin } from '../src/core/picture_check.ts'
 import { decide } from '../src/core/verdict.ts'
 
 const dir = new URL('../public/ledger/', import.meta.url)
@@ -50,6 +55,8 @@ test('levels', () => {
   expect(batchLevel('T24H459A', 'T24H458A')).toBe('one')
   expect(dateLevel('2027-04', '2027-05')).toBe('digit')
   expect(differing('SR-18', 'SR-13')).toEqual([4])
+  expect(differing('5BT-3488', 'SBT-3483')).toEqual([7])
+  expect(differing('5R-13', 'SR-13')).toEqual([0])
 })
 test('the fast edit distance equals the plain one', () => {
   const plain = (a: string, b: string): number => {
@@ -67,4 +74,36 @@ test('the fast edit distance equals the plain one', () => {
     if (edits(a, b) !== plain(a, b)) wrong.push([a, b])
   }
   expect(wrong).toEqual([])
+})
+test('no wording calls a pack safe, and both languages have every line', () => {
+  for (const [lang, words] of Object.entries(T)) {
+    const text = JSON.stringify(words)
+    expect(text, lang).not.toMatch(/\bsafe\b|\bgenuine\b|\bok\b|பாதுகாப்பான/i)
+  }
+  expect(Object.keys(T.ta.reasons)).toEqual(Object.keys(T.en.reasons))
+  expect(T.en.saysNOT_LISTED).toContain('does not mean')
+})
+/** A made-up reader table: each letter at one step with chance p, a rival letter with the rest. */
+function line(text: string, y = 0, doubt: Record<number, [string, number]> = {}, x = 0) {
+  const n = LETTERS.length, t = new Float32Array(n * (text.length * 2 + 1)).fill(1e-6)
+  for (let i = 0; i <= text.length * 2; i++) t[i * n] = 0.99
+  ;[...text].forEach((c, i) => {
+    const s = (i * 2 + 1) * n, [r, p] = doubt[i] ?? ['', 0]
+    t[s] = 0.001; t[s + LETTERS.indexOf(c)] = 0.98 - p
+    if (r) t[s + LETTERS.indexOf(r)] = p
+  })
+  return decode(t, text.length * 2 + 1, [[x, y], [x + 300, y], [x + 300, y + 20], [x, y + 20]])
+}
+test('fields from printed lines', () => {
+  const f = pickFields([line('B.No. : PAK -515'), line('MFG. 11/2024', 30), line('EXP. OCT.2027', 60), line('M.R.P. Rs.211.47', 90)])
+  expect([f.batches, f.exp, f.mfg]).toEqual([['PAK-515'], '2027-10', '2024-11'])
+  const g = pickFields([line('Batch No.'), line('ABT 24001', 0, {}, 320), line('Exp. Date', 40), line('04/28', 40, {}, 320)])
+  expect([g.batches, g.exp]).toEqual([['ABT 24001'], '2028-04'])
+})
+test('the picture settles a doubtful character, and only when it is really doubtful', () => {
+  const pack = (p: number) => pickFields([line('B.No. SR-18', 0, { 10: ['3', p] }), line('EXP. 04/2027', 30), line('Coldrif Syrup', 60), line('Sresan Pharmaceutical', 90)])
+  const close = pack(0.4), sure = pack(0.001)
+  expect(margin(close.spots[0], 'SR-13')).toBeGreaterThan(-0.7)
+  expect(decide(close, ledger.rows, undefined, close.spots).answer).toBe('MATCH')
+  expect(decide(sure, ledger.rows, undefined, sure.spots).answer).toBe('NOT_LISTED') // four characters: too short to call near
 })

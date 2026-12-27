@@ -14,6 +14,8 @@ export type TextLevel = 'found' | 'not_found' | 'missing'
 export type Scored = {
   row: Row; read: string; total: number
   batch: BatchLevel; exp: DateLevel; maker: TextLevel; product: TextLevel
+  /** Picture check: log chance of the listed code against the reader's own guess. */
+  margin?: number
 }
 export type Weights = {
   batch: Record<'short' | 'mid' | 'long', Record<Exclude<BatchLevel, 'none'>, number>>
@@ -69,12 +71,13 @@ type Code = { norm: string; fold: string }
 const code = (s: string): Code => ({ norm: norm(s), fold: fold(s) })
 export const batchLevel = (read: string, listed: string) => codeLevel(code(read), code(listed))
 
-function codeLevel(r: Code, l: Code): BatchLevel {
+function codeLevel(r: Code, l: Code, photo = false): BatchLevel {
   if (!r.norm || !l.norm) return 'none'
   if (r.norm === l.norm) return 'exact'
   const a = r.fold, b = l.fold
   if (a === b) return 'lookalike'
-  if (size(b) === 'short') return 'none' // one change in four characters says nothing
+  // one change in four characters says nothing, unless a photo can settle it
+  if (size(b) === 'short') return photo && b.length > 2 && edits(a, b) === 1 ? 'one' : 'none'
   const d = edits(a, b)
   return d === 1 ? 'one' : d === 2 && size(b) === 'long' ? 'two' : 'none'
 }
@@ -110,11 +113,11 @@ function rowWords(r: Row) {
   return w
 }
 
-export function compare(pack: Pack, packWords: string[], row: Row, w: Weights = WEIGHTS, codes = pack.batches.map(code)): Scored | null {
+export function compare(pack: Pack, packWords: string[], row: Row, w: Weights = WEIGHTS, codes = pack.batches.map(code), photo = false): Scored | null {
   let batch: BatchLevel = 'none', read = '', best = -Infinity
   const rw = rowWords(row), key = size(rw.code.fold)
   codes.forEach((c, i) => {
-    const level = codeLevel(c, rw.code)
+    const level = codeLevel(c, rw.code, photo)
     if (level !== 'none' && w.batch[key][level] > best) { best = w.batch[key][level]; batch = level; read = pack.batches[i] }
   })
   if (batch === 'none') return null
@@ -124,19 +127,24 @@ export function compare(pack: Pack, packWords: string[], row: Row, w: Weights = 
 }
 
 /** Every row is scored. Best first. */
-export function rank(pack: Pack, rows: Row[], w: Weights = WEIGHTS): Scored[] {
+export function rank(pack: Pack, rows: Row[], w: Weights = WEIGHTS, photo = false): Scored[] {
   const pw = words(pack.text), codes = pack.batches.map(code)
   const out: Scored[] = []
   for (const r of rows) {
-    const s = compare(pack, pw, r, w, codes)
+    const s = compare(pack, pw, r, w, codes, photo)
     if (s) out.push(s)
   }
   return out.sort((a, b) => b.total - a.total)
 }
 
-/** Positions in the listed code that differ from what was read, for the "is this a 3 or an 8?" question. */
+/** Positions in the listed code that differ from what was read, for the "is this a 3 or an 8?" question.
+ *  O read as 0 is left out when something else differs too. */
 export function differing(read: string, listed: string): number[] {
-  const strip = (s: string) => [...s.toUpperCase()].map((c, i) => [c, i] as const).filter(([c]) => /[A-Z0-9]/.test(c))
+  const real = places(read, listed, c => LOOK[c] ?? c)
+  return real.length ? real : places(read, listed, c => c)
+}
+function places(read: string, listed: string, as: (c: string) => string): number[] {
+  const strip = (s: string) => [...s.toUpperCase()].map((c, i) => [as(c), i] as const).filter(([c]) => /[A-Z0-9]/.test(c))
   const a = strip(read), b = strip(listed)
   const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i ? (j ? 0 : i) : j)))
   for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
