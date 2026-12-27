@@ -13,7 +13,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 const shield = r => { const h = new Headers(r.headers); h.set('Cross-Origin-Opener-Policy', 'same-origin'); h.set('Cross-Origin-Embedder-Policy', 'require-corp'); return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h }) }
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url)
-  if (e.request.method !== 'GET' || u.origin !== location.origin) return
+  if (e.request.method !== 'GET' || u.origin !== location.origin || /\/(api|board)(\/|$)/.test(u.pathname)) return // the recall server answers these itself
   e.respondWith((async () => {
     const c = await caches.open(NAME)
     if (u.pathname.includes('/ledger/')) { // lists: newest first, the kept copy when offline

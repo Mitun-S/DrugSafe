@@ -46,13 +46,13 @@ export async function again(a: Audit, ledger: Ledger, bans: Ban[]): Promise<Audi
 const key = (row: string, from = '') => `${row} ${from}`
 /** Open one recall case for each listed batch the person set aside. Pressing twice changes nothing. */
 let turn: Promise<unknown> = Promise.resolve() // one save at a time, so five fast taps see each other's work
-export const setAside = (items: Checked[], ledger: Ledger): Promise<void> => { const next = turn.then(() => saveCases(items, ledger)); turn = next.catch(() => {}); return next }
-async function saveCases(items: Checked[], ledger: Ledger): Promise<void> {
+export const setAside = (items: Checked[], ledger: Ledger, practice: boolean): Promise<void> => { const next = turn.then(() => saveCases(items, ledger, practice)); turn = next.catch(() => {}); return next }
+async function saveCases(items: Checked[], ledger: Ledger, practice: boolean): Promise<void> {
   const have = new Set((await shelf.all()).filter(e => e.steps?.aside).map(e => key(e.rowId, e.record?.from))), at = new Date().toISOString()
   let id = Date.now()
   for (const { line, best } of items) {
     const row = best!.row as Row, e: Entry = {
-      id: id++, at, name: row.brand || row.product, batch: row.batch, exp: line.exp, text: `${line.name} ${line.maker}`, photo: '', answer: 'MATCH', rowId: row.id, listMonth: ledger.month, checkedTo: ledger.month, steps: { aside: at },
+      id: id++, at, name: row.brand || row.product, batch: row.batch, exp: line.exp, text: `${line.name} ${line.maker}`, photo: '', answer: 'MATCH', rowId: row.id, listMonth: ledger.month, checkedTo: ledger.month, steps: { aside: at }, ...(practice ? { practice } : {}),
       record: { held: line.qty ? String(line.qty) : '', sold: '', from: line.from, setAside: new Date(at).toLocaleDateString('en-CA'), told: '', returned: '', note: '' },
     }
     if (have.has(key(row.id, line.from))) continue

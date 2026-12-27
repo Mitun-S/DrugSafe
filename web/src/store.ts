@@ -7,6 +7,8 @@ export type Entry = {
   /** Set when an update, not the first scan, found this pack. */
   foundLater?: string
   foundAt?: string
+  /** From the made-up shop, so it is never shared as a real case. */
+  practice?: boolean
   /** When each recall step was marked, as ISO times. */
   steps?: { aside?: string; told?: string; back?: string }
   record?: { held: string; sold: string; from: string; setAside: string; told: string; returned: string; note: string }

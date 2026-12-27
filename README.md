@@ -56,6 +56,17 @@ Three marks are missed. Splink, a free record-matching tool that learned its own
 - One phone can give the newest list to another as moving QR codes, or as a file. The receiving phone checks the seal itself and refuses changed, older or incomplete lists.
 - The scan screen also reads GS1 codes printed on packs.
 
+## The recall server (optional)
+
+The app never needs it. When a shop turns sharing on, its recall cases, and saved packs close to a listed batch, go to the server: batch, expiry, listed row, quantity, supplier and step times. Photos and other stock stay on the phone. An inspector sees each case with its 24 and 72 hour clocks and answers the unsure ones.
+
+```
+.venv/Scripts/python -m pip install -r server/requirements.txt
+.venv/Scripts/python -m server --demo
+```
+
+Open http://localhost:8000 for the app and http://localhost:8000/board for the inspector board. Keys for the made-up shops are written to `.keys/demo_keys.txt`. Make a real key with `python -m server key NAME shop PLACE`. The server listens on this computer only unless `DS_HOST` is set; put it behind https before anyone else uses it.
+
 ## Run it
 
 Needs Python 3.14 and Node 26 (the versions we use).

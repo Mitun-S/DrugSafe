@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fill, month, type Lang, type Words } from '../i18n.ts'
 import { shelf, type Entry } from '../store.ts'
+import { Sharing } from './Sharing.tsx'
 import { Code, Pocket } from '../ui.tsx'
 
 /** The strictest class in the CDSCO recall guideline: 24 hours to stop the sale, 72 to recall. */
@@ -26,5 +27,6 @@ export function Recalls({ entries, w, lang, open, changed, scan }: { entries: En
             {k !== 'found' && <button className="plain" onClick={() => set(e, k, !at)} aria-label={`${at ? w.undo : w.mark}: ${name}`}>{at ? w.undo : w.mark}</button>}</li>)}</ol>
         <button onClick={() => open(e)}>{w.openRecord}</button>
       </article> })}
+    <Sharing entries={entries} w={w} lang={lang} />
   </div>
 }

@@ -102,3 +102,21 @@ Signing proves who made a list, not that the list has no mistakes. The receiving
 ## Codes on packs
 
 GS1 codes (Data Matrix, QR, Code 128, and GS1 web links) give the batch and expiry when every part follows the rules and the product number's check digit is right. In any other code, a batch is offered only when it has a clear "Batch No:" label, and the person confirms it. Links are shown and never opened. Checked on codes we made, not yet on real packs. A code can be copied onto a fake pack, so it says which batch the pack claims to be, not that the pack is genuine.
+
+## The recall server
+
+Tests are in `server/test_server.py`. The figures below are from one laptop, with SQLite and one server process, on 27 December 2026.
+
+| Check | Result |
+|---|---|
+| Same finding sent five times at once | one finding |
+| Wrong key, no key, wrong job | 401, 401, 403 |
+| One shop asks for or decides another shop's finding | not shown, 404 |
+| Batch, expiry or answer does not fully agree with the listed row | goes to a person, never confirmed by the server |
+| List with a changed byte, wrong seal, or our signed ban file | refused |
+| One log line changed, or one removed from the middle | found, with its number |
+| Schemathesis, 1,762 made requests with three kinds of key, seed 42 | no server error, all answers fit the published format |
+| Locust, 50 users, 40 seconds, 1,924 requests (49 a second) | 95% answered within 33 ms, no errors |
+| Server stopped, two steps marked in the app, server started again | app opened, both steps arrived by themselves |
+
+Limits: most of the made requests to `/stock` were refused as not valid, so the fuzz run tests refusals more than saving. Someone who controls the whole database could rewrite the whole log, or cut lines from its end; keep a copy of the last fingerprint elsewhere. PostgreSQL is supported in the code but **has not been run**. Request limits are counted in memory, for one process. The five demo shops are made up. No drugs office has used the board.

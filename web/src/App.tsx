@@ -8,6 +8,7 @@ import type { Pack, Row } from './core/score.ts'
 import { decide, type Verdict } from './core/verdict.ts'
 import { fill, month, T, type Lang } from './i18n.ts'
 import { banNotices, newest, recheck, start, update } from './lists.ts'
+import { sync } from './share.ts'
 import { shelf, type Entry } from './store.ts'
 import { AuditScreen } from './screens/Audit.tsx'
 import { Give, Take } from './screens/Pass.tsx'
@@ -41,6 +42,7 @@ export function App() {
   useEffect(() => { stock.saved().then(a => setAudit(a ?? null)).catch(fail); banNotices().then(setBans).catch(fail) }, [])
   // a new list, or going back a month for practice: check the whole stock again
   useEffect(() => { if (ledger && audit && audit.month !== ledger.month) stock.again(audit, ledger, bans).then(setAudit).catch(fail) }, [ledger, audit, bans])
+  useEffect(() => { const f = () => void sync().catch(() => {}); f(); const id = setInterval(f, 60_000); addEventListener('online', f); return () => { clearInterval(id); removeEventListener('online', f) } }, [entries]) // does nothing until the shop turns sharing on
   useEffect(() => { localStorage.lang = lang; document.documentElement.lang = lang }, [lang])
   // the address keeps the page, so the phone's back button goes one page back and not out of the app
   useEffect(() => { const f = () => { setAt(here()); scrollTo(0, 0) }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
@@ -81,7 +83,7 @@ export function App() {
         {view === 'scan' && <Scan w={w} ready check={check} type={type} take={() => go('take')} />}
         {view === 'type' && <Typed w={w} start={first} check={check} close={() => history.back()} />}
         {view === 'result' && result && <VerdictScreen key={`${result.pack.batches.join()}${result.seconds}`} result={result} ledger={ledger} w={w} lang={lang} keep={keep} record={async r => { setRecord(await keep(r, true)); go('record') }} again={() => go('scan')} fix={type} />}
-        {view === 'shop' && <div className="shop"><AuditScreen audit={audit} ledger={ledger} bans={bans} entries={entries} w={w} lang={lang} set={async a => { setAudit(a); await stock.keep(a) }} aside={async c => { await stock.setAside(c, ledger); await reload() }} />
+        {view === 'shop' && <div className="shop"><AuditScreen audit={audit} ledger={ledger} bans={bans} entries={entries} w={w} lang={lang} set={async a => { setAudit(a); await stock.keep(a) }} aside={async c => { await stock.setAside(c, ledger, !!audit?.sample); await reload() }} />
           <Shelf entries={entries} w={w} lang={lang} open={() => go('recalls')} drop={async id => { await shelf.drop(id); await reload() }} scan={() => go('scan')} /></div>}
         {view === 'recalls' && <Recalls entries={entries} w={w} lang={lang} open={e => { setRecord(e); go('record') }} changed={reload} scan={() => go('scan')} />}
         {view === 'record' && record && <Record entry={record} row={ledger.rows.find(r => r.id === record.rowId)} w={w} lang={lang} done={async () => { await reload(); go('recalls') }} />}
