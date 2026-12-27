@@ -1,0 +1,131 @@
+// Matching: how strongly does what we read on a pack agree with each listed row?
+// Each field adds log2(m/u): how often it agrees on true pairs against chance pairs.
+import { WEIGHTS } from './weights.ts'
+
+export type Row = {
+  id: string; batch: string; product: string; brand: string; maker: string; mfg: string; exp: string
+  reason: string; group: string; kind: 'N' | 'S' | 'U'; months: string[]; lab: string
+}
+/** What the camera or the person gives us. Empty means not read. */
+export type Pack = { batches: string[]; exp: string; text: string }
+export type BatchLevel = 'exact' | 'lookalike' | 'one' | 'two' | 'none'
+export type DateLevel = 'same' | 'digit' | 'different' | 'missing'
+export type TextLevel = 'found' | 'not_found' | 'missing'
+export type Scored = {
+  row: Row; read: string; total: number
+  batch: BatchLevel; exp: DateLevel; maker: TextLevel; product: TextLevel
+}
+export type Weights = {
+  batch: Record<'short' | 'mid' | 'long', Record<Exclude<BatchLevel, 'none'>, number>>
+  exp: Record<DateLevel, number>; maker: Record<TextLevel, number>; product: Record<TextLevel, number>
+  match: number; near: number
+}
+
+/** Capitals and digits only. Leading zeros go: the official portal drops them itself. */
+export const norm = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^0+(?=.)/, '')
+const LOOK: Record<string, string> = { O: '0', Q: '0', D: '0', I: '1', L: '1', S: '5', B: '8', Z: '2', G: '6' }
+/** Letters that printers and cameras confuse with digits become that digit. */
+export const fold = (s: string) =>
+  s.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/[OQDILSBZG]/g, c => LOOK[c]).replace(/^0+(?=.)/, '')
+
+/** Edit distance, or 3 when it is more than 2. */
+export function edits(a: string, b: string): number {
+  if (Math.abs(a.length - b.length) > 2) return 3
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]
+    let low = i
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+      if (cur[j] < low) low = cur[j]
+    }
+    if (low > 2) return 3
+    prev = cur
+  }
+  return Math.min(prev[b.length], 3)
+}
+
+export const size = (folded: string) => (folded.length <= 4 ? 'short' : folded.length <= 6 ? 'mid' : 'long')
+
+export function batchLevel(read: string, listed: string): BatchLevel {
+  if (!read || !listed) return 'none'
+  if (norm(read) === norm(listed)) return 'exact'
+  const a = fold(read), b = fold(listed)
+  if (a === b) return 'lookalike'
+  if (size(b) === 'short') return 'none' // one change in four characters says nothing
+  const d = edits(a, b)
+  return d === 1 ? 'one' : d === 2 && size(b) === 'long' ? 'two' : 'none'
+}
+
+export function dateLevel(read: string, listed: string): DateLevel {
+  if (!read || !listed) return 'missing'
+  if (read === listed) return 'same'
+  let off = 0
+  for (let i = 0; i < 7; i++) if (read[i] !== listed[i]) off++
+  return off === 1 ? 'digit' : 'different'
+}
+
+const COMMON = new Set(('tablet tablets capsule capsules injection syrup suspension solution oral sodium hydrochloride acid ' +
+  'with and for the usp prolonged release gastro resistant dispersible film coated drops cream ointment gel powder infusion ' +
+  'phosphate sulphate maleate citrate water sterile limited private pharma pharmaceutical pharmaceuticals pharmaceutials ' +
+  'healthcare laboratories labs lifesciences life sciences health care drugs industries india biotech under investigation ' +
+  'mentioned not applicable company products remedies medicines manufacturer manufactured').split(' '))
+
+/** The words that tell one maker or product from another. */
+export const words = (s: string) =>
+  [...new Set(s.toLowerCase().replace(/[^a-z]+/g, ' ').split(' ').filter(w => w.length >= 4 && !COMMON.has(w)))]
+
+function textLevel(listed: string[], pack: string[]): TextLevel {
+  if (!listed.length || !pack.length) return 'missing'
+  const hit = listed.filter(w => pack.some(p => p === w || (w.length >= 5 && edits(p, w) <= (w.length >= 8 ? 2 : 1)))).length
+  return hit >= Math.max(1, Math.ceil(listed.length / 2)) ? 'found' : 'not_found'
+}
+
+const cache = new WeakMap<Row, { maker: string[]; product: string[] }>()
+function rowWords(r: Row) {
+  let w = cache.get(r)
+  if (!w) cache.set(r, (w = { maker: words(r.maker), product: words(r.product + ' ' + r.brand) }))
+  return w
+}
+
+export function compare(pack: Pack, packWords: string[], row: Row, w: Weights = WEIGHTS): Scored | null {
+  let batch: BatchLevel = 'none', read = '', best = -Infinity
+  const key = size(fold(row.batch))
+  for (const b of pack.batches) {
+    const level = batchLevel(b, row.batch)
+    if (level !== 'none' && w.batch[key][level] > best) { best = w.batch[key][level]; batch = level; read = b }
+  }
+  if (batch === 'none') return null
+  const rw = rowWords(row)
+  const exp = dateLevel(pack.exp, row.exp)
+  const maker = textLevel(rw.maker, packWords), product = textLevel(rw.product, packWords)
+  return { row, read, batch, exp, maker, product, total: best + w.exp[exp] + w.maker[maker] + w.product[product] }
+}
+
+/** Every row is scored. Best first. */
+export function rank(pack: Pack, rows: Row[], w: Weights = WEIGHTS): Scored[] {
+  const pw = words(pack.text)
+  const out: Scored[] = []
+  for (const r of rows) {
+    const s = compare(pack, pw, r, w)
+    if (s) out.push(s)
+  }
+  return out.sort((a, b) => b.total - a.total)
+}
+
+/** Positions in the listed code that differ from what was read, for the "is this a 3 or an 8?" question. */
+export function differing(read: string, listed: string): number[] {
+  const strip = (s: string) => [...s.toUpperCase()].map((c, i) => [c, i] as const).filter(([c]) => /[A-Z0-9]/.test(c))
+  const a = strip(read), b = strip(listed)
+  const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i ? (j ? 0 : i) : j)))
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1][0] === b[j - 1][0] ? 0 : 1))
+  const out: number[] = []
+  for (let i = a.length, j = b.length; j > 0;) {
+    if (i && d[i][j] === d[i - 1][j - 1] + (a[i - 1][0] === b[j - 1][0] ? 0 : 1)) {
+      if (a[i - 1][0] !== b[j - 1][0]) out.unshift(b[j - 1][1])
+      i--; j--
+    } else if (d[i][j] === d[i][j - 1] + 1) { out.unshift(b[j - 1][1]); j-- } else i--
+  }
+  return out
+}
