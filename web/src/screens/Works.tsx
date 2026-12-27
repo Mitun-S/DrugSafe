@@ -30,6 +30,7 @@ export function Works({ ledger, w, lang, changed }: { ledger: Ledger; w: Words; 
       <div className="row"><button className="main" disabled={busy} onClick={act(async () => { const u = await update(); changed(u.ledger, u.found); return u.added ? `${u.added} ${w.added}.` : w.upToDate })}>{w.update}</button>
         <button disabled={busy} onClick={act(async () => ((await tamper()) ? w.refused : w.notRefused))}>{w.tryIt}: {w.tamper}</button>
         <button disabled={busy} onClick={act(async () => { changed(await goBack(), []); return '' })}>{w.back}</button></div>
+      <div className="row"><a className="button" href="#give">{w.passGive}</a><a className="button" href="#take">{w.passTake}</a></div>
       <p className="msg" role="status">{msg}</p><p className="quiet">{part >= 1 ? w.offline : `${w.saving}: ${Math.round(part * 100)}%`}</p></section>
     <section><h2>{w.missing}: {month(ledger.month, lang)}</h2><p lang="en">{ledger.missing.join(', ')}</p></section>
     <section><p>{w.limit}</p><p>{w.source}</p><p>{w.privacy}</p></section>

@@ -50,6 +50,12 @@ Everything below comes from one command, `python -m eval.run`, which writes [eva
 
 Three marks are missed. Splink, a free record-matching tool that learned its own weights, does slightly better than ours on PR-AUC. How each number was made, and what is not measured, is in [docs/VALIDATION.md](docs/VALIDATION.md).
 
+## Without internet
+
+- The whole app works offline after the first visit.
+- One phone can give the newest list to another as moving QR codes, or as a file. The receiving phone checks the seal itself and refuses changed, older or incomplete lists.
+- The scan screen also reads GS1 codes printed on packs.
+
 ## Run it
 
 Needs Python 3.14 and Node 26 (the versions we use).

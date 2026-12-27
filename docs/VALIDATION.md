@@ -79,3 +79,26 @@ At this limit both also raise about a third (ours) or a fifth (Splink) of the co
 **Why MATCH is low.** When a digit is misread, the code looks the same as a different batch from the same maker. We ask the person instead of guessing. The picture check, which compares the photo with each listed code, is meant to settle these. It is built and settles the six made packs, but this table does not include it, because there is no photo here.
 
 Photo reading, time on a phone and hand-against-scan time are not measured yet.
+
+## Passing the list between phones
+
+The monthly update (80 KB, 20 KB packed) is shown as 43 changing QR codes, 8 a second, then repair codes without end. Each repair code mixes many blocks, so any of them can fill any gap. Tests are in `web/test/relay.test.ts`.
+
+| Check | Result |
+|---|---|
+| Arrives whole with 0, 30 and 60% of frames lost, 20 tries each | yes |
+| Phone starts late, or sees frames twice | yes |
+| Real QR pictures, blurred, tilted, noisy, a third missed | yes |
+| One changed byte in a frame or in the list | refused |
+| An older list, or the same one | refused |
+| A month left out between the two lists | refused, because failed batches would be hidden |
+| Our own signed ban file sent as a list, junk, a small file that opens into a huge one | refused |
+| Two windows of the built app, server off, a third of pictures dropped | 7.7 s, 305 rows |
+
+In the last check the picture went from one window to the other inside the laptop, in place of a camera. **Two real phones have not been tried.** Hand shake, glare and screen refresh can make it slower.
+
+Signing proves who made a list, not that the list has no mistakes. The receiving phone needs the app already, with its first big list.
+
+## Codes on packs
+
+GS1 codes (Data Matrix, QR, Code 128, and GS1 web links) give the batch and expiry when every part follows the rules and the product number's check digit is right. In any other code, a batch is offered only when it has a clear "Batch No:" label, and the person confirms it. Links are shown and never opened. Checked on codes we made, not yet on real packs. A code can be copied onto a fake pack, so it says which batch the pack claims to be, not that the pack is genuine.
