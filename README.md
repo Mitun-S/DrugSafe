@@ -75,9 +75,12 @@ Keys for the made-up shops are written to `.keys/demo_keys.txt`. Make a real key
 | [MODEL_CARD](docs/MODEL_CARD.md) | The reader and the matcher |
 | [THREAT_MODEL](docs/THREAT_MODEL.md) | Attacks, defences and scan results |
 | [HANDOFF](docs/HANDOFF.md) | How to continue the work |
+| [BUILD_V4](docs/BUILD_V4.md) | The next version, stage by stage |
 
 ## Data, licences and help
 
 Facts come from the Central Drugs Standard Control Organisation (CDSCO), [cdsco.gov.in](https://cdsco.gov.in) and [cdscoonline.gov.in](https://cdscoonline.gov.in/CDSCO/viewPublicNSQDrug). Each row keeps the month of its list. The PDFs are not copied here. CDSCO's site asks for permission before its contents are reproduced, and we will ask before any real pilot.
 
 Main parts: PaddleOCR models (Apache 2.0), ONNX Runtime Web, React, zxing-wasm, @noble/ed25519, Vite (MIT), Lucide icons (ISC), Catamaran and Doto fonts (OFL), FastAPI, SQLAlchemy, pdfplumber (MIT), PyNaCl (Apache 2.0). An AI coding assistant (Claude) helped write the code.
+
+Our own code is under the [MIT licence](LICENSE). The parts above keep their own licences, and the government's lists are not ours to license.

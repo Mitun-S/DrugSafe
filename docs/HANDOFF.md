@@ -1,6 +1,6 @@
 # Handoff
 
-For the friend who continues. Read this page, then [ARCHITECTURE.md](ARCHITECTURE.md) and [LIMITATIONS.md](LIMITATIONS.md).
+For the friend who continues. Read this page, then [BUILD_V4.md](BUILD_V4.md) for the work plan, [ARCHITECTURE.md](ARCHITECTURE.md) and [LIMITATIONS.md](LIMITATIONS.md). Where this page and BUILD_V4 differ on what comes next, follow BUILD_V4.
 
 ## Start
 
@@ -46,7 +46,7 @@ When the December 2026 list comes out, **score it once before changing anything*
 
 ## GitHub check
 
-`.github/workflows/check.yml` runs all tests and scans after a push. It has **never run**, because nothing was pushed since it was written. Expect to fix small things the first time.
+`.github/workflows/check.yml` runs all tests and scans after a push. It first ran with the push of 30 December 2026. Look at the Actions page for the result.
 
 ## Traps we fell into
 
