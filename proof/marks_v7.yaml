@@ -74,3 +74,15 @@ pass_the_list:
   arrives_with_parts_lost: 0.3     # three of ten pictures missed at random, any order, 200 runs, all arrive byte for byte
   damaged_or_foreign_packets_taken: 0
   list_in_use_after_a_refusal: unchanged
+stage_4_server:                    # fixed at 19:26, before the code
+  supplier_a_sees_b: 0             # same 404 for "not yours" and "does not exist"
+  random_broken_requests: 1000     # no answer 5xx
+  recall_counts: equal to an example counted by hand
+  same_file_twice_changes: 0
+  same_answer_as_the_phone: 1.0    # server rule against the phone's rule on demo/shop_test.csv: never a stronger answer than the phone
+  false_notes_that_pass_of_100: 0
+  true_notes_that_pass_of_100: 100
+  change_visible_ms: 1000
+  load_users: 200
+  load_p95_ms: 200
+  load_errors: 0

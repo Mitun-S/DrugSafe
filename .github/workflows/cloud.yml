@@ -1,0 +1,48 @@
+name: cloud
+on:
+  push:
+    branches: [main, v4]
+    paths: ["cloud/**", "proof/faults_cloud.py", ".github/workflows/cloud.yml"]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "cloud-${{ github.ref }}", cancel-in-progress: true }
+env:
+  DS_CLOUD_TEST: postgresql://postgres:local@127.0.0.1:5432/test
+  DS_CLOUD_DB: postgresql://postgres:local@127.0.0.1:5432/test
+jobs:
+  part: # beside each other, each with its own PostgreSQL
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: tests, run: "python -m pytest -q cloud -s && python -m pytest -q cloud -s" }
+          - { name: faults 1, run: "python proof/faults_cloud.py 0 4" }
+          - { name: faults 2, run: "python proof/faults_cloud.py 1 4" }
+          - { name: faults 3, run: "python proof/faults_cloud.py 2 4" }
+          - { name: faults 4, run: "python proof/faults_cloud.py 3 4" }
+          - { name: load, run: "python -m cloud init && (granian --interface asgi --factory --workers 2 --port 8080 cloud.app:serve > server.log 2>&1 &) && sleep 6 && python -m cloud.load http://127.0.0.1:8080 60 || { tail -20 server.log; exit 1; }" }
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env: { POSTGRES_PASSWORD: local, POSTGRES_DB: test }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.14", cache: pip, cache-dependency-path: cloud/requirements.txt }
+      - run: pip install -q -r cloud/requirements.txt pytest==9.2.0 httpx==0.29.0 uvicorn==0.58.0
+      - run: ${{ matrix.run }}
+  board:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26 }
+      - run: cd cloud/board && npm ci && npm audit --audit-level=high && npm run build
