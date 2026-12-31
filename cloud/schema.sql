@@ -24,6 +24,8 @@ create table if not exists decision(                   -- who said that a doubtf
 create table if not exists finding(                    -- how far the recall of a confirmed line is
   alert text not null, stock int not null, step text not null check (step in ('aside', 'returned', 'destroyed')), quantity int not null check (quantity > 0),
   who int not null references org, at timestamptz not null default now(), primary key (alert, stock, step), foreign key (alert, stock) references match);
+create table if not exists log_new(                    -- saved together with the work itself, and moved into the chain a moment later
+  id bigint generated always as identity primary key, at text not null, who text not null, what text not null, body jsonb not null, shop int, supplier int);
 create table if not exists log(                        -- each line carries the fingerprint of the one before
   id bigint primary key, at text not null, who text not null, what text not null, body jsonb not null, prev text not null, hash text not null);
 create or replace function keep_log() returns trigger language plpgsql as $$ begin raise exception 'the log can only grow'; end $$;

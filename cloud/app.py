@@ -19,6 +19,7 @@ from functools import cache
 from typing import Annotated, Literal
 
 import psycopg
+from anyio import to_thread
 from fastapi import APIRouter, Body, Depends, FastAPI, Path, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
@@ -27,7 +28,7 @@ from fastapi.staticfiles import StaticFiles
 from nacl.exceptions import BadSignatureError
 from nacl.signing import VerifyKey
 from psycopg.types.json import Jsonb
-from psycopg_pool import PoolTimeout
+from psycopg_pool import PoolClosed, PoolTimeout
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException
 
@@ -217,11 +218,24 @@ def show(r: dict, now: datetime) -> dict:
 
 def make_app(url: str = store.URL, per_minute: int = PER_MINUTE) -> FastAPI:
     pool, limit, hub, lists = store.connect(url), Limit(), Hub(url), {}
-    read = store.readers(url)
+    read, building = store.readers(url), threading.Lock()
+
+    def tie():
+        while not hub.stop:
+            time.sleep(.1)
+            try:
+                with pool.connection() as c:
+                    store.tie_log(c)
+            except (psycopg.Error, PoolTimeout, PoolClosed):
+                time.sleep(1)  # the lines are saved; they are tied when the database answers again
 
     @asynccontextmanager
     async def life(_):
+        with read.connection() as c:
+            newest(c)  # before the first person comes
         hub.start()
+        to_thread.current_default_thread_limiter().total_tokens = 80
+        threading.Thread(target=tie, daemon=True, name="log").start()
         yield
         hub.stop = True
         pool.close()
@@ -256,11 +270,13 @@ def make_app(url: str = store.URL, per_minute: int = PER_MINUTE) -> FastAPI:
         return r
 
     def newest(c) -> rules.Lists:
-        """The lists stay in memory until another month is loaded."""
+        """The lists stay in memory until another month is loaded. Built by one, while others wait for it."""
         months = tuple(r["month"] for r in c.execute("select month from list order by month"))
         if lists.get("months") != months:
-            lists.update(months=months, all=rules.Lists(c.execute("select id, batch, fold, product, brand, maker, exp, reason, months from alert").fetchall()))
-            lists["known"] = {w for rows in lists["all"].exact.values() for r in rows for w in rules.words(r["brand"] or r["product"])}
+            with building:
+                if lists.get("months") != months:
+                    book = rules.Lists(c.execute("select id, batch, fold, product, brand, maker, exp, reason, months from alert").fetchall())
+                    lists.update(all=book, known={w for rows in book.exact.values() for r in rows for w in rules.words(r["brand"] or r["product"])}, months=months)
         return lists["all"]
 
     @api.post("/alerts/ingest")
@@ -388,7 +404,7 @@ def make_app(url: str = store.URL, per_minute: int = PER_MINUTE) -> FastAPI:
     @api.get("/log/check")
     def log_check(who: Annotated[dict, role("inspector")]) -> dict:
         """Walks the whole log and says whether a line was changed."""
-        with read.connection() as c:
+        with pool.connection() as c:
             return store.check_log(c)
 
     @api.get("/health")

@@ -214,7 +214,7 @@ def test_notes(world):
     path = f"/matches/{m['alert']}/{m['stock']}/note"
     text = world("one", "GET", path)["text"]
     assert world("one", "POST", path + "/check", json=dict(text=text)) == dict(ok=True, wrong=[])
-    for wrong in (text.replace("SR-13", "SR-73"), text + "\nIt has been on the list since March 2019.", text + "\nCall 98765 43210.", text + "\nThis pack is genuine."):
+    for wrong in (text.replace("SR-13", "SR-73"), text + "\nIt is on the list of March 2027.", text + "\nCall 98765 43210.", text + "\nThis pack is genuine."):
         assert not world("one", "POST", path + "/check", json=dict(text=wrong))["ok"], wrong
 
 
@@ -253,13 +253,13 @@ def test_the_log_shows_every_change(world):
 
 
 def test_who_only_looks_cannot_write_and_does_not_wait(world):
-    """All writers stand in line for the log. The board still answers at once."""
+    """12 files of one shop stand in line for each other and take every writing connection. The board still answers at once."""
     read = store.readers(URL, 2)
     with read.connection() as c, pytest.raises(psycopg.errors.ReadOnlySqlTransaction):
         c.execute("update org set active = false")
     read.close()
     with psycopg.connect(URL) as hold:
-        hold.execute("select pg_advisory_xact_lock(724001)")
+        hold.execute("select pg_advisory_xact_lock(724003, id) from org where name = 'two'")
         with ThreadPoolExecutor(12) as p:
             waiting = [p.submit(send, world, "two", f"Coldrif {i} ml,SR-13,04/2027,{i + 1},Sresan,Metro") for i in range(12)]
             time.sleep(.5)
@@ -271,6 +271,32 @@ def test_who_only_looks_cannot_write_and_does_not_wait(world):
             assert all(w.result()["new"] == 1 for w in waiting)
     print(f"two looks while 12 writers wait: {took * 1000:.0f} ms")
     assert took < .5
+
+
+def test_a_slow_disk_does_not_make_everyone_wait(world):
+    """Every save takes 20 ms on the disk, as on the slow computers of GitHub. 60 shops send a file at the same moment; meanwhile an inspector looks."""
+    with world.pool.connection() as c:
+        shops = [server.add_org(c, f"slow {i}", "shop") for i in range(60)]
+    with psycopg.connect(URL, autocommit=True) as c:
+        c.execute("alter database test set commit_delay = 20000")
+        c.execute("alter database test set commit_siblings = 0")
+    slow = server.make_app(URL, per_minute=10**6)
+    try:
+        with TestClient(slow) as t, ThreadPoolExecutor(70) as p:
+            begun = time.perf_counter()
+            files = [p.submit(t.post, "/api/stock/upload", content=(HEAD + COLDRIF.format(5, "nobody")).encode(), headers={"X-Key": k, "content-type": "text/csv"}) for k in shops]
+            time.sleep(.05)
+            at = time.perf_counter()
+            assert t.get("/api/recall", headers={"X-Key": world.keys["insp"]}).status_code == 200
+            look = time.perf_counter() - at
+            assert all(f.result().json()["new"] == 1 for f in files)
+            took = time.perf_counter() - begun
+            log = t.get("/api/log/check", headers={"X-Key": world.keys["insp"]}).json()
+    finally:
+        with psycopg.connect(URL, autocommit=True) as c:
+            c.execute("alter database test reset all")
+    print(f"slow disk: 60 files in {took * 1000:.0f} ms, a look meanwhile {look * 1000:.0f} ms")
+    assert log["ok"] and took < 1 and look < .4
 
 
 def test_many_at_once(world):
