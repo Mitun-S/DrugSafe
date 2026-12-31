@@ -1,0 +1,8 @@
+{
+ "tuned, first look": {"photos": 665, "dates": 665, "found": 0.988, "read_without_a_mistake": 0.5985, "one_letter_wrong": 0.0256, "letters_wrong": 0.2243, "forms_the_app_knows": 423, "month_right_there": 0.5839, "median_ms_on_github": 55},
+ "tuned, closer look": {"photos": 665, "dates": 665, "found": 0.9925, "read_without_a_mistake": 0.6977, "one_letter_wrong": 0.0316, "letters_wrong": 0.1588, "forms_the_app_knows": 423, "month_right_there": 0.6785, "median_ms_on_github": 103},
+ "tuned, both looks": {"photos": 665, "dates": 665, "found": 0.9925, "read_without_a_mistake": 0.785, "one_letter_wrong": 0.0316, "letters_wrong": 0.1001, "forms_the_app_knows": 423, "month_right_there": 0.773, "median_ms_on_github": 158},
+ "untouched, first look": {"photos": 665, "dates": 665, "found": 0.988, "read_without_a_mistake": 0.591, "one_letter_wrong": 0.0271, "letters_wrong": 0.2412, "forms_the_app_knows": 423, "month_right_there": 0.5437, "median_ms_on_github": 55},
+ "untouched, closer look": {"photos": 665, "dates": 665, "found": 0.9925, "read_without_a_mistake": 0.7263, "one_letter_wrong": 0.0286, "letters_wrong": 0.1376, "forms_the_app_knows": 423, "month_right_there": 0.6809, "median_ms_on_github": 104},
+ "untouched, both looks": {"photos": 665, "dates": 665, "found": 0.9925, "read_without_a_mistake": 0.791, "one_letter_wrong": 0.0286, "letters_wrong": 0.0999, "forms_the_app_knows": 423, "month_right_there": 0.7447, "median_ms_on_github": 160}
+}

@@ -125,3 +125,19 @@ A person tried the app and said: it sticks, it forgets, it asks again for what i
    nobody is called listed by mistake. About 1.5 seconds on this laptop. The file is read inside the phone. The return note names matches only, and a person sends it. Excel files are not read yet, only CSV.
 5. **Tamil, Hindi, voice** (3.5). Written by the AI assistant and marked "draft" in the app. Nobody who speaks the language as a mother tongue and no doctor has checked them.
    On the page for people who already took it, the English original stands below each sentence. Only voices stored in the phone are used.
+
+## 18:22, exam R, opened once (Stage 2.6)
+
+665 real photos of the evaluation part of ExpDate, GitHub run 52967470527, numbers in `proof/exam_r_result.json`. Whole photos as people took them, nothing cut out by hand.
+
+| Printed date read without a mistake | first look | closer look | at least one of the two |
+|---|---|---|---|
+| untouched reader | 59.1% | 72.6% | 79.1% |
+| tuned reader (in the app) | 59.9% | 69.8% | 78.5% |
+
+1. **The closer look helps on real photos:** 59 to 79%. The date is found in 99% of the photos; what remains is reading it.
+2. **The tuning does not help on real photos.** With both looks 45 dates are read only by the tuned reader and 49 only by the untouched one, which is what chance gives (p = 0.76).
+   In the closer look alone it is a little worse (53 against 72, p = 0.11). The month is right in 77.3% against 74.5% of the 423 dates in forms the app knows. The gain on 233 cut lines kept aside (95.7 to 97.0%) was too small to carry over.
+3. **It stays in the app all the same,** because the marks for that were fixed before and were met: zeros with a stroke on batch print are read far better on made packs. We do not say that tuning made reading of real packs better. Nothing showed that.
+4. "At least one of the two" is counted with the right date in hand, so it is an upper limit for two pictures. These are 665 products of all kinds, not Indian medicine strips, and the exam asks for dates, not batches.
+5. This set is used up. It cannot judge a later version.
