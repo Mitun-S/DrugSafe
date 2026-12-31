@@ -71,7 +71,8 @@ def read_stock(raw: bytes) -> list[dict]:
         raise Bad("No column is called Batch")
 
     def cell(r, k):
-        return "".join(c for c in (r[cols[k]] if 0 <= cols[k] < len(r) else "") if c.isprintable()).strip()[:120]
+        text = r[cols[k]] if 0 <= cols[k] < len(r) else ""
+        return (text if text.isprintable() else "".join(c for c in text if c.isprintable())).strip()[:120]
     out = []
     for r in rows[at + 1:]:
         if fold(cell(r, "batch")):
@@ -119,7 +120,8 @@ class Lists:
             r["words"], r["brand_words"], r["maker_words"] = words(r["product"]) or words(r["brand"]), words(r["brand"]), words(r["maker"])
             self.exact.setdefault(r["fold"], []).append(r)
             if len(r["fold"]) > 6 and r["exp"]:
-                self.month.setdefault(r["exp"], []).append(r)
+                for w in r["maker_words"]:
+                    self.month.setdefault((r["exp"], w), []).append(r)
             if len(r["fold"]) > 4:
                 for h in holes(r["fold"]):
                     self.near.setdefault(h, []).append(r)
@@ -148,7 +150,7 @@ class Lists:
             if best is None or points > best[0]:
                 best = points, answer, r, dict(batch=batch, exp=exp, name="same" if name else "different" if item["name"] else "missing", maker="same" if maker else "different" if item["maker"] else "missing")
         if best is None and len(code) > 4:  # two letters are wrong in a long code, but expiry, medicine and maker are all the same
-            for r in self.month.get(item["exp"], []):
+            for r in (r for w in words(item["maker"]) or seen for r in self.month.get((item["exp"], w), [])):
                 if agrees(seen, r["maker_words"]) and agrees(seen, r["words"], r["brand_words"]) and edits(code, r["fold"]) == 2:
                     return "NEAR", r, dict(batch="two letters", exp="same", name="same", maker="same")
         return best and best[1:]

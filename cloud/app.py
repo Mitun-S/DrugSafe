@@ -22,7 +22,7 @@ import psycopg
 from anyio import to_thread
 from fastapi import APIRouter, Body, Depends, FastAPI, Path, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.security import APIKeyHeader
 from fastapi.staticfiles import StaticFiles
 from nacl.exceptions import BadSignatureError
@@ -30,6 +30,7 @@ from nacl.signing import VerifyKey
 from psycopg.types.json import Jsonb
 from psycopg_pool import PoolClosed, PoolTimeout
 from pydantic import BaseModel, ConfigDict, Field
+from pydantic_core import to_json
 from starlette.exceptions import HTTPException
 
 from cloud import db as store
@@ -206,6 +207,11 @@ VIEW = """select m.alert, m.stock, m.answer, m.evidence, m.state, m.found, s.sho
   left join decision d on d.alert = m.alert and d.stock = m.stock left join org w on w.id = d.who """
 
 
+def direct(body: dict) -> Response:
+    """The two answers every board asks for all the time, written without the slow detour through the framework."""
+    return Response(to_json(body), media_type="application/json")
+
+
 def seen_by(who: dict) -> tuple[str, dict]:
     """What a key may see. A supplier sees only confirmed lines that name them."""
     return {"inspector": ("true", {}), "shop": ("s.shop = %(me)s", dict(me=who["id"])), "supplier": ("s.supplier = %(me)s and m.state = 'confirmed'", dict(me=who["id"]))}[who["role"]]
@@ -323,12 +329,12 @@ def make_app(url: str = store.URL, per_minute: int = PER_MINUTE) -> FastAPI:
 
     @api.get("/matches")
     def matches(who: Annotated[dict, role("shop", "supplier", "inspector")], state: Literal["review", "confirmed", "rejected"] = "review",
-                after: Annotated[int, Query(ge=0, le=2**31 - 1)] = 0, limit: Annotated[int, Query(ge=1, le=200)] = 100) -> dict:
+                after: Annotated[int, Query(ge=0, le=2**31 - 1)] = 0, limit: Annotated[int, Query(ge=1, le=200)] = 100) -> Response:
         may, args = seen_by(who)
         with read.connection() as c:
             got = c.execute(VIEW + f"where m.state = %(state)s and m.stock > %(after)s and {may} order by m.stock limit %(most)s", dict(state=state, after=after, most=limit, **args)).fetchall()  # nosec B608
         now = datetime.now(UTC)
-        return dict(items=[show(r, now) for r in got], next=got[-1]["stock"] if len(got) == limit else None)
+        return direct(dict(items=[show(r, now) for r in got], next=got[-1]["stock"] if len(got) == limit else None))
 
     @api.post("/matches/{alert}/{stock}/decision")
     def decide(alert: Alert, stock: Id, body: DecisionIn, who: Annotated[dict, role("shop", "inspector")]) -> dict:
@@ -367,7 +373,7 @@ def make_app(url: str = store.URL, per_minute: int = PER_MINUTE) -> FastAPI:
             return show(one(c, who, alert, stock), datetime.now(UTC))
 
     @api.get("/recall")
-    def recall(who: Annotated[dict, role("inspector", "supplier", "shop")]) -> dict:
+    def recall(who: Annotated[dict, role("inspector", "supplier", "shop")]) -> Response:
         """How far each recall is, counted from what shops and suppliers reported. Shops that did not report are not in here."""
         may, args = seen_by(who)
         with read.connection() as c:
@@ -377,7 +383,7 @@ def make_app(url: str = store.URL, per_minute: int = PER_MINUTE) -> FastAPI:
                   coalesce(sum(destroyed), 0)::int as destroyed, count(*) filter (where (aside is null and now() > found + interval '24 hours') or (aside is not null and returned is null and now() > found + interval '72 hours'))::int as overdue
                 from x join alert a on a.id = x.alert group by a.id order by overdue desc, sum(held) - coalesce(sum(destroyed), 0) desc, a.batch limit 200""", args).fetchall()  # nosec B608
             shops = c.execute(f"select count(distinct s.shop)::int as n from match m join stock s on s.id = m.stock where m.state = 'confirmed' and {may}", args).fetchone()["n"]  # nosec B608
-        return dict(batches=rows, total={k: sum(r[k] for r in rows) for k in ("held", "aside", "returned", "destroyed", "overdue")} | dict(shops=shops, batches=len(rows)))
+        return direct(dict(batches=rows, total={k: sum(r[k] for r in rows) for k in ("held", "aside", "returned", "destroyed", "overdue")} | dict(shops=shops, batches=len(rows))))
 
     @api.get("/matches/{alert}/{stock}/note")
     def note(alert: Alert, stock: Id, who: Annotated[dict, role("shop", "inspector")]) -> dict:

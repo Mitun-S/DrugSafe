@@ -61,10 +61,11 @@ def busy() -> dict[str, float]:
     for d in Path("/proc").glob("[0-9]*"):
         try:
             name, rest = (d / "stat").read_text().split("(", 1)[1].rsplit(")", 1)
+            name += (d / "cmdline").read_text().replace("\0", " ")
             used = sum(int(x) for x in rest.split()[11:13]) / 100
         except (OSError, IndexError, ValueError):
             continue
-        if "granian" in name or "postgres" in name:
+        if ("granian" in name or "multiprocessing" in name) and "sh" != name[:2] or "postgres" in name:
             key = "postgres" if "postgres" in name else f"server {d.name}"
             out[key] = out.get(key, 0) + used
     return out
