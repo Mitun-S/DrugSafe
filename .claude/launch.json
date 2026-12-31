@@ -21,6 +21,16 @@
         "--demo"
       ],
       "port": 8000
+    },
+    {
+      "name": "cloud",
+      "runtimeExecutable": ".venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "-m",
+        "cloud",
+        "serve"
+      ],
+      "port": 8080
     }
   ]
 }

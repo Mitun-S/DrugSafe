@@ -34,7 +34,7 @@ textarea { width: 100%; }
 .map ul { list-style: none; padding: 0; margin-top: 12px; }
 .map li { padding: 14px 0; border-top: 1px solid var(--line); }
 .overdue { margin-top: 8px; padding: 6px 12px; background: var(--amber); font-weight: 600; }
-.batch { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 0 8px; margin-left: -8px; border: 0; background: none; text-align: left; }
+.batch { display: flex; align-items: baseline; gap: 10px; width: calc(100% + 16px); padding: 0 8px; margin: 0 -8px -6px; border: 0; background: none; text-align: left; }
 .batch[aria-pressed='true'] { background: #e4e9fa; }
 .batch .code { font-size: 18px; white-space: nowrap; }
 .batch .what { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; }
@@ -53,7 +53,7 @@ textarea { width: 100%; }
 .lines { padding: 24px; max-width: 900px; }
 .lines h2:not(:first-child) { margin-top: 32px; }
 article { margin-top: 14px; padding: 18px 20px; background: #fff; border-left: 4px solid var(--red); }
-article:has(.do:first-of-type button.main + button) { border-left-color: var(--amber); }
+article.open { border-left-color: var(--amber); }
 article header p { color: var(--soft); }
 table { width: 100%; margin: 12px 0 8px; border-collapse: collapse; text-align: left; vertical-align: top; }
 thead th { font-size: 14px; font-weight: 500; color: var(--soft); }

@@ -25,6 +25,9 @@ FAULTS = {
     "one-letter-is-a-match": (RULES, 'if batch != "one letter" and exp', "if exp"),
     "note-other-batch-passes": (RULES, 'wrong += [f"Not in the database: {x}" for x in sorted(codes(flat) - allowed)]', "pass"),
     "note-accuses": (RULES, r"(fraud\w*|", "("),
+    "silent-beside-a-misread-date": (RULES, "or (digit and name and maker)", ""),
+    "note-other-month-passes": (RULES, "for x in sorted(dates(flat) - dates(own))", "for x in ()"),
+    "one-ingredient-is-enough": (RULES, "len(seen & listed) * 2 >= len(listed)", "len(seen & listed) > 0"),
     "clock-stands": (RULES, "overdue=bool(due and now > due)", "overdue=False"),
     "log-change-hidden": (DB, 'or r["hash"] != seal(prev, r["at"], r["who"], r["what"], r["body"])', ""),
 }

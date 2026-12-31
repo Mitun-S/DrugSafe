@@ -96,12 +96,17 @@ def holes(code: str) -> set[str]:
     return {code} | {code[:i] + code[i + 1:] for i in range(len(code))}
 
 
+def agrees(seen: set[str], listed: set[str], short: set[str] = frozenset()) -> bool:
+    """Half of the listed words, or the whole short name. One shared ingredient is not the same medicine."""
+    return bool(listed) and len(seen & listed) * 2 >= len(listed) or bool(short) and short <= seen
+
+
 class Lists:
     """The listed batches in memory, found by code, also when one letter is wrong."""
     def __init__(self, rows: list[dict]):
         self.exact, self.near = {}, {}
         for r in rows:
-            r["words"], r["maker_words"] = words(r["product"] + " " + r["brand"]), words(r["maker"])
+            r["words"], r["brand_words"], r["maker_words"] = words(r["product"]) or words(r["brand"]), words(r["brand"]), words(r["maker"])
             self.exact.setdefault(r["fold"], []).append(r)
             if len(r["fold"]) > 4:
                 for h in holes(r["fold"]):
@@ -118,11 +123,12 @@ class Lists:
             same = bare(item["batch"]) == bare(r["batch"])
             batch = "same" if same else "alike" if code == r["fold"] else "one letter"
             exp = "missing" if not item["exp"] or not r["exp"] else "same" if item["exp"] == r["exp"] else "different"
-            name, maker = bool(seen & r["words"]), bool(seen & r["maker_words"])
+            digit = len(item["exp"]) == len(r["exp"]) and sum(x != y for x, y in zip(item["exp"], r["exp"])) == 1  # maybe only misread or mistyped
+            name, maker = agrees(seen, r["words"], r["brand_words"]), agrees(seen, r["maker_words"])
             agree = (exp == "same") + name + maker
             if batch != "one letter" and exp != "different" and agree >= 2:
                 answer, points = "MATCH", 10
-            elif (batch == "same" and exp != "different") or (batch != "one letter" and (name or maker)) or (batch == "one letter" and exp != "different"):
+            elif (batch == "same" and exp != "different") or (batch != "one letter" and (name or maker)) or (batch == "one letter" and (exp != "different" or (digit and name and maker))):
                 answer, points = "NEAR", 0
             else:
                 continue

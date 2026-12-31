@@ -116,19 +116,30 @@ def test_only_lines_that_touch_a_listed_batch_are_kept(world):
         assert c.execute("select count(*) as n from stock where name like 'Secretol%'").fetchone()["n"] == 0
 
 
-def test_never_stronger_than_the_phone(world):
-    """The phone's rule gave these answers for this file (StockTest). Made-up lines around real listed batches."""
+def test_one_shared_ingredient_is_not_the_same_medicine():
+    row = dict(id="a", batch="MX1207", fold=rules.fold("MX1207"), product="Aceclofenac, Paracetamol and Serratiopeptidase Tablets", brand="Zerodol", maker="Bluehill Remedies", exp="2027-05")
+    book = rules.Lists([row])
+    line = lambda name: book.check(dict(name=name, batch="MX1207", exp="2027-05", maker=""))
+    assert line("Paracetamol 500")[0] == "NEAR" and line("Aceclofenac + Paracetamol")[0] == "MATCH" and line("ZERODOL SP")[0] == "MATCH"
+
+
+def test_the_same_answers_as_the_phone(world):
+    """1,000 lines, compared one by one with what the phone's rule said (StockTest writes and checks proof/phone_answers.txt). Made-up shop around real listed batches."""
     truth = json.loads((server.ROOT / "eval/shop_test_answers.json").read_text())
+    phone = (server.ROOT / "proof/phone_answers.txt").read_text().strip()
     items = rules.read_stock((server.ROOT / "demo/shop_test.csv").read_bytes())
     with world.pool.connection() as c:
         book = rules.Lists(c.execute("select * from alert").fetchall())
-    assert len(items) == len(truth)
-    got = [(kind, row, book.check(i)) for (kind, row, *_), i in zip(truth, items)]
-    n = lambda kind, answer: sum(k == kind and (h[0] if h else None) == answer for k, _, h in got)
-    kinds = sorted({k for k, *_ in got})
-    print({k: {a: n(k, a) for a in ("MATCH", "NEAR", None)} for k in kinds})
-    assert all(h[1]["id"] == row for _, row, h in got if h and h[0] == "MATCH"), "a match with the wrong row"
-    assert n("listed", None) == 0 and all(n(k, "MATCH") == 0 for k in kinds if k != "listed")
+    got = [book.check(i) for i in items]
+    mine = "".join("-" if h is None else h[0][0] for h in got)
+    assert len(items) == len(truth) == len(phone) == 1000
+    strength = "-NM".index
+    stronger = [i for i in range(1000) if strength(mine[i]) > strength(phone[i])]
+    silent = [i for i in range(1000) if strength(mine[i]) < strength(phone[i])]
+    print(f"phone and server the same in {1000 - len(stronger) - len(silent)} of 1000, server stronger {stronger}, server weaker {silent}")
+    assert all(h[1]["id"] == truth[i][1] for i, h in enumerate(got) if h and h[0] == "MATCH"), "a match with the wrong row"
+    assert not [i for i in stronger if mine[i] == "M"] and not [i for i in silent if phone[i] == "M"]
+    assert not stronger and len(silent) <= 1, (stronger, silent)
 
 
 def test_a_code_alone_is_never_a_match(world):
@@ -139,20 +150,35 @@ def test_a_code_alone_is_never_a_match(world):
     assert not [r["batch"] for r in rows if (h := book.check(dict(name="", batch=r["batch"], exp=r["exp"], maker=""))) and h[0] == "MATCH"], "code and date alone are not enough here"
 
 
+def test_another_expiry_is_never_a_match(world):
+    """The right code, name and maker, but the pack says another month: a person must look."""
+    with world.pool.connection() as c:
+        rows = c.execute("select * from alert where exp <> ''").fetchall()
+    book = rules.Lists(rows)
+    got = [(r["batch"], h[1]["exp"]) for r in rows if (h := book.check(dict(name=r["brand"] or r["product"], batch=r["batch"], exp="2039-01", maker=r["maker"]))) and h[0] == "MATCH"]
+    assert not got, (len(got), got[:3])
+    assert sum((h := book.check(dict(name=r["brand"] or r["product"], batch=r["batch"], exp="2039-01", maker=r["maker"]))) is not None for r in rows) > .9 * len(rows), "it must still ask, not stay silent"
+
+
 def test_1000_broken_requests(world):
     r = random.Random(42)
     junk = lambda: r.choice(["", "\0", "'; drop table log; --", "../../etc/passwd", "🧪" * r.randint(1, 50), "9" * 400, "{", "[[[[", "null", "-1", "1e999", "%00", "a" * r.randint(1, 9000)])
-    paths = ["/alerts/ingest", "/stock/upload", "/matches", "/matches/{}/{}/decision", "/matches/{}/{}/step", "/matches/{}/{}/note", "/matches/{}/{}/note/check", "/recall", "/me", "/log/check", "/{}"]
-    seen = {}
+    paths = {"/alerts/ingest": "loader", "/stock/upload": "one", "/matches/{}/{}/decision": "insp", "/matches/{}/{}/step": "one", "/matches/{}/{}/note/check": "one"}
+    reads = {"/matches": "insp", "/matches/{}/{}/note": "one", "/recall": "insp", "/me": "one", "/log/check": "insp", "/{}": "one"}
+    real = find(world, "one", "confirmed", "SR-13")
+    seen, before = {}, world("insp", "GET", "/recall")["total"]["aside"]
     for i in range(1000):
-        path = r.choice(paths)
-        path = path.format(*(re.sub(r"[^\w%.;' -]", "", junk())[:200].replace(" ", "%20") or "x" for _ in range(2)))
+        write = r.random() < .75
+        path, who = r.choice(list((paths if write else reads).items()))
+        path = path.format(real["alert"], real["stock"]) if r.random() < .5 and "{}/{}" in path else path.format(*(re.sub(r"[^\w%.;' -]", "", junk())[:200].replace(" ", "%20") or "x" for _ in range(2)))
         body = r.choice([junk().encode(), json.dumps(dict(step=junk(), quantity=junk(), decision=junk(), data=junk(), sig=junk())).encode(), json.dumps([[junk()]] * 3).encode(), bytes(r.randrange(256) for _ in range(r.randint(0, 300))), (HEAD + junk() + "," + junk()).encode()])
-        res = world.client.request(r.choice(["GET", "POST", "PUT", "DELETE", "PATCH"]), "/api" + path + r.choice(["", "?after=" + str(r.randint(-9, 2**40)), "?state=x&limit=0"]), content=body,
-                                   headers={"X-Key": world.keys[r.choice(list(world.keys))], "content-type": r.choice(["application/json", "text/csv", "text/plain", "x"])})
+        res = world.client.request(("POST" if write else "GET") if r.random() < .9 else r.choice(["PUT", "DELETE", "PATCH"]), "/api" + path + r.choice(["", "?after=" + str(r.randint(-9, 2**40)), "?state=x&limit=0"]), content=body,
+                                   headers={"X-Key": world.keys[who if r.random() < .9 else r.choice(list(world.keys))], "content-type": ("text/csv" if "upload" in path else "application/json") if r.random() < .8 else r.choice(["text/plain", "x", "application/xml"])})
         seen[res.status_code] = seen.get(res.status_code, 0) + 1
         assert res.status_code < 500, (path, body[:80], res.text)
     print(dict(sorted(seen.items())))
+    assert seen.get(405, 0) < 150 and seen.get(422, 0) > 300, "most must get past the door and into our own code"
+    assert world("insp", "GET", "/recall")["total"]["aside"] == before and world("insp", "GET", "/log/check")["ok"], "broken requests changed something"
 
 
 def test_lists_need_our_seal(world):

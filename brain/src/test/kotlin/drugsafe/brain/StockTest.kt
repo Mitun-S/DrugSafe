@@ -15,6 +15,9 @@ class StockTest {
             "others ${n("other", Answer.MATCH)} match ${n("other", Answer.NEAR)} again of ${truth.count { it[0] == "other" }}; $ms ms")
         assertEquals(24, n("listed", Answer.MATCH)); assertEquals(0, n("sister", Answer.MATCH) + n("other", Answer.MATCH)); assertTrue(n("other", Answer.NEAR) <= 15)
         for (i in done.indices) if (done[i].answer == Answer.MATCH) assertEquals(truth[i][1], done[i].row!!.id)
+        // One letter for each line: M match, N look again, - not listed. The server's test reads the same file, so both rules are held to the same answers.
+        val said = done.joinToString("") { when (it.answer) { Answer.MATCH -> "M"; Answer.NEAR -> "N"; Answer.NOT_LISTED -> "-"; Answer.UNREAD -> "?" } }
+        File("build/phone_answers.txt").writeText(said + "\n"); assertEquals(File("../proof/phone_answers.txt").readText().trim(), said)
         val note = Stock.note(done); for (d in done.filter { it.answer == Answer.MATCH }) assertTrue(d.item.batch in note && d.row!!.months.last() in note); for (d in done.filter { it.answer == Answer.NEAR }) assertFalse("batch ${d.item.batch}," in note)
     }
     @Test fun `files of other programs`() {

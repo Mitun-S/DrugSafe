@@ -31,7 +31,7 @@
   const when = (t) => new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
 </script>
 
-<article class:late={m.clock?.overdue}>
+<article class:late={m.clock?.overdue} class:open={m.state === 'review'}>
   <header>
     <h3>{m.name || m.batch}</h3>
     <p>{m.shop}{m.made_up ? ' (made up)' : ''}, {m.held} packs{m.supplier ? `, from ${m.supplier}` : ''}</p>
