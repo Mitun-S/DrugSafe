@@ -73,3 +73,16 @@ themselves, the others go to a person. The new build gives the same 7,342 batche
 5. Also tried: a stranger's seal, damaged and nested files, 3,025 strange square codes (links, orders, invisible letters, noise), orders printed on the pack, eight strange pictures.
    No crash, no MATCH from a square code alone, every scan ended in time.
 6. The app's data is now kept out of cloud copies and out of the copy to a new phone.
+
+## 16:38 to 17:00, one live scan instead of a new scan every three seconds
+
+A person tried the app and said: it sticks, it forgets, it asks again for what it has read. All three were true, and all in the scan loop, not in the reading.
+
+1. After every answer the camera loop stood still until a tap. After every three seconds without a batch, all that was read was thrown away, the expiry too.
+   Now `Live.kt` holds one memory for the pack in view. What was read stays while the pack turns, shakes or leaves the view for up to eight seconds.
+2. "Near match" asked for the medicine's name although the name was read, because half of all ingredient words were wanted as well. The short name is enough now.
+3. A memory that lasts brings new dangers, and tests found each of them: "Not listed" of the last pack stood beside the next one for up to four seconds; the expiry of the last pack
+   could have hidden a listed one; two packs of one maker with almost equal batches were mixed. "Not listed" now goes at the first sign of another pack.
+   A match stays until the person goes on.
+4. Two more ways to stick were closed: checks for square codes could pile up on a slow phone, and one broken picture ended the camera.
+5. Four new planted faults watch the memory.

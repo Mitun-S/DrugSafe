@@ -12,6 +12,7 @@ class Row(
     val bare = Codes.bare(batch); val fold = Codes.fold(batch)
     val makerWords by lazy(LazyThreadSafetyMode.NONE) { Names.telling(maker) }
     val nameWords by lazy(LazyThreadSafetyMode.NONE) { Names.telling("$product $brand") }
+    val brandWords by lazy(LazyThreadSafetyMode.NONE) { Names.telling(brand.ifEmpty { product.substringBefore('(') }) }
 }
 
 class Official(val month: String, val rows: List<Row>, val missing: List<String>)

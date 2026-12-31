@@ -33,6 +33,9 @@
     <string name="pack">Pack</string>
     <string name="list">List</string>
     <string name="expiry">Expiry</string>
+    <string name="batch">Batch</string>
+    <string name="reading">Reading</string>
+    <string name="not_yet">not read yet</string>
     <string name="failed_for">Failed for</string>
     <string name="named_in">On the list of</string>
     <string name="took_it">I already took it</string>

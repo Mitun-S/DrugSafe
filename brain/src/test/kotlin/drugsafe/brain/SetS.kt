@@ -18,6 +18,7 @@ class SetS {
         val setup = System.getenv("SETUP")?.takeIf { it.isNotBlank() }?.split(",")?.map { it.toFloat() }?.let { (side, ink, sure, spread, gap) -> Setup(side = side.toInt(), ink = ink, sure = sure, spread = spread, gap = gap) } ?: Setup()
         val models = File("../app/src/main/assets/models"); val out = File(dir, "facts.jsonl"); out.delete()
         val meta = dir.listFiles { f -> f.name.startsWith("packs_") }!!.sorted().flatMap { Json.parseToJsonElement(it.readText()).jsonArray.map { e -> e.jsonObject } }
+        val said = ArrayList<JsonObject>(); val views = ArrayList<List<Pair<Page, Sight>>>()
         Reader(File(models, "det.onnx").readBytes(), File(models, "rec.onnx").readBytes(), setup).use { reader ->
             for (m in meta) {
                 val n = "%03d".format(m.t("n").toInt()); val times = ArrayList<Long>()
@@ -44,13 +45,29 @@ class SetS {
                     looks++; val (p, g) = see(if (ask == Ask.NAME) "name" else "stamp")
                     s = scan(s.frames); now += frame; step = s.add(p, g); if (step is Step.Going) { now += frame; step = s.add(p, g) }; if (step is Step.Going) step = s.end()
                 }
-                out.appendText(buildJsonObject {
+                views += shots + see("stamp"); said += buildJsonObject {
                     for (k in listOf("n", "kind", "id", "batch", "exp", "worn", "split", "way", "product", "maker")) put(k, m[k]!!)
                     put("read", buildJsonArray { first.spots.forEach { add(it.code) } }); put("labelled", first.labelled); put("read_exp", first.exp); put("text", first.text)
                     put("one", buildJsonObject { put("answer", v.answer.name); put("id", v.best?.row?.id); put("points", v.best?.total ?: -99.0) })
                     put("many", many); put("look", JsonObject(tell(step) + ("looks" to JsonPrimitive(looks)))); put("read_ms", times.average())
-                }.toString() + "\n")
+                }
             }
+        }
+        // One live scan for all packs, one after the other, without a tap. Only a warning is closed by hand, as in the app.
+        var t = 0L; val live = Live(official.rows, clock = { t })
+        for ((m, view) in said zip views) {
+            var stale = 0; var first = -1L; val began = t; var now = Now(); val changes = ArrayList<String>()
+            for (x in view) {
+                t += frame; if (live.skips(x.second)) continue
+                now = live.add(x.first, x.second); val d = now.done
+                if (d != null) { val same = Codes.edits(Codes.fold(d.pack.batches.first()), Codes.fold(m.t("batch"))) <= 2
+                    if (!same) stale++ else if (first < 0) first = t - began
+                    val a = d.verdict.answer.name + if (same) "" else " of another pack"; if (changes.lastOrNull() != a) changes += a }
+            }
+            val d = now.done
+            out.appendText(JsonObject(m + ("live" to buildJsonObject { put("answer", d?.verdict?.answer?.name ?: "NONE"); put("id", d?.verdict?.best?.row?.id); put("batch", now.batch); put("exp", now.exp); put("hint", now.hint?.name)
+                put("stale", stale); put("first_ms", first); put("changes", changes.joinToString(" > ")) })).toString() + "\n")
+            if (live.warned) live.forget()
         }
         println("${meta.size} packs written down in $out"); TimeUnit.MILLISECONDS.sleep(1)
     }

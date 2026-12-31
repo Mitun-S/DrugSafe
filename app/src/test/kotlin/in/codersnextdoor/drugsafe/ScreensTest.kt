@@ -36,11 +36,14 @@ class ScreensTest {
 
     @Composable private fun Pack() { val b = javaClass.getResourceAsStream("/pack.jpg")!!.use { BitmapFactory.decodeStream(it) }; Image(b.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
 
-    private fun draw(name: String, dark: Boolean = false, big: Float = 1f, hint: Hint? = null, done: Step.Done? = null) = captureRoboImage("build/screens/$name.png") {
-        CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, big)) { Look(dark) { ScanView(official.month, null, hint, done, false, {}, {}, onTook = {}, onKeep = {}) { Pack() } } }
+    private fun draw(name: String, dark: Boolean = false, big: Float = 1f, hint: Hint? = null, done: Step.Done? = null, batch: String = done?.pack?.batches?.first() ?: "", exp: String = done?.pack?.exp ?: "") = captureRoboImage("build/screens/$name.png") {
+        CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, big)) { Look(dark) { ScanView(official.month, null, Now(batch, exp, done, hint), false, {}, {}, onTook = {}, onKeep = {}) { Pack() } } }
     }
 
     @Test fun scan() = draw("1_scan", hint = Hint.CLOSER)
+    @Test fun reading() = draw("1_scan_expiry_known", exp = "2027-04")
+    @Test fun batch() = draw("1_scan_batch_known", batch = "SR-13", exp = "2027-04")
+    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun bigNone() = draw("9_none_big_letters", big = 2f, done = none)
     @Test fun match() { check(match.verdict.answer == Answer.MATCH); draw("2_match", done = match) }
     @Test fun near() { check(near.verdict.answer == Answer.NEAR && near.next) { "${near.verdict.answer} ${near.ask}" }; draw("3_near", done = near) }
     @Test fun look() { check(look.verdict.answer == Answer.NEAR) { "${look.verdict.answer} ${look.ask}" }; draw("3_near_letter", done = look) }

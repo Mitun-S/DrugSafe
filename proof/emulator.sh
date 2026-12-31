@@ -16,8 +16,11 @@ adb logcat -c
 adb shell am start -W -n $APP/.MainActivity | tee shots/start.txt
 sleep 15; adb exec-out screencap -p > shots/1_scan.png
 # The emulator has a room with a picture on the wall. Hang a demo pack there and walk to it.
-(ls "$SDK/emulator/resources/macros"; adb emu virtualscene-image wall "$PWD/demo/1_listed_coldrif.jpg"; adb emu automation play "$SDK/emulator/resources/macros/Walk_to_image_room") 2>&1 | tee shots/room.txt || true
-for i in 1 2 3; do sleep 9; adb exec-out screencap -p > shots/1_pack_$i.png; done
+(ls "$SDK/emulator/resources/macros"; adb emu virtualscene-image wall "$PWD/demo/3_not_listed.jpg"; adb emu automation play "$SDK/emulator/resources/macros/Walk_to_image_room") 2>&1 | tee shots/room.txt || true
+look() { adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb pull /sdcard/u.xml shots/scan.xml > /dev/null 2>&1; grep -oE 'text="[^"]+"' shots/scan.xml | tr '\n' ' '; echo; }
+for i in 1 2; do sleep 8; adb exec-out screencap -p > shots/1_other_$i.png; done; echo "unlisted pack: $(look)"
+adb emu virtualscene-image wall "$PWD/demo/1_listed_coldrif.jpg"
+for i in 1 2; do sleep 6; adb exec-out screencap -p > shots/1_pack_$i.png; done; echo "swapped, nobody touched the screen: $(look)"
 adb shell uiautomator dump /sdcard/u.xml > /dev/null; adb pull /sdcard/u.xml shots/scan.xml > /dev/null
 grep -oE 'text="[^"]+"' shots/scan.xml | tee shots/scan.txt; hidden=$(grep -cE '="Not( |&#10;)listed"' shots/scan.xml || true)
 grep -qE '="(Match|Near( |&#10;)match)"' shots/scan.xml || { echo "NO WARNING FOR A LISTED PACK IN VIEW"; }

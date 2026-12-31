@@ -94,6 +94,19 @@ def numbers(facts, way):
         simulated_ms_median=ms[len(ms) // 2])
 
 
+def live(facts):
+    """All packs held up one after the other in one live scan. A wrong "not listed" beside another pack is counted as pictures."""
+    f = [x for x in facts if "live" in x]
+    if not f:
+        return {}
+    kinds = {k: {} for k in ("listed", "neighbour", "other")}
+    for x in f:
+        kinds[x["kind"]][x["live"]["answer"]] = kinds[x["kind"]].get(x["live"]["answer"], 0) + 1
+    ms = sorted(x["live"]["first_ms"] for x in f if x["live"]["first_ms"] >= 0)
+    return dict(live_packs=len(f), live_answers=kinds, live_listed_ever_not_listed=sum("NOT_LISTED >" in x["live"]["changes"] + " >" and x["kind"] == "listed" for x in f),
+                live_pictures_not_listed_beside_other=sum(x["live"]["stale"] for x in f if "NOT_LISTED of another" in x["live"]["changes"]), live_expiry_right=sum(x["live"]["exp"] == x["exp"] for x in f), live_simulated_ms_median=ms[len(ms) // 2])
+
+
 def reader(facts):
     out = {}
     for name, worn in (("clear", False), ("worn", True)):
@@ -120,6 +133,7 @@ def score(folder):
 
 if __name__ == "__main__":
     facts, s = score(sys.argv[1])
+    print(json.dumps(live(facts)))
     print(json.dumps(s["reader"]))
     keys = ["match_share", "found_at_1_percent_false_alerts", "listed_called_not_listed", "listed_near", "listed_no_answer", "precision", "f1", "pr_auc", "other_match", "other_look_again", "neighbour_match", "neighbour_near", "simulated_ms_median"]
     print("way".ljust(7), *[k[:22].rjust(23) for k in keys])

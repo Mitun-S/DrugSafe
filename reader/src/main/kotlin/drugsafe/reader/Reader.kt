@@ -53,19 +53,21 @@ class Reader(finder: ByteArray, letters: ByteArray, private val setup: Setup = S
     }
 
     /** [cut] picks the lines whose rest is missing: "B.No." with nothing after it. Then the print is followed further along the same line.
+     *  [found] hears where print is before it is read.
      *  Beside each line it says how far to go back as well, in line heights, for labels that lost their first letters. */
-    fun read(p: Picture, limitMs: Long, cut: (List<Line>) -> List<Pair<Line, Float>> = { emptyList() }): Page {
+    fun read(p: Picture, limitMs: Long, cut: (List<Line>) -> List<Pair<Line, Float>> = { emptyList() }, most: Int = setup.most, found: (List<Quad>) -> Unit = {}): Page {
         val t0 = System.nanoTime()
         fun since(t: Long) = (System.nanoTime() - t) / 1_000_000
         if (limitMs <= 0) return Page(emptyList(), emptyList(), false, Times(0, 0, 0))
         Limit(limitMs).use { limit ->
-            val found = try { seek(p, limit) } catch (e: Exception) { if (limit.left() > 0) throw e; null }
+            val boxes = try { seek(p, limit) } catch (e: Exception) { if (limit.left() > 0) throw e; null }
             val t1 = System.nanoTime(); val findMs = since(t0)
-            if (found == null) return Page(emptyList(), emptyList(), false, Times(findMs, 0, findMs))
-            val good = found.filter { it.tall >= 7 && it.wide >= it.tall * 1.1f }
+            if (boxes == null) return Page(emptyList(), emptyList(), false, Times(findMs, 0, findMs))
+            found(boxes) // the screen can show at once where print is
+            val good = boxes.filter { it.tall >= 7 && it.wide >= it.tall * 1.1f }
             val middle = good.map { it.tall }.sorted().let { if (it.isEmpty()) 0f else it[it.size / 2] }
             // Batch and dates are short lines of small print: they are read first, very large letters last.
-            val order = good.sortedBy { (it.wide / it.tall) + if (it.tall > middle * 2.2f) 100 else 0 }.take(setup.most)
+            val order = good.sortedBy { (it.wide / it.tall) + if (it.tall > middle * 2.2f) 100 else 0 }.take(most)
             var whole = true
             fun <T> all(jobs: List<Future<T>>) = jobs.mapNotNull { j -> try { j.get() } catch (e: Exception) { whole = false; if (limit.left() > 5) throw e; null } }
             // Print on one pack runs one way. A few lines are read both ways round, and the clearer way counts for all lines beside them.
@@ -83,7 +85,7 @@ class Reader(finder: ByteArray, letters: ByteArray, private val setup: Setup = S
                 .filter { (l, m) -> m.sure > 0.5f && m.text.length > l.text.length + 1 }
             if (more.isNotEmpty()) lines = lines.filter { l -> more.none { (old, m) -> l === old || m.quad.holds(l.quad.midX, l.quad.midY) } } + more.map { it.second }
             if (limit.left() <= 0) whole = false
-            return Page(lines.filter { it.sure > 0.35f && it.text.isNotBlank() }.sortedBy { it.quad.midY }, found, whole, Times(findMs, since(t1), since(t0)))
+            return Page(lines.filter { it.sure > 0.35f && it.text.isNotBlank() }.sortedBy { it.quad.midY }, boxes, whole, Times(findMs, since(t1), since(t0)))
         }
     }
 

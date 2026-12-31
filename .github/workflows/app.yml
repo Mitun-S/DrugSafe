@@ -17,6 +17,7 @@ jobs:
           - { part: reader, only: "*" }
           - { part: brain, only: "*BrainTest" }
           - { part: brain, only: "*AttackTest" }
+          - { part: brain, only: "*LiveTest" }
           - { part: brain, only: "*ShelfTest" }
           - { part: brain, only: "*CareTest" }
           - { part: brain, only: "*PhotoTest.*photo*" }

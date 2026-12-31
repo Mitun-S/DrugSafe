@@ -48,7 +48,7 @@ class PhoneTest(private val app: App, private val say: (String) -> Unit) {
                 if (sight.blur && s.waits()) continue
                 val job = app.codes(p); val page = reader.read(p, s.left, Pick::cut); find += page.times.find; read += page.times.read; lines = page.lines.size; boxes = page.boxes.size; if (page.whole) whole++
                 if (find.size == 1) first = Pick.fields(page.lines).let { f -> (if (f.labelled) "batch" else "no batch") + if (f.exp.isEmpty()) "" else "+expiry" }
-                val c = soon(job); codes += c; s.add(page, sight, c)
+                val c = soon(job); job.cancel(false); codes += c; s.add(page, sight, c)
             }
         }
         val end = when (step) { is Step.Done -> "${step.verdict.answer} ${step.pack.batches.firstOrNull()} ${step.pack.exp}"; is Step.Tell -> "no batch: ${step.hint}"; else -> "" }
@@ -65,6 +65,7 @@ class PhoneTest(private val app: App, private val say: (String) -> Unit) {
             override fun add(element: String) = super.add(element).also { saved(app).writeText(joinToString("\n")) }
         }
         out += "DrugSafe ${app.packageManager.getPackageInfo(app.packageName, 0).versionName}, ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}, ${Runtime.getRuntime().availableProcessors()} cores"
+        out += "live scans: " + app.notes.joinToString("; ").ifEmpty { "none yet" }
         try {
             val t = System.nanoTime(); val main = app.reader.get(); app.official.get(); out += "waited for lists and reader ${(System.nanoTime() - t) / 1_000_000} ms"
             newest.clear(); newest.poll(3, TimeUnit.SECONDS)?.let { out += "picture ${it.width} x ${it.height}" } ?: run { out += "THE CAMERA SENT NO PICTURE" }

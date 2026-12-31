@@ -24,6 +24,10 @@ class App : Application() {
         reader = load.submit(Callable { newReader(Setup(threads = threads)) })
     }
 
+    /** Times of the last live scans, for the test page. No batch and no medicine is kept here. */
+    val notes = java.util.concurrent.ConcurrentLinkedDeque<String>()
+    fun note(s: String) { notes += s; while (notes.size > 12) notes.poll() }
+
     fun bytes(name: String) = assets.open(name).use { it.readBytes() }
 
     /** The first run of a model is slow, so it is done here on an empty picture. */

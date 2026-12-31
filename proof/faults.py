@@ -28,6 +28,10 @@ FAULTS = {
     "clash-hidden": ("brain", BRAIN + "Scan.kt", "if (frames.clash) return", "if (false) return"),
     "short-list-is-taken": ("brain", BRAIN + "Lists.kt", "if (all.size < maxOf(FEWEST, have?.rows?.size ?: 0)) throw BadList(\"rows are missing\")", ""),
     "old-list-is-taken": ("brain", BRAIN + "Lists.kt", 'have?.rows?.size ?: 0)) throw BadList("rows are missing")\n        if (have != null && files.last().text("month") < have.month)', '0)) throw BadList("rows are missing")\n        if (have != null && files.last().text("month") < "")'),
+    "live-forgets-the-date": ("brain", BRAIN + "Live.kt", "if (gap > KEEP && now.done == null)", "if (now.done == null)"),
+    "live-warning-goes-away": ("brain", BRAIN + "Live.kt", "if (match != null) return now", "if (match != null) forget()"),
+    "live-not-listed-beside-another": ("brain", BRAIN + "Live.kt", "now.done?.takeIf { it.verdict.answer == Answer.NEAR }", "now.done"),
+    "live-old-date-hides-batch": ("brain", BRAIN + "Scan.kt", "pack.exp.isNotEmpty() && !frames.expSure)", "false)"),
     "votes-by-luck": ("brain", BRAIN + "Scan.kt", "v[1].value * 2 > v[0].value", "v[1].value > v[0].value"),
 }
 
@@ -38,6 +42,7 @@ if __name__ == "__main__":
         sys.exit()
     module, file, old, new = FAULTS[name]
     only = "*PhotoTest" if name == "evidence-added-up" else "*"
+    only = "*LiveTest" if name.startswith("live-") else only
     only = "*AttackTest" if name.endswith("list-is-taken") else only
     only = "*BrainTest" if module == "brain" and only == "*" else only
     path = ROOT / file

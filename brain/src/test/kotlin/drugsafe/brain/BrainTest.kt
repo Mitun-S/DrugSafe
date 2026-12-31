@@ -7,6 +7,16 @@ import kotlin.test.*
 val lists = File("../app/src/main/assets/lists")
 val official by lazy { Lists.open(File(lists, "manifest.json").readBytes()) { File(lists, it).readBytes() } }
 
+val nobody = drugsafe.reader.Page(emptyList(), emptyList(), true, drugsafe.reader.Times(0, 0, 0)); val clear = drugsafe.reader.Sight(false, false, false)
+/** A picture in which these lines were read. [p] is how sure every letter is. */
+fun page(vararg text: String, p: Float = 0.97f, or: Char? = null): drugsafe.reader.Page {
+    val n = drugsafe.reader.Reader.LETTERS.size
+    val lines = text.mapIndexed { r, s -> val t = FloatArray(s.length * 2 * n) { 1e-4f }
+        val l = s.mapIndexed { i, c -> t[i * 2 * n + maxOf(0, drugsafe.reader.Reader.LETTERS.indexOf(c))] = p; if (or != null) t[i * 2 * n + drugsafe.reader.Reader.LETTERS.indexOf(or)] = .05f; t[(i * 2 + 1) * n] = .99f; drugsafe.reader.Letter(c, i * 2, i * 2, p) }
+        val y = r * 60f; drugsafe.reader.Line(s, l, drugsafe.reader.Quad(floatArrayOf(0f, s.length * 12f, s.length * 12f, 0f), floatArrayOf(y, y, y + 24, y + 24)), t, s.length * 2, p) }
+    return drugsafe.reader.Page(lines, lines.map { it.quad }, true, drugsafe.reader.Times(1, 1, 2))
+}
+
 class BrainTest {
     private val rows get() = official.rows
 
@@ -82,15 +92,6 @@ class BrainTest {
 
     // ---- marks of plan 7: proof/marks_v7.yaml
 
-    private val nobody = drugsafe.reader.Page(emptyList(), emptyList(), true, drugsafe.reader.Times(0, 0, 0)); private val clear = drugsafe.reader.Sight(false, false, false)
-    /** A picture in which these lines were read. [p] is how sure every letter is. */
-    private fun page(vararg text: String, p: Float = 0.97f, or: Char? = null): drugsafe.reader.Page {
-        val n = drugsafe.reader.Reader.LETTERS.size
-        val lines = text.mapIndexed { r, s -> val t = FloatArray(s.length * 2 * n) { 1e-4f }
-            val l = s.mapIndexed { i, c -> t[i * 2 * n + maxOf(0, drugsafe.reader.Reader.LETTERS.indexOf(c))] = p; if (or != null) t[i * 2 * n + drugsafe.reader.Reader.LETTERS.indexOf(or)] = .05f; t[(i * 2 + 1) * n] = .99f; drugsafe.reader.Letter(c, i * 2, i * 2, p) }
-            val y = r * 60f; drugsafe.reader.Line(s, l, drugsafe.reader.Quad(floatArrayOf(0f, s.length * 12f, s.length * 12f, 0f), floatArrayOf(y, y, y + 24, y + 24)), t, s.length * 2, p) }
-        return drugsafe.reader.Page(lines, lines.map { it.quad }, true, drugsafe.reader.Times(1, 1, 2))
-    }
     /** Found on a real strip: foil dimples broke "B.No." into "NO." and "EXPIRY DATE" into "XPIRYD". */
     @Test fun `pieces of a broken label show where to read on`() {
         assertEquals(listOf("NO.", "XPIRYD"), Pick.cut(page("NO.", "SAMPLEX", "XPIRYD", "20721").lines).map { it.first.text })

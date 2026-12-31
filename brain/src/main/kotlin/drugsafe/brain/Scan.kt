@@ -18,20 +18,26 @@ sealed class Step {
 
 /** Many pictures of one pack, one answer. Pictures of the same pack repeat the same mistakes, so what they say is averaged and never added up. */
 class Frames {
-    private val all = ArrayList<Fields>(); private var other = ""
+    private val all = ArrayList<Fields>(); private var other = ""; private val words = LinkedHashSet<String>()
     val size get() = all.size
+    /** The last picture showed another batch, but not surely enough. */
+    val doubt get() = other.isNotEmpty()
 
     /** False when this picture shows another pack. */
     fun add(f: Fields): Boolean {
         val now = pack().batches.firstOrNull()
         if (now != null && f.labelled && !f.byCode && all.none { it.byCode } && f.spots.all { far(it.code, now) }) {
             // A scrap of print must not wipe out a warning: another pack is believed when its batch is read surely, or twice.
-            val c = f.spots.first(); val again = c.code == other; other = c.code
+            val c = f.spots.first(); val again = other.isNotEmpty() && Codes.edits(Codes.fold(c.code), Codes.fold(other)) <= maxOf(c.code.length, other.length) / 3; other = c.code
             return !(again || (c.sure >= SURE && c.code.count { it.isLetterOrDigit() } >= 4))
         }
         other = ""
-        if (all.size >= 12) all.removeAt(all.indexOfFirst { !it.byCode }) // a pack held in view for long does not fill the memory
+        if (all.size >= 12) { // a pack held in view for long does not fill the memory, but nothing that only one picture showed is forgotten
+            fun spare(i: Int) = all[i].let { x -> !x.byCode && (x.exp.isEmpty() || all.indices.any { it != i && all[it].exp == x.exp }) && (!x.labelled || all.indices.any { j -> j != i && all[j].labelled && all[j].spots.any { a -> x.spots.any { it.code == a.code } } }) }
+            all.removeAt(all.indices.firstOrNull(::spare) ?: all.indexOfFirst { !it.byCode })
+        }
         all += f
+        for (w in f.text.split(' ')) if (words.size < 500) words += w
         return true
     }
 
@@ -50,8 +56,15 @@ class Frames {
     fun pack(): Pack {
         val codes = seen().flatMap { f -> f.spots.map { it.code } }.distinct().map { it to fits(it) }.sortedByDescending { it.second }
         val good = codes.filter { it.second >= codes[0].second + Rule.CLOSE }.take(6).map { it.first }
-        return Pack(good, agreed(all.map { it.exp }), all.flatMap { it.text.split(' ') }.distinct().joinToString(" "))
+        return Pack(good, agreed(all.map { it.exp }), words.joinToString(" "))
     }
+    /** What was read of the expiry by now. */
+    val exp get() = agreed(all.map { it.exp })
+    /** The expiry was read beside the batch, or twice after it. Before that it could still come from the pack that was in view earlier. */
+    val expSure: Boolean get() { val e = exp; val from = all.indexOfFirst { it.labelled }
+        return e.isNotEmpty() && (all.any { it.labelled && it.exp == e } || (from >= 0 && all.drop(from).count { it.exp == e } >= 2)) }
+    /** Words that tell one medicine from another. */
+    val telling get() = Names.telling(words.joinToString(" "))
 
     /** How many pictures showed this very code beside its label. */
     fun sameCode(code: String) = all.sumOf { f -> (if (f.labelled && f.spots.any { Codes.fold(it.code) == Codes.fold(code) }) (if (f.byCode) 2 else 1) else 0).toInt() }
@@ -68,7 +81,7 @@ class Frames {
 
     companion object {
         const val SURE = 0.9f
-        private fun far(a: String, b: String): Boolean { val x = Codes.fold(a); val y = Codes.fold(b); return x !in y && y !in x && Compare.lines(x, y).count { it.first != it.second } > maxOf(2, maxOf(x.length, y.length) / 2) }
+        internal fun far(a: String, b: String): Boolean { val x = Codes.fold(a); val y = Codes.fold(b); return x !in y && y !in x && Compare.lines(x, y).count { it.first != it.second } > maxOf(2, maxOf(x.length, y.length) / 2) }
 
         /** What most pictures read. If the second reading has more than half as many votes, nobody knows, and it counts as not read. */
         fun agreed(read: List<String>): String {
@@ -91,11 +104,7 @@ class Scan(private val rows: List<Row>, frames: Frames = Frames(), private val l
 
     /** [codes] are the texts of QR, DataMatrix and bar codes in the same picture. */
     fun add(page: Page, sight: Sight, codes: List<String> = emptyList()): Step {
-        used++
-        val f = Pick.fields(page.lines)
-        if (!frames.add(f)) { frames = Frames(); frames.add(f); last = "" }
-        codes.firstNotNullOfOrNull(PackCode::read)?.let { c -> if (frames.codes == 0) frames.add(c) }
-        trouble = when { sight.dark -> Hint.LIGHT; sight.glare -> Hint.GLARE; page.boxes.size < 2 -> if (sight.blur) Hint.STILL else Hint.CLOSER; sight.blur -> Hint.STILL; else -> where(f.text) }
+        val f = Pick.fields(page.lines); take(f, page, sight, codes)
         if (frames.hasBatch && (f.spots.isNotEmpty() || frames.codes > 0)) {
             if (frames.clash) return Step.Tell(Hint.CLASH, ms)
             val pack = frames.pack(); val v = decide(pack)
@@ -106,6 +115,17 @@ class Scan(private val rows: List<Row>, frames: Frames = Frames(), private val l
         return if (left <= 0 || used >= MOST) end() else Step.Going
     }
 
+    /** Puts one picture into the memory. True when it shows another pack than before: then the memory starts again with this picture. */
+    internal fun take(f: Fields, page: Page, sight: Sight, codes: List<String>): Boolean {
+        used++
+        val other = !frames.add(f)
+        if (other) { frames = Frames(); frames.add(f); last = "" }
+        codes.firstNotNullOfOrNull(PackCode::read)?.let { c -> if (frames.codes == 0) frames.add(c) }
+        trouble = when { sight.dark -> Hint.LIGHT; sight.glare -> Hint.GLARE; page.boxes.size < 2 -> if (sight.blur) Hint.STILL else Hint.CLOSER; sight.blur -> Hint.STILL; else -> where(f.text) }
+        return other
+    }
+    internal val problem get() = trouble
+
     /** The time is over, or the camera sent nothing. */
     fun end(): Step {
         if (!frames.hasBatch) return Step.Tell(trouble ?: Hint.CLOSER, ms)
@@ -114,16 +134,19 @@ class Scan(private val rows: List<Row>, frames: Frames = Frames(), private val l
     }
 
     /** A square code can be copied onto any pack. For a match, the print must agree: its batch, the medicine or the maker. */
-    private fun decide(pack: Pack): Verdict {
-        val v = Rule.decide(pack, rows, frames.eye, points); val s = v.best
+    internal fun decide(pack: Pack): Verdict {
+        var v = Rule.decide(pack, rows, frames.eye, points)
+        // Only the expiry speaks against a listed batch, and it may belong to the pack before this one: then it is not used.
+        if (v.answer == Answer.NOT_LISTED && pack.exp.isNotEmpty() && !frames.expSure) Rule.decide(Pack(pack.batches, "", pack.text), rows, frames.eye, points).let { if (it.answer != Answer.NOT_LISTED) v = if (it.answer == Answer.MATCH) Verdict(Answer.NEAR, it.best, it.others) else it }
+        val s = v.best
         return if (v.answer == Answer.MATCH && s!!.name != Word.FOUND && s.maker != Word.FOUND && frames.codeOnly(s.read)) Verdict(Answer.NEAR, s, v.others) else v
     }
 
     /** One picture is enough for a match when every letter is sure and the date and the medicine or maker agree as well. */
-    private fun clear(v: Verdict) = v.answer == Answer.MATCH && v.best!!.let { it.code == Code.EXACT && it.exp == Date.SAME && (it.name == Word.FOUND || it.maker == Word.FOUND) && frames.sure(it.read) }
+    internal fun clear(v: Verdict) = v.answer == Answer.MATCH && v.best!!.let { it.code == Code.EXACT && it.exp == Date.SAME && (it.name == Word.FOUND || it.maker == Word.FOUND) && frames.sure(it.read) }
 
     /** "Not listed" from one unsure picture could hide a failed medicine: two pictures must show the same batch beside its label. */
-    private fun known(v: Verdict, pack: Pack) = v.answer != Answer.NOT_LISTED || pack.batches.firstOrNull()?.let { frames.sameCode(it) >= 2 && (frames.sure(it) || it.count(Char::isLetterOrDigit) >= 3) } == true
+    internal fun known(v: Verdict, pack: Pack) = v.answer != Answer.NOT_LISTED || pack.batches.firstOrNull()?.let { frames.sameCode(it) >= 2 && (frames.sure(it) || it.count(Char::isLetterOrDigit) >= 3) } == true
 
     private fun where(text: String) = when {
         Regex("REFER\\s*ON|(?:SEE|ON)\\s*(?:THE\\s*)?(?:FLAP|CRIMP|BOTTOM|TOP)").containsMatchIn(text.uppercase()) -> Hint.FLAP

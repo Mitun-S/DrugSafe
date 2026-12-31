@@ -70,10 +70,11 @@ object Rule {
         return if (off == 0) Date.SAME else if (off == 1) Date.DIGIT else Date.DIFFERENT
     }
 
-    private fun words(listed: List<String>, seen: List<String>): Pair<Word, List<String>> {
+    /** Half of the listed words are enough, or the whole [short] name: "Coldrif" names the syrup without its three ingredients. */
+    private fun words(listed: List<String>, seen: List<String>, short: List<String> = emptyList()): Pair<Word, List<String>> {
         if (listed.isEmpty() || seen.isEmpty()) return Word.MISSING to emptyList()
         val hits = listed.filter { w -> seen.any { Names.same(it, w) } }
-        return (if (hits.size >= max(1, ceil(listed.size / 2.0).toInt())) Word.FOUND else Word.OTHER) to hits
+        return (if (hits.size >= max(1, ceil(listed.size / 2.0).toInt()) || (short.isNotEmpty() && hits.containsAll(short))) Word.FOUND else Word.OTHER) to hits
     }
 
     /** A batch code alone is never enough. Something else must agree, and two things when the code is short. */
@@ -99,7 +100,7 @@ object Rule {
     private fun inside(pack: Pack, rows: List<Row>, p: Points): Scored? {
         val codes = pack.batches.map { it to Codes.fold(it) }; val seen by lazy { Names.telling(pack.text) }
         for (r in rows) if (r.fold.length >= 5) { val c = codes.firstOrNull { (_, f) -> f != r.fold && r.fold in f } ?: continue
-            val e = date(pack.exp, r.exp); val m = words(r.makerWords, seen).first; val n = words(r.nameWords, seen).first
+            val e = date(pack.exp, r.exp); val m = words(r.makerWords, seen).first; val n = words(r.nameWords, seen, r.brandWords).first
             if (e == Date.SAME || (e != Date.DIFFERENT && (m == Word.FOUND || n == Word.FOUND))) return Scored(r, c.first, Code.ONE, e, m, n, 0.0, p.exp.getValue(e), p.maker.getValue(m), p.name.getValue(n)) }
         return null
     }
@@ -117,7 +118,7 @@ object Rule {
             var level = Code.NONE; var read = ""; var points = Double.NEGATIVE_INFINITY; val table = p.code.getValue(size(r.fold))
             for ((c, bare, fold) in codes) { val l = code(bare, fold, r, picture); if (l != Code.NONE && table.getValue(l) > points) { points = table.getValue(l); level = l; read = c } }
             if (level == Code.NONE) return@mapNotNull null
-            val e = date(pack.exp, r.exp); val (m, _) = words(r.makerWords, seen); val (n, hits) = words(r.nameWords, seen)
+            val e = date(pack.exp, r.exp); val (m, _) = words(r.makerWords, seen); val (n, hits) = words(r.nameWords, seen, r.brandWords)
             Scored(r, read, level, e, m, n, points, p.exp.getValue(e), p.maker.getValue(m),
                 if (n == Word.FOUND) hits.maxOf { p.common[it] ?: p.name.getValue(Word.FOUND) } else p.name.getValue(n))
         }.sortedByDescending { it.total }

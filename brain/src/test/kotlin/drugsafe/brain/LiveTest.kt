@@ -1,0 +1,87 @@
+package drugsafe.brain
+
+import drugsafe.reader.Page
+import drugsafe.reader.Sight
+import java.util.Random
+import kotlin.test.*
+
+/** The live scan, used the way a hand moves: turning, shaking, taking away, holding the next pack in front of the camera. One picture takes 700 ms here. */
+class LiveTest {
+    private val rows get() = official.rows
+    private inner class Hand(val step: Long = 700) { var t = 0L; val live = Live(rows, clock = { t }); val said = ArrayList<Now>()
+        fun show(p: Page, times: Int = 1, sight: Sight = clear): Now { repeat(times) { t += step; said += live.add(p, sight) }; return said.last() }
+        fun nothing(ms: Long) { val end = t + ms; while (t < end) show(nobody) } }
+    private fun Now.answer() = done?.verdict?.answer
+    private val front = page("SAMPLEX 500 TABLETS", "Keep out of reach of children", "Marketed by Bluehill Remedies"); private val back = page("SAMPLEX 500", "B.No. QZX90817", "MFG 05/2026")
+    private val date = page("SAMPLEX 500", "EXP 05/2028"); private val listed = page("COLDRIF SYRUP", "Batch No. SR-13", "EXP 04/2027", "SRESAN PHARMACEUTICAL MANUFACTURER")
+
+    @Test fun `what was read once is kept while the pack turns`() {
+        val h = Hand(); h.show(front); val a = h.show(date); assertEquals("2028-05", a.exp); h.nothing(2500); assertEquals("2028-05", h.said.last().exp)
+        h.show(front, 6); assertEquals("2028-05", h.said.last().exp); val b = h.show(back, 2)
+        assertEquals("QZX90817", b.batch); assertEquals("2028-05", b.exp); assertEquals(Answer.NOT_LISTED, b.answer()); assertNull(b.hint)
+        h.show(front, 30); h.nothing(20_000); assertEquals(Answer.NOT_LISTED, h.said.last().answer(), "the answer stays"); assertEquals("2028-05", h.said.last().exp)
+        h.show(back, 40); assertEquals("2028-05", h.said.last().exp, "forty more pictures without the date do not wipe it out")
+    }
+
+    @Test fun `it never asks for what it already read`() {
+        val h = Hand(); h.show(page("SAMPLEX 500", "B.No. QZX90817", p = .6f)); assertEquals("QZX90817", h.said.last().batch)
+        h.nothing(6000); val now = h.said.last(); assertEquals("QZX90817", now.batch); assertTrue(now.hint in setOf(Hint.STILL, Hint.CLOSER, Hint.LIGHT, Hint.GLARE), "${now.hint}")
+        val n = Hand(); n.show(page("COLDRIF SYRUP", "Batch No. SR-13"), 3); assertEquals(Answer.NEAR, n.said.last().answer()); assertEquals(Ask.EXPIRY, n.said.last().done!!.ask)
+        n.nothing(3000); n.show(page("COLDRIF SYRUP", "EXP 04/2027"), 3);
+        assertEquals(Answer.MATCH, n.said.last().answer(), "the date alone settles it, the batch is remembered")
+    }
+
+    @Test fun `the next pack is noticed without a tap, and nothing is mixed up`() {
+        val h = Hand(); h.show(back, 2); h.show(date, 2); assertEquals(Answer.NOT_LISTED, h.said.last().answer()); val at = h.t
+        val m = h.show(listed); assertEquals(Answer.MATCH, m.answer()); assertEquals("SR-13", m.batch); assertEquals("2027-04", m.exp); assertTrue(h.t - at <= 700)
+        val g = Hand(); g.show(listed.lines.let { page("COLDRIF SYRUP", "Batch No. SR-13") }, 3); g.show(page("ORBIDAL TABLETS", "Batch No. KTX40917", "EXP 11/2027"), 2)
+        assertEquals("KTX40917", g.said.last().batch); assertEquals("2027-11", g.said.last().exp); assertEquals(Answer.NOT_LISTED, g.said.last().answer())
+        val w = Hand(); w.show(back, 3); w.nothing(2100); w.show(page("ORBIDAL TABLETS", "Marketed by Greenfield Lifesciences", "Kasauli Himachal"), 2); assertNull(w.said.last().done, "another pack in view, its batch is not read yet"); assertEquals("", w.said.last().batch)
+    }
+
+    /** Found with 26 packs held up one after another: the answer of the last pack stood beside the next one for up to four seconds. */
+    @Test fun `not listed goes at the first sign of another pack`() {
+        val h = Hand(); h.show(front); h.show(back, 2); assertEquals(Answer.NOT_LISTED, h.said.last().answer())
+        assertNull(h.show(page("ORBIDAL TABLETS", "Marketed by Greenfield Lifesciences", "Kasauli Himachal")).done); assertEquals(Answer.NOT_LISTED, h.show(back).answer(), "the same pack again")
+        assertNull(h.show(page("Batch No. KTX40917", p = .6f)).done); assertNull(h.show(page("Batch No. KTX4O917", p = .6f)).done); assertEquals("KTX40917", h.show(page("Batch No. KTX40917", p = .6f), 2).batch)
+        val n = Hand(); n.show(page("COLDRIF SYRUP", "Batch No. SR-13"), 3); assertEquals(Answer.NEAR, n.show(page("Batch No. 7A", p = .6f)).answer(), "a warning is not wiped out by a scrap")
+    }
+
+    /** Two packs of one medicine, batches almost alike, held up one after the other. */
+    @Test fun `almost the same batch is not the same pack`() {
+        var n = 0; var fine = 0
+        for (r in rows.filter { it.bare.length >= 7 && it.bare == it.batch && it.exp.isNotEmpty() && it.nameWords.isNotEmpty() && it.batch.takeLast(2).all(Char::isDigit) }.shuffled(Random(42)).take(60)) {
+            val like = r.batch.dropLast(2) + "%02d".format((r.batch.takeLast(2).toInt() + 34) % 100); val name = r.brand.ifEmpty { r.product }.take(40); val exp = "EXP ${r.exp.substring(5)}/${r.exp.take(4)}"
+            val h = Hand(); if (h.show(page(name, "Batch No. $like", exp), 4).answer() == Answer.MATCH) continue
+            n++; val a = h.show(page(name, "Batch No. ${r.batch}", exp), 3)
+            assertNotEquals(Answer.NOT_LISTED, a.answer(), "$like then ${r.batch}"); if (a.answer() == Answer.MATCH && Codes.fold(a.batch) == r.fold) fine++
+        }
+        println("$n listed packs shown right after an almost equal one: $fine MATCH, 0 not listed"); assertTrue(n >= 50 && fine >= n * .95, "$fine of $n")
+    }
+
+    /** The expiry of the pack before must not turn a listed batch into "not listed". */
+    @Test fun `an expiry from the pack before never hides a listed one`() {
+        val h = Hand(); h.show(page("EXP 05/2030"), 2); h.show(page("Batch No. SR-13"), 6)
+        for (n in h.said) assertNotEquals(Answer.NOT_LISTED, n.answer()); assertEquals(Answer.NEAR, h.said.last().answer())
+    }
+
+    @Test fun `a warning stays until the person goes on`() {
+        val h = Hand(); h.show(listed); h.show(back, 20); h.nothing(60_000); assertEquals(Answer.MATCH, h.said.last().answer()); assertEquals("SR-13", h.said.last().batch)
+        h.live.forget(); assertEquals(Answer.NOT_LISTED, h.show(back, 2).answer())
+    }
+
+    @Test fun `after three seconds there is an answer or an instruction`() {
+        for (step in listOf(200L, 700, 1500)) for (p in listOf(nobody, front, page("EXP 05/2028"), page("Batch No. 7A", p = .5f))) { val h = Hand(step); while (h.t < 3000 + step) h.show(p)
+            assertTrue(h.said.last().let { it.done != null || it.hint != null || it.batch.isNotEmpty() }, "$step ms") ; h.nothing(3000 + 2 * step); assertTrue(h.said.last().let { it.done != null || it.hint != null }) }
+    }
+
+    @Test fun `one unsure picture never says not listed`() { val h = Hand(); assertNull(h.show(page("Batch No. QZX90817", p = .6f)).done); assertEquals("QZX90817", h.said.last().batch, "but the screen shows what was read"); assertEquals(Answer.NOT_LISTED, h.show(back).answer()) }
+
+    @Test fun `ten minutes without a stop`() {
+        val rnd = Random(42); val h = Hand(300); val some = listOf(front, back, date, nobody, page("ORBIDAL TABLETS", "Batch No. KTX40917", "EXP 11/2027"), page("x", "88", "EXP", "B.No.", "MFG 13/2099"), page("COLDRIF SYRUP", "Batch No. SR-73", p = .5f, or = '1'))
+        val t = System.nanoTime(); var slow = 0L
+        repeat(2000) { val one = System.nanoTime(); h.show(some[rnd.nextInt(some.size)], 1, Sight(rnd.nextInt(9) == 0, rnd.nextInt(9) == 0, rnd.nextInt(3) == 0)); slow = maxOf(slow, (System.nanoTime() - one) / 1_000_000)
+            assertNotEquals(Answer.MATCH, h.said.last().answer()) }
+        println("2000 pictures: ${(System.nanoTime() - t) / 2_000_000_000.0} ms each, slowest $slow ms")
+    }
+}
