@@ -23,6 +23,7 @@ def demo(pool) -> None:
     """The batches are on the official list. Who holds them, and how many, is made up."""
     init(pool)
     where = server.ROOT / ".keys/cloud_demo.json"
+    where.parent.mkdir(exist_ok=True)  # a fresh copy has no such folder
     who = [("Marudham Medicals", "shop", "Pollachi"), ("Kovai Care Pharmacy", "shop", "Coimbatore"), ("Nila Medicals", "shop", "Palani"), ("Annai Distributors", "supplier", "Erode"), ("Metro Pharma Agency", "supplier", "Salem"), ("District inspector", "inspector", "Coimbatore")]
     with pool.connection() as c:
         if c.execute("select 1 from org where made_up limit 1").fetchone():

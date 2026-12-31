@@ -26,9 +26,9 @@ Written by `proof/run.py` from the runs named in `proof/runs.json`. Marks: `proo
 
 | Mark | Result | |
 |---|---|---|
-| Scans in a row on an emulator that end with the right answer: all | 100 x MATCH, 100 x MATCH | met |
-| Opening the app to the first camera picture: 1.5 s | 3.0 to 6.2 s, emulator | **missed** |
-| Memory grows by at most 10% over the scans | 24.0% to 48.3%, emulator | **missed** |
+| Scans in a row on an emulator that end with the right answer: all | 100 x MATCH, 100 x MATCH, 200 x MATCH, 200 x MATCH | met |
+| Opening the app to the first camera picture: 1.5 s | 2.9 to 6.2 s, emulator | **missed** |
+| Memory grows by at most 10% over the scans | 24.0%, 48.3%, 12.3%, -28.1%, emulator; the last two after a repair, over 200 scans | **missed** |
 | Faults planted on purpose that a test notices, app | 32 of 32, 32 of 32 | met |
 | Faults planted on purpose that a test notices, server | 32 of 32 | met |
 | Server, 200 users at once, 95 of 100 answers within 200 ms | 15 to 853 ms over 18 runs, 0 errors; slow on older processors | **missed** |

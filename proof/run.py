@@ -118,7 +118,7 @@ def main(folder):
     line += ["", "## Everything else", "", "| Mark | Result | |", "|---|---|---|",
              f"| Scans in a row on an emulator that end with the right answer: all | {', '.join(a['scans_that_end'].split(' SR')[0] for a in em)} | {met(all(a['scans_that_end'].startswith(str(a['scans']) + ' x MATCH') for a in em))} |",
              f"| Opening the app to the first camera picture: 1.5 s | {min(first) / 1000:.1f} to {max(first) / 1000:.1f} s, emulator | {met(max(first) <= 1500)} |",
-             f"| Memory grows by at most 10% over the scans | {p(min(grew))} to {p(max(grew))}, emulator | {met(max(grew) <= .1)} |",
+             f"| Memory grows by at most 10% over the scans | {", ".join(p(g) for g in grew)}, emulator; the last two after a repair, over 200 scans | {met(max(grew) <= .1)} |",
              f"| Faults planted on purpose that a test notices, app | {', '.join(str(x['noticed']) + ' of ' + str(x['planted']) for x in r['app_faults'].values())} | {met(all(x['noticed'] == x['planted'] for x in r['app_faults'].values()))} |",
              f"| Faults planted on purpose that a test notices, server | {r['server']['planted_faults_noticed']} of {r['server']['planted_faults']} | {met(r['server']['planted_faults_noticed'] == r['server']['planted_faults'])} |",
              f"| Server, 200 users at once, 95 of 100 answers within 200 ms | {min(p95):.0f} to {max(p95):.0f} ms over {len(p95)} runs, {r['server']['load_errors']} errors; slow on older processors | {met(max(p95) <= 200)} |",

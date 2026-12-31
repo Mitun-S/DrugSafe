@@ -251,4 +251,7 @@ Each protection was also taken out once: 32 planted faults in the app and 32 in 
 2. Guava 33.3.1, brought in by the camera library, has a known hole (GHSA-xxph-c9ww-hj94). Replaced by 33.7.2.
 3. Pillow 13.0.0 has a hole without a repair so far (CVE-2026-137940, dividing in ImageMath). We do not use ImageMath, and Pillow is neither in the app nor on the server. Left out of the scan, by name.
 4. Three hints were looked at and answered beside the line. One answer I wrote first was wrong: another app can open our test page, though nothing else.
-5. gitleaks over the whole history, Trivy and Schemathesis: nothing found.
+5. **Memory.** In two runs of 100 scans the app grew from 129 to 160 and from 116 to 172 MB, mark 10%, missed. Copied pictures are now given back at once. Then 200 scans on two emulators, GitHub run 52985780335:
+   155 to 174 MB, and 167 to 120 MB. Weighed every 20 scans it goes up and down between 109 and 186 MB, and the part outside Java stays at 116 to 117 MB. That looks like the cleaner of Java, not like a leak.
+   One of the two still ends 12% higher, so the mark stays missed. Weighing at two single moments was a poor way to measure; the curve is better.
+6. gitleaks over the whole history, Trivy and Schemathesis: nothing found.
