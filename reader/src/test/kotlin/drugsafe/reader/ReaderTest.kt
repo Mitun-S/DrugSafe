@@ -22,16 +22,22 @@ class ReaderTest {
     }
 
     /** The limit must hold even when it falls in the middle of a model run. */
-    @Test fun `reading stops when the time is over`() = reader(Setup(threads = 1)).use { r ->
-        val p = photo(shots[1]); r.read(p, 20_000)
+    @Test fun `reading stops when the time is over`() = reader(Setup(side = 2400, threads = 1)).use { r -> // one thread and a very large picture: without a limit this takes long
+        val a = photo(shots[1]); val p = Picture(a.width * 2, a.height * 2, IntArray(a.width * a.height * 4) { i -> a.pixels[(i / (a.width * 2) % a.height) * a.width + i % (a.width * 2) % a.width] })
+        val whole = System.nanoTime().let { t -> r.read(p, 20_000); (System.nanoTime() - t) / 1_000_000 }; println("without a limit: $whole ms")
         var cut = 0
-        for (limit in listOf(1L, 5, 20, 40, 60, 80, 120, 200)) {
+        for (limit in listOf(1L, 5, 20, 60, 120, 250, 400, 700)) {
             val t = System.nanoTime(); val page = r.read(p, limit); val ms = (System.nanoTime() - t) / 1_000_000
             println("limit $limit ms, took $ms ms, ${page.lines.size} lines, whole ${page.whole}")
             assertTrue(ms < limit + 150, "limit $limit, took $ms"); if (!page.whole) cut++
         }
         assertTrue(cut >= 3, "the limits were too kind to test anything")
         assertTrue(r.read(p, 20_000).whole, "a stopped read must not spoil the next one")
+    }
+
+    @Test fun `a picture full of specks does not take long`() = reader().use { r ->
+        val rnd = Random(7); val dots = IntArray(960 * 720) { -1 }; repeat(2500) { val x = rnd.nextInt(950); val y = rnd.nextInt(710); for (j in 0..5) for (i in 0..8) dots[(y + j) * 960 + x + i] = 0 }
+        val p = Picture(960, 720, dots); r.read(p, 5_000); val t = System.nanoTime(); r.read(p, 300); val ms = (System.nanoTime() - t) / 1_000_000; println("specks: $ms ms"); assertTrue(ms < 500, "$ms ms")
     }
 
     @Test fun `odd pictures do not crash it`() = reader().use { r ->

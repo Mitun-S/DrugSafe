@@ -64,14 +64,15 @@ class PhotoTest {
         val rnd = Random(42); val w = 720; val h = 540
         fun soft(p: Picture): Picture { val s = Picture(p.width / 24, p.height / 24, IntArray((p.width / 24) * (p.height / 24)) { i -> p.pixels[(i / (p.width / 24)) * 24 * p.width + (i % (p.width / 24)) * 24] }); return Picture(w, h, IntArray(w * h) { i -> s.pixels[(i / w * s.height / h) * s.width + i % w * s.width / w] }) }
         val odd = listOf(Picture(w, h, IntArray(w * h)), Picture(w, h, IntArray(w * h) { -1 }), Picture(w, h, IntArray(w * h) { rnd.nextInt() }), Picture(40, 30, IntArray(1200) { rnd.nextInt() }), soft(photo("000.jpg")))
-        val good = meta.map { photo(it.t("file")) }; var slowest = 0L; val ends = HashMap<String, Int>()
+        val good = meta.map { photo(it.t("file")) }; reader.read(good[0], 10_000) // the app warms it up as well
+        var slowest = 0L; val ends = HashMap<String, Int>()
         val part = System.getenv("PART")?.toInt() // GitHub runs the 200 scans as four parts of 50 on four computers; without PART all 200 run here
         for (n in if (part == null) 0 until 200 else part * 50 until part * 50 + 50) {
             val p = if (n % 10 == 9) odd[n / 10 % odd.size] else good[n % good.size]; val began = System.nanoTime(); val scan = Scan(official.rows); var step: Step = Step.Going
             while (step is Step.Going) step = if (scan.left <= 0) scan.end() else scan.add(reader.read(p, scan.left, Pick::cut), look(p))
             val ms = (System.nanoTime() - began) / 1_000_000; slowest = maxOf(slowest, ms)
             val key = when (val s = step) { is Step.Done -> s.verdict.answer.name; is Step.Tell -> "TELL ${s.hint}"; else -> "?" }; ends[key] = (ends[key] ?: 0) + 1
-            assertTrue(ms <= Scan.LIMIT + 200, "scan $n took $ms ms")
+            assertTrue(ms <= Scan.LIMIT + 200, "scan $n took $ms ms, $key")
         }
         println("${ends.values.sum()} scans ended: $ends; slowest $slowest ms")
     }

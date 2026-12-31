@@ -100,6 +100,7 @@ private fun smallestBox(points: MutableList<FloatArray>, spread: Float): Quad? {
 
 /** On shiny foil the finder tears one line into pieces. Pieces on one straight line, equally tall and close together, become one line again. */
 internal fun joined(found: List<Quad>, gap: Float): List<Quad> {
+    if (found.size > 150) return found // noise, not print
     val all = found.toMutableList()
     fun mid(q: Quad, a: Int, b: Int) = floatArrayOf((q.x[a] + q.x[b]) / 2, (q.y[a] + q.y[b]) / 2)
     fun one(a: Quad, b: Quad): Quad? { // b continues a

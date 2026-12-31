@@ -16,7 +16,7 @@ class Fields(val spots: List<Spot>, val labelled: Boolean, val exp: String, val 
 /** Finds the batch and the dates among the lines of print. */
 object Pick {
     private val months = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(' ')
-    private val date = Regex("(?:^|[^A-Z])((${months.joinToString("|")})[A-Z]{0,6}[\\s.,\\-/']{0,3}(20[0-4]\\d|[0-4]\\d)|(?<!\\d)(?:[0-3]?\\d[/\\-.])?(0?[1-9]|1[0-2])\\s?[/\\-.]\\s?(20[0-4]\\d|[0-4]\\d))(?!\\d)")
+    private val date = Regex("((?:(?<![A-Z])|(?<=EXP|MFG|MFD|DATE))(${months.joinToString("|")})[A-Z]{0,6}[\\s.,\\-/']{0,3}(20[0-4]\\d|[0-4]\\d)|(?<!\\d)(?:[0-3]?\\d[/\\-.])?(0?[1-9]|1[0-2])\\s?[/\\-.]\\s?(20[0-4]\\d|[0-4]\\d))(?!\\d)")
     private val batch = Regex("(?:\\bB(?:ATCH)?[.,:\\s]*N[O0Q][.,:;\\s]*|\\bBATCH(?:\\s*(?:NUMBER|CODE))?|\\bLOT(?:\\s*N[O0])?|\\bB[./]?N(?=[.:\\s]))[\\s.:;,\\-]*")
     private val expiry = Regex("E[XK]P(?:IRY)?|USE\\s*BEFORE|BEST\\s*BEFORE")
     private val made = Regex("MF[GD]|M[FA]NU?F|PKD|DOM\\b")
@@ -51,7 +51,7 @@ object Pick {
         var j = i
         while (j < s.length && codeChar(s[j])) j++
         // "ABT 24001": letters, one space, digits
-        if (j - i in 1..4 && s.substring(i, j).all { it in 'A'..'Z' } && Regex("^\\s\\d{3,}").containsMatchIn(s.substring(j)) && !notCode.containsMatchIn(s.substring(i))) {
+        if (j - i in 1..4 && s.substring(i, j).all { it in 'A'..'Z' } && Regex(if (at > 0) "^\\s\\d{2,}" else "^\\s\\d{3,}").containsMatchIn(s.substring(j)) && !notCode.containsMatchIn(s.substring(i))) {
             j++; while (j < s.length && codeChar(s[j])) j++
         }
         // "PAK -515" and "PAK- 515"
