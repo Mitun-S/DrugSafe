@@ -27,7 +27,7 @@ FAULTS = {
     "scrap-wipes-warning": ("brain", BRAIN + "Scan.kt", "return !(again || (c.sure >= SURE && c.code.count { it.isLetterOrDigit() } >= 4))", "return false"),
     "clash-hidden": ("brain", BRAIN + "Scan.kt", "if (frames.clash) return", "if (false) return"),
     "short-list-is-taken": ("brain", BRAIN + "Lists.kt", "if (all.size < maxOf(FEWEST, have?.rows?.size ?: 0)) throw BadList(\"rows are missing\")", ""),
-    "old-list-is-taken": ("brain", BRAIN + "Lists.kt", "maxOf(FEWEST, have?.rows?.size ?: 0)) throw BadList(\"rows are missing\")\n        if (have != null", "FEWEST) throw BadList(\"rows are missing\")\n        if (false && have != null"),
+    "old-list-is-taken": ("brain", BRAIN + "Lists.kt", 'have?.rows?.size ?: 0)) throw BadList("rows are missing")\n        if (have != null && files.last().text("month") < have.month)', '0)) throw BadList("rows are missing")\n        if (have != null && files.last().text("month") < "")'),
     "votes-by-luck": ("brain", BRAIN + "Scan.kt", "v[1].value * 2 > v[0].value", "v[1].value > v[0].value"),
 }
 
