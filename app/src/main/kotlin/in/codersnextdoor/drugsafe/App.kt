@@ -2,14 +2,20 @@ package `in`.codersnextdoor.drugsafe
 
 import android.app.Application
 import android.graphics.Bitmap
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
 import drugsafe.brain.Lists
 import drugsafe.brain.Official
+import drugsafe.brain.Vault
 import drugsafe.reader.Picture
 import drugsafe.reader.Reader
 import drugsafe.reader.Setup
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
+import java.security.KeyStore
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
 import zxingcpp.BarcodeReader
 
 /** The lists and the reader. They load once, beside each other, while the camera is opening. */
@@ -23,6 +29,13 @@ class App : Application() {
         official = load.submit(Callable { Lists.open(bytes("lists/manifest.json")) { bytes("lists/$it") } })
         reader = load.submit(Callable { newReader(Setup(threads = threads)) })
     }
+
+    /** My medicines. The key lives in the phone's own key store and cannot be copied out of it. */
+    val vault by lazy { Vault(java.io.File(filesDir, "mine")) {
+        val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        store.getKey("mine", null) as SecretKey? ?: KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").run {
+            init(KeyGenParameterSpec.Builder("mine", KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT).setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).setKeySize(256).build()); generateKey() }
+    } }
 
     /** Times of the last live scans, for the test page. No batch and no medicine is kept here. */
     val notes = java.util.concurrent.ConcurrentLinkedDeque<String>()

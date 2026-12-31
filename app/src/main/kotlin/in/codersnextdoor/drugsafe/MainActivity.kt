@@ -22,7 +22,7 @@ class MainActivity : ComponentActivity() {
             Look {
                 var test by rememberSaveable { mutableStateOf(intent.getBooleanExtra("test", false)) }
                 BackHandler(test) { test = false }
-                if (test) TestScreen(application as App) { test = false } else ScanScreen(application as App) { test = true }
+                if (test) TestScreen(application as App) { test = false } else Home(application as App) { test = true }
             }
         }
     }

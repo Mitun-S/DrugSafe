@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -98,9 +99,9 @@ private fun Field(name: Int, value: String, ink: Color, quiet: Color, modifier: 
 /** Everything on the scan screen except the camera itself, so that it can be drawn and checked without a phone. */
 @Composable
 fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: () -> Unit, onNext: () -> Unit, onTest: () -> Unit = {}, onPlace: (Place) -> Unit = {}, onTook: (() -> Unit)? = null, onKeep: (() -> Unit)? = null, camera: @Composable () -> Unit) {
-    val done = now.done; val match = done?.verdict?.answer == Answer.MATCH
+    val done = now.done; val match = done?.verdict?.answer == Answer.MATCH; Bars(Night.paper, if (match) Ink.paper else Night.paper)
     BoxWithConstraints(Modifier.fillMaxSize().background(Night.paper)) {
-        val most = maxHeight * .56f
+        val most = maxHeight * .64f
         // The camera keeps its size and keeps running while an answer lies over it.
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxWidth().weight(1f)) {
@@ -133,7 +134,7 @@ fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: 
             }
         } else if (done != null) {
             val (back, ink) = ground(done.verdict.answer); val none = done.verdict.answer == Answer.NOT_LISTED
-            Fixed(1.4f) { Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().heightIn(max = most).background(back).drawBehind { drawRect(ink, size = Size(size.width, 4.dp.toPx())) }.semantics { liveRegion = LiveRegionMode.Polite }.navigationBarsPadding()) {
+            Fixed(1.4f) { Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().heightIn(max = most).background(back).drawBehind { drawRect(ink, size = Size(size.width, 4.dp.toPx())) }.semantics { liveRegion = LiveRegionMode.Polite }) {
                 Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                     AnswerHead(done, listMonth, Modifier.padding(top = 14.dp), small = true)
                     Column(Modifier.padding(24.dp, 0.dp, 24.dp, 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -143,6 +144,7 @@ fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: 
                         if (onKeep != null && none) Action(R.string.keep, Ink.text, Ink.paper, onKeep)
                     }
                 }
+                Places(Place.SCAN, onPlace, Night)
             } }
         }
     }
@@ -176,32 +178,35 @@ private fun Marks(seen: Seen?) = Canvas(Modifier.fillMaxSize()) {
 }
 
 @Composable
-fun ScanScreen(app: App, onTest: () -> Unit) {
-    val context = LocalContext.current; val touch = LocalHapticFeedback.current; val main = context.mainExecutor
+fun ScanScreen(app: App, scan: ScanState, onTest: () -> Unit, onPlace: (Place) -> Unit, onTook: () -> Unit, onKeep: () -> Unit) {
+    val context = LocalContext.current; val touch = LocalHapticFeedback.current; val main = context.mainExecutor; val now = scan.now; val answer = now.done?.verdict?.answer
     var may by remember { mutableStateOf(context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }
     var refused by remember { mutableStateOf(false) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { may = it; refused = !it }
     LaunchedEffect(Unit) { if (!may) ask.launch(Manifest.permission.CAMERA) }
 
-    var now by remember { mutableStateOf(Now()) }; val answer = now.done?.verdict?.answer
-    var seen by remember { mutableStateOf<Seen?>(null) }; var fault by remember { mutableStateOf<String?>(null) }; var torch by remember { mutableStateOf(false) }
-    val scanner = remember { Scanner(app, { s -> main.execute { seen = Seen(s.boxes, s.wide, s.tall, seen?.marks ?: emptyList()) } }) { n, s -> main.execute { now = n; seen = s } } }
+    var fault by remember { mutableStateOf<String?>(null) }; var torch by remember { mutableStateOf(false) }
     var listMonth by remember { mutableStateOf("") }
     LaunchedEffect(Unit) { while (!app.official.isDone) delay(50); listMonth = try { app.official.get().month } catch (e: Exception) { fault = "The list in this phone is damaged: ${e.cause}"; "" } }
-    LaunchedEffect(answer, now.done?.pack?.batches?.firstOrNull()) { if (answer != null) touch.performHapticFeedback(HapticFeedbackType.Confirm) }
-    LaunchedEffect(seen) { delay(2500); seen = null } // old marks do not stay
-    val next = { now = Now(); seen = null; scanner.next() }
-    BackHandler(answer != null, next)
+    val code = now.done?.pack?.batches?.firstOrNull(); var felt by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(answer, code) { val key = "$answer $code"; if (answer != null && key != felt) touch.performHapticFeedback(HapticFeedbackType.Confirm); felt = key }
+    LaunchedEffect(scan.seen) { delay(2500); scan.seen = null } // old marks do not stay
+    BackHandler(answer != null) { scan.next() }
 
     val f = fault
     if (f != null) Notice(stringResource(R.string.camera_stopped), f, null) {}
-    else if (!may) Notice(stringResource(R.string.camera_title), stringResource(R.string.camera_why), stringResource(R.string.camera_allow)) {
+    else if (!may) Notice(stringResource(R.string.camera_title), stringResource(R.string.camera_why), stringResource(R.string.camera_allow), onPlace) {
         if (refused) context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) else ask.launch(Manifest.permission.CAMERA) }
-    else ScanView(listMonth, seen, now, torch, { torch = !torch }, next, onTest) { Camera(torch && answer != Answer.MATCH, Modifier.fillMaxSize(), { e -> main.execute { fault = e.toString() } }, scanner::picture) }
+    else ScanView(listMonth, scan.seen, now, torch, { torch = !torch }, scan::next, onTest, onPlace, onTook, onKeep) { Camera(torch && answer != Answer.MATCH, Modifier.fillMaxSize(), { e -> main.execute { fault = e.toString() } }, scan.scanner::picture) }
 }
 
+/** Without the camera the lists and My medicines still work, so the way to them stays. */
 @Composable
-fun Notice(title: String, text: String, button: String?, onButton: () -> Unit) = Column(Modifier.fillMaxSize().background(Ink.paper).systemBarsPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)) {
-    Text(title, color = Ink.text, style = Type.title); Text(text, color = Ink.text, style = Type.body)
-    if (button != null) Button(onButton, Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = RoundedCornerShape(14.dp)) { Text(button, style = Type.strong) }
+fun Notice(title: String, text: String, button: String?, onPlace: ((Place) -> Unit)? = null, onButton: () -> Unit) = Column(Modifier.fillMaxSize().background(Ink.paper).statusBarsPadding()) {
+    Bars(Ink.paper)
+    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)) {
+        Text(title, color = Ink.text, style = Type.title); Text(text, color = Ink.text, style = Type.body)
+        if (button != null) Button(onButton, Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = RoundedCornerShape(14.dp)) { Text(button, style = Type.strong) }
+    }
+    if (onPlace != null) Places(Place.SCAN, onPlace)
 }

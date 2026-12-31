@@ -48,4 +48,41 @@
     <string name="camera_why">DrugSafe reads the print on the pack. Pictures stay in this phone and are not saved.</string>
     <string name="camera_allow">Allow camera</string>
     <string name="camera_stopped">The camera stopped</string>
+
+    <string name="back">Back</string>
+    <string name="took_title">If you already took it</string>
+    <string name="signs">Get help at once for</string>
+    <string name="call">Call %1$s</string>
+    <string name="call_poison">Poison centre, %1$s</string>
+    <string name="call_report">Report a side effect, %1$s</string>
+    <string name="when_taken">When did you take it?</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="earlier">Earlier</string>
+    <string name="doctor_card">Show the doctor</string>
+    <string name="for_doctor">For the doctor</string>
+    <string name="from_pages">From: %1$s. No doctor has checked this page yet.</string>
+
+    <string name="mine_empty">Scan a pack and keep it here. Each new list is then checked for it.</string>
+    <string name="mine_scan">Scan a pack</string>
+    <string name="mine_checked">Checked with the lists up to %1$s</string>
+    <string name="mine_lost">The saved medicines could not be opened. Please scan the packs again.</string>
+    <string name="mine_not_saved">The change was not saved. Please try again.</string>
+    <string name="twice">%1$s is in more than one medicine</string>
+    <string name="twice_do">Ask a pharmacist before taking them together.</string>
+    <string name="near_kept">Scan this pack again</string>
+    <string name="soon">The expiry date is near</string>
+    <string name="remove">Remove</string>
+    <string name="remove_sure">Tap again to remove</string>
+    <string name="name_it">Name of the medicine</string>
+    <string name="keep_where">It is saved only in this phone, encrypted.</string>
+    <string name="save">Save</string>
+
+    <string name="search">Batch, medicine or maker</string>
+    <plurals name="failed"><item quantity="one">%1$d failed batch in %2$s</item><item quantity="other">%1$d failed batches in %2$s</item></plurals>
+    <plurals name="missing"><item quantity="one">%1$d state sent no list for this month</item><item quantity="other">%1$d states sent no list for this month</item></plurals>
+    <string name="nothing">No such line on the lists up to %1$s</string>
+    <string name="compare_all">Compare batch, name and expiry with your pack</string>
+    <string name="maker">Maker</string>
+    <string name="lab">Tested by</string>
 </resources>

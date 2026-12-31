@@ -25,3 +25,12 @@ codes:                             # QR, DataMatrix, bar code
   extra_time_s_max: 0.1
   links_opened_max: 0
   match_from_a_code_alone_max: 0
+screens:                           # fixed at 17:25, before the screens were written
+  care_sentences_without_an_official_source_max: 0
+  words_in_a_care_sentence_max: 12
+  saved_file_shows_a_medicine_name_max: 0      # the file on the phone is encrypted
+  changed_or_cut_saved_file_opened_max: 0
+  saved_medicines_lost_without_a_word_max: 0
+  search_finds_every_listed_batch_share_min: 1 # every batch of the lists, typed as printed
+  search_calls_a_code_a_match_max: 0           # a list line is shown, never the word "Match"
+  search_ms_max: 100

@@ -6,6 +6,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -39,6 +40,27 @@ class ScreensTest {
     private fun draw(name: String, dark: Boolean = false, big: Float = 1f, hint: Hint? = null, done: Step.Done? = null, batch: String = done?.pack?.batches?.first() ?: "", exp: String = done?.pack?.exp ?: "") = captureRoboImage("build/screens/$name.png") {
         CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, big)) { Look(dark) { ScanView(official.month, null, Now(batch, exp, done, hint), false, {}, {}, onTook = {}, onKeep = {}) { Pack() } } }
     }
+
+    private fun page(name: String, dark: Boolean = false, big: Float = 1f, view: @Composable () -> Unit) = captureRoboImage("build/screens/$name.png") { CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, big)) { Look(dark, view) } }
+    private val coldrif by lazy { official.rows.first { it.batch == "SR-13" } }; private val germs by lazy { official.rows.first { it.group == "not_sterile" } }; private val search by lazy { Search(official.rows) }
+    private val home by lazy { listOf(Kept("Coldrif", "SR-13", "2027-04", "COLDRIF SYRUP SRESAN PHARMACEUTICAL MANUFACTURER PARACETAMOL", "2026-12-31"), Kept("Samplex 500", "QZX90817", "2028-05", "SAMPLEX PARACETAMOL TABLETS IP", "2026-12-31"), Kept("Eye drops", "ZZT5521", "2026-10", "EYE DROPS", "2026-12-31")) }
+    @Composable private fun Mine(all: List<Kept>) { val s = remember { Shelf(official.rows) }; MineView(all.map { Checked(it, s.check(it)) }, s.twice(all), official.month, "2026-12-31", null, {}, {}, {}) }
+
+    @Test fun took() = page("a_took_poison") { TookView(coldrif, Taken.TODAY, {}, {}, {}, {}) }
+    @Test fun tookGerms() = page("a_took_germs") { TookView(germs, null, {}, {}, {}, {}) }
+    @Test @Config(qualifiers = "w320dp-h1400dp-xhdpi") fun tookBig() = page("a_took_big_letters", big = 2f) { TookView(coldrif, Taken.TODAY, {}, {}, {}, {}) }
+    @Test @Config(qualifiers = "w360dp-h1300dp-xhdpi") fun tookLong() = page("a_took_whole") { TookView(coldrif, Taken.TODAY, {}, {}, {}, {}) }
+    @Test fun card() = page("b_card") { CardView(coldrif, taken(Taken.TODAY, java.time.LocalDate.of(2026, 12, 31)), {}) }
+    @Test fun mine() { check(Shelf(official.rows).check(home[0]).answer == Answer.MATCH); page("c_mine") { Mine(home) } }
+    @Test fun mineNight() = page("c_mine_night", dark = true) { Mine(home) }
+    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun mineBig() = page("c_mine_big_letters", big = 2f) { Mine(home) }
+    @Test fun mineEmpty() = page("c_mine_empty") { Mine(emptyList()) }
+    @Test fun keep() = page("d_keep") { KeepView(Kept("Paracetamol", "QZX90817", "2028-05", "", ""), {}, {}) }
+    @Test fun recalls() = page("e_recalls") { RecallsView(official, search, "", {}, {}, {}) }
+    @Test fun recallsFind() { check(search.find("SR-13").first().batch == "SR-13"); page("e_recalls_find") { RecallsView(official, search, "SR-13", {}, {}, {}) } }
+    @Test fun recallsNone() = page("e_recalls_none") { RecallsView(official, search, "QZX90817", {}, {}, {}) }
+    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun recallsBig() = page("e_recalls_big_letters", big = 2f) { RecallsView(official, search, "", {}, {}, {}) }
+    @Test fun row() = page("f_row") { RowView(coldrif, {}, {}) }
 
     @Test fun scan() = draw("1_scan", hint = Hint.CLOSER)
     @Test fun reading() = draw("1_scan_expiry_known", exp = "2027-04")

@@ -2,7 +2,7 @@ name: app
 on:
   push:
     branches: [main, v4]
-    paths: ["app/**", "brain/**", "reader/**", "proof/photos/**", "proof/emulator.sh", "*.kts", "gradle*", "gradle/**", ".github/workflows/app.yml"]
+    paths: ["app/**", "brain/**", "reader/**", "proof/photos/**", "proof/emulator.sh", "proof/where.py", "*.kts", "gradle*", "gradle/**", ".github/workflows/app.yml"]
   workflow_dispatch:
 permissions: { contents: read }
 concurrency: { group: "app-${{ github.ref }}", cancel-in-progress: true }
@@ -19,6 +19,7 @@ jobs:
           - { part: brain, only: "*AttackTest" }
           - { part: brain, only: "*LiveTest" }
           - { part: brain, only: "*ShelfTest" }
+          - { part: brain, only: "*KeepTest" }
           - { part: brain, only: "*CareTest" }
           - { part: brain, only: "*PhotoTest.*photo*" }
           - { part: brain, only: "*PhotoTest.sideways*" }

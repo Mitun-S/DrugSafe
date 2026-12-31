@@ -19,11 +19,20 @@ sleep 15; adb exec-out screencap -p > shots/1_scan.png
 (ls "$SDK/emulator/resources/macros"; adb emu virtualscene-image wall "$PWD/demo/3_not_listed.jpg"; adb emu automation play "$SDK/emulator/resources/macros/Walk_to_image_room") 2>&1 | tee shots/room.txt || true
 look() { adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb pull /sdcard/u.xml shots/scan.xml > /dev/null 2>&1; grep -oE 'text="[^"]+"' shots/scan.xml | tr '\n' ' '; echo; }
 for i in 1 2; do sleep 8; adb exec-out screencap -p > shots/1_other_$i.png; done; echo "unlisted pack: $(look)"
+# Keep it, close the app, open it again: is it still there, and is the file unreadable?
+tap() { adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb pull /sdcard/u.xml shots/u.xml > /dev/null 2>&1; xy=$(python3 proof/where.py "$1" shots/u.xml); [ -n "$xy" ] && adb shell input tap $xy || { echo "NOT ON THE SCREEN: $1"; return 1; }; sleep 2; }
+good=1; tap "Keep in My medicines" || good=0; adb exec-out screencap -p > shots/4_keep.png; tap "Name of the medicine" || true; adb shell input text Homepack; adb shell input keyevent 66; sleep 3; adb exec-out screencap -p > shots/4_mine.png
+echo "kept: $(look)"; adb shell am force-stop $APP; adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 9; tap "My medicines" || good=0; adb exec-out screencap -p > shots/4_mine_again.png; again=$(look); echo "after a restart: $again"
+grep -q Homepack <<< "$again" || { echo "THE KEPT MEDICINE IS GONE"; good=0; }
+tap Recalls || good=0; adb exec-out screencap -p > shots/5_recalls.png; echo "recalls: $(look | cut -c1-300)"; tap Scan || good=0
 adb emu virtualscene-image wall "$PWD/demo/1_listed_coldrif.jpg"
 for i in 1 2; do sleep 6; adb exec-out screencap -p > shots/1_pack_$i.png; done; echo "swapped, nobody touched the screen: $(look)"
 adb shell uiautomator dump /sdcard/u.xml > /dev/null; adb pull /sdcard/u.xml shots/scan.xml > /dev/null
 grep -oE 'text="[^"]+"' shots/scan.xml | tee shots/scan.txt; hidden=$(grep -cE '="Not( |&#10;)listed"' shots/scan.xml || true)
 grep -qE '="(Match|Near( |&#10;)match)"' shots/scan.xml || { echo "NO WARNING FOR A LISTED PACK IN VIEW"; }
+tap "I already took it" || good=0; adb exec-out screencap -p > shots/6_took.png; took=$(look); echo "took it: $took"; grep -q "Call 112" <<< "$took" || good=0
+for i in 1 2; do adb shell input swipe 500 1800 500 500; sleep 1; done; tap Today || good=0; tap "Show the doctor" || good=0; adb exec-out screencap -p > shots/6_card.png; card=$(look); echo "card: $card"; grep -q "SR-13" <<< "$card" || good=0
+adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1; echo "back again: $(look | cut -c1-120)"
 adb shell am force-stop $APP; adb shell am start -W -n $APP/.MainActivity --ez test true > /dev/null; sleep 11; adb exec-out screencap -p > shots/2_test.png
 size=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); w=${size%x*}; h=${size#*x}
 adb shell uiautomator dump /sdcard/u.xml > /dev/null; adb pull /sdcard/u.xml shots/u.xml > /dev/null
@@ -39,6 +48,7 @@ for i in $(seq 1 14); do sleep 10; adb shell uiautomator dump /sdcard/u.xml > /d
 adb exec-out screencap -p > shots/3_result.png
 grep -oE 'text="DrugSafe [^"]*"' shots/u.xml | sed 's/&#10;/\n/g' || echo "THE PHONE TEST DID NOT FINISH"
 adb logcat -d > shots/log.txt; grep -E "FATAL EXCEPTION|Fatal signal" -A12 shots/log.txt | cut -c1-200 | head -30 || true
+[ "$good" = 1 ] || { echo "A SCREEN DID NOT WORK"; exit 1; }
 [ "$hidden" = 0 ] || { echo "A LISTED PACK WAS CALLED NOT LISTED"; exit 1; }
 grep -q "20 x MATCH SR-13" shots/u.xml || { echo "THE LISTED PACK WAS NOT MATCHED 20 TIMES"; exit 1; }
 adb shell pidof $APP > /dev/null && ! grep -qE "FATAL EXCEPTION|Fatal signal.*drugsafe" shots/log.txt && grep -q 'text="Finished"' shots/u.xml
