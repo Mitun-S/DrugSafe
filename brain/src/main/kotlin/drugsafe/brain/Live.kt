@@ -47,6 +47,7 @@ class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, 
     /** Packs of one maker often have batches that are almost alike. When the same other batch is read twice in a row it is the next pack, not a misread letter.
      *  A batch that is quite another one is noticed by the memory itself, at once. */
     private fun next(f: Fields): Boolean {
+        plain = false // only a picture that shows the other batch itself is held back
         val c = f.spots.firstOrNull()?.takeIf { f.labelled } ?: return false
         val new = Codes.fold(c.code); val old = Codes.fold(now.batch)
         if (old.isEmpty() || new == old || new in old || old in new || Frames.far(new, old)) { turn = ""; return false }

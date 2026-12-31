@@ -86,3 +86,6 @@ A person tried the app and said: it sticks, it forgets, it asks again for what i
    A match stays until the person goes on.
 4. Two more ways to stick were closed: checks for square codes could pile up on a slow phone, and one broken picture ended the camera.
 5. Four new planted faults watch the memory.
+6. 100 tuning packs held up one after the other in one live scan (`python proof/score.py`, first line): one listed pack stayed behind the warning of the pack before it, because every picture
+   after one glimpse of another batch was held back. Repaired, with a test and a planted fault.
+7. On the emulator an unlisted pack was exchanged for a listed one and nobody touched the screen: "Not listed", then "Match".

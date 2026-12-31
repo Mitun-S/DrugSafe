@@ -109,7 +109,7 @@ class BrainTest {
 
     /** "B.NO." was read as "B.MO." on set S, and a listed pack was called "Not listed". */
     @Test fun `a misread label does not hide a listed batch`() {
-        for (label in listOf("B.MO.", "B.WO.", "B.NMO.", "BLNO.")) { val f = Pick.fields(page(label + "SR-13", "EXP 04/2027", "COLDRIF SYRUP").lines)
+        for (label in listOf("B.MO.", "B.WO.", "B.NMO.", "8.NO.", "BLNO.")) { val f = Pick.fields(page(label + "SR-13", "EXP 04/2027", "COLDRIF SYRUP").lines)
             if (label != "BLNO.") assertEquals("SR-13", f.spots.first().code, label) }
         assertEquals(Answer.NEAR, Rule.decide(Pack(listOf("BLNO.25WPT34"), "2027-02", ""), rows).answer)
         assertEquals(Answer.NOT_LISTED, Rule.decide(Pack(listOf("BLNO.25WPT34"), "2029-08", ""), rows).answer)

@@ -21,7 +21,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -131,17 +133,17 @@ fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: 
             }
         } else if (done != null) {
             val (back, ink) = ground(done.verdict.answer); val none = done.verdict.answer == Answer.NOT_LISTED
-            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().heightIn(max = most).background(back).semantics { liveRegion = LiveRegionMode.Polite }.navigationBarsPadding()) {
+            Fixed(1.4f) { Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().heightIn(max = most).background(back).drawBehind { drawRect(ink, size = Size(size.width, 4.dp.toPx())) }.semantics { liveRegion = LiveRegionMode.Polite }.navigationBarsPadding()) {
                 Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                     AnswerHead(done, listMonth, Modifier.padding(top = 14.dp), small = true)
                     Column(Modifier.padding(24.dp, 0.dp, 24.dp, 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (now.exp.isNotEmpty()) Field(R.string.expiry, month(now.exp), ink, ink)
                         if (expired(now.exp)) Text(stringResource(R.string.expired), color = ink, style = Type.strong)
                         if (none) Text(stringResource(R.string.not_listed_limit), color = ink, style = Type.small)
+                        if (onKeep != null && none) Action(R.string.keep, Ink.text, Ink.paper, onKeep)
                     }
                 }
-                if (onKeep != null && none) Column(Modifier.padding(24.dp, 0.dp, 24.dp, 14.dp)) { Action(R.string.keep, Ink.text, Ink.paper, onKeep) }
-            }
+            } }
         }
     }
 }

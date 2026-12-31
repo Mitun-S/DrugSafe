@@ -17,7 +17,7 @@ class Fields(val spots: List<Spot>, val labelled: Boolean, val exp: String, val 
 object Pick {
     private val months = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(' ')
     private val date = Regex("((?:(?<![A-Z])|(?<=EXP|MFG|MFD|DATE))(${months.joinToString("|")})[A-Z]{0,6}[\\s.,\\-/']{0,3}(20[0-4]\\d|[0-4]\\d)|(?<!\\d)(?:[0-3]?\\d[/\\-.])?(0?[1-9]|1[0-2])\\s?[/\\-.]\\s?(20[0-4]\\d|[0-4]\\d))(?!\\d)")
-    private val batch = Regex("(?:\\bB(?:ATCH)?[.,:\\s]*N[O0Q][.,:;\\s]*|\\bB(?:ATCH)?[.\\s]\\s?[NMWH]{1,2}[O0QD][.:]|\\bB\\.\\s?[NMWH][O0Q](?=[A-Z0-9])|\\bBATCH(?:\\s*(?:NUMBER|CODE))?|\\bLOT(?:\\s*N[O0])?|\\bB[./]?N(?=[.:\\s]))[\\s.:;,\\-]*")
+    private val batch = Regex("(?:\\bB(?:ATCH)?[.,:\\s]*N[O0Q][.,:;\\s]*|\\bB(?:ATCH)?[.\\s]\\s?[NMWH]{1,2}[O0QD][.:]|\\bB\\.\\s?[NMWH][O0Q](?=[A-Z0-9])|(?<![A-Z0-9])8\\.\\s?N[O0Q][.:]|\\bBATCH(?:\\s*(?:NUMBER|CODE))?|\\bLOT(?:\\s*N[O0])?|\\bB[./]?N(?=[.:\\s]))[\\s.:;,\\-]*")
     private val expiry = Regex("E[XK]P(?:IRY)?|USE\\s*BEFORE|BEST\\s*BEFORE")
     private val made = Regex("MF[GD]|M[FA]NU?F|PKD|DOM\\b")
     private val notCode = Regex("^(?:MFG|MFD|MFR|EXP|EXPIRY|MRP|M\\.?R\\.?P|RS(?!\\d{4})|DATE|NO(?!\\d{3})|INCL|PRICE|LIC(?!\\d{3})|PKD)")

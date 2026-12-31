@@ -47,6 +47,13 @@ class LiveTest {
         val n = Hand(); n.show(page("COLDRIF SYRUP", "Batch No. SR-13"), 3); assertEquals(Answer.NEAR, n.show(page("Batch No. 7A", p = .6f)).answer(), "a warning is not wiped out by a scrap")
     }
 
+    /** One of 100 packs stayed behind the warning of the pack before it: every picture after the first was held back. */
+    @Test fun `one glimpse of another batch does not stop the scan`() {
+        val h = Hand(); h.show(page("COLDRIF SYRUP", "Batch No. SR-1377"), 2); val size = h.said.last().batch; assertEquals("SR-1377", size)
+        h.show(page("COLDRIF SYRUP", "Batch No. SR-1399")); h.show(page("COLDRIF SYRUP", "EXP 09/2028"), 3); assertEquals("2028-09", h.said.last().exp, "what is shown next is still taken in")
+        assertEquals("SR-1399", h.show(page("COLDRIF SYRUP", "Batch No. SR-1399"), 1).batch)
+    }
+
     /** Two packs of one medicine, batches almost alike, held up one after the other. */
     @Test fun `almost the same batch is not the same pack`() {
         var n = 0; var fine = 0
