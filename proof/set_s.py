@@ -190,8 +190,13 @@ def packs(name, n):
     for i in range(n):
         kind = ("listed", "neighbour", "listed", "other")[i % 4]
         r = new[i % len(new)] if kind != "other" else rng.choice(old)
-        p = {k: r[k] for k in ("id", "batch", "product", "brand", "maker", "mfg", "exp")} | {"n": i, "kind": kind, "listed": r["batch"], "worn": rng.random() < .3}
+        fill = lambda r: {k: r[k] for k in ("id", "batch", "product", "brand", "maker", "mfg", "exp")} | {"listed": r["batch"]}
+        p, tries = fill(r) | {"n": i, "kind": kind, "worn": rng.random() < .3}, 0
         while kind != "listed":
+            tries += 1
+            if tries % 1000 == 0:  # some old batches are one digit long and every such code is listed: take another row
+                r = rng.choice(old)
+                p |= fill(r)
             c = list(r["batch"])
             at = [k for k, x in enumerate(c) if x.isalnum()]
             for k in rng.sample(at, 1) if kind == "neighbour" else at:

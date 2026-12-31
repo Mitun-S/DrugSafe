@@ -207,3 +207,8 @@ Marks written before the code: `stage_4_server` in `marks_v7.yaml`. PostgreSQL 1
 All 25 planted server faults are noticed. In the first round two were not.
 
 **Known and left visible:** The number of requests a minute is counted in each process by itself. Someone who controls the whole database could write the log anew; its last fingerprint must be kept elsewhere to notice that. The app itself sends nothing yet: a shop brings its stock file to the board.
+
+## 20:05, Stage 5: before the exam was opened
+
+The exam packs (rows first listed in November 2026) had never been drawn. Checking only their count showed that the drawing never ended: a few old batches are one digit long, every such code is listed, and the search for an unlisted one ran forever.
+Now another row is taken after 1,000 tries. The 100 tuning packs are the same as before (fingerprint 0c92e7a53e81), the exam packs are the same in two runs (a93e4a7ab900) and share no row with the tuning packs. No exam picture was drawn or read before this point.
