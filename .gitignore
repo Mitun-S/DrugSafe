@@ -17,3 +17,4 @@ build/
 .kotlin/
 local.properties
 data/out/
+data/set_c/

@@ -179,7 +179,7 @@ def shot(img, box, worn, rng, close=None):
 
 
 def packs(name, n):
-    months = {"tune": ("2026-09", "2026-10"), "exam": ("2026-11",)}[name]
+    months = {"tune": ("2026-09", "2026-10"), "exam": ("2026-11",), "screen": ("2026-11",)}[name]
     all_rows = rows()
     taken = {plain(r["batch"]) for r in all_rows}
     rng = random.Random(f"42 {name}")

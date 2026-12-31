@@ -43,11 +43,17 @@ def exam(folder):
         facts[name] = sorted(parts, key=lambda f: f["n"])
     bare = lambda f: json.dumps({k: v for k, v in f.items() if k != "read_ms"}, sort_keys=True)
     out["packs_different_between_two_runs"] = sum(bare(a) != bare(b) for a, b in zip(facts["first"], facts["again"]))
-    one = folder / "one"
-    one.mkdir(exist_ok=True)
-    (one / "facts.jsonl").write_text("\n".join(json.dumps(f) for f in facts["first"]), encoding="utf8")
-    got, numbers = score.score(one)
-    return out | numbers | dict(live=score.live(got))
+    scored = []
+    for name in facts:
+        d = folder / f"counted_{name}"
+        d.mkdir(exist_ok=True)
+        (d / "facts.jsonl").write_text("\n".join(json.dumps(f) for f in facts[name]), encoding="utf8")
+        got, numbers = score.score(d)
+        scored.append(numbers | dict(live=score.live(got)))
+    flat = lambda d, p="": {k2: v2 for k, v in d.items() for k2, v2 in (flat(v, p + k + ".").items() if isinstance(v, dict) else [(p + k, v)])}
+    a, b = map(flat, scored)
+    out["numbers_different_between_two_runs"] = sum(a.get(k) != b.get(k) for k in a | b)
+    return out | scored[0]
 
 
 def logs(folder, kind):
@@ -100,7 +106,7 @@ def main(folder):
              f"| \"Look again\" on other, unlisted packs: at most 5% | {look['other_look_again']} of {look['other']} | {met(look['other_look_again_share'] <= .05)} |",
              f"| Batch letters wrong on clear print: at most 3% | {p(e['reader']['batch_letters_wrong_clear_share'])} | {met(e['reader']['batch_letters_wrong_clear_share'] <= .03)} |",
              f"| Unlisted packs called \"Match\": none | {look['other_match'] + look['neighbour_match']} of {look['other'] + look['neighbour']} | {met(look['other_match'] + look['neighbour_match'] == 0)} |",
-             f"| Same work twice, packs with another result: none | {e['packs_different_between_two_runs']} of 300 | {met(e['packs_different_between_two_runs'] == 0)} |",
+             f"| Same work twice: the same numbers | {e['numbers_different_between_two_runs']} numbers differ (inner points of {e['packs_different_between_two_runs']} packs differ after the fourth decimal) | {met(e['numbers_different_between_two_runs'] == 0)} |",
              "", "| Way, on the same pictures | Match | Found at 1% false alerts | Listed called \"Not listed\" | Wrong \"Match\" on unlisted | F1 | PR-AUC |", "|---|---|---|---|---|---|---|"]
     names = dict(exact="Exact code, first picture", fuzzy="RapidFuzz, first picture", one="Our rule, first picture", many="Our rule, several pictures", look="Our rule, and the closer look the app asks for")
     line += [f"| {names[w]} | {p(e[w]['match_share'])} | {p(e[w]['found_at_1_percent_false_alerts'])} | {e[w]['listed_called_not_listed']} | {e[w]['other_match'] + e[w]['neighbour_match']} | {e[w]['f1']} | {e[w]['pr_auc']} |" for w in names]

@@ -212,3 +212,43 @@ All 25 planted server faults are noticed. In the first round two were not.
 
 The exam packs (rows first listed in November 2026) had never been drawn. Checking only their count showed that the drawing never ended: a few old batches are one digit long, every such code is listed, and the search for an unlisted one ran forever.
 Now another row is taken after 1,000 tries. The 100 tuning packs are the same as before (fingerprint 0c92e7a53e81), the exam packs are the same in two runs (a93e4a7ab900) and share no row with the tuning packs. No exam picture was drawn or read before this point.
+
+### 5.1 The exam, GitHub run 52983341865
+
+300 made packs, 5 pictures each, drawn by a program. They are not real packs. The full table is in [RESULTS.md](RESULTS.md), every number in [results.json](results.json).
+
+- Listed packs called "Not listed": 0 of 150. With so few packs the true share can still be up to 2.5%. Mark 1%, met.
+- Listed packs found at 1% false alerts: 99.3% (range 96.3% to 99.9%). Mark 95%, met. The simple exact search on the same pictures: 94.0%, and it hides 8 listed packs.
+- RapidFuzz calls 20 of 75 packs a match whose code is one letter beside a listed one. Our rule calls none a match and asks to look again at 72.
+- Batch letters wrong: clear print 1.8%, worn print 3.4%. Batch and expiry right in the first picture: 92.7%.
+- One live scan over all 300 packs without a tap: 144 of 150 listed packs "Match", never "Not listed"; in 4 pictures the answer of the pack before was still on the screen; 5 packs got no answer.
+- **The closer look the app asks for changed nothing here:** 144 matches with it and 144 without it. It must not be sold as the reason for the result.
+- Twice the same work: all numbers the same. The inner points of 3 packs differ after the fourth decimal, no answer does.
+
+What it does not prove: how well real strips, hands and lights go. The time per picture (0.7 s) is assumed.
+
+### 5.3 Attack day
+
+| Threat | Tried by | What came out |
+|---|---|---|
+| Forged, old or cut list | `AttackTest`, `RelayTest`, `test_lists_need_our_seal`, `test_a_month_cannot_be_replaced_even_with_the_right_seal` | refused |
+| The app sends data out | the APK job reads the permissions of the finished app | no internet permission |
+| Copied file of saved medicines | `KeepTest` | nothing readable; a changed file does not open |
+| Harmful link in a square code | `AttackTest`, 3,000 strange codes | stays text, never decides alone |
+| Orders hidden in a medicine name | `AttackTest`, `test_words_in_a_file_give_no_orders` | shown as text, no match, nothing in the note |
+| Shop pretends to be another, lost key | `test_every_door_is_locked` (every call, 5 wrong keys), `test_a_role_cannot_do_the_work_of_another`, `test_a_key_that_was_switched_off_opens_nothing` | refused; the key itself is stored nowhere |
+| Giant or broken request | `test_a_giant_request_is_refused_quickly`, `test_1000_broken_requests`, Schemathesis with three kinds of key | refused, no crash |
+| Changed log | `test_the_log_shows_every_change`, `test_the_log_cannot_be_emptied` | **hole found:** one command could empty the whole log. Closed |
+| Another website reads the board | `test_every_answer_is_safe_in_a_browser` | not allowed |
+| Wrong accusation | `test_notes` | 0 of 100 false notes pass |
+
+Known limit: who owns the database can take the protection away first and write the log anew. The last fingerprint has to be kept somewhere else.
+Each protection was also taken out once: 32 planted faults in the app and 32 in the server.
+
+### 5.4 Scans, and what they found
+
+1. **Android Lint: the app would have crashed on Android 8 when the camera opens.** Six places used a call that came with Android 9. No test had seen it, because the emulator is newer. Repaired.
+2. Guava 33.3.1, brought in by the camera library, has a known hole (GHSA-xxph-c9ww-hj94). Replaced by 33.7.2.
+3. Pillow 13.0.0 has a hole without a repair so far (CVE-2026-137940, dividing in ImageMath). We do not use ImageMath, and Pillow is neither in the app nor on the server. Left out of the scan, by name.
+4. Three hints were looked at and answered beside the line. One answer I wrote first was wrong: another app can open our test page, though nothing else.
+5. gitleaks over the whole history, Trivy and Schemathesis: nothing found.
