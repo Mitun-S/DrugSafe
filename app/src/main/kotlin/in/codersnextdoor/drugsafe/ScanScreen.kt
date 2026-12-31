@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -90,48 +91,54 @@ fun hintText(h: Hint?) = stringResource(when (h) { Hint.LIGHT -> R.string.hint_l
 /** Everything on the scan screen except the camera itself, so that it can be drawn and checked without a phone. */
 @Composable
 fun ScanView(listMonth: String, seen: Seen?, hint: Hint?, done: Step.Done?, torch: Boolean, onTorch: () -> Unit, onNext: () -> Unit, onTest: () -> Unit = {}, onPlace: (Place) -> Unit = {}, onTook: (() -> Unit)? = null, onKeep: (() -> Unit)? = null, camera: @Composable () -> Unit) {
-    Column(Modifier.fillMaxSize().background(Color.Black)) {
-        Box(Modifier.fillMaxWidth().weight(1f)) {
-            camera(); Marks(if (done == null) seen else null, done?.verdict?.answer)
-            if (done == null) Fixed(1.3f) { Row(Modifier.fillMaxWidth().statusBarsPadding().padding(16.dp, 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.list_of, month(listMonth)), Modifier.weight(1f, fill = false).clip(RoundedCornerShape(24.dp)).clickable(onClick = onTest).background(Color(0xB30E1726)).padding(16.dp, 13.dp), Color.White, style = Type.small)
-                Spacer(Modifier.width(8.dp)); Row(Modifier.clip(CircleShape).clickable(role = Role.Switch, onClick = onTorch).background(if (torch) Color.White else Color(0xB30E1726)).heightIn(min = 48.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    val c = if (torch) Color(0xFF0E1726) else Color.White
-                    Icon(painterResource(R.drawable.ic_flashlight_on), null, tint = c); Text(stringResource(R.string.light), Modifier.padding(start = 6.dp), c, style = Type.small)
-                }
-            } }
+    Box(Modifier.fillMaxSize().background(Night.paper)) {
+        // The camera keeps its size while an answer lies over it, so the next scan starts at once.
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxWidth().weight(1f)) {
+                camera(); Marks(if (done == null) seen else null, done?.verdict?.answer)
+                if (done == null) Fixed(1.3f) { Row(Modifier.fillMaxWidth().statusBarsPadding().padding(16.dp, 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.list_of, month(listMonth)), Modifier.weight(1f, fill = false).clip(RoundedCornerShape(24.dp)).clickable(onClick = onTest).background(Color(0xD90E1726)).padding(16.dp, 13.dp), Color.White, style = Type.small)
+                    Spacer(Modifier.width(8.dp)); Row(Modifier.clip(CircleShape).clickable(role = Role.Switch, onClick = onTorch).background(if (torch) Color.White else Color(0xD90E1726)).heightIn(min = 48.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        val c = if (torch) Day.text else Color.White
+                        Icon(painterResource(R.drawable.ic_flashlight_on), null, tint = c); Text(stringResource(R.string.light), Modifier.padding(start = 6.dp), c, style = Type.small)
+                    }
+                } }
+            }
+            Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
+                Fixed(1.3f) { Text(hintText(hint), Modifier.fillMaxWidth().padding(24.dp, 18.dp, 24.dp, 14.dp).heightIn(min = 76.dp).wrapContentHeight(), Night.text, style = Type.title) }
+                Places(Place.SCAN, onPlace, Night)
+            }
         }
-        when {
-            done == null -> Column(Modifier.fillMaxWidth().background(Ink.paper).semantics { liveRegion = LiveRegionMode.Polite }) {
-                Text(hintText(hint), Modifier.fillMaxWidth().padding(24.dp, 22.dp), Ink.text, style = Type.lead, textAlign = TextAlign.Center)
-                Places(Place.SCAN, onPlace)
-            }
-            done.next -> Column(Modifier.fillMaxWidth().background(Ink.paper).semantics { liveRegion = LiveRegionMode.Assertive }) {
-                AnswerHead(Answer.NEAR, done.ask, listMonth)
-                Column(Modifier.padding(24.dp, 16.dp)) { Letters(done.pack.batches.firstOrNull() ?: "", done.verdict.best?.row?.batch) }
-                Places(Place.SCAN, onPlace)
-            }
-            else -> Column(Modifier.fillMaxWidth().weight(2.6f).background(Ink.paper).semantics { liveRegion = LiveRegionMode.Assertive }) {
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { AnswerHead(done.verdict.answer, done.ask, listMonth); AnswerFacts(done); Spacer(Modifier.height(16.dp)) }
+        if (done != null && done.next) Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive }.background(Ink.again)) {
+            AnswerHead(done, listMonth, Modifier.padding(top = 14.dp), small = true); Spacer(Modifier.navigationBarsPadding())
+        } else if (done != null) {
+            val (back, _) = ground(done.verdict.answer)
+            Column(Modifier.fillMaxSize().background(Ink.paper).semantics { liveRegion = LiveRegionMode.Assertive }) {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                    AnswerHead(done, listMonth, Modifier.background(back).statusBarsPadding().padding(top = 26.dp)); AnswerFacts(done)
+                }
                 Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(24.dp, 8.dp, 24.dp, 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (onTook != null && done.verdict.answer == Answer.MATCH) OutlinedButton(onTook, Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = RoundedCornerShape(14.dp)) { Text(stringResource(R.string.took_it), style = Type.strong) }
-                    if (onKeep != null && done.verdict.answer == Answer.NOT_LISTED) OutlinedButton(onKeep, Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = RoundedCornerShape(14.dp)) { Text(stringResource(R.string.keep), style = Type.strong) }
-                    Button(onNext, Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = RoundedCornerShape(14.dp)) { Text(stringResource(R.string.scan_next), style = Type.strong) }
+                    if (onTook != null && done.verdict.answer == Answer.MATCH) Action(R.string.took_it, Ink.text, Ink.paper, onTook)
+                    if (onKeep != null && done.verdict.answer == Answer.NOT_LISTED) Action(R.string.keep, Ink.soft, Ink.text, onKeep)
+                    Action(R.string.scan_next, Ink.action, Ink.onAction, onNext)
                 }
             }
         }
     }
 }
 
+@Composable
+fun Action(word: Int, back: Color, ink: Color, onClick: () -> Unit) = Button(onClick, Modifier.fillMaxWidth().heightIn(min = 58.dp), shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(back, ink)) { Text(stringResource(word), style = Type.strong) }
+
 /** Short labels beside an icon grow with the phone's letter size only up to [most], so that no word breaks. */
 @Composable
 fun Fixed(most: Float, content: @Composable () -> Unit) { val d = LocalDensity.current; CompositionLocalProvider(LocalDensity provides Density(d.density, minOf(d.fontScale, most)), content = content) }
 
 @Composable
-fun Places(at: Place, onPlace: (Place) -> Unit) = Fixed(1.15f) { Row(Modifier.fillMaxWidth().background(Ink.paper).navigationBarsPadding().padding(8.dp, 0.dp, 8.dp, 8.dp)) {
-    for (p in Place.entries) { val c = if (p == at) Ink.action else Ink.quiet
+fun Places(at: Place, onPlace: (Place) -> Unit, inks: Inks = Ink) = Fixed(1.15f) { Row(Modifier.fillMaxWidth().background(inks.paper).navigationBarsPadding().padding(8.dp, 0.dp, 8.dp, 8.dp)) {
+    for (p in Place.entries) { val c = if (p == at) inks.text else inks.quiet
         Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Tab) { onPlace(p) }.heightIn(min = 56.dp).padding(4.dp, 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(painterResource(p.icon), null, tint = c); Text(stringResource(p.word), color = c, style = Type.small, textAlign = TextAlign.Center) }
+            Icon(painterResource(p.icon), null, tint = c); Text(stringResource(p.word), color = c, style = if (p == at) Type.small.copy(fontWeight = FontWeight(700)) else Type.small, textAlign = TextAlign.Center) }
     }
 } }
 
@@ -139,7 +146,7 @@ fun Places(at: Place, onPlace: (Place) -> Unit) = Fixed(1.15f) { Row(Modifier.fi
 @Composable
 private fun Marks(seen: Seen?, answer: Answer?) = Canvas(Modifier.fillMaxSize()) {
     val x = size.width * Guide.LEFT; val y = size.height * Guide.TOP; val w = size.width * Guide.WIDE; val h = size.height * Guide.TALL
-    val c = 30.dp.toPx(); val s = Stroke(5.dp.toPx())
+    val c = 38.dp.toPx(); val s = Stroke(7.dp.toPx())
     if (answer == null || answer == Answer.NEAR) for ((cx, cy, sx, sy) in listOf(listOf(x, y, 1f, 1f), listOf(x + w, y, -1f, 1f), listOf(x, y + h, 1f, -1f), listOf(x + w, y + h, -1f, -1f)))
         drawPath(Path().apply { moveTo(cx + sx * c, cy); lineTo(cx, cy); lineTo(cx, cy + sy * c) }, Color.White, style = s)
     seen?.let { v -> val k = w / v.wide; val m = h / v.tall
@@ -173,6 +180,6 @@ fun ScanScreen(app: App, onTest: () -> Unit) {
 
 @Composable
 fun Notice(title: String, text: String, button: String?, onButton: () -> Unit) = Column(Modifier.fillMaxSize().background(Ink.paper).systemBarsPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)) {
-    Text(title, color = Ink.text, style = Type.word); Text(text, color = Ink.text, style = Type.body)
+    Text(title, color = Ink.text, style = Type.title); Text(text, color = Ink.text, style = Type.body)
     if (button != null) Button(onButton, Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = RoundedCornerShape(14.dp)) { Text(button, style = Type.strong) }
 }

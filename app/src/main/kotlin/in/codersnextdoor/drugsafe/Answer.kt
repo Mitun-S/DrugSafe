@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import drugsafe.brain.*
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -27,34 +28,42 @@ fun month(ym: String): String = try { YearMonth.parse(ym).let { "${it.month.getD
 
 fun expired(exp: String, today: YearMonth = YearMonth.now()) = exp.isNotEmpty() && exp < today.toString()
 
-/** One word, one thing to do. The colour fills the top, so the answer is clear from across a counter. */
+/** The colour of an answer and the ink on it. */
 @Composable
-fun AnswerHead(v: Answer, ask: Ask?, listMonth: String, modifier: Modifier = Modifier) {
-    val (ground, ink) = when (v) { Answer.MATCH -> Ink.listed to Ink.onListed; Answer.NEAR -> Ink.again to Ink.onAgain; else -> Ink.soft to Ink.text }
-    Column(modifier.fillMaxWidth().background(ground).padding(horizontal = 24.dp, vertical = 18.dp)) {
-        Text(stringResource(when (v) { Answer.MATCH -> R.string.match; Answer.NEAR -> R.string.near; else -> R.string.not_listed }), Modifier.semantics { heading() }, ink, style = Type.word)
+fun ground(v: Answer): Pair<Color, Color> = when (v) { Answer.MATCH -> Ink.listed to Ink.onListed; Answer.NEAR -> Ink.again to Ink.onAgain; else -> Ink.soft to Ink.text }
+
+/** One word, one thing to do, and both codes under each other. The colour fills the screen, so the answer is clear from across a counter. */
+@Composable
+fun AnswerHead(d: Step.Done, listMonth: String, modifier: Modifier = Modifier, small: Boolean = false) {
+    val v = d.verdict.answer; val (back, ink) = ground(v)
+    Column(modifier.fillMaxWidth().background(back).padding(horizontal = 24.dp)) {
+        val word = stringResource(when (v) { Answer.MATCH -> R.string.match; Answer.NEAR -> R.string.near; else -> R.string.not_listed })
+        Fixed(1.15f) { Text(if (small) word else word.replaceFirst(' ', '\n'), Modifier.semantics { heading(); contentDescription = word }, ink, style = if (small) Type.title else Type.word) }
+        Spacer(Modifier.height(if (small) 2.dp else 10.dp))
         Text(when (v) {
             Answer.MATCH -> stringResource(R.string.match_do)
-            Answer.NEAR -> stringResource(when (ask) { Ask.EXPIRY -> R.string.near_expiry; Ask.NAME -> R.string.near_name; Ask.MAKER -> R.string.near_maker; else -> R.string.near_do })
+            Answer.NEAR -> stringResource(when (d.ask) { Ask.EXPIRY -> R.string.near_expiry; Ask.NAME -> R.string.near_name; Ask.MAKER -> R.string.near_maker; else -> R.string.near_do })
             else -> stringResource(R.string.not_listed_do, month(listMonth))
         }, color = ink, style = Type.lead)
+        Spacer(Modifier.height(if (small) 12.dp else 22.dp))
+        Letters(d.pack.batches.firstOrNull() ?: "", d.verdict.best?.row?.batch, ink, back)
+        Spacer(Modifier.height(if (small) 14.dp else 24.dp))
     }
 }
 
-/** The pack's letters above the list's letters. A letter that differs stands on dark ground, so the eye goes there first. */
+/** The pack's letters above the list's letters. A letter that differs changes places with its ground, so the eye goes there first. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun Letters(pack: String, list: String?) {
+fun Letters(pack: String, list: String?, ink: Color, back: Color) {
     val cells = if (list == null) pack.map { it to null } else Compare.lines(pack, list)
-    @Composable fun row(name: String, code: String, pick: (Pair<Char?, Char?>) -> Char?) = Row(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "$name: ${code.toList().joinToString(" ")}" }, verticalAlignment = Alignment.CenterVertically) {
-        Text(name, Modifier.widthIn(min = 56.dp).padding(end = 12.dp), Ink.quiet, style = Type.small)
-        FlowRow(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            for (p in cells) { val off = list != null && Compare.differs(p)
-                Text((pick(p) ?: ' ').toString(), Modifier.padding(end = 2.dp).background(if (off) Ink.text else Color.Transparent, RoundedCornerShape(3.dp)).widthIn(min = 17.dp).padding(horizontal = 1.dp),
-                    if (off) Ink.paper else Ink.text, style = Type.code, textAlign = TextAlign.Center) }
-        }
+    val style = if (cells.size > 9) Type.code.copy(fontSize = 28.sp, lineHeight = 34.sp) else Type.code
+    @Composable fun row(name: String, code: String, pick: (Pair<Char?, Char?>) -> Char?) = Column(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "$name: ${code.toList().joinToString(" ")}" }) {
+        Text(name, color = ink, style = Type.small)
+        FlowRow { for (p in cells) { val off = list != null && Compare.differs(p)
+            Text((pick(p) ?: ' ').toString(), Modifier.padding(end = 2.dp).background(if (off) ink else Color.Transparent, RoundedCornerShape(5.dp)).widthIn(min = if (cells.size > 9) 18.dp else 24.dp).padding(horizontal = 2.dp),
+                if (off) back else ink, style = style, textAlign = TextAlign.Center) } }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         row(stringResource(R.string.pack), pack) { it.first }
         if (list != null) row(stringResource(R.string.list), list) { it.second }
     }
@@ -70,15 +79,16 @@ fun Fact(name: String, value: String, lines: Int = 3) = Row(Modifier.fillMaxWidt
 @Composable
 fun AnswerFacts(d: Step.Done) {
     val r = d.verdict.best?.row; val pack = d.pack
-    Column(Modifier.fillMaxWidth().padding(24.dp, 18.dp, 24.dp, 0.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth().padding(24.dp, 22.dp, 24.dp, 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (expired(pack.exp)) Text(stringResource(R.string.expired), color = Ink.text, style = Type.lead)
-        Letters(pack.batches.firstOrNull() ?: "", r?.batch)
         val none = stringResource(R.string.not_read)
-        if (r == null) { if (pack.exp.isNotEmpty()) Fact(stringResource(R.string.expiry), month(pack.exp)) }
-        else if (r.exp.isNotEmpty()) Fact(stringResource(R.string.expiry), if (pack.exp == r.exp) month(r.exp) else "${stringResource(R.string.pack)}: ${if (pack.exp.isEmpty()) none else month(pack.exp)}\n${stringResource(R.string.list)}: ${month(r.exp)}")
         if (r != null) {
             val short = r.brand.ifEmpty { r.product.substringBefore('(').trim().ifEmpty { r.product } }
             Column { Text(short, color = Ink.text, style = Type.lead); if (short != r.product) Text(r.product, color = Ink.quiet, style = Type.small, maxLines = 4, overflow = TextOverflow.Ellipsis) }
+        }
+        if (r == null) { if (pack.exp.isNotEmpty()) Fact(stringResource(R.string.expiry), month(pack.exp)) }
+        else if (r.exp.isNotEmpty()) Fact(stringResource(R.string.expiry), if (pack.exp == r.exp) month(r.exp) else "${stringResource(R.string.pack)}: ${if (pack.exp.isEmpty()) none else month(pack.exp)}\n${stringResource(R.string.list)}: ${month(r.exp)}")
+        if (r != null) {
             Fact(stringResource(R.string.failed_for), r.reason)
             Fact(stringResource(R.string.named_in), month(r.months.last()) + if (r.state.isEmpty()) "" else ", ${r.state}")
         } else Text(stringResource(R.string.not_listed_limit), color = Ink.quiet, style = Type.small)

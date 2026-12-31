@@ -29,15 +29,18 @@ val Ink: Inks @Composable get() = Now.current
 
 @OptIn(ExperimentalTextApi::class)
 private fun anek(w: Int, wide: Float = 100f) = Font(R.font.anek, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w), FontVariation.width(wide)))
+private val Wide = FontFamily(anek(800, 112f))
 val Anek = FontFamily(anek(400), anek(500), anek(600), anek(700), anek(800))
 
 object Type {
-    val word = TextStyle(fontFamily = Anek, fontWeight = FontWeight(800), fontSize = 44.sp, lineHeight = 46.sp, letterSpacing = (-0.8).sp)
+    /** The answer. It must be read from across a counter. */
+    val word = TextStyle(fontFamily = Wide, fontWeight = FontWeight(800), fontSize = 74.sp, lineHeight = 66.sp, letterSpacing = (-2).sp)
+    val title = TextStyle(fontFamily = Wide, fontWeight = FontWeight(800), fontSize = 36.sp, lineHeight = 38.sp, letterSpacing = (-0.6).sp)
     val lead = TextStyle(fontFamily = Anek, fontWeight = FontWeight(600), fontSize = 24.sp, lineHeight = 29.sp)
     val body = TextStyle(fontFamily = Anek, fontWeight = FontWeight(400), fontSize = 18.sp, lineHeight = 25.sp)
     val strong = body.copy(fontWeight = FontWeight(600))
     val small = body.copy(fontSize = 16.sp, lineHeight = 21.sp)
-    val code = TextStyle(fontFamily = Anek, fontWeight = FontWeight(700), fontSize = 26.sp, lineHeight = 30.sp)
+    val code = TextStyle(fontFamily = Anek, fontWeight = FontWeight(700), fontSize = 38.sp, lineHeight = 44.sp)
 }
 
 @Composable
