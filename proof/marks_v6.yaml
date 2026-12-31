@@ -1,0 +1,41 @@
+# Marks for the new app (version 6), fixed on 31 December 2026 before any of its code.
+# eval/gates.yaml and eval/gates_v5.yaml stay. Where this file names the same thing, the stricter mark counts.
+# No mark here is lowered after a result is seen.
+scan:
+  median_s_max: 2
+  slowest_1_in_20_s_max: 3
+  ends_in_time_share: 1.0        # every scan ends within the limit, with an answer or one instruction
+  limit_s: 3
+  limit_test_scans: 200          # also black, blurred, empty and noisy pictures
+  phone_test_scans: 20
+  camera_visible_s_max: 1
+reader:
+  saved_photos: 60
+  batch_char_error_clear_max: 0.03
+lists:
+  rows_found_min: 0.98
+  fields_right_min: 0.97
+  damaged_files_refused: 12
+rule:
+  unlisted_codes: 20000
+  unlisted_codes_with_match_max: 0
+  same_frame_five_times: same answer as one frame
+app:
+  apk_mb_max: 60
+  open_to_camera_s_max: 1.5
+  taps_from_open_to_answer: 0
+  narrowest_dp: 320
+  largest_text_percent: 200
+  contrast_min: 4.5
+  target_dp_min: 48
+  accessibility_faults_max: 0
+  words_per_sentence_max: 12
+care:
+  lines_without_official_source_max: 0
+network:
+  users: 200
+  p95_ms_max: 200
+  errors_max: 0
+  board_change_s_max: 1
+  bad_notes: 100
+  bad_notes_that_pass_max: 0
