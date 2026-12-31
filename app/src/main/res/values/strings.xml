@@ -85,4 +85,9 @@
     <string name="compare_all">Compare batch, name and expiry with your pack</string>
     <string name="maker">Maker</string>
     <string name="lab">Tested by</string>
+
+    <string name="listen">Read aloud</string>
+    <string name="draft">This translation is a draft. Nobody has checked it yet.</string>
+    <string name="no_voice">This phone has no voice for this language</string>
+    <string name="language">Language</string>
 </resources>

@@ -47,6 +47,14 @@ class LiveTest {
         val n = Hand(); n.show(page("COLDRIF SYRUP", "Batch No. SR-13"), 3); assertEquals(Answer.NEAR, n.show(page("Batch No. 7A", p = .6f)).answer(), "a warning is not wiped out by a scrap")
     }
 
+    /** Found on 200 real photos: small dates on crowded packs were left out, because only the 24 clearest lines are read. */
+    @Test fun `a crowded pack without a batch gets a closer look, every second picture`() {
+        val crowd = page(*Array(20) { "KEEP THIS LEAFLET ${'A' + it} WORD" }); val h = Hand(); assertFalse(h.live.closer)
+        h.show(crowd); assertTrue(h.live.closer); h.show(crowd); assertFalse(h.live.closer); h.show(crowd); assertTrue(h.live.closer)
+        h.show(back); assertFalse(h.live.closer, "the batch is there"); h.show(crowd); assertFalse(h.live.closer, "and it is remembered")
+        val n = Hand(); n.show(front); assertFalse(n.live.closer, "three lines are no crowd")
+    }
+
     /** One of 100 packs stayed behind the warning of the pack before it: every picture after the first was held back. */
     @Test fun `one glimpse of another batch does not stop the scan`() {
         val h = Hand(); h.show(page("COLDRIF SYRUP", "Batch No. SR-1377"), 2); val size = h.said.last().batch; assertEquals("SR-1377", size)

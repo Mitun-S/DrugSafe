@@ -17,6 +17,11 @@ class CareTest {
         for (f in Care.all) { for (s in f.en.split(". ")) assertTrue(s.split(" ").size <= 12, s)
             assertFalse(Regex("\\b(safe|fine|harmless|genuine|don't worry|you have|\\d+ ?(mg|ml|tablets?)|stop taking)\\b", RegexOption.IGNORE_CASE).containsMatchIn(f.en), f.en) }
     }
+    @Test fun `every sentence has a draft in Tamil and Hindi, written in their own letters`() {
+        for (f in Care.all) for ((l, letters) in listOf("ta" to '\u0B80'..'\u0BFF', "hi" to '\u0900'..'\u097F')) { val t = f.draft(l)!!
+            assertTrue(t.count { it in letters } > t.length / 2, "${f.id} $l"); assertEquals(f.en.split(". ").size, t.split(". ").size, "${f.id} $l"); for (s in t.split(". ")) assertTrue(s.split(" ").size <= 12, s) }
+        assertNull(Care.all.first().draft("fr"))
+    }
     @Test fun `every fault on the lists has advice, and poison is urgent`() {
         for (g in rows.map { it.group }.toSet()) assertTrue(g in Care.groups, g)
         assertTrue(Care.of("contaminated").now); assertTrue(rows.first { it.batch == "SR-13" }.let { Care.of(it.group) }.signs.any { it.id == "poison_urine" })

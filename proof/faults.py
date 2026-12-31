@@ -34,6 +34,7 @@ FAULTS = {
     "live-old-date-hides-batch": ("brain", BRAIN + "Scan.kt", "pack.exp.isNotEmpty() && !frames.expSure)", "false)"),
     "live-label-comes-and-goes": ("brain", BRAIN + "Live.kt", "if (changed(f) || other(f, gap))", "if (other(f, gap))"),
     "live-stands-still": ("brain", BRAIN + "Live.kt", "        plain = false // only", "        // only"),
+    "live-never-looks-closer": ("brain", BRAIN + "Live.kt", "closer = !closer && page", "closer = false && page"),
     "votes-by-luck": ("brain", BRAIN + "Scan.kt", "v[1].value * 2 > v[0].value", "v[1].value > v[0].value"),
 }
 

@@ -55,12 +55,12 @@ class Reader(finder: ByteArray, letters: ByteArray, private val setup: Setup = S
     /** [cut] picks the lines whose rest is missing: "B.No." with nothing after it. Then the print is followed further along the same line.
      *  [found] hears where print is before it is read.
      *  Beside each line it says how far to go back as well, in line heights, for labels that lost their first letters. */
-    fun read(p: Picture, limitMs: Long, cut: (List<Line>) -> List<Pair<Line, Float>> = { emptyList() }, most: Int = setup.most, found: (List<Quad>) -> Unit = {}): Page {
+    fun read(p: Picture, limitMs: Long, cut: (List<Line>) -> List<Pair<Line, Float>> = { emptyList() }, most: Int = setup.most, side: Int = setup.side, found: (List<Quad>) -> Unit = {}): Page {
         val t0 = System.nanoTime()
         fun since(t: Long) = (System.nanoTime() - t) / 1_000_000
         if (limitMs <= 0) return Page(emptyList(), emptyList(), false, Times(0, 0, 0))
         Limit(limitMs).use { limit ->
-            val boxes = try { seek(p, limit) } catch (e: Exception) { if (limit.left() > 0) throw e; null }
+            val boxes = try { seek(p, limit, side) } catch (e: Exception) { if (limit.left() > 0) throw e; null }
             val t1 = System.nanoTime(); val findMs = since(t0)
             if (boxes == null) return Page(emptyList(), emptyList(), false, Times(findMs, 0, findMs))
             found(boxes) // the screen can show at once where print is
@@ -89,8 +89,8 @@ class Reader(finder: ByteArray, letters: ByteArray, private val setup: Setup = S
         }
     }
 
-    private fun seek(p: Picture, limit: Limit): List<Quad> {
-        val k = minOf(1.5f, setup.side.toFloat() / maxOf(p.width, p.height))
+    private fun seek(p: Picture, limit: Limit, side: Int): List<Quad> {
+        val k = minOf(1.5f, side.toFloat() / maxOf(p.width, p.height))
         val w = maxOf(32, (p.width * k / 32).roundToInt() * 32); val h = maxOf(32, (p.height * k / 32).roundToInt() * 32)
         val kx = p.width.toFloat() / w; val ky = p.height.toFloat() / h
         val n = w * h; val x = FloatArray(3 * n); val c = FloatArray(3)

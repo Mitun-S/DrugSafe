@@ -24,14 +24,14 @@ class ExamR {
         val setups = System.getenv("SETUPS")?.takeIf { it.isNotBlank() }?.split(",")?.map { it.split("/").map(String::toInt) }?.map { (a, b) -> " $a/$b" to Setup(side = a, most = b) } ?: listOf("" to Setup())
         for ((name, file) in readers) for ((more, setup) in setups) { val reader = name + more
             Reader(File(models, "det.onnx").readBytes(), file.readBytes(), setup).use { r ->
-                for (n in names) {
+                for (n in names) for (closer in if (more.isEmpty()) listOf(false, true) else listOf(false)) { // the live scan's first look, and its closer look
                     val i = ImageIO.read(File(dir, "images/$n")); val all = notes.getValue(n).jsonObject.getValue("ann").jsonArray.map { it.jsonObject }
                     val dates = all.filter { it["transcription"]?.jsonPrimitive?.contentOrNull?.let { t -> plain(t).length >= 4 } == true }
                     fun kind(k: String) = dates.filter { it.getValue("cls").jsonPrimitive.content == k }
-                    val page = r.read(Picture(i.width, i.height, i.getRGB(0, 0, i.width, i.height, null, 0, i.width)), 30_000, Pick::cut)
+                    val page = r.read(Picture(i.width, i.height, i.getRGB(0, 0, i.width, i.height, null, 0, i.width)), 30_000, Pick::cut, if (closer) Live.LINES else setup.most, if (closer) Live.SIDE else setup.side)
                     val seen = page.lines.map { plain(it.text) } + plain(page.lines.joinToString("") { it.text }); val months = page.lines.flatMap { Pick.dates(it.text) }.toSet()
-                    for (d in kind("exp").ifEmpty { kind("date") }) { val t = d.getValue("transcription").jsonPrimitive.content; val w = plain(t); val m = Pick.dates(t)
-                        out.println(buildJsonObject { put("reader", reader); put("photo", n); put("kind", d.getValue("cls").jsonPrimitive.content); put("letters", w.length); put("found", d.getValue("bbox").jsonArray.map { it.jsonPrimitive.float }.let { (x0, y0, x1, y1) -> page.boxes.any { q -> q.midX in x0 - (y1 - y0)..x1 + (y1 - y0) && q.midY in y0..y1 } || page.boxes.any { q -> (x0 + x1) / 2 in q.x.min()..q.x.max() && (y0 + y1) / 2 in q.y.min()..q.y.max() } }); put("tall", d.getValue("bbox").jsonArray.map { it.jsonPrimitive.float }.let { it[3] - it[1] }); put("wrong", seen.minOf { off(w, it) })
+                    for ((k, d) in kind("exp").ifEmpty { kind("date") }.withIndex()) { val t = d.getValue("transcription").jsonPrimitive.content; val w = plain(t); val m = Pick.dates(t)
+                        out.println(buildJsonObject { put("reader", reader); put("look", if (closer) 2 else 1); put("photo", n); put("k", k); put("kind", d.getValue("cls").jsonPrimitive.content); put("letters", w.length); put("found", d.getValue("bbox").jsonArray.map { it.jsonPrimitive.float }.let { (x0, y0, x1, y1) -> page.boxes.any { q -> q.midX in x0 - (y1 - y0)..x1 + (y1 - y0) && q.midY in y0..y1 } || page.boxes.any { q -> (x0 + x1) / 2 in q.x.min()..q.x.max() && (y0 + y1) / 2 in q.y.min()..q.y.max() } }); put("tall", d.getValue("bbox").jsonArray.map { it.jsonPrimitive.float }.let { it[3] - it[1] }); put("wrong", seen.minOf { off(w, it) })
                             put("month", if (m.isEmpty()) null else m.any { it in months }); put("ms", page.times.all) }) }
                 }
             }

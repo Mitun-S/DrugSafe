@@ -69,7 +69,8 @@ class Scanner(private val app: App, private val onFound: (Seen) -> Unit, private
         if (l.skips(sight)) return // a sharp picture comes in a moment
         try {
             val job = code ?: app.codes(p)
-            val page = reader.read(p, LONGEST, Pick::cut, if (l.calm) 10 else 24) { onFound(Seen(it, p.width, p.height)) }
+            val near = l.closer
+            val page = reader.read(p, LONGEST, Pick::cut, if (l.calm) 10 else if (near) Live.LINES else 24, if (near) Live.SIDE else 640) { onFound(Seen(it, p.width, p.height)) }
             val now = l.add(page, sight, soon(job)); code = if (job.isDone) null else job // one code job at a time, or they pile up on a slow phone
             now.done?.let { if (it !== told && it.verdict.answer != told?.verdict?.answer) app.note("${it.verdict.answer} after ${it.ms} ms, ${it.frames} pictures, last one ${page.times.all} ms"); told = it }
             onNow(now, Seen(page.boxes, p.width, p.height, now.marks)); broken = 0
@@ -108,7 +109,7 @@ fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: 
                 camera(); if (!match) Marks(seen)
                 if (!match) Fixed(1.3f) { Row(Modifier.fillMaxWidth().statusBarsPadding().padding(16.dp, 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.list_of, month(listMonth)), Modifier.weight(1f, fill = false).clip(RoundedCornerShape(24.dp)).clickable(onClick = onTest).background(Color(0xD90E1726)).padding(16.dp, 13.dp), Color.White, style = Type.small)
-                    Spacer(Modifier.width(8.dp)); Row(Modifier.clip(CircleShape).clickable(role = Role.Switch, onClick = onTorch).background(if (torch) Color.White else Color(0xD90E1726)).heightIn(min = 48.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Spacer(Modifier.width(8.dp)); Change(Color.White, Color(0xD90E1726)); Spacer(Modifier.width(8.dp)); Row(Modifier.clip(CircleShape).clickable(role = Role.Switch, onClick = onTorch).background(if (torch) Color.White else Color(0xD90E1726)).heightIn(min = 48.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                         val c = if (torch) Day.text else Color.White
                         Icon(painterResource(R.drawable.ic_flashlight_on), null, tint = c); Text(stringResource(R.string.light), Modifier.padding(start = 6.dp), c, style = Type.small)
                     }

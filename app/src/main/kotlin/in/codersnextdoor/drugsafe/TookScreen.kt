@@ -39,12 +39,16 @@ fun TookView(row: Listed, at: Taken?, onAt: (Taken) -> Unit, onCall: (String) ->
         Column(Modifier.fillMaxWidth().background(back).statusBarsPadding().padding(24.dp, 4.dp, 24.dp, 22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Back(ink, onBack)
             Fixed(1.4f) { Text(stringResource(R.string.took_title), Modifier.semantics { heading() }, ink, style = Type.title) }
-            for (s in care.say.en.split(". ")) Text(s.trimEnd('.') + ".", color = ink, style = Type.lead)
+            val l = language(); val words = care.say.draft(l) ?: care.say.en
+            for (s in words.split(". ")) Text(s.trimEnd('.') + ".", color = ink, style = Type.lead)
+            if (words != care.say.en) Text(care.say.en, color = ink, style = Type.small) // the official sentence always stands beside a draft
+            Listen(words + " " + stringResource(R.string.signs) + ": " + (care.signs + Care.always).joinToString(". ") { it.draft(l) ?: it.en }, ink, back)
             if (care.now) Say(stringResource(R.string.call, help), Ink.onListed, Ink.listed) { onCall(help) }
         }
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(24.dp, 20.dp, 24.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.signs), Modifier.semantics { heading() }, Ink.text, style = Type.lead)
-            Column { for (f in care.signs + Care.always) { Text(f.en, Modifier.padding(vertical = 9.dp), Ink.text, style = Type.strong); Line() } }
+            Column { for (f in care.signs + Care.always) { val own = f.draft(language())
+                Column(Modifier.padding(vertical = 9.dp)) { Text(own ?: f.en, color = Ink.text, style = Type.strong); if (own != null) Text(f.en, color = Ink.quiet, style = Type.small) }; Line() } }
             if (!care.now) Say(stringResource(R.string.call, help), Ink.listed, Ink.onListed) { onCall(help) }
             Say(stringResource(R.string.call_poison, spaced(poison)), Ink.text, Ink.paper) { onCall(poison) }
             Spacer(Modifier.height(4.dp))
@@ -57,6 +61,7 @@ fun TookView(row: Listed, at: Taken?, onAt: (Taken) -> Unit, onCall: (String) ->
             Say(stringResource(R.string.call_report, spaced(report)), Ink.soft, Ink.text) { onCall(report) }
             val from = (listOf(care.say) + care.signs + Care.always).map { it.source }.distinct().mapNotNull { Care.sources[it] }
             Text(stringResource(R.string.from_pages, from.joinToString("; ")), color = Ink.quiet, style = Type.small)
+            Draft(Ink.quiet)
         }
     }
 }
@@ -66,7 +71,7 @@ fun TookView(row: Listed, at: Taken?, onAt: (Taken) -> Unit, onCall: (String) ->
 fun CardView(row: Listed, taken: String, onBack: () -> Unit) = Page(stringResource(R.string.for_doctor), onBack) {
     for ((name, value) in Care.card(row, taken)) Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(name, color = Ink.quiet, style = Type.small)
-        Text(if (name == "Expiry" || name == "Official list") month(value) else value, color = Ink.text, style = if (name == "Batch") Type.code else Type.lead)
+        Text(if (name == "Expiry" || name == "Official list") month(value, Locale.ENGLISH) else value, color = Ink.text, style = if (name == "Batch") Type.code else Type.lead)
         Spacer(Modifier.height(6.dp)); Line()
     }
 }

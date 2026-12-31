@@ -24,7 +24,7 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 /** "2027-04" as people say it: April 2027. */
-fun month(ym: String): String = try { YearMonth.parse(ym).let { "${it.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault())} ${it.year}" } } catch (e: Exception) { ym }
+fun month(ym: String, l: Locale = Locale.getDefault()): String = try { YearMonth.parse(ym).let { "${it.month.getDisplayName(TextStyle.FULL_STANDALONE, l)} ${it.year}" } } catch (e: Exception) { ym }
 
 fun expired(exp: String, today: YearMonth = YearMonth.now()) = exp.isNotEmpty() && exp < today.toString()
 
@@ -38,13 +38,19 @@ fun AnswerHead(d: Step.Done, listMonth: String, modifier: Modifier = Modifier, s
     val v = d.verdict.answer; val (back, ink) = ground(v)
     Column(modifier.fillMaxWidth().background(back).padding(horizontal = 24.dp)) {
         val word = stringResource(when (v) { Answer.MATCH -> R.string.match; Answer.NEAR -> R.string.near; else -> R.string.not_listed })
-        Fixed(1.15f) { Text(if (small) word else word.replaceFirst(' ', '\n'), Modifier.semantics { heading(); contentDescription = word }, ink, style = if (small) Type.title else Type.word) }
+        val latin = word.all { it.code < 0x250 } // Tamil and Hindi words are longer and taller
+        Fixed(1.15f) { Text(if (small || !latin) word else word.replaceFirst(' ', '\n'), Modifier.semantics { heading(); contentDescription = word }, ink, style = if (!latin) Type.title.copy(lineHeight = 52.sp, letterSpacing = 0.sp) else if (small) Type.title else Type.word) }
         Spacer(Modifier.height(if (small) 2.dp else 10.dp))
-        Text(when (v) {
+        val told = when (v) {
             Answer.MATCH -> stringResource(R.string.match_do)
             Answer.NEAR -> stringResource(when (d.ask) { Ask.EXPIRY -> R.string.near_expiry; Ask.NAME -> R.string.near_name; Ask.MAKER -> R.string.near_maker; else -> R.string.near_do })
             else -> stringResource(R.string.not_listed_do, month(listMonth))
-        }, color = ink, style = Type.lead)
+        }
+        val code = d.pack.batches.firstOrNull() ?: ""
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(told, Modifier.weight(1f), ink, style = Type.lead)
+            Listen("$word. $told. ${stringResource(R.string.batch)}: ${code.toList().joinToString(" ")}", ink, back)
+        }
         Spacer(Modifier.height(if (small) 12.dp else 22.dp))
         Letters(d.pack.batches.firstOrNull() ?: "", d.verdict.best?.row?.batch, ink, back)
         Spacer(Modifier.height(if (small) 14.dp else 24.dp))
@@ -92,5 +98,6 @@ fun AnswerFacts(d: Step.Done) {
             Fact(stringResource(R.string.failed_for), r.reason)
             Fact(stringResource(R.string.named_in), month(r.months.last()) + if (r.state.isEmpty()) "" else ", ${r.state}")
         } else Text(stringResource(R.string.not_listed_limit), color = Ink.quiet, style = Type.small)
+        Draft(Ink.quiet)
     }
 }

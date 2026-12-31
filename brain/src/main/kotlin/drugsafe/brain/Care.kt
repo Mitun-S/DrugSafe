@@ -3,7 +3,10 @@ package drugsafe.brain
 import kotlinx.serialization.json.*
 
 /** One sentence with the official page it comes from. */
-class Fact(val id: String, val en: String, val source: String)
+class Fact(val id: String, val en: String, val source: String, private val other: Map<String, String> = emptyMap()) {
+    /** The draft translation, or null: then only the official sentence is shown. */
+    fun draft(language: String): String? = other[language]
+}
 class Call(val number: String, val source: String)
 
 /** What to do after a listed medicine was taken. Only sentences from official pages, chosen by the reason in the list. No dose, no diagnosis. */
@@ -11,8 +14,10 @@ class Care(val now: Boolean, val say: Fact, val signs: List<Fact>) {
     companion object {
         private val j by lazy { Json.parseToJsonElement(Care::class.java.getResourceAsStream("/care.json")!!.bufferedReader().use { it.readText() }).jsonObject }
         private fun JsonElement.t(k: String) = jsonObject[k]!!.jsonPrimitive.content
-        private fun fact(e: JsonElement) = Fact(e.t("id"), e.t("en"), e.t("source"))
+        private fun fact(e: JsonElement) = Fact(e.t("id"), e.t("en"), e.t("source"), LANGUAGES.associateWith { e.t(it) })
 
+        /** Languages with draft translations beside English. */
+        val LANGUAGES = listOf("ta", "hi")
         val sources: Map<String, String> by lazy { j["sources"]!!.jsonObject.mapValues { it.value.t("name") } }
         fun page(source: String) = j["sources"]!!.jsonObject[source]!!.t("url")
         fun call(what: String) = j["calls"]!!.jsonObject[what]!!.let { Call(it.t("number"), it.t("source")) }

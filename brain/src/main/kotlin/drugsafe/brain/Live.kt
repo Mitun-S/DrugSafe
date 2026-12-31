@@ -16,6 +16,8 @@ class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, 
 
     /** Everything needed is known: the next pictures only have to notice another pack. */
     val calm get() = now.done != null && now.exp.isNotEmpty() && now.done?.ask == null
+    /** The last picture was full of print and showed no batch: the next one is read finer and with more lines ([CLOSER]). Every second picture stays a fast one. */
+    var closer = false; private set
     /** A listed pack is on the screen. */
     val warned get() = now.done?.verdict?.answer == Answer.MATCH
     /** Blurred pictures are left out, but never for longer than a moment. */
@@ -24,6 +26,7 @@ class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, 
     fun forget() { scan = Scan(rows, clock = clock); now = Now(); last = ""; held = 0; strange = 0; away = false; turn = ""; rival = ""; named = false; pictures = 0; began = clock(); moved = began; printed = began }
 
     fun add(page: Page, sight: Sight, codes: List<String> = emptyList()): Now {
+        closer = !closer && page.boxes.size > CROWD && !scan.frames.labelled && Pick.fields(page.lines).spots.isEmpty()
         val t = clock(); val f = Pick.fields(page.lines); val match = now.done?.takeIf { it.verdict.answer == Answer.MATCH }
         if (match != null) return now // a warning stays until the person goes on
         val gap = t - printed
@@ -95,6 +98,8 @@ class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, 
     }
 
     companion object {
+        /** Longest side of the picture, and most lines, for the closer look. */
+        const val SIDE = 960; const val LINES = 60; private const val CROWD = 12
         /** Words that stand on every pack say nothing about which pack it is. */
         private val EVERY = ("marketed store stored below temperature exceeding protect protected light moisture from dosage directed physician keep reach children batch expiry date price retail inclusive taxes " +
             "each contains composition uncoated excipients medical practitioner registered prescription caution warning schedule sold without read label before leaflet place cool dark licence trade mark print test medicine bythe").split(' ').toSet()

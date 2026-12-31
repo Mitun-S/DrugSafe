@@ -62,6 +62,15 @@ class ScreensTest {
     @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun recallsBig() = page("e_recalls_big_letters", big = 2f) { RecallsView(official, search, "", {}, {}, {}) }
     @Test fun row() = page("f_row") { RowView(coldrif, {}, {}) }
 
+    @Test @Config(qualifiers = "ta-rIN-w360dp-h740dp-xhdpi") fun scanTamil() = draw("g_ta_scan", hint = Hint.TURN)
+    @Test @Config(qualifiers = "ta-rIN-w360dp-h740dp-xhdpi") fun matchTamil() = draw("g_ta_match", done = match)
+    @Test @Config(qualifiers = "ta-rIN-w360dp-h740dp-xhdpi") fun noneTamil() = draw("g_ta_none", done = none)
+    @Test @Config(qualifiers = "ta-rIN-w360dp-h1500dp-xhdpi") fun tookTamil() = page("g_ta_took") { TookView(coldrif, Taken.TODAY, {}, {}, {}, {}) }
+    @Test @Config(qualifiers = "hi-rIN-w360dp-h740dp-xhdpi") fun matchHindi() = draw("h_hi_match", done = match)
+    @Test @Config(qualifiers = "hi-rIN-w320dp-h640dp-xhdpi") fun nearHindi() = draw("h_hi_near_big", big = 2f, done = near)
+    @Test @Config(qualifiers = "hi-rIN-w360dp-h1500dp-xhdpi") fun tookHindi() = page("h_hi_took") { TookView(coldrif, Taken.TODAY, {}, {}, {}, {}) }
+    @Test @Config(qualifiers = "hi-rIN-w360dp-h740dp-xhdpi") fun mineHindi() = page("h_hi_mine") { Mine(home) }
+
     @Test fun scan() = draw("1_scan", hint = Hint.CLOSER)
     @Test fun reading() = draw("1_scan_expiry_known", exp = "2027-04")
     @Test fun batch() = draw("1_scan_batch_known", batch = "SR-13", exp = "2027-04")
