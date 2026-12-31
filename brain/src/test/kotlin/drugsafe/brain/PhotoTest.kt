@@ -32,6 +32,16 @@ class PhotoTest {
         assertTrue(wrong <= letters * 0.03, "clear print: $wrong of $letters"); assertTrue(falseMatch.isEmpty(), "$falseMatch")
     }
 
+    /** A photo chosen from the phone: one picture, looked at up to three times. */
+    @Test fun `one chosen photo`() {
+        var match = 0; var ask = 0; var none = 0; val wrong = ArrayList<String>(); val hidden = ArrayList<String>(); val times = ArrayList<Long>(); val others = HashMap<String, Int>()
+        for (m in meta) { val t = System.nanoTime(); val s = Still.check(reader, photo(m.t("file")), official.rows, limitMs = 30_000); times += (System.nanoTime() - t) / 1_000_000; val a = (s as? Step.Done)?.verdict?.answer
+            if (m.t("want") == "listed") when (a) { Answer.MATCH -> match++; Answer.NOT_LISTED -> hidden += m.t("file"); Answer.NEAR -> ask++; else -> none++ } else { others.merge("${a ?: "scan it"}", 1, Int::plus); if (a == Answer.MATCH) wrong += m.t("file") } }
+        println("one photo, listed: $match match, $ask again, $none scan it, not listed $hidden; others $others; median ${times.sorted()[times.size / 2]} ms, longest ${times.max()} ms on this computer")
+        assertTrue(hidden.isEmpty(), "$hidden"); assertTrue(wrong.isEmpty(), "$wrong")
+        val t = System.nanoTime(); Still.check(reader, photo(meta[0].t("file")), official.rows, limitMs = 1); assertTrue((System.nanoTime() - t) / 1_000_000 < 1500, "a limit is a limit")
+    }
+
     /** The six packs that people see in the demo. */
     @Test fun `demo photos`() {
         for (f in File("../demo").listFiles { f -> f.extension == "jpg" }!!.sorted()) {

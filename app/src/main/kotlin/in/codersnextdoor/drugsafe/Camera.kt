@@ -23,17 +23,18 @@ import java.nio.ByteOrder
 import java.util.concurrent.Executors
 
 /** The part of the camera picture that is read, as shares of what the person sees. */
+class Area(val left: Float, val top: Float, val wide: Float, val tall: Float) { companion object { val GUIDE = Area(Guide.LEFT, Guide.TOP, Guide.WIDE, Guide.TALL); val ALL = Area(0f, 0f, 1f, 1f) } }
 object Guide { const val LEFT = 0.04f; const val WIDE = 0.92f; const val TOP = 0.16f; const val TALL = 0.42f }
 
 /** Shows the back camera. [onPicture] gets the newest picture, one at a time, on its own thread. Older ones are dropped. */
 @Composable
-fun Camera(torch: Boolean, modifier: Modifier, onError: (Throwable) -> Unit, onPicture: (Picture) -> Unit) {
+fun Camera(torch: Boolean, modifier: Modifier, onError: (Throwable) -> Unit, area: Area = Area.GUIDE, onPicture: (Picture) -> Unit) {
     val context = LocalContext.current; val owner = LocalLifecycleOwner.current; val now = rememberUpdatedState(onPicture)
     val worker = remember { Executors.newSingleThreadExecutor() }
     val controller = remember { controller(context) }
     DisposableEffect(owner) {
         controller.setImageAnalysisAnalyzer(worker) { image ->
-            try { val p = image.use(::upright); if (p != null) now.value(p) } catch (e: Throwable) { onError(e) }
+            try { val p = image.use { upright(it, area) }; if (p != null) now.value(p) } catch (e: Throwable) { onError(e) }
         }
         try { controller.bindToLifecycle(owner) } catch (e: Exception) { onError(e) }
         controller.initializationFuture.addListener({ try { controller.initializationFuture.get() } catch (e: Exception) { onError(e) } }, context.mainExecutor)
@@ -53,11 +54,11 @@ private fun controller(context: Context) = LifecycleCameraController(context).ap
 }
 
 /** Cuts the guide out of the camera picture and turns it upright. The picture lives only in memory. */
-private fun upright(image: ImageProxy): Picture? {
+private fun upright(image: ImageProxy, a: Area): Picture? {
     val plane = image.planes[0]; val px = plane.buffer.order(ByteOrder.LITTLE_ENDIAN).asIntBuffer(); val row = plane.rowStride / 4
     val c = image.cropRect; val turn = image.imageInfo.rotationDegrees; val side = turn == 90 || turn == 270
     val vw = if (side) c.height() else c.width(); val vh = if (side) c.width() else c.height() // as the person sees it
-    val w = (vw * Guide.WIDE).toInt(); val h = (vh * Guide.TALL).toInt(); val x0 = (vw * Guide.LEFT).toInt(); val y0 = (vh * Guide.TOP).toInt()
+    val w = (vw * a.wide).toInt(); val h = (vh * a.tall).toInt(); val x0 = (vw * a.left).toInt(); val y0 = (vh * a.top).toInt()
     if (w < 32 || h < 32) return null
     val out = IntArray(w * h)
     for (y in 0 until h) for (x in 0 until w) {

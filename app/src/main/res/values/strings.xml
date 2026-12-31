@@ -101,4 +101,23 @@
     <string name="shop_kind">This is no CSV file. Save the list as CSV first</string>
     <string name="shop_column">No batch column found. Name one column Batch</string>
     <string name="shop_empty">The file has no lines</string>
+
+    <string name="type_like">Like 04/2027</string>
+    <string name="check">Check</string>
+    <string name="photo_bad">This photo could not be opened</string>
+    <string name="photo_none">The batch cannot be read in this photo. Scan the pack itself</string>
+    <string name="pass">Pass the list on</string>
+    <string name="pass_what">Bring the newest list to another phone, without internet.</string>
+    <string name="pass_have">This phone has %1$s</string>
+    <string name="pass_show">Show my list</string>
+    <string name="pass_take">Take a list</string>
+    <string name="pass_hold">Hold the other phone in front of this code</string>
+    <string name="pass_point">Point the camera at the code</string>
+    <string name="pass_none">No code in view yet</string>
+    <string name="pass_parts">%1$d of %2$d parts</string>
+    <string name="pass_done">This phone now has the list of %1$s</string>
+    <string name="pass_old">This phone already has this list</string>
+    <string name="pass_gap">A month between is missing. Install the app again</string>
+    <string name="pass_bad">This is not an official list. Nothing was changed</string>
+    <string name="pass_again">Try again</string>
 </resources>

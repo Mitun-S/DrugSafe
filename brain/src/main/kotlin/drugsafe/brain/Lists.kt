@@ -39,7 +39,7 @@ object Lists {
     fun open(manifest: ByteArray, key: String = PUBLIC_KEY, have: Official? = null, file: (String) -> ByteArray): Official = try { all(manifest, key, have, file) }
         catch (e: BadList) { throw e } catch (e: Exception) { throw BadList("broken") } catch (e: StackOverflowError) { throw BadList("broken") }
 
-    private fun next(ym: String): String { val n = ym.substring(0, 4).toInt() * 12 + ym.substring(5, 7).toInt(); return "%d-%02d".format(java.util.Locale.ROOT, n / 12, n % 12 + 1) }
+    internal fun next(ym: String): String { val n = ym.substring(0, 4).toInt() * 12 + ym.substring(5, 7).toInt(); return "%d-%02d".format(java.util.Locale.ROOT, n / 12, n % 12 + 1) }
 
     private fun all(manifest: ByteArray, key: String, have: Official?, file: (String) -> ByteArray): Official {
         if (manifest.size > 100_000) throw BadList("size")

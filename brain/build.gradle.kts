@@ -7,6 +7,7 @@ dependencies {
     implementation(project(":reader"))
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     implementation("org.bouncycastle:bcprov-jdk18on:1.87") // Ed25519; Android itself has it only from version 13
+    implementation("com.google.zxing:core:3.5.4") // draws the moving QR codes; Apache 2.0
     testImplementation("com.microsoft.onnxruntime:onnxruntime:1.32.0")
     testImplementation(kotlin("test"))
 }

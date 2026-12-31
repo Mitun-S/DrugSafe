@@ -94,4 +94,23 @@
     <string name="shop_kind">இது CSV கோப்பு அல்ல. முதலில் CSV ஆகச் சேமியுங்கள்</string>
     <string name="shop_column">பேட்ச் பத்தி இல்லை. ஒரு பத்திக்கு Batch எனப் பெயரிடுங்கள்</string>
     <string name="shop_empty">கோப்பில் வரிகள் இல்லை</string>
+
+    <string name="type_like">எ.கா. 04/2027</string>
+    <string name="check">சரிபார்க்க</string>
+    <string name="photo_bad">இந்தப் படத்தைத் திறக்க முடியவில்லை</string>
+    <string name="photo_none">படத்தில் பேட்ச் தெரியவில்லை. பாக்கெட்டையே ஸ்கேன் செய்யுங்கள்</string>
+    <string name="pass">பட்டியலைப் பகிர</string>
+    <string name="pass_what">புதிய பட்டியலை இணையம் இல்லாமல் மற்ற போனுக்குக் கொடுங்கள்.</string>
+    <string name="pass_have">இந்த போனில் %1$s</string>
+    <string name="pass_show">என் பட்டியலைக் காட்ட</string>
+    <string name="pass_take">பட்டியலைப் பெற</string>
+    <string name="pass_hold">மற்ற போனை இந்தக் குறியீட்டின் முன் பிடியுங்கள்</string>
+    <string name="pass_point">கேமராவைக் குறியீட்டை நோக்கிப் பிடியுங்கள்</string>
+    <string name="pass_none">குறியீடு இன்னும் தெரியவில்லை</string>
+    <string name="pass_parts">%2$d இல் %1$d பகுதிகள்</string>
+    <string name="pass_done">இப்போது இந்த போனில் %1$s பட்டியல் உள்ளது</string>
+    <string name="pass_old">இந்தப் பட்டியல் ஏற்கனவே உள்ளது</string>
+    <string name="pass_gap">இடையில் ஒரு மாதம் இல்லை. செயலியை மீண்டும் நிறுவுங்கள்</string>
+    <string name="pass_bad">இது அதிகாரப் பட்டியல் அல்ல. எதுவும் மாறவில்லை</string>
+    <string name="pass_again">மீண்டும் முயல்க</string>
 </resources>

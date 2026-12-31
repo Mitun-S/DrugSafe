@@ -56,13 +56,14 @@ fun soon(f: java.util.concurrent.Future<List<String>>): List<String> = try { f.g
 
 /** Feeds every camera picture to one live scan. It never stops by itself: what was read stays, and the next pack is noticed without a tap. */
 class Scanner(private val app: App, private val onFound: (Seen) -> Unit, private val onNow: (Now, Seen) -> Unit) {
-    private var live: Live? = null; private var code: java.util.concurrent.Future<List<String>>? = null; private var broken = 0; private var told: Step.Done? = null
+    private var live: Live? = null; private var with: Official? = null; private var code: java.util.concurrent.Future<List<String>>? = null; private var broken = 0; private var told: Step.Done? = null
     /** The person goes on to the next pack. */
     @Volatile private var fresh = false
     fun next() { fresh = true }
 
     fun picture(p: drugsafe.reader.Picture) {
-        val reader = app.reader.get(); val l = live ?: Live(app.official.get().rows).also { live = it }
+        app.firstPicture(); val reader = app.reader.get(); val lists = app.official.get()
+        val l = live?.takeIf { with === lists } ?: Live(lists.rows).also { live = it; with = lists } // a new list came from another phone: scan again with it
         if (fresh) { l.forget(); fresh = false; code = null }
         if (l.warned) return // the warning stays on the screen until the person goes on
         val sight = look(p)
@@ -99,7 +100,7 @@ private fun Field(name: Int, value: String, ink: Color, quiet: Color, modifier: 
 
 /** Everything on the scan screen except the camera itself, so that it can be drawn and checked without a phone. */
 @Composable
-fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: () -> Unit, onNext: () -> Unit, onTest: () -> Unit = {}, onPlace: (Place) -> Unit = {}, onTook: (() -> Unit)? = null, onKeep: (() -> Unit)? = null, camera: @Composable () -> Unit) {
+fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: () -> Unit, onNext: () -> Unit, onTest: () -> Unit = {}, onPlace: (Place) -> Unit = {}, onTook: (() -> Unit)? = null, onKeep: (() -> Unit)? = null, onType: () -> Unit = {}, onPhoto: () -> Unit = {}, camera: @Composable () -> Unit) {
     val done = now.done; val match = done?.verdict?.answer == Answer.MATCH; Bars(Night.paper, if (match) Ink.paper else Night.paper)
     BoxWithConstraints(Modifier.fillMaxSize().background(Night.paper)) {
         val most = maxHeight * .64f
@@ -122,6 +123,8 @@ fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: 
                         Field(R.string.batch, now.batch, Night.text, Night.quiet, Modifier.weight(1f)); Field(R.string.expiry, if (now.exp.isEmpty()) "" else month(now.exp), Night.text, Night.quiet, Modifier.weight(1f))
                     }
                 } }
+                Fixed(1.15f) { Row(Modifier.fillMaxWidth().padding(16.dp, 0.dp, 16.dp, 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Other(R.drawable.ic_keyboard, R.string.type_batch, Modifier.weight(1f), onType); Other(R.drawable.ic_image, R.string.choose_photo, Modifier.weight(1f), onPhoto) } }
                 Places(Place.SCAN, onPlace, Night)
             }
         }
@@ -151,6 +154,11 @@ fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: 
     }
 }
 
+/** Another way than the live camera. */
+@Composable
+private fun Other(icon: Int, word: Int, modifier: Modifier, onClick: () -> Unit) = Row(modifier.clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button, onClick = onClick).background(Night.soft).heightIn(min = 50.dp).padding(10.dp, 6.dp), Arrangement.Center, Alignment.CenterVertically) {
+    Icon(painterResource(icon), null, Modifier.size(22.dp), Night.text); Text(stringResource(word), Modifier.padding(start = 8.dp).weight(1f, fill = false), Night.text, style = Type.small) }
+
 @Composable
 fun Action(word: Int, back: Color, ink: Color, onClick: () -> Unit) = Button(onClick, Modifier.fillMaxWidth().heightIn(min = 58.dp), shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(back, ink)) { Text(stringResource(word), style = Type.strong) }
 
@@ -179,7 +187,7 @@ private fun Marks(seen: Seen?) = Canvas(Modifier.fillMaxSize()) {
 }
 
 @Composable
-fun ScanScreen(app: App, scan: ScanState, onTest: () -> Unit, onPlace: (Place) -> Unit, onTook: () -> Unit, onKeep: () -> Unit) {
+fun ScanScreen(app: App, scan: ScanState, onTest: () -> Unit, onPlace: (Place) -> Unit, onTook: () -> Unit, onKeep: () -> Unit, onType: () -> Unit, onPhoto: () -> Unit) {
     val context = LocalContext.current; val touch = LocalHapticFeedback.current; val main = context.mainExecutor; val now = scan.now; val answer = now.done?.verdict?.answer
     var may by remember { mutableStateOf(context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }
     var refused by remember { mutableStateOf(false) }
@@ -198,7 +206,7 @@ fun ScanScreen(app: App, scan: ScanState, onTest: () -> Unit, onPlace: (Place) -
     if (f != null) Notice(stringResource(R.string.camera_stopped), f, null) {}
     else if (!may) Notice(stringResource(R.string.camera_title), stringResource(R.string.camera_why), stringResource(R.string.camera_allow), onPlace) {
         if (refused) context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) else ask.launch(Manifest.permission.CAMERA) }
-    else ScanView(listMonth, scan.seen, now, torch, { torch = !torch }, scan::next, onTest, onPlace, onTook, onKeep) { Camera(torch && answer != Answer.MATCH, Modifier.fillMaxSize(), { e -> main.execute { fault = e.toString() } }, scan.scanner::picture) }
+    else ScanView(listMonth, scan.seen, now, torch, { torch = !torch }, scan::next, onTest, onPlace, onTook, onKeep, onType, onPhoto) { Camera(torch && answer != Answer.MATCH, Modifier.fillMaxSize(), { e -> main.execute { fault = e.toString() } }, onPicture = scan.scanner::picture) }
 }
 
 /** Without the camera the lists and My medicines still work, so the way to them stays. */

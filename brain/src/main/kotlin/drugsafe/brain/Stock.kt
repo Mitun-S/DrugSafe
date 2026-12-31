@@ -27,7 +27,8 @@ object Stock {
 
     private fun column(head: List<String>, what: String): Int { val h = head.map { it.lowercase().filter(Char::isLetterOrDigit) }; return names.getValue(what).firstNotNullOfOrNull { n -> h.indexOf(n).takeIf { it >= 0 } } ?: -1 }
     private val iso = Regex("^(20\\d\\d)[-/](0[1-9]|1[0-2])(?:[-/]\\d\\d)?(?:[ T].*)?$")
-    private fun day(s: String) = iso.find(s)?.let { "${it.groupValues[1]}-${it.groupValues[2]}" } ?: Pick.dates(s).firstOrNull() ?: ""
+    /** "04/2027", "Apr-27" or "2027-04-30" as 2027-04. */
+    fun day(s: String) = iso.find(s)?.let { "${it.groupValues[1]}-${it.groupValues[2]}" } ?: Pick.dates(s).firstOrNull() ?: ""
 
     /** Comma, semicolon or tab, with or without quotes. */
     private fun cells(s: String): List<List<String>> {

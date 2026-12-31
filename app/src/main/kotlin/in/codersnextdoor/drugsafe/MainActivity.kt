@@ -29,7 +29,7 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(LocalVoices provides Voices({ if (Tongue.keep(this, it)) recreate() }, { speaker.value.say(it) })) { Look {
                 var test by rememberSaveable { mutableStateOf(intent.getBooleanExtra("test", false)) }
                 BackHandler(test) { test = false }
-                if (test) TestScreen(application as App) { test = false } else Home(application as App) { test = true }
+                if (test) TestScreen(application as App, intent.getIntExtra("scans", 20).coerceIn(20, 200)) { test = false } else Home(application as App) { test = true }
             } }
         }
     }

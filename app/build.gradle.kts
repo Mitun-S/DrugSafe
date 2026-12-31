@@ -43,6 +43,7 @@ dependencies {
     implementation("androidx.core:core-ktx:1.20.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
     for (part in listOf("core", "camera2", "lifecycle", "view")) implementation("androidx.camera:camera-$part:1.7.0")
+    testImplementation("androidx.compose.ui:ui-test-junit4"); debugImplementation("androidx.compose.ui:ui-test-manifest")
     testImplementation("junit:junit:4.13.2") // pictures of every screen, drawn without a phone
     testImplementation("org.robolectric:robolectric:4.18.1")
     for (part in listOf("roborazzi", "roborazzi-compose")) testImplementation("io.github.takahirom.roborazzi:$part:1.85.0")

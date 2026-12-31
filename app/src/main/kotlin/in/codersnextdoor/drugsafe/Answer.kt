@@ -34,14 +34,14 @@ fun ground(v: Answer): Pair<Color, Color> = when (v) { Answer.MATCH -> Ink.liste
 
 /** One word, one thing to do, and both codes under each other. The colour fills the screen, so the answer is clear from across a counter. */
 @Composable
-fun AnswerHead(d: Step.Done, listMonth: String, modifier: Modifier = Modifier, small: Boolean = false) {
+fun AnswerHead(d: Step.Done, listMonth: String, modifier: Modifier = Modifier, small: Boolean = false, told: String? = null) {
     val v = d.verdict.answer; val (back, ink) = ground(v)
     Column(modifier.fillMaxWidth().background(back).padding(horizontal = 24.dp)) {
         val word = stringResource(when (v) { Answer.MATCH -> R.string.match; Answer.NEAR -> R.string.near; else -> R.string.not_listed })
         val latin = word.all { it.code < 0x250 } // Tamil and Hindi words are longer and taller
         Fixed(1.15f) { Text(if (small || !latin) word else word.replaceFirst(' ', '\n'), Modifier.semantics { heading(); contentDescription = word }, ink, style = if (!latin) Type.title.copy(lineHeight = 52.sp, letterSpacing = 0.sp) else if (small) Type.title else Type.word) }
         Spacer(Modifier.height(if (small) 2.dp else 10.dp))
-        val told = when (v) {
+        val told = told ?: when (v) {
             Answer.MATCH -> stringResource(R.string.match_do)
             Answer.NEAR -> stringResource(when (d.ask) { Ask.EXPIRY -> R.string.near_expiry; Ask.NAME -> R.string.near_name; Ask.MAKER -> R.string.near_maker; else -> R.string.near_do })
             else -> stringResource(R.string.not_listed_do, month(listMonth))

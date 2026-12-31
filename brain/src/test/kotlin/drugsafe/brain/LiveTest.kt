@@ -47,6 +47,13 @@ class LiveTest {
         val n = Hand(); n.show(page("COLDRIF SYRUP", "Batch No. SR-13"), 3); assertEquals(Answer.NEAR, n.show(page("Batch No. 7A", p = .6f)).answer(), "a warning is not wiped out by a scrap")
     }
 
+    /** One chosen photo is looked at up to three times, but three looks are still one photo. */
+    @Test fun `one unsure photo never says not listed`() {
+        fun say(p: Page, ms: Long = 500): Step { var t = 0L; return Still.check(rows, clear, emptyList(), Still.LIMIT, { t }) { _, _, _ -> t += ms; p } }
+        assertEquals(Answer.NOT_LISTED, (say(back) as Step.Done).verdict.answer); assertEquals(Hint.AGAIN, (say(page("SAMPLEX 500", "B.No. QZX90817", "MFG 05/2026", p = .8f)) as Step.Tell).hint)
+        assertEquals(Answer.MATCH, (say(listed) as Step.Done).verdict.answer); assertTrue(say(front) is Step.Tell); val slow = say(back, 9000); assertTrue(slow is Step.Tell, "one look is not two")
+    }
+
     /** Found on 200 real photos: small dates on crowded packs were left out, because only the 24 clearest lines are read. */
     @Test fun `a crowded pack without a batch gets a closer look, every second picture`() {
         val crowd = page(*Array(20) { "KEEP THIS LEAFLET ${'A' + it} WORD" }); val h = Hand(); assertFalse(h.live.closer)

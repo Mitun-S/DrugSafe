@@ -4,7 +4,7 @@ import android.app.Application
 import android.graphics.Bitmap
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
-import drugsafe.brain.Lists
+import drugsafe.brain.ListStore
 import drugsafe.brain.Official
 import drugsafe.brain.Vault
 import drugsafe.reader.Picture
@@ -21,14 +21,26 @@ import zxingcpp.BarcodeReader
 /** The lists and the reader. They load once, beside each other, while the camera is opening. */
 class App : Application() {
     private val load = Executors.newFixedThreadPool(2) { Thread(it, "load").apply { isDaemon = true } }
-    lateinit var official: Future<Official> private set
+    @Volatile lateinit var official: Future<Official> private set
     lateinit var reader: Future<Reader> private set
 
     override fun onCreate() {
         super.onCreate()
-        official = load.submit(Callable { Lists.open(bytes("lists/manifest.json")) { bytes("lists/$it") } })
+        official = load.submit(Callable { store.open() })
         reader = load.submit(Callable { newReader(Setup(threads = threads)) })
     }
+
+    /** The lists that came with the app, and newer ones from another phone. */
+    val store by lazy { ListStore(java.io.File(filesDir, "lists")) { bytes("lists/$it") } }
+    /** Checks the packet, saves it and uses it at once. Throws and changes nothing when the seal is wrong. */
+    fun take(packet: ByteArray): Official = store.take(packet, official.get()).also { official = java.util.concurrent.CompletableFuture.completedFuture(it) }
+    private val mover by lazy { BarcodeReader(BarcodeReader.Options(formats = setOf(BarcodeReader.Format.QR_CODE), tryHarder = false, tryRotate = false, tryInvert = false, tryDownscale = true, maxNumberOfSymbols = 1)) }
+    /** The moving code of another phone, as bytes. */
+    fun parts(p: Picture): List<ByteArray> = try { mover.read(Bitmap.createBitmap(p.pixels, p.width, p.height, Bitmap.Config.ARGB_8888)).mapNotNull { it.bytes } } catch (e: Exception) { emptyList() }
+
+    /** How long the app took from its start to the first picture of the camera. */
+    private var opened = false
+    fun firstPicture() { if (!opened) { opened = true; val ms = android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime(); note("first camera picture $ms ms after the start"); android.util.Log.i("DrugSafe", "first camera picture $ms ms") } }
 
     /** My medicines. The key lives in the phone's own key store and cannot be copied out of it. */
     val vault by lazy { Vault(java.io.File(filesDir, "mine")) {

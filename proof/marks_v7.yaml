@@ -59,3 +59,18 @@ matching:                          # rows first listed in September to November 
   weights_from: rows up to June 2026
   limits_from: rows of July and August 2026
   test: rows of September, October and November 2026, not used for any choice here
+stage_3_screens:                   # fixed at 18:36, before the code
+  smallest_button_dp: 48           # every button on every drawn screen, its own size, not a widened touch field
+  our_words_cut_or_broken: 0       # on every drawn screen, 320 dp and 200% letters, English, Tamil, Hindi
+  contrast_min: 4.5                # every ink on its ground, day and night
+  words_in_a_sentence_max: 12      # three languages
+  open_to_first_camera_picture_ms: 1500   # emulator; the phone shows its own time on the test page
+  scans_in_a_row: 100              # without a crash; memory after 100 at most 10% above memory after 20
+one_photo:                         # a photo chosen from the phone instead of the live camera
+  listed_pack_called_not_listed: 0
+  unlisted_pack_called_match: 0
+  ends_within_ms: 6000             # longer than a live scan, because one photo is looked at up to three times
+pass_the_list:
+  arrives_with_parts_lost: 0.3     # three of ten pictures missed at random, any order, 200 runs, all arrive byte for byte
+  damaged_or_foreign_packets_taken: 0
+  list_in_use_after_a_refusal: unchanged

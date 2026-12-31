@@ -94,4 +94,23 @@
     <string name="shop_kind">यह CSV फ़ाइल नहीं है। पहले सूची को CSV में सहेजें</string>
     <string name="shop_column">बैच का कॉलम नहीं मिला। एक कॉलम का नाम Batch रखें</string>
     <string name="shop_empty">फ़ाइल में कोई पंक्ति नहीं है</string>
+
+    <string name="type_like">जैसे 04/2027</string>
+    <string name="check">जाँचें</string>
+    <string name="photo_bad">यह फ़ोटो नहीं खुली</string>
+    <string name="photo_none">फ़ोटो में बैच नहीं पढ़ा गया। पैक को ही स्कैन करें</string>
+    <string name="pass">सूची आगे दें</string>
+    <string name="pass_what">नई सूची बिना इंटरनेट दूसरे फ़ोन को दें।</string>
+    <string name="pass_have">इस फ़ोन में %1$s</string>
+    <string name="pass_show">मेरी सूची दिखाएँ</string>
+    <string name="pass_take">सूची लें</string>
+    <string name="pass_hold">दूसरा फ़ोन इस कोड के सामने रखें</string>
+    <string name="pass_point">कैमरा कोड की ओर रखें</string>
+    <string name="pass_none">अभी कोड नहीं दिखा</string>
+    <string name="pass_parts">%2$d में से %1$d भाग</string>
+    <string name="pass_done">अब इस फ़ोन में %1$s की सूची है</string>
+    <string name="pass_old">यह सूची पहले से है</string>
+    <string name="pass_gap">बीच का एक महीना नहीं है। ऐप दोबारा इंस्टॉल करें</string>
+    <string name="pass_bad">यह आधिकारिक सूची नहीं है। कुछ नहीं बदला</string>
+    <string name="pass_again">फिर कोशिश करें</string>
 </resources>

@@ -2,6 +2,9 @@ package `in`.codersnextdoor.drugsafe
 
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -22,6 +25,9 @@ class ScanState(app: App, main: Executor) {
     fun next() { now = Now(); seen = null; scanner.next() }
 }
 
+/** What lies over the scan besides the camera: typing, a chosen photo and its answer, passing the list on. */
+private enum class Side { TYPE, PHOTO, PASS, SHOW, TAKE }
+
 /** Moves between the places. Everything that lies over a place closes with the back key, the newest first. */
 @Composable
 fun Home(app: App, onTest: () -> Unit) {
@@ -35,25 +41,39 @@ fun Home(app: App, onTest: () -> Unit) {
     LaunchedEffect(Unit) { mine = withContext(Dispatchers.IO) { app.vault.read() }; if (app.vault.lost) trouble = R.string.mine_lost }
     val checked by produceState<Pair<List<Checked>, List<Pair<String, List<Kept>>>>?>(null, mine, shelf) { val m = mine; val s = shelf; if (m != null && s != null) value = withContext(Dispatchers.Default) { m.map { Checked(it, s.check(it)) } to s.twice(m) } }
 
+    var side by remember { mutableStateOf<Side?>(null) }; val typing = remember { Typed() }; var result by remember { mutableStateOf<Step.Done?>(null) }; var bad by remember { mutableStateOf<Int?>(null) }
+    /** One photo is read at a time, and only as long as the person waits for it. */
+    var reading by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    val photo = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) { reading?.cancel(); bad = null; result = null; side = Side.PHOTO; reading = work.launch {
+        val s = try { withContext(Dispatchers.Default) { val p = picture(context, uri); if (p == null) null else { val codes = app.codes(p); Still.check(app.reader.get(), p, app.official.get().rows, try { codes.get(800, java.util.concurrent.TimeUnit.MILLISECONDS) } catch (e: Exception) { emptyList() }) } } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { null }
+        if (side == Side.PHOTO) when (s) { is Step.Done -> result = s; null -> bad = R.string.photo_bad; else -> bad = R.string.photo_none } } } }
+    val pick = { photo.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+    fun close() { reading?.cancel(); result = null; bad = null; side = null; typing.batch = ""; typing.name = ""; typing.date = "" }
+    fun scanNow() { close(); scan.next(); place = Place.SCAN }
+    fun hold(p: Pack) { keep = Kept(shelf?.ingredients(p.text)?.sorted()?.take(2)?.joinToString(", ")?.replaceFirstChar(Char::uppercase) ?: "", p.batches.first(), p.exp, p.text, today.toString()) }
+
     /** Shown as saved only when it is saved. */
     fun save(all: List<Kept>, then: () -> Unit = {}) { work.launch { try { withContext(Dispatchers.IO) { app.vault.write(all) }; mine = all; trouble = null; then() } catch (e: Exception) { trouble = R.string.mine_not_saved; place = Place.MINE; keep = null } } }
     val call = { n: String -> try { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", n, null))) } catch (e: Exception) { } }
     val start = { r: Listed -> at = null; card = false; took = r }
 
-    val back: (() -> Unit)? = when { card -> { { card = false } }; took != null -> { { took = null } }; keep != null -> { { keep = null } }; open != null -> { { open = null } }; shop -> { { shop = false } }; place != Place.SCAN -> { { place = Place.SCAN } }; else -> null }
-    val t = took; val k = keep; val o = open
+    val back: (() -> Unit)? = when { card -> { { card = false } }; took != null -> { { took = null } }; keep != null -> { { keep = null } }; open != null -> { { open = null } }; result != null && side == Side.TYPE -> { { result = null } }; side == Side.SHOW || side == Side.TAKE -> { { side = Side.PASS } }; side != null -> { { close() } }; shop -> { { shop = false } }; place != Place.SCAN -> { { place = Place.SCAN } }; else -> null }
+    val t = took; val k = keep; val o = open; val r = result; val listMonth = lists?.month ?: ""
     when {
         t != null && card -> CardView(t, taken(at, today)) { card = false }
         t != null -> TookView(t, at, { at = it }, call, { card = true }) { took = null }
-        k != null -> KeepView(k, { new -> val old = mine; if (old != null) save(old.filter { it.batch != new.batch || !it.name.equals(new.name, true) } + new) { keep = null; place = Place.MINE; scan.next() } }) { keep = null }
+        k != null -> KeepView(k, { new -> val old = mine; if (old != null) save(old.filter { it.batch != new.batch || !it.name.equals(new.name, true) } + new) { keep = null; place = Place.MINE; close(); scan.next() } }) { keep = null }
         o != null -> RowView(o, { start(o) }) { open = null }
+        r != null -> ResultView(r, listMonth, { r.verdict.best?.row?.let(start) }, { hold(r.pack) }, ::scanNow) { if (side == Side.TYPE) result = null else close() }
+        side == Side.TYPE -> TypeView(typing, { p -> lists?.let { l -> val v = Rule.decide(p, l.rows); result = Step.Done(v, p, null, 0, 0) } }) { close() }
+        side == Side.PHOTO -> PhotoView(bad, pick) { close() }
+        side == Side.PASS -> PassView(listMonth, { side = Side.SHOW }, { side = Side.TAKE }) { close() }
+        side == Side.SHOW -> ShowScreen(app, listMonth) { side = Side.PASS }
+        side == Side.TAKE -> TakeScreen(app, { lists = it }, ::scanNow) { side = Side.PASS }
         shop -> ShopScreen(lists) { shop = false }
         place == Place.MINE -> MineView(checked?.first, checked?.second ?: emptyList(), lists?.month ?: "", today.toString(), trouble, { gone -> save(mine.orEmpty().filter { it !== gone }) }, start) { place = it }
-        place == Place.RECALLS -> RecallsView(lists, search, typed, { typed = it }, { open = it }, { shop = true }) { place = it }
-        else -> ScanScreen(app, scan, onTest, { place = it }, { scan.now.done?.verdict?.best?.row?.let(start) }) {
-            val d = scan.now.done; if (d != null) { val name = shelf?.ingredients(d.pack.text)?.sorted()?.take(2)?.joinToString(", ")?.replaceFirstChar(Char::uppercase) ?: ""
-                keep = Kept(name, d.pack.batches.first(), scan.now.exp, d.pack.text, today.toString()) }
-        }
+        place == Place.RECALLS -> RecallsView(lists, search, typed, { typed = it }, { open = it }, { shop = true }, { side = Side.PASS }) { place = it }
+        else -> ScanScreen(app, scan, onTest, { place = it }, { scan.now.done?.verdict?.best?.row?.let(start) }, { scan.now.done?.let { d -> hold(Pack(d.pack.batches, scan.now.exp, d.pack.text)) } }, { side = Side.TYPE }, pick)
     }
     BackHandler(back != null) { back?.invoke() } // last, so it goes before the scan's own back key
 }

@@ -37,6 +37,10 @@ FAULTS = {
     "live-never-looks-closer": ("brain", BRAIN + "Live.kt", "closer = !closer && page", "closer = false && page"),
     "stock-loses-expiry": ("brain", BRAIN + "Stock.kt", 'day(t("exp"))', '""'),
     "stock-note-accuses-near": ("brain", BRAIN + "Stock.kt", "found.filter { it.answer == Answer.MATCH }", "found.filter { it.answer != Answer.NOT_LISTED }"),
+    "passed-list-gap-is-taken": ("brain", BRAIN + "Relay.kt", "if (s.month != Lists.next(m)) throw NotTaken(NotTaken.Why.GAP)", ""),
+    "passed-list-seal-not-checked": ("brain", BRAIN + "Relay.kt", 'if (!Lists.sealed(raw, sig, key)) throw IOException("seal")', ""),
+    "passed-list-false-part": ("brain", BRAIN + "Relay.kt", "packet.takeIf { good }", "packet"),
+    "photo-unsure-not-listed": ("brain", BRAIN + "Still.kt", "&& !scan.frames.sure(step.pack.batches.first())", "&& false"),
     "votes-by-luck": ("brain", BRAIN + "Scan.kt", "v[1].value * 2 > v[0].value", "v[1].value > v[0].value"),
 }
 
@@ -48,7 +52,7 @@ if __name__ == "__main__":
     module, file, old, new = FAULTS[name]
     only = "*PhotoTest" if name == "evidence-added-up" else "*"
     only = "*LiveTest" if name.startswith("live-") else only
-    only = "*StockTest" if name.startswith("stock-") else only
+    only = "*StockTest" if name.startswith("stock-") else "*RelayTest" if name.startswith("passed-") else "*LiveTest" if name.startswith("photo-") else only
     only = "*AttackTest" if name.endswith("list-is-taken") else only
     only = "*BrainTest" if module == "brain" and only == "*" else only
     path = ROOT / file

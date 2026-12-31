@@ -8,12 +8,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import com.github.takahirom.roborazzi.captureRoboImage
 import drugsafe.brain.*
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.text.TextLayoutResult
+import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -37,11 +49,21 @@ class ScreensTest {
 
     @Composable private fun Pack() { val b = javaClass.getResourceAsStream("/pack.jpg")!!.use { BitmapFactory.decodeStream(it) }; Image(b.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
 
-    private fun draw(name: String, dark: Boolean = false, big: Float = 1f, hint: Hint? = null, done: Step.Done? = null, batch: String = done?.pack?.batches?.first() ?: "", exp: String = done?.pack?.exp ?: "") = captureRoboImage("build/screens/$name.png") {
-        CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, big)) { Look(dark) { ScanView(official.month, null, Now(batch, exp, done, hint), false, {}, {}, onTook = {}, onKeep = {}) { Pack() } } }
-    }
+    @get:Rule val screen = createComposeRule()
+    private fun draw(name: String, dark: Boolean = false, big: Float = 1f, hint: Hint? = null, done: Step.Done? = null, batch: String = done?.pack?.batches?.first() ?: "", exp: String = done?.pack?.exp ?: "") =
+        page(name, dark, big) { ScanView(official.month, null, Now(batch, exp, done, hint), false, {}, {}, onTook = {}, onKeep = {}) { Pack() } }
 
-    private fun page(name: String, dark: Boolean = false, big: Float = 1f, view: @Composable () -> Unit) = captureRoboImage("build/screens/$name.png") { CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, big)) { Look(dark, view) } }
+    private fun page(name: String, dark: Boolean = false, big: Float = 1f, view: @Composable () -> Unit) {
+        screen.setContent { CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, big)) { Look(dark, view) } }
+        screen.onRoot().captureRoboImage("build/screens/$name.png")
+        // Every button is at least 48 dp by itself, and none of our words is cut off or broken in the middle. Text of the official lists may end with dots.
+        val dp = screen.density.density; val small = screen.onAllNodes(hasClickAction()).fetchSemanticsNodes().filter { it.size.width < 47.5f * dp || it.size.height < 47.5f * dp }.map { "${it.config} ${it.size.width / dp} x ${it.size.height / dp}" }
+        val cut = screen.onAllNodes(SemanticsMatcher("text") { SemanticsProperties.Text in it.config }, useUnmergedTree = true).fetchSemanticsNodes().flatMap { n -> ArrayList<TextLayoutResult>().also { n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(it) } }
+            .filter { it.layoutInput.text.text !in theirs && (it.hasVisualOverflow || broken(it)) }.map { it.layoutInput.text.text }
+        assertTrue("$name, too small: $small", small.isEmpty()); assertTrue("$name, cut or broken: $cut", cut.isEmpty())
+    }
+    private val theirs by lazy { official.rows.flatMap { listOf(it.product, it.maker, it.reason, it.brand, it.batch, short(it)) }.toSet() }
+    private fun broken(t: TextLayoutResult): Boolean { val s = t.layoutInput.text.text; return (0 until t.lineCount - 1).any { val e = t.getLineEnd(it); e in 1 until s.length && s[e - 1].isLetter() && (s[e].isLetter() || s[e].category.code.startsWith("M")) } }
     private val coldrif by lazy { official.rows.first { it.batch == "SR-13" } }; private val germs by lazy { official.rows.first { it.group == "not_sterile" } }; private val search by lazy { Search(official.rows) }
     private val home by lazy { listOf(Kept("Coldrif", "SR-13", "2027-04", "COLDRIF SYRUP SRESAN PHARMACEUTICAL MANUFACTURER PARACETAMOL", "2026-12-31"), Kept("Samplex 500", "QZX90817", "2028-05", "SAMPLEX PARACETAMOL TABLETS IP", "2026-12-31"), Kept("Eye drops", "ZZT5521", "2026-10", "EYE DROPS", "2026-12-31")) }
     @Composable private fun Mine(all: List<Kept>) { val s = remember { Shelf(official.rows) }; MineView(all.map { Checked(it, s.check(it)) }, s.twice(all), official.month, "2026-12-31", null, {}, {}, {}) }
@@ -61,6 +83,32 @@ class ScreensTest {
     @Test fun recallsNone() = page("e_recalls_none") { RecallsView(official, search, "QZX90817", {}, {}, {}, {}) }
     @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun recallsBig() = page("e_recalls_big_letters", big = 2f) { RecallsView(official, search, "", {}, {}, {}, {}) }
     @Test fun row() = page("f_row") { RowView(coldrif, {}, {}) }
+
+    /** The ways beside the live camera, and passing the list on. */
+    private val typed get() = Typed().apply { batch = "SR-13"; name = "Coldrif"; date = "04/2027" }
+    @Test fun type() = page("j_type") { TypeView(typed, {}, {}) }
+    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun typeBig() = page("j_type_big_letters", big = 2f) { TypeView(Typed(), {}, {}) }
+    private fun result(name: String, d: Step.Done, big: Float = 1f) = page(name, big = big) { ResultView(d, official.month, {}, {}, {}, {}) }
+    @Test fun resultMatch() = result("j_result_match", answer("SR-13", "2027-04", "Coldrif"))
+    @Test fun resultNear() = result("j_result_near", answer("SR-13", "", ""))
+    @Test fun resultNone() = result("j_result_none", none)
+    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun resultBig() = result("j_result_big_letters", none, 2f)
+    @Test fun photoNone() = page("j_photo_none") { PhotoView(R.string.photo_none, {}, {}) }
+    private val code by lazy { drawn(Relay.Sender(Relay.wrap(listOf(Sealed(official.month, "0".repeat(128), File(lists, "update-2026-11.json").readBytes())))).part(3)) }
+    @Test fun pass() = page("k_pass") { PassView(official.month, {}, {}, {}) }
+    @Test fun show() = page("k_show") { ShowView(code, official.month, {}) }
+    @Test fun showNight() = page("k_show_night", dark = true) { ShowView(code, official.month, {}) }
+    @Test fun take() = page("k_take") { TakeView(Taking(31, 53), {}, {}, {}) { Image(code.asImageBitmap(), null, Modifier.fillMaxSize()) } }
+    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun takeBig() = page("k_take_big_letters", big = 2f) { TakeView(Taking(trouble = R.string.pass_gap), {}, {}, {}) {} }
+    @Test @Config(qualifiers = "ta-rIN-w360dp-h740dp-xhdpi") fun takeTamil() = page("k_ta_done") { TakeView(Taking(month = official.month), {}, {}, {}) {} }
+    @Test @Config(qualifiers = "ta-rIN-w320dp-h640dp-xhdpi") fun passTamil() = page("k_ta_pass_big", big = 2f) { PassView(official.month, {}, {}, {}) }
+    @Test @Config(qualifiers = "hi-rIN-w360dp-h740dp-xhdpi") fun typeHindi() = page("j_hi_type") { TypeView(Typed(), {}, {}) }
+
+    /** Every ink on every ground it is used on, day and night. */
+    @Test fun contrast() { fun Color.on(b: Color): Float { val x = luminance() + .05f; val y = b.luminance() + .05f; return maxOf(x, y) / minOf(x, y) }
+        val low = listOf("day" to Day, "night" to Night).flatMap { (n, i) -> listOf("text on paper" to i.text.on(i.paper), "quiet on paper" to i.quiet.on(i.paper), "text on soft" to i.text.on(i.soft), "quiet on soft" to i.quiet.on(i.soft), "action on paper" to i.action.on(i.paper), "action on soft" to i.action.on(i.soft),
+            "button" to i.onAction.on(i.action), "listed" to i.onListed.on(i.listed), "again" to i.onAgain.on(i.again)).onEach { println("$n ${it.first} ${"%.1f".format(it.second)}") }.filter { it.second < 4.5f }.map { "$n ${it.first} ${it.second}" } }
+        assertTrue("$low", low.isEmpty()) }
 
     @Test fun shopEmpty() = page("i_shop") { ShopView(ShopState(), official.month, {}, {}, {}) }
     @Test fun shop() { val f = Stock.check(Stock.read(File("../demo/shop_test.csv").readBytes()), official.rows).sortedBy { it.answer }; page("i_shop_done") { ShopView(ShopState(found = f), official.month, {}, {}, {}) } }

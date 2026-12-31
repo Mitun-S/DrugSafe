@@ -31,7 +31,7 @@ import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.TimeUnit
 
 /** 20 scans, then short comparisons of other settings. Every scan has its limit, and a camera that sends nothing counts as a failed scan, so this always ends. */
-class PhoneTest(private val app: App, private val say: (String) -> Unit) {
+class PhoneTest(private val app: App, private val scans: Int = 20, private val say: (String) -> Unit) {
     private val newest = ArrayBlockingQueue<Picture>(1)
     @Volatile var stop = false
     fun picture(p: Picture) { newest.poll(); newest.offer(p) }
@@ -60,6 +60,18 @@ class PhoneTest(private val app: App, private val say: (String) -> Unit) {
     private fun mid(x: List<Long>, share: Double = .5) = if (x.isEmpty()) 0 else x.sorted()[minOf(x.size - 1, Math.ceil(share * x.size).toInt() - 1).coerceAtLeast(0)]
     private fun line(name: String, r: List<One>) = "$name: median ${mid(r.map { it.ms })} ms, slowest 1 in 20 ${mid(r.map { it.ms }, .95)} ms, find ${mid(r.flatMap { it.find })} ms, read ${mid(r.flatMap { it.read })} ms, pictures ${r.sumOf { it.find.size }}, whole ${r.sumOf { it.whole }}, lines ${r.last().lines} of ${r.last().boxes}"
 
+    /** The moving code as this phone draws it, read by its own code reader, taken by a phone that has only the first list. */
+    private fun pass(): String {
+        val t = System.nanoTime(); val dir = java.io.File(app.cacheDir, "pass").apply { deleteRecursively() }
+        val first = org.json.JSONObject(app.bytes("lists/manifest.json").decodeToString()).let { o -> val a = o.getJSONArray("files"); val m = (0 until a.length()).map { a.getJSONObject(it) }.minBy { it.getString("month") }; org.json.JSONObject().put("files", org.json.JSONArray().put(m)).toString().encodeToByteArray() }
+        val old = drugsafe.brain.ListStore(dir) { if (it == "manifest.json") first else app.bytes("lists/$it") }; val have = old.open()
+        val from = drugsafe.brain.Relay.Sender(drugsafe.brain.Relay.wrap(app.store.pass(app.official.get()))); val to = drugsafe.brain.Relay.Receiver(); var shown = 0; var got: ByteArray? = null
+        while (got == null && shown < from.blocks * 4) { val b = drawn(from.part(shown++)); val big = android.graphics.Bitmap.createScaledBitmap(b, b.width * 5, b.height * 5, false)
+            for (x in app.parts(Picture(big.width, big.height, IntArray(big.width * big.height).also { big.getPixels(it, 0, big.width, 0, 0, big.width, big.height) }))) got = got ?: to.add(x) }
+        val end = try { got?.let { old.take(it, have).month } ?: "DID NOT ARRIVE" } catch (e: Exception) { "REFUSED $e" }; dir.deleteRecursively()
+        return "passing the list: ${from.blocks} parts, $shown codes shown, ${have.month} to $end, ${(System.nanoTime() - t) / 1_000_000} ms"
+    }
+
     fun run(): String {
         val out = object : ArrayList<String>() { // saved line by line: a crash must not lose the result
             override fun add(element: String) = super.add(element).also { saved(app).writeText(joinToString("\n")) }
@@ -70,9 +82,12 @@ class PhoneTest(private val app: App, private val say: (String) -> Unit) {
             val t = System.nanoTime(); val main = app.reader.get(); app.official.get(); out += "waited for lists and reader ${(System.nanoTime() - t) / 1_000_000} ms"
             newest.clear(); newest.poll(3, TimeUnit.SECONDS)?.let { out += "picture ${it.width} x ${it.height}" } ?: run { out += "THE CAMERA SENT NO PICTURE" }
             val all = ArrayList<One>()
-            for (i in 1..20) { if (stop) break; say("Scan $i of 20"); all += scan(main) }
+            fun memory(): Long { System.gc(); Thread.sleep(300); return android.os.Debug.getPss() / 1024 }; var early = 0L
+            for (i in 1..scans) { if (stop) break; say("Scan $i of $scans"); all += scan(main); if (i == 20 && scans > 20) early = memory() }
+            if (early > 0) out += "memory after 20 scans $early MB, after ${all.size} scans ${memory()} MB"
             if (all.isNotEmpty()) { out += line("main", all); out += "ends: " + all.groupingBy { it.end }.eachCount().entries.joinToString("; ") { "${it.value} x ${it.key}" }; out += "over the limit: ${all.count { it.ms > Scan.LIMIT + 200 }}" }
             if (all.isNotEmpty()) { out += "first picture: " + all.groupingBy { it.first }.eachCount().entries.joinToString("; ") { "${it.value} x ${it.key}" }; out += "square codes: " + all.flatMap { it.codes }.distinct().take(3).joinToString(" ; ") { it.take(60) }.ifEmpty { "none" } }
+            say("Passing the list"); out += pass()
             for ((name, setup) in listOf(
                 "side 512" to Setup(side = 512, threads = App.threads), "side 768" to Setup(side = 768, threads = App.threads), "2 threads" to Setup(threads = 2),
                 "no spinning" to Setup(threads = App.threads, tune = { it.addConfigEntry("session.intra_op.allow_spinning", "0") }))) {
@@ -87,13 +102,13 @@ class PhoneTest(private val app: App, private val say: (String) -> Unit) {
 }
 
 @Composable
-fun TestScreen(app: App, onBack: () -> Unit) {
+fun TestScreen(app: App, scans: Int = 20, onBack: () -> Unit) {
     val context = LocalContext.current; val scope = rememberCoroutineScope(); val main = context.mainExecutor
     var now by remember { mutableStateOf("") }; var result by remember { mutableStateOf(PhoneTest.saved(app).run { if (exists()) readText() else "" }) }; var fault by remember { mutableStateOf("") }; var busy by remember { mutableStateOf(false) }
-    val test = remember { PhoneTest(app) { s -> main.execute { now = s } } }
+    val test = remember { PhoneTest(app, scans) { s -> main.execute { now = s } } }
     DisposableEffect(Unit) { onDispose { test.stop = true } }
     Column(Modifier.fillMaxSize().background(Color.Black)) {
-        Camera(false, Modifier.fillMaxWidth().weight(1f), { e -> main.execute { fault = e.toString() } }, test::picture)
+        Camera(false, Modifier.fillMaxWidth().weight(1f), { e -> main.execute { fault = e.toString() } }, onPicture = test::picture)
         Column(Modifier.fillMaxWidth().background(Ink.paper).navigationBarsPadding().padding(20.dp).heightIn(max = 380.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(if (busy) now else if (result.isEmpty()) "Hold a pack still, then start." else "Finished", fontSize = 22.sp, fontWeight = FontWeight.Bold)
             if (fault.isNotEmpty()) Text(fault, fontSize = 15.sp)

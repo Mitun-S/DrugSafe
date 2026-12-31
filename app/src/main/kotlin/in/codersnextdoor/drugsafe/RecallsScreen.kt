@@ -26,14 +26,14 @@ fun short(r: Listed) = r.brand.ifEmpty { r.product.substringBefore('(').trim().i
 
 /** The official lists: the newest month, and a search. A line that is found is shown as a line of the list, never as an answer about a pack. */
 @Composable
-fun RecallsView(lists: Official?, search: Search?, typed: String, onType: (String) -> Unit, onRow: (Listed) -> Unit, onShop: () -> Unit = {}, onPlace: (Place) -> Unit) =
+fun RecallsView(lists: Official?, search: Search?, typed: String, onType: (String) -> Unit, onRow: (Listed) -> Unit, onShop: () -> Unit = {}, onPass: () -> Unit = {}, onPlace: (Place) -> Unit) =
     Page(stringResource(R.string.recalls), null, { Places(Place.RECALLS, onPlace) }, scroll = false) {
         OutlinedTextField(typed, { onType(it.take(60)) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.search), style = Type.small) }, textStyle = Type.lead.copy(color = Ink.text), singleLine = true, shape = RoundedCornerShape(14.dp),
             keyboardOptions = KeyboardOptions(KeyboardCapitalization.Characters, autoCorrectEnabled = false, imeAction = ImeAction.Search))
         if (lists == null || search == null) return@Page
         val rows = remember(lists, typed) { if (typed.isBlank()) search.month(lists.month) else search.find(typed) }
         LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
-            if (typed.isBlank()) item { Say(stringResource(R.string.shop), Ink.soft, Ink.action, Modifier.padding(bottom = 14.dp), onClick = onShop) }
+            if (typed.isBlank()) item { Column(Modifier.padding(bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Say(stringResource(R.string.shop), Ink.soft, Ink.action, onClick = onShop); Say(stringResource(R.string.pass), Ink.soft, Ink.action, onClick = onPass) } }
             item { Text(when { typed.isBlank() -> pluralStringResource(R.plurals.failed, rows.size, rows.size, month(lists.month)); rows.isEmpty() -> stringResource(R.string.nothing, month(lists.month)); else -> stringResource(R.string.compare_all) }, Modifier.padding(bottom = 6.dp), Ink.text, style = Type.strong)
                 if (typed.isBlank() && lists.missing.isNotEmpty()) Text(pluralStringResource(R.plurals.missing, lists.missing.size, lists.missing.size), Modifier.padding(bottom = 6.dp), Ink.quiet, style = Type.small) }
             items(rows, { it.id }) { r -> Column(Modifier.fillMaxWidth().clickable(role = Role.Button) { onRow(r) }.padding(vertical = 10.dp)) {
