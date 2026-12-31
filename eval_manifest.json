@@ -1,8 +1,8 @@
 {
  "note": "Written by python -m eval.run. Do not edit by hand. Packs, photos and the shop are made up around real listed codes.",
- "commit": "cba4cf0",
+ "commit": "deab359",
  "seed": 42,
- "code_sha256": "8d19744b2f27576279479da2506245f7a6760383fe542460b7ad7f4c94919e7c",
+ "code_sha256": "1d00b6d241fb61e95af3ba1bd86a6da4b16c67eab4d8e3456df622c4021f38f1",
  "code_files": [
   "web/src/core/score.ts",
   "web/src/core/weights.ts",
@@ -470,9 +470,9 @@
   ]
  },
  "times": {
-  "shop_1000_lines_s": 0.84,
+  "shop_1000_lines_s": 0.96,
   "shop_mark_s": 2,
-  "photo_read_median_s": 1.06,
+  "photo_read_median_s": 1.27,
   "note": "On one laptop. Not a phone. Changes from run to run."
  }
 }

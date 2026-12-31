@@ -17,16 +17,26 @@ export function mayMatch(s: Scored): boolean {
   return agree >= (size(fold(s.row.batch)) === 'short' ? 2 : 1)
 }
 
-export function decide(pack: Pack, rows: Row[], w: Weights = WEIGHTS, spots: Spot[] = []): Verdict {
+/** The answer for one listed row by itself. */
+export const judge = (s: Scored, w: Weights = WEIGHTS): Answer =>
+  s.total >= w.match && mayMatch(s) ? 'MATCH' : s.total >= w.near || (s.batch === 'exact' && s.exp !== 'different') ? 'NEAR' : 'NOT_LISTED'
+
+/** `spots` are the places on one photo, or a function that weighs a listed code over many photos. */
+export function decide(pack: Pack, rows: Row[], w: Weights = WEIGHTS, spots: Spot[] | ((read: string, listed: string) => number) = []): Verdict {
   if (!pack.batches.some(b => fold(b))) return { answer: 'UNREAD', best: null, others: [] }
-  let ranked = rank(pack, rows, w, spots.length > 0)
-  if (spots.length) { // picture check on the 50 closest rows
+  const many = typeof spots === 'function' ? spots : null, photo = !!many || spots.length > 0
+  let ranked = rank(pack, rows, w, photo)
+  if (photo) { // picture check on the 50 closest rows
     for (const s of ranked.slice(0, 50)) {
-      if (s.batch === 'exact') continue
-      const spot = spots[pack.batches.indexOf(s.read)]
-      if (!spot) continue
+      if (s.batch === 'exact') {
+        const less = many && s.read !== pack.batches[0] ? many(pack.batches[0], s.row.batch) : 0 // not what most photos say
+        if (less < 0) { s.margin = less; s.total += less / Math.LN2 }
+        continue
+      }
+      const spot = many ? null : (spots as Spot[])[pack.batches.indexOf(s.read)]
+      if (!many && !spot) continue
       const level = w.batch[size(fold(s.row.batch))]
-      s.margin = margin(spot, s.row.batch)
+      s.margin = many ? many(s.read, s.row.batch) : margin(spot!, s.row.batch)
       s.total += Math.max(0, level.exact + s.margin / Math.LN2 - level[s.batch as 'lookalike'])
     }
     ranked = ranked.filter(s => s.batch !== 'one' || size(fold(s.row.batch)) !== 'short' || (s.margin ?? -99) >= CLOSE).sort((a, b) => b.total - a.total)
