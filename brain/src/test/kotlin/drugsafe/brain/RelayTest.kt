@@ -46,7 +46,7 @@ class RelayTest {
         for (i in 0 until s.blocks + 20) { val part = s.part(i); val q = Relay.squares(part); val k = 4; val w = (q.size + 8) * k
             val light = object : LuminanceSource(w, w) { override fun getRow(y: Int, row: ByteArray?) = ByteArray(w) { x -> dot(x, y) }; override fun getMatrix() = ByteArray(w * w) { dot(it % w, it / w) }
                 private fun dot(x: Int, y: Int): Byte = if (q.getOrNull(y / k - 4)?.getOrNull(x / k - 4) == true) 0 else -1 }
-            if (System.getenv("FRAMES") != null) { val im = java.awt.image.BufferedImage(w, w, java.awt.image.BufferedImage.TYPE_INT_RGB); for (y in 0 until w) for (x in 0 until w) im.setRGB(x, y, if (light.matrix[y * w + x].toInt() == 0) 0 else 0xFFFFFF)
+            if (System.getenv("FRAMES") != null) { val dots = light.matrix; val im = java.awt.image.BufferedImage(w, w, java.awt.image.BufferedImage.TYPE_INT_RGB); for (y in 0 until w) for (x in 0 until w) im.setRGB(x, y, if (dots[y * w + x].toInt() == 0) 0 else 0xFFFFFF)
                 File("build/frames").mkdirs(); javax.imageio.ImageIO.write(im, "png", File("build/frames/%03d.png".format(i))) } // for the emulator, which holds them before its camera
             val back = QRCodeReader().decode(BinaryBitmap(HybridBinarizer(light)), mapOf(com.google.zxing.DecodeHintType.PURE_BARCODE to true)); assertContentEquals(part, (back.resultMetadata[com.google.zxing.ResultMetadataType.BYTE_SEGMENTS] as List<*>).single() as ByteArray); if (out == null) out = to.add(part) }
         assertContentEquals(packet, out)

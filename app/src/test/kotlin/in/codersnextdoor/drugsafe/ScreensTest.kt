@@ -3,17 +3,27 @@ package `in`.codersnextdoor.drugsafe
 import android.app.Application
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import drugsafe.brain.*
 import androidx.compose.ui.semantics.SemanticsActions
@@ -24,6 +34,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.text.TextLayoutResult
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -55,15 +66,33 @@ class ScreensTest {
     private fun page(name: String, dark: Boolean = false, big: Float = 1f, view: @Composable () -> Unit) {
         screen.setContent { CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, big)) { Look(dark, view) } }
         screen.onRoot().captureRoboImage("build/screens/$name.png")
-        // Every button is at least 48 dp by itself, and none of our words is cut off or broken in the middle. Text of the official lists may end with dots.
-        val dp = screen.density.density; val small = screen.onAllNodes(hasClickAction()).fetchSemanticsNodes().filter { it.size.width < 47.5f * dp || it.size.height < 47.5f * dp }.map { "${it.config} ${it.size.width / dp} x ${it.size.height / dp}" }
-        val cut = screen.onAllNodes(SemanticsMatcher("text") { SemanticsProperties.Text in it.config }, useUnmergedTree = true).fetchSemanticsNodes().flatMap { n -> ArrayList<TextLayoutResult>().also { n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(it) } }
-            .filter { it.layoutInput.text.text !in theirs && (it.hasVisualOverflow || broken(it)) }.map { "${it.layoutInput.text.text} [${it.size}, text ${it.multiParagraph.width} x ${it.multiParagraph.height}, broken ${broken(it)}]" }
-        if (small.isNotEmpty() || cut.isNotEmpty()) java.io.File("build/screens/found.txt").appendText("$name\n  small $small\n  cut $cut\n")
-        assertTrue("$name, too small: $small", small.isEmpty()); assertTrue("$name, cut or broken: $cut", cut.isEmpty())
+        val all = faults(); if (all.isNotEmpty()) File("build/screens/found.txt").appendText("$name\n" + all.joinToString("") { "  $it\n" }); assertTrue("$name: $all", all.isEmpty())
+    }
+
+    /** Every button is at least 48 dp by itself, and none of our words is cut off or broken in the middle. Text of the official lists may end with dots. */
+    private fun faults(): List<String> {
+        val dp = screen.density.density
+        val small = screen.onAllNodes(hasClickAction()).fetchSemanticsNodes().filter { it.size.width < 47.5f * dp || it.size.height < 47.5f * dp }.map { "small: ${it.size.width / dp} x ${it.size.height / dp} ${it.config}" }
+        val texts = screen.onAllNodes(SemanticsMatcher("text") { SemanticsProperties.Text in it.config }, useUnmergedTree = true).fetchSemanticsNodes().flatMap { n -> ArrayList<TextLayoutResult>().also { n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(it) } }
+        return small + texts.filter { it.layoutInput.text.text !in theirs }.mapNotNull { t -> val s = t.layoutInput.text.text; if (cutOff(t)) "cut off: $s" else if (broken(t)) "broken: $s" else null }
     }
     private val theirs by lazy { official.rows.flatMap { listOf(it.product, it.maker, it.reason, it.brand, it.batch, short(it)) }.toSet() }
-    private fun broken(t: TextLayoutResult): Boolean { val s = t.layoutInput.text.text; return (0 until t.lineCount - 1).any { val e = t.getLineEnd(it); e in 1 until s.length && s[e - 1].isLetter() && (s[e].isLetter() || s[e].category.code.startsWith("M")) } }
+    /** Compose's own hasVisualOverflow compares with the widest room a text may take, so it is true for short words as well. Here the lines themselves are measured. */
+    private fun cutOff(t: TextLayoutResult) = t.multiParagraph.didExceedMaxLines || t.multiParagraph.height > t.size.height + 1 || (0 until t.lineCount).any { t.isLineEllipsized(it) || t.multiParagraph.getLineWidth(it) > t.size.width + 1 }
+    private fun ofWord(c: Char) = c.isLetter() || c.category.code.startsWith("M") // Tamil and Hindi letters can end in a mark
+    private fun broken(t: TextLayoutResult): Boolean { val s = t.layoutInput.text.text; return (0 until t.lineCount - 1).any { val e = t.getLineEnd(it); e in 1 until s.length && ofWord(s[e - 1]) && ofWord(s[e]) } }
+
+    /** The check itself, on texts and a button that are wrong on purpose, and on one that is right. */
+    @Test fun theCheckSeesFaults() {
+        var now by mutableStateOf<@Composable () -> Unit>({}); screen.setContent { now() }
+        fun of(v: @Composable () -> Unit): String { now = v; screen.waitForIdle(); return faults().joinToString() }
+        assertTrue("dots", "cut off" in of { Text("Do not use this medicine", Modifier.width(60.dp), maxLines = 1, overflow = TextOverflow.Ellipsis) })
+        assertTrue("height", "cut off" in of { Text("Do not use this medicine", Modifier.width(60.dp).height(12.dp)) })
+        assertTrue("inside a word", "broken" in of { Text("Unmistakably", Modifier.width(30.dp)) })
+        assertTrue("inside a Tamil word", "broken" in of { Text("தேர்ந்தெடுங்கள்", Modifier.width(44.dp)) })
+        assertTrue("small", "small" in of { Text("Go", Modifier.clickable { }.size(30.dp)) })
+        assertEquals("", of { Text("Do not use this medicine", Modifier.clickable { }.width(160.dp).height(60.dp)) })
+    }
     private val coldrif by lazy { official.rows.first { it.batch == "SR-13" } }; private val germs by lazy { official.rows.first { it.group == "not_sterile" } }; private val search by lazy { Search(official.rows) }
     private val home by lazy { listOf(Kept("Coldrif", "SR-13", "2027-04", "COLDRIF SYRUP SRESAN PHARMACEUTICAL MANUFACTURER PARACETAMOL", "2026-12-31"), Kept("Samplex 500", "QZX90817", "2028-05", "SAMPLEX PARACETAMOL TABLETS IP", "2026-12-31"), Kept("Eye drops", "ZZT5521", "2026-10", "EYE DROPS", "2026-12-31")) }
     @Composable private fun Mine(all: List<Kept>) { val s = remember { Shelf(official.rows) }; MineView(all.map { Checked(it, s.check(it)) }, s.twice(all), official.month, "2026-12-31", null, {}, {}, {}) }

@@ -160,7 +160,7 @@ private fun Other(icon: Int, word: Int, modifier: Modifier, onClick: () -> Unit)
     Icon(painterResource(icon), null, Modifier.size(22.dp), Night.text); Text(stringResource(word), Modifier.padding(start = 8.dp).weight(1f, fill = false), Night.text, style = Type.small) }
 
 @Composable
-fun Action(word: Int, back: Color, ink: Color, onClick: () -> Unit) = Button(onClick, Modifier.fillMaxWidth().heightIn(min = 58.dp), shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(back, ink)) { Text(stringResource(word), style = Type.strong) }
+fun Action(word: Int, back: Color, ink: Color, onClick: () -> Unit) = Button(onClick, Modifier.fillMaxWidth().heightIn(min = 58.dp), shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(back, ink)) { Text(stringResource(word), style = Type.strong, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
 
 /** Short labels beside an icon grow with the phone's letter size only up to [most], so that no word breaks. */
 @Composable
