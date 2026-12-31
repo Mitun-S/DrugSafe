@@ -6,7 +6,7 @@ plugins {
 }
 android {
     namespace = "in.codersnextdoor.drugsafe"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig {
         applicationId = "in.codersnextdoor.drugsafe"
         minSdk = 26

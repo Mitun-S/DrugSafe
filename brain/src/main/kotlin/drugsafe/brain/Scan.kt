@@ -97,7 +97,9 @@ class Scan(private val rows: List<Row>, private var frames: Frames = Frames(), p
             val now = Rule.judge(s, p)
             class Try(val ask: Ask, yes: Scored, no: Scored, val swing: Double) { val changes = listOf(yes, no).count { Rule.judge(it, p) != now } }
             val tries = ArrayList<Try>()
-            fun e(d: Date) = s.with(exp = d, expPoints = p.exp.getValue(d)); fun n(w: Word) = s.with(name = w, namePoints = p.name.getValue(w)); fun m(w: Word) = s.with(maker = w, makerPoints = p.maker.getValue(w))
+            fun e(d: Date) = s.with(exp = d, expPoints = p.exp.getValue(d))
+            fun n(w: Word) = s.with(name = w, namePoints = p.name.getValue(w))
+            fun m(w: Word) = s.with(maker = w, makerPoints = p.maker.getValue(w))
             if (s.exp == Date.MISSING && s.row.exp.isNotEmpty()) tries += Try(Ask.EXPIRY, e(Date.SAME), e(Date.DIFFERENT), p.exp.getValue(Date.SAME) - p.exp.getValue(Date.DIFFERENT))
             if (s.name != Word.FOUND) tries += Try(Ask.NAME, n(Word.FOUND), n(Word.OTHER), p.name.getValue(Word.FOUND) - p.name.getValue(Word.OTHER))
             if (s.maker != Word.FOUND) tries += Try(Ask.MAKER, m(Word.FOUND), m(Word.OTHER), p.maker.getValue(Word.FOUND) - p.maker.getValue(Word.OTHER))
