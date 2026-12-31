@@ -31,6 +31,13 @@ FAULTS = {
     "two-letters-ignored": (RULES, "edits(code, r[\"fold\"]) == 2", "False"),
     "readers-wait-with-writers": (APP, "read, building = store.readers(url), ", "read, building = pool, "),
     "writers-wait-in-line": (DB, '    c.execute("insert into log_new', '    c.execute("select pg_advisory_xact_lock(724001)")\n    c.execute("insert into log_new'),
+    "lost-key-still-opens": (APP, "key_hash = %s and active", "key_hash = %s"),
+    "giant-request-taken": (APP, "if size > MOST:", "if False:"),
+    "no-safe-headers": (APP, "*self.HEADERS, ", ""),
+    "month-can-be-replaced": (APP, 'if old["sha256"] != digest:', "if False:"),
+    "log-can-be-emptied": ("cloud/schema.sql", "before truncate on log for each statement", "after truncate on log for each statement when (false)"),
+    "wrong-job-enters": (APP, 'if who["role"] not in allowed:', "if False:"),
+    "busy-key-not-slowed": (APP, 'if w := limit.wait(f"key {who[\'id\']}", per_minute):', "if False:"),
     "clock-stands": (RULES, "overdue=bool(due and now > due)", "overdue=False"),
     "log-change-hidden": (DB, 'or r["hash"] != seal(prev, r["at"], r["who"], r["what"], r["body"])', ""),
 }

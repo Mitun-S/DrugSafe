@@ -128,8 +128,8 @@ def main():
     db = ROOT / "data" / "ledger.sqlite"
     db.unlink(missing_ok=True)
     with sqlite3.connect(db) as con:
-        con.execute(f"create table ledger ({', '.join(f'[{c}]' for c in COLS)})")
-        con.executemany(f"insert into ledger values ({','.join('?' * len(COLS))})", flat)
+        con.execute(f"create table ledger ({', '.join(f'[{c}]' for c in COLS)})")  # nosec B608: our own column names
+        con.executemany(f"insert into ledger values ({','.join('?' * len(COLS))})", flat)  # nosec B608: only question marks
     stats.update(unique=len(rows), on_phone=sum(on_phone(r, months[-1]) for r in rows), newest=months[-1], spurious=sum(r["kind"] == "S" for r in rows),
                  no_expiry=sum(not r["exp"] for r in rows), reason_other=sum(r["group"] == "other" for r in rows))
     (ROOT / "data" / "ledger_stats.json").write_text(json.dumps(stats, indent=1), newline="\n")

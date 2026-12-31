@@ -25,7 +25,7 @@ MON = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()
 
 def get(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    return urllib.request.urlopen(req, timeout=90).read()
+    return urllib.request.urlopen(req, timeout=90).read()  # nosec B310: only the https addresses in this file
 
 
 def decode(raw):

@@ -30,3 +30,4 @@ create table if not exists log(                        -- each line carries the 
   id bigint primary key, at text not null, who text not null, what text not null, body jsonb not null, prev text not null, hash text not null);
 create or replace function keep_log() returns trigger language plpgsql as $$ begin raise exception 'the log can only grow'; end $$;
 create or replace trigger log_only_grows before update or delete on log for each row execute function keep_log();
+create or replace trigger log_not_emptied before truncate on log for each statement execute function keep_log();

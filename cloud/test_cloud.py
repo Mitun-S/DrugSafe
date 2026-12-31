@@ -39,7 +39,7 @@ def world():
         for f in json.loads((LISTS / "manifest.json").read_text())["files"]:
             body = dict(data=base64.b64encode((LISTS / f["file"]).read_bytes()).decode(), sig=f["sig"])
             assert call("loader", "POST", "/alerts/ingest", json=body)["new"] and not call("loader", "POST", "/alerts/ingest", json=body)["new"]
-        call.keys, call.pool, call.client = keys, api.state.pool, t
+        call.keys, call.pool, call.client, call.limit = keys, api.state.pool, t, api.state.limit
         yield call
 
 

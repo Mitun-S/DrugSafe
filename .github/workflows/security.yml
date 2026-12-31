@@ -1,0 +1,76 @@
+name: security
+on:
+  push:
+    branches: [main, v4]
+    paths: ["cloud/**", "lists/**", "app/**", "reader/**", "brain/**", "proof/parts.py", "requirements.txt", .github/workflows/security.yml]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "security-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  scan:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env: { SEMGREP_SEND_METRICS: "off" }
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: gitleaks, run: 'docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest git /repo --no-banner --redact' }
+          - { name: semgrep, run: "pip install -q semgrep==1.190.0 && semgrep scan --error --config p/python --config p/kotlin --config p/javascript --config p/owasp-top-ten --config p/secrets --config p/github-actions --exclude 'test_*.py' cloud lists proof app brain reader .github" }
+          - { name: bandit, run: "pip install -q bandit==1.9.4 && bandit -r cloud lists proof reader -x '*/test_*.py,*/node_modules/*' -ll" }
+          - { name: python libraries, run: "pip install -q pip_audit==2.10.1 && pip-audit -r cloud/requirements.txt && pip-audit -r requirements.txt" }
+          - { name: trivy, run: 'docker run --rm -v "$PWD:/repo" ghcr.io/aquasecurity/trivy:latest fs --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /repo' }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.14" }
+      - run: ${{ matrix.run }}
+  app: # Android Lint, every library in the app against the list of known holes
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: "~/.gradle/caches\n~/.gradle/wrapper", key: "app-apk-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/*') }}" }
+      - run: |
+          export JAVA_HOME=$JAVA_HOME_21_X64; chmod +x gradlew
+          ./gradlew --no-daemon -q :app:dependencies --configuration releaseRuntimeClasspath > deps.txt
+          python3 proof/parts.py deps.txt parts.json
+      - if: always()
+        run: |
+          export JAVA_HOME=$JAVA_HOME_21_X64; chmod +x gradlew
+          ./gradlew --no-daemon :app:lintRelease; bad=$?
+          cat app/build/reports/lint-results-release.txt | tail -60; exit $bad
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: parts-list, path: "parts.json\napp/build/reports/lint-results-release.*" }
+  strangers: # Schemathesis reads the server's own description and invents requests for every call, with the key of each job
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy: { fail-fast: false, matrix: { who: [shop, supplier, inspector] } }
+    env: { DS_CLOUD_DB: "postgresql://postgres:local@127.0.0.1:5432/test", DS_PER_MINUTE: "1000000" }
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env: { POSTGRES_PASSWORD: local, POSTGRES_DB: test }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.14" }
+      - env: { WHO: "${{ matrix.who }}" }
+        run: |
+          pip install -q -r cloud/requirements.txt schemathesis==4.36.5
+          python -m cloud init && KEY=$(python -m cloud key stranger "$WHO" | grep -o 'ds_[A-Za-z0-9_-]*') && echo "::add-mask::$KEY"
+          (granian --interface asgi --factory --workers 2 --port 8080 cloud.app:serve > server.log 2>&1 &) && sleep 6
+          schemathesis run http://127.0.0.1:8080/api/openapi.json -H "X-Key: $KEY" --exclude-path /api/events --checks not_a_server_error,content_type_conformance,response_schema_conformance,status_code_conformance,ignored_auth --seed 42 --max-examples 150 --workers 4
+          python - <<'P'
+          import psycopg, os
+          from cloud import db
+          with psycopg.connect(os.environ["DS_CLOUD_DB"], row_factory=psycopg.rows.dict_row) as c: print(db.check_log(c))
+          P

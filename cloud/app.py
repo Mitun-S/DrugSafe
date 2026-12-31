@@ -452,7 +452,7 @@ def make_app(url: str = store.URL, per_minute: int = PER_MINUTE) -> FastAPI:
         app.get("/", include_in_schema=False)(lambda: FileResponse(page / "index.html", headers={"Cache-Control": "no-cache"}))
         app.mount("/", StaticFiles(directory=page))
     app.add_middleware(Guard)
-    app.state.pool = pool
+    app.state.pool, app.state.limit = pool, limit
     return app
 
 
