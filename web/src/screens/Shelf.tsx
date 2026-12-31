@@ -1,5 +1,6 @@
 import { Download, Trash2 } from 'lucide-react'
 import { month, type Lang, type Words } from '../i18n.ts'
+import { saveFile } from '../phone.ts'
 import type { Entry } from '../store.ts'
 import { Code, Pocket } from '../ui.tsx'
 
@@ -9,7 +10,7 @@ export function csv(entries: Entry[]) {
   return '\uFEFF' + [cols.join(','), ...entries.map(e => [e.at, e.name, e.batch, e.exp, e.answer, e.checkedTo, e.foundLater, e.record?.held, e.record?.sold, e.record?.from, e.record?.setAside ?? e.steps?.aside, e.record?.told ?? e.steps?.told, e.record?.returned ?? e.steps?.back, e.record?.note].map(q).join(','))].join('\r\n')
 }
 export function Shelf({ entries, w, lang, open, drop, scan }: { entries: Entry[]; w: Words; lang: Lang; open: () => void; drop: (id: number) => void; scan: () => void }) {
-  const save = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv(entries)], { type: 'text/csv' })); a.download = 'drugsafe-records.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000) }
+  const save = () => saveFile('drugsafe-records.csv', csv(entries), 'text/csv')
   return <div className="shelf">
     <div className="line"><h2>{w.packs}</h2>{entries.length > 0 && <button onClick={save}><Download aria-hidden />{w.csv}</button>}</div>
     {!entries.length && <section className="empty"><Pocket state="empty" /><p>{w.shelfEmpty}</p><button className="main" onClick={scan}>{w.scanPack}</button></section>}

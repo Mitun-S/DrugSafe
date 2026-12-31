@@ -1,3 +1,4 @@
+import { printPage } from '../phone.ts'
 import { FileSpreadsheet, Printer, Store } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { check, isAside, type Audit } from '../audit.ts'
@@ -117,5 +118,5 @@ function NoteSheet({ supplier, items, ledger, w, lang, close }: { supplier: stri
     <div className="tablebox"><table><thead><tr>{[w.batch, w.product, w.maker, w.expiry, w.qty, w.listed, w.reasonCol].map(h => <th key={h} scope="col">{h}</th>)}</tr></thead>
       <tbody>{note.lines.map(l => <tr key={l.n}><th scope="row">{l.batch}</th><td>{l.medicine}</td><td>{l.maker}</td><td>{month(l.exp, lang)}</td><td>{l.qty || ''}</td><td>{month(l.listed, lang)}</td><td lang="en">{l.reason}</td></tr>)}</tbody></table></div>
     <p className="quiet">{w.source}</p><p className="signline">{w.shop}. {w.sign}</p>
-    <div className="row noprint"><button className="main" onClick={() => print()}><Printer aria-hidden />{w.print}</button><button onClick={close}>{w.close}</button></div></section>
+    <div className="row noprint"><button className="main" onClick={printPage}><Printer aria-hidden />{w.print}</button><button onClick={close}>{w.close}</button></div></section>
 }

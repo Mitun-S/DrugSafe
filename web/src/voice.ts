@@ -1,4 +1,5 @@
 // Recorded clip when we have one, else the phone's own voice.
+import { inApp, phoneSpeaks } from './phone.ts'
 import type { Lang } from './i18n.ts'
 let clips: Record<string, string[]> = {}
 fetch(new URL('audio/clips.json', document.baseURI)).then(r => r.json()).then(c => { clips = c }, () => {})
@@ -7,6 +8,7 @@ let playing: HTMLAudioElement | null = null
 export async function speak(lang: Lang, key: string, text: string): Promise<boolean> {
   playing?.pause()
   if (clips[lang]?.includes(key)) { playing = new Audio(new URL(`audio/${lang}/${key}.mp3`, document.baseURI).href); return playing.play().then(() => true, () => false) }
+  if (inApp) return phoneSpeaks(lang, text)
   if (!('speechSynthesis' in window)) return false
   speechSynthesis.cancel()
   let all = speechSynthesis.getVoices()

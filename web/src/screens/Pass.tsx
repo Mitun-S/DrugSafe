@@ -1,3 +1,4 @@
+import { saveFile } from '../phone.ts'
 import { FileDown, FileUp } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { drawCode, look, readCodes } from '../codes.ts'
@@ -35,10 +36,7 @@ export function Give({ ledger, w, lang }: { ledger: Ledger; w: Words; lang: Lang
     })().catch(() => { if (!gone) { setOn(false); setFailed(true) } })
     return () => { gone = true; void lock?.release() }
   }, [on, packet])
-  function save() {
-    const a = document.createElement('a'), url = URL.createObjectURL(new Blob([packet as BlobPart]))
-    a.href = url; a.download = `drugsafe-${ledger.month}.dslist`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000)
-  }
+  const save = () => packet && saveFile(`drugsafe-${ledger.month}.dslist`, packet)
   return <section className="pass"><h1>{w.passGive}</h1>
     {packet === null ? <p className="lead">{w.giveNothing}</p> : <>
       <p className="lead">{fill(w.giveHow, { m: month(ledger.month, lang) })}</p>

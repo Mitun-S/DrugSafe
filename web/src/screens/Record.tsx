@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Row } from '../core/score.ts'
 import { month, type Lang, type Words } from '../i18n.ts'
+import { canShare, printPage, shareText } from '../phone.ts'
 import { kv, shelf, type Entry } from '../store.ts'
 
 const day = (iso = '') => (iso ? new Date(iso).toLocaleDateString('en-CA') : '')
@@ -20,8 +21,8 @@ export function Record({ entry, row, w, lang, done }: { entry: Entry; row?: Row;
     <p className="signline">{w.sign}</p>
     <div className="stack noprint">
       <button className="main" onClick={async () => { await save(); done() }}>{w.save}</button>
-      <button onClick={async () => { await save(); print() }}>{w.print}</button>
-      {'share' in navigator && <button onClick={async () => { await save(); navigator.share({ title: w.recordTitle, text }).catch(() => {}) }}>{w.share}</button>}
+      <button onClick={async () => { await save(); printPage() }}>{w.print}</button>
+      {canShare && <button onClick={async () => { await save(); void shareText(w.recordTitle, text) }}>{w.share}</button>}
     </div>
   </section>
 }

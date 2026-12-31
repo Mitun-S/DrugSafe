@@ -3,16 +3,15 @@ import { useEffect, useRef, useState } from 'react'
 import type { Result } from '../App.tsx'
 import { look, readCodes } from '../codes.ts'
 import { packCode, type PackCode } from '../core/gs1.ts'
-import { quality, type Img } from '../core/ocr.ts'
+import { quality } from '../core/ocr.ts'
 import { isFrame } from '../core/relay.ts'
+import { camera, pixels } from '../eye.ts'
 import { type Words } from '../i18n.ts'
 import { readPhoto, prepare } from '../reader.ts'
 
-const FRAME = { w: 0.92, h: 0.62 } // share of the camera picture that is read
-
 export function Scan({ w, ready, type, take, check }: { w: Words; ready: boolean; type: (s: Partial<Start>) => void; take: () => void; check: (p: Result['pack'], seconds: number, photo?: string, crop?: string) => void }) {
   const video = useRef<HTMLVideoElement>(null), file = useRef<HTMLInputElement>(null)
-  const [camera, setCamera] = useState<'wait' | 'on' | 'off'>('wait')
+  const [eye, setEye] = useState<'wait' | 'on' | 'off'>('wait')
   const [loaded, setLoaded] = useState(false)
   const [busy, setBusy] = useState('') // the photo being read
   const [tip, setTip] = useState(''), [code, setCode] = useState<Extract<PackCode, { kind: 'text' }> | null>(null)
@@ -30,21 +29,18 @@ export function Scan({ w, ready, type, take, check }: { w: Words; ready: boolean
 
   useEffect(() => { prepare().then(() => setLoaded(true), e => setTip(String(e.message))) }, [])
   useEffect(() => {
-    let stream: MediaStream | undefined, gone = false
-    navigator.mediaDevices?.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } }).then(s => {
-      if (gone) return s.getTracks().forEach(t => t.stop())
-      stream = s; video.current!.srcObject = s; setCamera('on')
-    }, () => setCamera('off')) ?? setCamera('off')
-    return () => { gone = true; stream?.getTracks().forEach(t => t.stop()) }
+    const c = camera(video.current!)
+    c.ready.then(() => setEye('on'), () => setEye('off'))
+    return c.stop
   }, [])
   useEffect(() => { // look at a small copy twice a second and say what to fix
-    if (camera !== 'on' || busy) return
+    if (eye !== 'on' || busy) return
     const id = setInterval(() => { const v = video.current; if (!v?.videoWidth) return; const q = quality(pixels(v, v.videoWidth, v.videoHeight, 480, true).img); setTip(q.dark ? w.dark : q.glare ? w.glare : q.blur ? w.blur : '') }, 600)
     return () => clearInterval(id)
-  }, [camera, busy, w])
+  }, [eye, busy, w])
 
   useEffect(() => { // watch for a code on the pack while the camera is open
-    if (camera !== 'on' || busy) return
+    if (eye !== 'on' || busy) return
     let gone = false
     void (async () => {
       while (!gone) {
@@ -55,7 +51,7 @@ export function Scan({ w, ready, type, take, check }: { w: Words; ready: boolean
       }
     })()
     return () => { gone = true }
-  }, [camera, busy])
+  }, [eye, busy])
 
   async function run(src: CanvasImageSource, sw: number, sh: number, framed: boolean) {
     const t = performance.now(), { img, canvas } = pixels(src, sw, sh, 1280, framed)
@@ -72,10 +68,10 @@ export function Scan({ w, ready, type, take, check }: { w: Words; ready: boolean
   }
   const can = ready && loaded && !busy
   return <section className="scan"><h1>{w.scanPack}</h1>
-    <div className={`eye ${camera}`}>
-      {camera === 'off' ? <p>{w.noCamera}</p> : <video ref={video} autoPlay playsInline muted />}
+    <div className={`eye ${eye}`}>
+      {eye === 'off' && <p>{w.noCamera}</p>}<video ref={video} autoPlay playsInline muted hidden={eye === 'off'} />
       {busy && <img src={busy} alt="" />}
-      {camera === 'on' && !busy && <div className="frame"><span>{w.frame}</span></div>}
+      {eye === 'on' && !busy && <div className="frame"><span>{w.frame}</span></div>}
       {(busy || !loaded || !ready) && <p className="working" role="status">{busy ? w.reading : w.getting}</p>}
     </div>
     <p className="tip" role="status">{tip || w.privacy}</p>
@@ -83,7 +79,7 @@ export function Scan({ w, ready, type, take, check }: { w: Words; ready: boolean
       <div className="row">{code.batch && <button className="main" onClick={() => type({ b: code.batch, e: code.exp })}>{w.codeUse}</button>}<button onClick={() => { shut.current = code.text; setCode(null) }}>{w.close}</button></div></div>}
     <div className="row">
       <button onClick={() => file.current!.click()} disabled={!can}><ImageUp aria-hidden />{w.gallery}</button>
-      <button className="main" disabled={!can || camera !== 'on'} onClick={() => run(video.current!, video.current!.videoWidth, video.current!.videoHeight, true)}><Camera aria-hidden />{w.take}</button>
+      <button className="main" disabled={!can || eye !== 'on'} onClick={() => run(video.current!, video.current!.videoWidth, video.current!.videoHeight, true)}><Camera aria-hidden />{w.take}</button>
       <button onClick={() => type({})}><Keyboard aria-hidden />{w.type}</button>
     </div>
     <input ref={file} type="file" accept="image/*" hidden onChange={e => { void pick(e.target.files?.[0]); e.target.value = '' }} />
@@ -101,15 +97,6 @@ export function Typed({ w, start, check, close }: { w: Words; start: Start; chec
   </form>
 }
 
-/** Copy the picture, or only the guide frame of it, no longer than `max` on its long side. */
-function pixels(src: CanvasImageSource, sw: number, sh: number, max: number, framed: boolean) {
-  const cw = framed ? sw * FRAME.w : sw, ch = framed ? sh * FRAME.h : sh, k = Math.min(1, max / Math.max(cw, ch))
-  const canvas = document.createElement('canvas'); canvas.width = Math.round(cw * k); canvas.height = Math.round(ch * k)
-  const c = canvas.getContext('2d', { willReadFrequently: true })!
-  c.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, canvas.width, canvas.height)
-  const { data, width, height } = c.getImageData(0, 0, canvas.width, canvas.height)
-  return { canvas, img: { data, width, height } as Img }
-}
 /** The strip of the photo where the batch was read, turned level. */
 function cut(photo: HTMLCanvasElement, f: Result['pack']): string {
   const s = f.spots?.[0]

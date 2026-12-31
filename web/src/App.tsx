@@ -8,6 +8,7 @@ import type { Pack, Row } from './core/score.ts'
 import { decide, type Verdict } from './core/verdict.ts'
 import { fill, month, T, type Lang } from './i18n.ts'
 import { banNotices, newest, recheck, start, update } from './lists.ts'
+import { inApp } from './phone.ts'
 import { prepare } from './reader.ts'
 import { sync } from './share.ts'
 import { shelf, type Entry } from './store.ts'
@@ -20,10 +21,11 @@ import { Record } from './screens/Record.tsx'
 import { Scan, Typed, type Start } from './screens/Scan.tsx'
 import { Shelf } from './screens/Shelf.tsx'
 import { VerdictScreen } from './screens/Verdict.tsx'
+import { Speed } from './screens/Speed.tsx'
 import { Works } from './screens/Works.tsx'
 
 export type Result = { pack: Pack & Partial<Fields>; verdict: Verdict; seconds: number; photo: string; crop: string }
-const VIEWS = ['home', 'scan', 'shop', 'recalls', 'radar', 'works', 'type', 'result', 'record', 'give', 'take'] as const
+const VIEWS = ['home', 'scan', 'shop', 'recalls', 'radar', 'works', 'type', 'result', 'record', 'give', 'take', 'speed'] as const
 type View = (typeof VIEWS)[number]
 const MENU = [['home', House, 'home'], ['scan', ScanLine, 'scan'], ['shop', Store, 'myShop'], ['recalls', ClipboardCheck, 'recalls'], ['radar', ChartNoAxesColumn, 'radar'], ['works', Info, 'info']] as const
 const here = (): View => VIEWS.find(v => v === location.hash.slice(1)) ?? 'home'
@@ -41,7 +43,7 @@ export function App() {
   const fail = (e: unknown) => setError(String((e as Error)?.message ?? e))
   useEffect(() => { start().then(async l => { setLedger(l); setLast(await newest()); setFound(await recheck(l)); await reload() }).catch(fail).finally(() => setTimeout(() => { // the list first, then the big files
     void prepare().catch(() => {})
-    if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register('./sw.js')
+    if (import.meta.env.PROD && !inApp && 'serviceWorker' in navigator) void navigator.serviceWorker.register('./sw.js')
   }, 300)) }, [reload])
   useEffect(() => { stock.saved().then(a => setAudit(a ?? null)).catch(fail); banNotices().then(setBans).catch(fail) }, [])
   // a new list, or going back a month for practice: check the whole stock again
@@ -93,6 +95,7 @@ export function App() {
         {view === 'record' && record && <Record entry={record} row={ledger.rows.find(r => r.id === record.rowId)} w={w} lang={lang} done={async () => { await reload(); go('recalls') }} />}
         {view === 'give' && <Give ledger={ledger} w={w} lang={lang} />}
         {view === 'take' && <Take ledger={ledger} w={w} lang={lang} changed={changed} />}
+        {view === 'speed' && <Speed ledger={ledger} />}
         {view === 'radar' && <Radar w={w} lang={lang} />}
         {view === 'works' && <Works ledger={ledger} w={w} lang={lang} changed={changed} />}
       </>}
