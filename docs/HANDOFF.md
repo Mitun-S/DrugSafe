@@ -1,6 +1,6 @@
 # Handoff
 
-For the friend who continues. Read this page, then [BUILD_V4.md](BUILD_V4.md) for the work plan, [ARCHITECTURE.md](ARCHITECTURE.md) and [LIMITATIONS.md](LIMITATIONS.md). Where this page and BUILD_V4 differ on what comes next, follow BUILD_V4.
+For the friend who continues. Read this page, then [PLAN.md](PLAN.md) for the work plan, [ARCHITECTURE.md](ARCHITECTURE.md) and [LIMITATIONS.md](LIMITATIONS.md). Where this page and PLAN differ on what comes next, follow PLAN.
 
 ## Start
 

@@ -1,0 +1,36 @@
+# Marks for version 5, fixed on 31 December 2026 before any of its code.
+# eval/gates.yaml stays as it is. No mark here is lowered after a result is seen.
+phone:
+  apk_mb_max: 60
+  answer_median_s_max: 3
+  answer_slowest_5pct_s_max: 5
+  reads: 30
+photos:                            # set S (made, scored on GitHub) and set C (packs on a screen, real phone camera, scored once)
+  seed: 42
+  s_packs: {listed: 160, not_listed: 240, frames: 5}
+  c_packs: {listed: 24, not_listed: 36}
+  split: by_pack
+  false_alert_max: 0.01
+  listed_found_min: 0.95           # at that false-alert rate
+  matched_no_question_min: 0.95
+  unlisted_asked_max: 0.05
+  match_precision_min: 0.99
+  batch_char_error_clear_max: 0.03
+  keep_only_if_better_than: closed list, one frame
+rules:
+  same_frame_five_times: same answer as one frame
+  second_view_of_another_pack: never merged
+  ask_when_no_field_can_change_the_answer: never
+app:
+  screen_open_s_max: 2
+  axe_faults_max: 0
+  lighthouse_min: 90
+  widths_px: [360, 768, 1280]
+server:
+  users: 200
+  p95_ms_max: 200
+  errors_max: 0
+  board_change_s_max: 1
+notes:
+  bad_notes: 100
+  bad_notes_that_pass_max: 0

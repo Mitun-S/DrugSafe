@@ -75,7 +75,7 @@ Keys for the made-up shops are written to `.keys/demo_keys.txt`. Make a real key
 | [MODEL_CARD](docs/MODEL_CARD.md) | The reader and the matcher |
 | [THREAT_MODEL](docs/THREAT_MODEL.md) | Attacks, defences and scan results |
 | [HANDOFF](docs/HANDOFF.md) | How to continue the work |
-| [BUILD_V4](docs/BUILD_V4.md) | The next version, stage by stage |
+| [PLAN](docs/PLAN.md) | The build plan, stage by stage, with its marks |
 
 ## Data, licences and help
 
