@@ -1,1 +1,1 @@
-{"set": "try", "tuned_run": "", "tuned": "", "why": "does the counting work? 200 training photos that nothing learns from"}
+{"set": "try", "tuned_run": "", "tuned": "", "setups": "640/24,640/60,960/24,960/60,1280/60", "why": "is the date not found, or not read?"}
