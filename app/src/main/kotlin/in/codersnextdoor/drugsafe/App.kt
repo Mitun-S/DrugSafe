@@ -38,8 +38,10 @@ class App : Application(), androidx.camera.core.CameraXConfig.Provider {
     /** Checks the packet, saves it and uses it at once. Throws and changes nothing when the seal is wrong. */
     fun take(packet: ByteArray): Official = store.take(packet, official.get()).also { official = java.util.concurrent.CompletableFuture.completedFuture(it) }
     private val mover by lazy { BarcodeReader(BarcodeReader.Options(formats = setOf(BarcodeReader.Format.QR_CODE), tryHarder = false, tryRotate = false, tryInvert = false, tryDownscale = true, maxNumberOfSymbols = 1)) }
+    /** The code reader wants its own copy of the picture. It is given back at once and does not wait for the clean-up. */
+    private fun <T> copy(p: Picture, read: (Bitmap) -> T): T { val b = Bitmap.createBitmap(p.pixels, p.width, p.height, Bitmap.Config.ARGB_8888); try { return read(b) } finally { b.recycle() } }
     /** The moving code of another phone, as bytes. */
-    fun parts(p: Picture): List<ByteArray> = try { mover.read(Bitmap.createBitmap(p.pixels, p.width, p.height, Bitmap.Config.ARGB_8888)).mapNotNull { it.bytes } } catch (e: Exception) { emptyList() }
+    fun parts(p: Picture): List<ByteArray> = try { copy(p) { mover.read(it) }.mapNotNull { it.bytes } } catch (e: Exception) { emptyList() }
 
     /** How long the app took from its start to the first picture of the camera. */
     private var opened = false
@@ -67,7 +69,7 @@ class App : Application(), androidx.camera.core.CameraXConfig.Provider {
 
     /** Looks for QR, DataMatrix and bar codes while the print is being read. Their text stays text: no link is ever opened. */
     fun codes(p: Picture): Future<List<String>> = codes.submit(Callable {
-        try { finder.read(Bitmap.createBitmap(p.pixels, p.width, p.height, Bitmap.Config.ARGB_8888)).mapNotNull { it.text } } catch (e: Exception) { emptyList() }
+        try { copy(p) { finder.read(it) }.mapNotNull { it.text } } catch (e: Exception) { emptyList() }
     })
 
     fun newReader(s: Setup) = Reader(bytes("models/det.onnx"), bytes("models/rec.onnx"), s).also { it.read(Picture(640, 480, IntArray(640 * 480) { -1 }), 5_000) }

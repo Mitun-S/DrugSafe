@@ -83,9 +83,10 @@ class PhoneTest(private val app: App, private val scans: Int = 20, private val s
             val t = System.nanoTime(); val main = app.reader.get(); app.official.get(); out += "waited for lists and reader ${(System.nanoTime() - t) / 1_000_000} ms"
             newest.clear(); newest.poll(3, TimeUnit.SECONDS)?.let { out += "picture ${it.width} x ${it.height}" } ?: run { out += "THE CAMERA SENT NO PICTURE" }
             val all = ArrayList<One>()
-            fun memory(): Long { System.gc(); Thread.sleep(300); return android.os.Debug.getPss() / 1024 }; var early = 0L
-            for (i in 1..scans) { if (stop) break; say("Scan $i of $scans"); all += scan(main); if (i == 20 && scans > 20) early = memory() }
-            if (early > 0) out += "memory after 20 scans $early MB, after ${all.size} scans ${memory()} MB"
+            val memory = ArrayList<Long>(); val inside = ArrayList<String>() // every 20 scans: all of it, and the two parts inside
+            fun weigh() { System.gc(); Thread.sleep(300); val j = Runtime.getRuntime(); memory += android.os.Debug.getPss() / 1024; inside += "${(j.totalMemory() - j.freeMemory()) shr 20}+${android.os.Debug.getNativeHeapAllocatedSize() shr 20}" }
+            for (i in 1..scans) { if (stop) break; say("Scan $i of $scans"); all += scan(main); if (i % 20 == 0 && scans > 20) weigh() }
+            if (memory.size > 1) { out += "memory after 20 scans ${memory[0]} MB, after ${memory.size * 20} scans ${memory.last()} MB"; out += "memory every 20 scans, MB: ${memory.joinToString(" ")}; Java + native: ${inside.joinToString(" ")}" }
             if (all.isNotEmpty()) { out += line("main", all); out += "ends: " + all.groupingBy { it.end }.eachCount().entries.joinToString("; ") { "${it.value} x ${it.key}" }; out += "over the limit: ${all.count { it.ms > Scan.LIMIT + 200 }}" }
             if (all.isNotEmpty()) { out += "first picture: " + all.groupingBy { it.first }.eachCount().entries.joinToString("; ") { "${it.value} x ${it.key}" }; out += "square codes: " + all.flatMap { it.codes }.distinct().take(3).joinToString(" ; ") { it.take(60) }.ifEmpty { "none" } }
             say("Passing the list"); out += pass()

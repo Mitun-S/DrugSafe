@@ -50,7 +50,7 @@ adb shell input keyevent 4; sleep 2; tap "Take a list" || good=0; sleep 3
 t0=$(date +%s); taken=""; for f in brain/build/frames/*.png; do adb emu virtualscene-image wall "$PWD/$f" > /dev/null; sleep 0.9; case $f in *5.png) adb exec-out screencap -p > shots/9_take.png; taken=$(look); grep -q "already has" <<< "$taken" && break;; esac; done
 echo "taking a list through the camera, $(( $(date +%s) - t0 )) s: $(look)"; adb exec-out screencap -p > shots/9_taken.png
 adb emu virtualscene-image wall "$PWD/demo/1_listed_coldrif.jpg"
-adb shell am force-stop $APP; adb shell am start -W -n $APP/.MainActivity --ez test true --ei scans 100 > /dev/null; sleep 11; adb exec-out screencap -p > shots/2_test.png
+adb shell am force-stop $APP; adb shell am start -W -n $APP/.MainActivity --ez test true --ei scans 200 > /dev/null; sleep 11; adb exec-out screencap -p > shots/2_test.png
 size=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); w=${size%x*}; h=${size#*x}
 adb shell uiautomator dump /sdcard/u.xml > /dev/null; adb pull /sdcard/u.xml shots/u.xml > /dev/null
 xy=$(python3 - <<'P'
@@ -61,13 +61,13 @@ print((int(m[1]) + int(m[3])) // 2, (int(m[2]) + int(m[4])) // 2) if m else prin
 P
 )
 [ -n "$xy" ] && adb shell input tap $xy
-for i in $(seq 1 30); do sleep 10; adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb pull /sdcard/u.xml shots/u.xml > /dev/null 2>&1; grep -q 'text="Finished"' shots/u.xml && break; done
+for i in $(seq 1 50); do sleep 10; adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb pull /sdcard/u.xml shots/u.xml > /dev/null 2>&1; grep -q 'text="Finished"' shots/u.xml && break; done
 adb exec-out screencap -p > shots/3_result.png
 grep -oE 'text="DrugSafe [^"]*"' shots/u.xml | sed 's/&#10;/\n/g' || echo "THE PHONE TEST DID NOT FINISH"
 adb logcat -d > shots/log.txt; grep -E "FATAL EXCEPTION|Fatal signal" -A12 shots/log.txt | cut -c1-200 | head -30 || true
 echo "from the start to the first camera picture:"; grep -oE "first camera picture [0-9]+ ms" shots/log.txt || true
 [ "$good" = 1 ] || { echo "A SCREEN DID NOT WORK"; exit 1; }
 [ "$hidden" = 0 ] || { echo "A LISTED PACK WAS CALLED NOT LISTED"; exit 1; }
-n=$(grep -oE "[0-9]+ x MATCH SR-13" shots/u.xml | cut -d' ' -f1 | sort -n | tail -1); [ "${n:-0}" -ge 95 ] || { echo "THE LISTED PACK WAS MATCHED ONLY ${n:-0} OF 100 TIMES"; exit 1; }
+n=$(grep -oE "[0-9]+ x MATCH SR-13" shots/u.xml | cut -d' ' -f1 | sort -n | tail -1); [ "${n:-0}" -ge 190 ] || { echo "THE LISTED PACK WAS MATCHED ONLY ${n:-0} OF 200 TIMES"; exit 1; }
 grep -q "x NOT_LISTED" shots/u.xml && { echo "A LISTED PACK WAS CALLED NOT LISTED"; exit 1; }
 adb shell pidof $APP > /dev/null && ! grep -qE "FATAL EXCEPTION|Fatal signal.*drugsafe" shots/log.txt && grep -q 'text="Finished"' shots/u.xml
