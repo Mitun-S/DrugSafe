@@ -18,13 +18,18 @@ sealed class Step {
 
 /** Many pictures of one pack, one answer. Pictures of the same pack repeat the same mistakes, so what they say is averaged and never added up. */
 class Frames {
-    private val all = ArrayList<Fields>()
+    private val all = ArrayList<Fields>(); private var other = ""
     val size get() = all.size
 
     /** False when this picture shows another pack. */
     fun add(f: Fields): Boolean {
         val now = pack().batches.firstOrNull()
-        if (now != null && f.labelled && !f.byCode && all.none { it.byCode } && f.spots.all { far(it.code, now) }) return false
+        if (now != null && f.labelled && !f.byCode && all.none { it.byCode } && f.spots.all { far(it.code, now) }) {
+            // A scrap of print must not wipe out a warning: another pack is believed when its batch is read surely, or twice.
+            val c = f.spots.first(); val again = c.code == other; other = c.code
+            return !(again || (c.sure >= SURE && c.code.count { it.isLetterOrDigit() } >= 4))
+        }
+        other = ""
         if (all.size >= 12) all.removeAt(all.indexOfFirst { !it.byCode }) // a pack held in view for long does not fill the memory
         all += f
         return true
@@ -63,7 +68,7 @@ class Frames {
 
     companion object {
         const val SURE = 0.9f
-        private fun far(a: String, b: String): Boolean { val x = Codes.fold(a); val y = Codes.fold(b); return Codes.edits(x, y) > 2 && x !in y && y !in x }
+        private fun far(a: String, b: String): Boolean { val x = Codes.fold(a); val y = Codes.fold(b); return x !in y && y !in x && Compare.lines(x, y).count { it.first != it.second } > maxOf(2, maxOf(x.length, y.length) / 2) }
 
         /** What most pictures read. If the second reading has more than half as many votes, nobody knows, and it counts as not read. */
         fun agreed(read: List<String>): String {
@@ -118,7 +123,7 @@ class Scan(private val rows: List<Row>, frames: Frames = Frames(), private val l
     private fun clear(v: Verdict) = v.answer == Answer.MATCH && v.best!!.let { it.code == Code.EXACT && it.exp == Date.SAME && (it.name == Word.FOUND || it.maker == Word.FOUND) && frames.sure(it.read) }
 
     /** "Not listed" from one unsure picture could hide a failed medicine: two pictures must show the same batch beside its label. */
-    private fun known(v: Verdict, pack: Pack) = v.answer != Answer.NOT_LISTED || pack.batches.firstOrNull()?.let { frames.sameCode(it) >= 2 } == true
+    private fun known(v: Verdict, pack: Pack) = v.answer != Answer.NOT_LISTED || pack.batches.firstOrNull()?.let { frames.sameCode(it) >= 2 && (frames.sure(it) || it.count(Char::isLetterOrDigit) >= 3) } == true
 
     private fun where(text: String) = when {
         Regex("REFER\\s*ON|(?:SEE|ON)\\s*(?:THE\\s*)?(?:FLAP|CRIMP|BOTTOM|TOP)").containsMatchIn(text.uppercase()) -> Hint.FLAP

@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -35,6 +36,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import drugsafe.brain.*
 import drugsafe.reader.Quad
@@ -87,17 +89,17 @@ fun hintText(h: Hint?) = stringResource(when (h) { Hint.LIGHT -> R.string.hint_l
 
 /** Everything on the scan screen except the camera itself, so that it can be drawn and checked without a phone. */
 @Composable
-fun ScanView(listMonth: String, seen: Seen?, hint: Hint?, done: Step.Done?, torch: Boolean, onTorch: () -> Unit, onNext: () -> Unit, onTest: () -> Unit = {}, onPlace: (Place) -> Unit = {}, camera: @Composable () -> Unit) {
+fun ScanView(listMonth: String, seen: Seen?, hint: Hint?, done: Step.Done?, torch: Boolean, onTorch: () -> Unit, onNext: () -> Unit, onTest: () -> Unit = {}, onPlace: (Place) -> Unit = {}, onTook: (() -> Unit)? = null, onKeep: (() -> Unit)? = null, camera: @Composable () -> Unit) {
     Column(Modifier.fillMaxSize().background(Color.Black)) {
         Box(Modifier.fillMaxWidth().weight(1f)) {
             camera(); Marks(seen, done?.verdict?.answer)
-            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(16.dp, 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.list_of, month(listMonth)), Modifier.clip(RoundedCornerShape(24.dp)).clickable(onClick = onTest).background(Color(0xB30E1726)).padding(16.dp, 13.dp), Color.White, style = Type.small)
-                if (done == null) Row(Modifier.clip(CircleShape).clickable(role = Role.Switch, onClick = onTorch).background(if (torch) Color.White else Color(0xB30E1726)).heightIn(min = 48.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (done == null) Fixed(1.3f) { Row(Modifier.fillMaxWidth().statusBarsPadding().padding(16.dp, 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.list_of, month(listMonth)), Modifier.weight(1f, fill = false).clip(RoundedCornerShape(24.dp)).clickable(onClick = onTest).background(Color(0xB30E1726)).padding(16.dp, 13.dp), Color.White, style = Type.small)
+                Spacer(Modifier.width(8.dp)); Row(Modifier.clip(CircleShape).clickable(role = Role.Switch, onClick = onTorch).background(if (torch) Color.White else Color(0xB30E1726)).heightIn(min = 48.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     val c = if (torch) Color(0xFF0E1726) else Color.White
                     Icon(painterResource(R.drawable.ic_flashlight_on), null, tint = c); Text(stringResource(R.string.light), Modifier.padding(start = 6.dp), c, style = Type.small)
                 }
-            }
+            } }
         }
         when {
             done == null -> Column(Modifier.fillMaxWidth().background(Ink.paper).semantics { liveRegion = LiveRegionMode.Polite }) {
@@ -112,6 +114,8 @@ fun ScanView(listMonth: String, seen: Seen?, hint: Hint?, done: Step.Done?, torc
             else -> Column(Modifier.fillMaxWidth().weight(2.6f).background(Ink.paper).semantics { liveRegion = LiveRegionMode.Assertive }) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { AnswerHead(done.verdict.answer, done.ask, listMonth); AnswerFacts(done); Spacer(Modifier.height(16.dp)) }
                 Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(24.dp, 8.dp, 24.dp, 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (onTook != null && done.verdict.answer == Answer.MATCH) OutlinedButton(onTook, Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = RoundedCornerShape(14.dp)) { Text(stringResource(R.string.took_it), style = Type.strong) }
+                    if (onKeep != null && done.verdict.answer == Answer.NOT_LISTED) OutlinedButton(onKeep, Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = RoundedCornerShape(14.dp)) { Text(stringResource(R.string.keep), style = Type.strong) }
                     Button(onNext, Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = RoundedCornerShape(14.dp)) { Text(stringResource(R.string.scan_next), style = Type.strong) }
                 }
             }
@@ -119,13 +123,17 @@ fun ScanView(listMonth: String, seen: Seen?, hint: Hint?, done: Step.Done?, torc
     }
 }
 
+/** Short labels beside an icon grow with the phone's letter size only up to [most], so that no word breaks. */
 @Composable
-fun Places(at: Place, onPlace: (Place) -> Unit) = Row(Modifier.fillMaxWidth().background(Ink.paper).navigationBarsPadding().padding(8.dp, 0.dp, 8.dp, 8.dp)) {
+fun Fixed(most: Float, content: @Composable () -> Unit) { val d = LocalDensity.current; CompositionLocalProvider(LocalDensity provides Density(d.density, minOf(d.fontScale, most)), content = content) }
+
+@Composable
+fun Places(at: Place, onPlace: (Place) -> Unit) = Fixed(1.15f) { Row(Modifier.fillMaxWidth().background(Ink.paper).navigationBarsPadding().padding(8.dp, 0.dp, 8.dp, 8.dp)) {
     for (p in Place.entries) { val c = if (p == at) Ink.action else Ink.quiet
         Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Tab) { onPlace(p) }.heightIn(min = 56.dp).padding(4.dp, 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(painterResource(p.icon), null, tint = c); Text(stringResource(p.word), color = c, style = Type.small, textAlign = TextAlign.Center) }
     }
-}
+} }
 
 /** The four corners of the frame, and a line under each piece of print that was found. */
 @Composable

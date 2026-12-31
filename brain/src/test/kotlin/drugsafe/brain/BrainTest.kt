@@ -108,6 +108,15 @@ class BrainTest {
         assertEquals(Answer.NOT_LISTED, Rule.decide(Pack(listOf("BLNO.25WPT34"), "2029-08", ""), rows).answer)
     }
 
+    /** On set S the closer look read "7A" from a listed pack, forgot the warning and said "Not listed". */
+    @Test fun `a scrap of print does not wipe out a warning`() {
+        val f = Frames(); val good = Pick.fields(page("COLDRIF SYRUP", "Batch No. SR-13").lines); assertTrue(f.add(good))
+        val scrap = Pick.fields(page("Batch No. 7A", p = 0.95f).lines); assertTrue(f.add(scrap)); assertEquals("SR-13", f.pack().batches.first()); assertFalse(f.add(scrap), "seen twice it is another pack")
+        assertTrue(Frames().run { add(good); add(Pick.fields(page("Batch No. QZX90817", p = 0.6f).lines)) }); assertFalse(Frames().run { add(good); add(Pick.fields(page("Batch No. QZX90817").lines)) })
+        assertTrue(Frames().run { add(Pick.fields(page("Batch No. FO1TE058").lines)); add(Pick.fields(page("Batch No. EO1TE0").lines)) }, "a cut code is still the same pack")
+        assertEquals("AGAIN", said(Scan(rows, clock = { 0 }).run { var s: Step = Step.Going; repeat(5) { if (s is Step.Going) s = add(page("Batch No. 7A", p = 0.6f), clear) }; s }))
+    }
+
     @Test fun `letters under letters`() {
         assertEquals(listOf(3), Compare.lines("SR-73", "SR-13").withIndex().filter { Compare.differs(it.value) }.map { it.index })
         assertEquals(0, Compare.lines("SR 13", "SR-13").count(Compare::differs)); assertEquals(0, Compare.lines("sr13", "SR-13").count(Compare::differs))

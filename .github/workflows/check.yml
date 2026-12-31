@@ -19,7 +19,7 @@ jobs:
         working-directory: web
       - run: npm run build
         working-directory: web
-      - run: python -m pytest -q ledger server
+      - run: python -m pytest -q lists ledger server
       - run: npm test
         working-directory: web
       - run: npm run e2e # the runner has Chrome
@@ -36,7 +36,7 @@ jobs:
       - run: pip-audit -r server/requirements.txt
       - run: npm audit --omit=dev
         working-directory: web
-      - run: semgrep scan --error --config p/python --config p/typescript --config p/react --config p/owasp-top-ten --config p/secrets --exclude test_server.py ledger server eval web/src
+      - run: semgrep scan --error --config p/python --config p/typescript --config p/react --config p/owasp-top-ten --config p/secrets --exclude test_server.py lists ledger server eval web/src
       - run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest git /repo --no-banner --verbose --redact
       - run: docker build -t drugsafe .
       - run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock ghcr.io/aquasecurity/trivy:latest image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 drugsafe

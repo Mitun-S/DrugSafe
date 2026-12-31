@@ -24,6 +24,7 @@ FAULTS = {
     "unlabelled-code-is-believed": ("brain", BRAIN + "Scan.kt", "if (f.labelled && f.spots.any { Codes.fold(it.code) == Codes.fold(code) }) (if", "if (f.spots.any { Codes.fold(it.code) == Codes.fold(code) }) (if"),
     "neighbour-not-asked": ("brain", BRAIN + "Rule.kt", "fun neighbour(s: Scored) = s.code", "fun neighbour(s: Scored) = false && s.code"),
     "square-code-alone-matches": ("brain", BRAIN + "Scan.kt", "&& frames.codeOnly(s.read)) Verdict", "&& false) Verdict"),
+    "scrap-wipes-warning": ("brain", BRAIN + "Scan.kt", "return !(again || (c.sure >= SURE && c.code.count { it.isLetterOrDigit() } >= 4))", "return false"),
     "clash-hidden": ("brain", BRAIN + "Scan.kt", "if (frames.clash) return", "if (false) return"),
     "votes-by-luck": ("brain", BRAIN + "Scan.kt", "v[1].value * 2 > v[0].value", "v[1].value > v[0].value"),
 }

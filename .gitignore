@@ -16,3 +16,4 @@ build/
 .gradle/
 .kotlin/
 local.properties
+data/out/

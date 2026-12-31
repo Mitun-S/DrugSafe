@@ -35,7 +35,7 @@ class ScreensTest {
     @Composable private fun Pack() { val b = javaClass.getResourceAsStream("/pack.jpg")!!.use { BitmapFactory.decodeStream(it) }; Image(b.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
 
     private fun draw(name: String, dark: Boolean = false, big: Float = 1f, hint: Hint? = null, done: Step.Done? = null) = captureRoboImage("build/screens/$name.png") {
-        CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, big)) { Look(dark) { ScanView(official.month, null, hint, done, false, {}, {}) { Pack() } } }
+        CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, big)) { Look(dark) { ScanView(official.month, null, hint, done, false, {}, {}, onTook = {}, onKeep = {}) { Pack() } } }
     }
 
     @Test fun scan() = draw("1_scan", hint = Hint.CLOSER)
