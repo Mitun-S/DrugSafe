@@ -35,6 +35,8 @@ FAULTS = {
     "live-label-comes-and-goes": ("brain", BRAIN + "Live.kt", "if (changed(f) || other(f, gap))", "if (other(f, gap))"),
     "live-stands-still": ("brain", BRAIN + "Live.kt", "        plain = false // only", "        // only"),
     "live-never-looks-closer": ("brain", BRAIN + "Live.kt", "closer = !closer && page", "closer = false && page"),
+    "stock-loses-expiry": ("brain", BRAIN + "Stock.kt", 'day(t("exp"))', '""'),
+    "stock-note-accuses-near": ("brain", BRAIN + "Stock.kt", "found.filter { it.answer == Answer.MATCH }", "found.filter { it.answer != Answer.NOT_LISTED }"),
     "votes-by-luck": ("brain", BRAIN + "Scan.kt", "v[1].value * 2 > v[0].value", "v[1].value > v[0].value"),
 }
 
@@ -46,6 +48,7 @@ if __name__ == "__main__":
     module, file, old, new = FAULTS[name]
     only = "*PhotoTest" if name == "evidence-added-up" else "*"
     only = "*LiveTest" if name.startswith("live-") else only
+    only = "*StockTest" if name.startswith("stock-") else only
     only = "*AttackTest" if name.endswith("list-is-taken") else only
     only = "*BrainTest" if module == "brain" and only == "*" else only
     path = ROOT / file

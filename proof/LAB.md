@@ -105,3 +105,23 @@ A person tried the app and said: it sticks, it forgets, it asks again for what i
    A missed failed batch is the worse mistake, so **the Splink points were not taken**. The points in use had their limits set on September and October in an older version, so for them this is no blind test.
    Marks: precision 0.98 **missed** when "look again" counts as an alarm (0.94 to 0.95), met when only MATCH counts (1.0). Recall 0.97 met on typed lines, **missed** on one single picture. The live scan reads many.
 4. **Seal.** 12 of 12 damaged lists refused, tested on every build.
+
+## 17:55 to 18:20, real dates, a closer look, tuning the reader (Stage 2.5 and 2.6)
+
+1. **Dry run on 200 real photos kept aside** (ExpDate, training part, never learned from; not the exam). The first look read 52.8% of the printed dates without a mistake.
+   A test of the finder showed why: the date was found in 99.5 to 100% of the photos, but only the 24 clearest lines were read, so on packs with much print the small date was left out.
+2. **Repair: a closer look.** When a picture is full of print and shows no batch, the next one is read at 960 instead of 640 and with up to 60 lines; every second picture stays a fast one.
+   The same 200 photos again: first look 52.8%, closer look 73.4%, at least one of the two 78.5%. Month right on the forms the app knows: 48.3%, 71.8% and 78.5%.
+   "At least one of the two" is counted with the right date in hand; the app does not know which look was the right one. Test and planted fault added.
+3. **Tuning, eight settings.** 3,033 real cut lines and 33,995 made ones to learn, 233 and 2,999 kept aside. Untouched reader: 95.7% of real dates whole, 9.8% of made batch letters wrong.
+   Made print alone (setting f) harms real dates: 73 to 75% whole. Learning only the last layers (d) brings real dates to 94.4%. A small step size with real lines mixed in (c) is the best of those finished:
+   97.0% of real dates whole, 3.2% of made batch letters wrong, names 0.3% wrong. The marks were fixed before the first step.
+   Last mark, 100 made tuning packs, untouched against tuned (c): batch letters wrong on clear print 4.5% and 2.3% (mark 3%, now met), worn 5.5% and 0.5%; batch and expiry in the first picture 75 and 96 of 100
+   (mark 95, now met); live scan "Match" for 43 and 49 of 50 listed packs, 0 "Not listed" in both, 0 wrong "Match" in both. Nearly all of the gain is one thing: a zero with a stroke that was read as 8.
+   **Careful:** the made training print uses free typefaces of the same families as these made packs, so this gain is partly home advantage. On 60 older saved photos it is mixed: clear print 1 and 3 of 317 letters wrong,
+   worn print 4 and 0 of 127. On the few real packs we have at home both readers do the same. Real print is judged by exam R.
+   **Chosen before the exam was opened: setting c.** Setting g was still training at 18:18 and was not waited for.
+4. **Stock file of a shop** (3.4). 1,000 made-up lines with real listed codes, typed with changes: 24 of 24 listed lines found, 22 of 24 codes one letter away and 9 of 952 others say "look again",
+   nobody is called listed by mistake. About 1.5 seconds on this laptop. The file is read inside the phone. The return note names matches only, and a person sends it. Excel files are not read yet, only CSV.
+5. **Tamil, Hindi, voice** (3.5). Written by the AI assistant and marked "draft" in the app. Nobody who speaks the language as a mother tongue and no doctor has checked them.
+   On the page for people who already took it, the English original stands below each sentence. Only voices stored in the phone are used.
