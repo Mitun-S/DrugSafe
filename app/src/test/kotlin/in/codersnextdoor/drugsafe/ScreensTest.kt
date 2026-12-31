@@ -58,7 +58,8 @@ class ScreensTest {
         // Every button is at least 48 dp by itself, and none of our words is cut off or broken in the middle. Text of the official lists may end with dots.
         val dp = screen.density.density; val small = screen.onAllNodes(hasClickAction()).fetchSemanticsNodes().filter { it.size.width < 47.5f * dp || it.size.height < 47.5f * dp }.map { "${it.config} ${it.size.width / dp} x ${it.size.height / dp}" }
         val cut = screen.onAllNodes(SemanticsMatcher("text") { SemanticsProperties.Text in it.config }, useUnmergedTree = true).fetchSemanticsNodes().flatMap { n -> ArrayList<TextLayoutResult>().also { n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(it) } }
-            .filter { it.layoutInput.text.text !in theirs && (it.hasVisualOverflow || broken(it)) }.map { it.layoutInput.text.text }
+            .filter { it.layoutInput.text.text !in theirs && (it.hasVisualOverflow || broken(it)) }.map { "${it.layoutInput.text.text} [${it.size}, text ${it.multiParagraph.width} x ${it.multiParagraph.height}, broken ${broken(it)}]" }
+        if (small.isNotEmpty() || cut.isNotEmpty()) java.io.File("build/screens/found.txt").appendText("$name\n  small $small\n  cut $cut\n")
         assertTrue("$name, too small: $small", small.isEmpty()); assertTrue("$name, cut or broken: $cut", cut.isEmpty())
     }
     private val theirs by lazy { official.rows.flatMap { listOf(it.product, it.maker, it.reason, it.brand, it.batch, short(it)) }.toSet() }

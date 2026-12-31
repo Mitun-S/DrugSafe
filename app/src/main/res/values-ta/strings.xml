@@ -5,8 +5,8 @@
     <string name="mine">என் மருந்துகள்</string>
     <string name="recalls">பட்டியல்</string>
     <string name="light">விளக்கு</string>
-    <string name="type_batch">பேட்ச் எண்ணை எழுதுங்கள்</string>
-    <string name="choose_photo">படத்தைத் தேர்ந்தெடுங்கள்</string>
+    <string name="type_batch">பேட்ச் எழுதுக</string>
+    <string name="choose_photo">படம் தேர்வு</string>
     <string name="list_of">%1$s பட்டியல்</string>
     <string name="hint_batch">பேட்ச் எண்ணைக் காட்டுங்கள்</string>
     <string name="hint_light">இருட்டாக உள்ளது. விளக்கைப் போடுங்கள்</string>

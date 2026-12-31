@@ -141,3 +141,17 @@ A person tried the app and said: it sticks, it forgets, it asks again for what i
 3. **It stays in the app all the same,** because the marks for that were fixed before and were met: zeros with a stroke on batch print are read far better on made packs. We do not say that tuning made reading of real packs better. Nothing showed that.
 4. "At least one of the two" is counted with the right date in hand, so it is an upper limit for two pictures. These are 665 products of all kinds, not Indian medicine strips, and the exam asks for dates, not batches.
 5. This set is used up. It cannot judge a later version.
+
+## 18:32 to 18:50, the rest of Stage 3: type a batch, choose a photo, pass the list on
+
+Marks written before the code: `stage_3_screens`, `one_photo` and `pass_the_list` in `marks_v7.yaml`.
+
+1. **Type a batch** (3.1). The same rule decides as for a scan. A batch typed alone never gives "Match", it asks to compare name and expiry.
+2. **Choose a photo** (3.1). One photo is looked at up to three times, each time finer. Three looks at one photo repeat its mistakes, so "Not listed" needs every letter read without doubt.
+   60 saved photos: 30 of 30 listed packs "Match", none called "Not listed", none of the other 30 called "Match". Of those 30, 29 say "Near match": their codes were made one letter away from a listed one on purpose.
+   **Fault found on photos of real packs at home, before anyone used it:** a scrap of print without a label, read with 53% certainty, was taken for a batch on a pack that showed none, and the answer was "Near match".
+   Now a code without a label must be read without doubt, else the app asks for the pack itself. Test and planted fault added; the same photo was tried again and is right.
+3. **Pass the list on** (3.6). The monthly additions (21 KB packed) as 53 moving QR codes, plain parts first, then mixed ones, so any that arrive fill any that were lost.
+   200 runs with three of ten codes lost at random and any starting point: all arrived byte for byte, 1.48 codes shown for each part in the middle run. 209 damaged or foreign packets: none taken, the list in use unchanged.
+   A list with a month left out is refused, because it would say "Not listed" too often. A damaged saved list does not stop the app, it falls back to the lists it came with.
+   Two real phones have not passed a list to each other yet.
