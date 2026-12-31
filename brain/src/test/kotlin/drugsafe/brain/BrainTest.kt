@@ -43,7 +43,7 @@ class BrainTest {
     /** Found on the emulator: the price "Rs.309.18" was read as an expiry of 2018-09, and a listed syrup came out as "not listed". */
     @Test fun `a price is never a date`() {
         for (s in listOf("M.R.P. Rs.309.18", "MRP RS 15.25", "Rs. 1,309.18", "309.18", "MRP: 12.27", "₹ 10.28")) assertEquals(emptyList(), Pick.dates(s), s)
-        for ((s, d) in listOf("EXP.APR-27" to "2027-04", "EXP 05/2027" to "2027-05", "15.05.27" to "2027-05", "MRP RS 309.18 EXP 05.27" to "2027-05", "MFD:AUG.2025" to "2025-08", "05MAY27" to "2027-05", "Exp.Date07/2028" to "2028-07", "EXPMAY 2027" to "2027-05")) assertEquals(listOf(d), Pick.dates(s), s)
+        for ((s, d) in listOf("EXP.APR-27" to "2027-04", "EXP 05/2027" to "2027-05", "15.05.27" to "2027-05", "MRP RS 309.18 EXP 05.27" to "2027-05", "MFD:AUG.2025" to "2025-08", "05MAY27" to "2027-05", "Exp.Date07/2028" to "2028-07", "EXPMAY 2027" to "2027-05", "EXP.84/2027" to "2027-04", "EXP. DATE 84/28" to "2028-04", "EXP.11/2827" to "2027-11", "EXPIRY DATE:88/2827" to "2027-08", "EXP MAY.2828" to "2028-05", "EXP 28/11/2027" to "2027-11")) assertEquals(listOf(d), Pick.dates(s), s)
     }
 
     @Test fun `one wrong date never hides a listed medicine`() {
@@ -91,6 +91,29 @@ class BrainTest {
             val y = r * 60f; drugsafe.reader.Line(s, l, drugsafe.reader.Quad(floatArrayOf(0f, s.length * 12f, s.length * 12f, 0f), floatArrayOf(y, y, y + 24, y + 24)), t, s.length * 2, p) }
         return drugsafe.reader.Page(lines, lines.map { it.quad }, true, drugsafe.reader.Times(1, 1, 2))
     }
+    /** On a slow phone the clock must end the scan, not the number of pictures. */
+    @Test fun `a slow phone still ends in time`() {
+        for (slow in listOf(700L, 1100, 1400, 2900)) {
+            var now = 0L; val s = Scan(rows, clock = { now }); var step: Step = Step.Going
+            while (step is Step.Going) { now += minOf(slow, s.left); step = s.add(nobody, clear) }
+            assertTrue(now <= 3000, "$slow ms a picture: ended after $now ms")
+        }
+    }
+
+    /** "B.NO." was read as "B.MO." on set S, and a listed pack was called "Not listed". */
+    @Test fun `a misread label does not hide a listed batch`() {
+        for (label in listOf("B.MO.", "B.WO.", "B.NMO.", "BLNO.")) { val f = Pick.fields(page(label + "SR-13", "EXP 04/2027", "COLDRIF SYRUP").lines)
+            if (label != "BLNO.") assertEquals("SR-13", f.spots.first().code, label) }
+        assertEquals(Answer.NEAR, Rule.decide(Pack(listOf("BLNO.25WPT34"), "2027-02", ""), rows).answer)
+        assertEquals(Answer.NOT_LISTED, Rule.decide(Pack(listOf("BLNO.25WPT34"), "2029-08", ""), rows).answer)
+    }
+
+    @Test fun `letters under letters`() {
+        assertEquals(listOf(3), Compare.lines("SR-73", "SR-13").withIndex().filter { Compare.differs(it.value) }.map { it.index })
+        assertEquals(0, Compare.lines("SR 13", "SR-13").count(Compare::differs)); assertEquals(0, Compare.lines("sr13", "SR-13").count(Compare::differs))
+        assertEquals("AB12 4", Compare.lines("AB124", "AB1234").joinToString("") { "${it.first ?: ' '}" })
+    }
+
     private fun said(s: Step) = when (s) { is Step.Done -> s.verdict.answer.name; is Step.Tell -> s.hint.name; else -> "GOING" }
 
     /** On a real phone a listed pack was called "Not listed" in 4 of 20 scans: one unsure picture was enough. */

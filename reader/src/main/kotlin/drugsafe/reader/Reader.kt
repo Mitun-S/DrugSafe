@@ -10,6 +10,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.Future
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -57,7 +58,7 @@ class Reader(finder: ByteArray, letters: ByteArray, private val setup: Setup = S
         fun since(t: Long) = (System.nanoTime() - t) / 1_000_000
         if (limitMs <= 0) return Page(emptyList(), emptyList(), false, Times(0, 0, 0))
         Limit(limitMs).use { limit ->
-            val found = try { seek(p, limit.run) } catch (e: Exception) { if (limit.left() > 0) throw e; null }
+            val found = try { seek(p, limit) } catch (e: Exception) { if (limit.left() > 0) throw e; null }
             val t1 = System.nanoTime(); val findMs = since(t0)
             if (found == null) return Page(emptyList(), emptyList(), false, Times(findMs, 0, findMs))
             val good = found.filter { it.tall >= 7 && it.wide >= it.tall * 1.1f }
@@ -85,18 +86,18 @@ class Reader(finder: ByteArray, letters: ByteArray, private val setup: Setup = S
         }
     }
 
-    private fun seek(p: Picture, run: OrtSession.RunOptions): List<Quad> {
+    private fun seek(p: Picture, limit: Limit): List<Quad> {
         val k = minOf(1.5f, setup.side.toFloat() / maxOf(p.width, p.height))
         val w = maxOf(32, (p.width * k / 32).roundToInt() * 32); val h = maxOf(32, (p.height * k / 32).roundToInt() * 32)
         val kx = p.width.toFloat() / w; val ky = p.height.toFloat() / h
         val n = w * h; val x = FloatArray(3 * n); val c = FloatArray(3)
-        for (j in 0 until h) for (i in 0 until w) {
+        for (j in 0 until h) { if (limit.left() <= 0) throw TimeoutException(); for (i in 0 until w) {
             p.sample((i + .5f) * kx - .5f, (j + .5f) * ky - .5f, c)
             val at = j * w + i
             x[at] = (c[0] / 255 - .485f) / .229f; x[n + at] = (c[1] / 255 - .456f) / .224f; x[2 * n + at] = (c[2] / 255 - .406f) / .225f
-        }
+        } }
         return OnnxTensor.createTensor(env, FloatBuffer.wrap(x), longArrayOf(1, 3, h.toLong(), w.toLong())).use { t ->
-            find.run(mapOf(find.inputNames.first() to t), run).use { r -> boxes(floats(r), w, h, setup.ink, setup.sure, setup.spread).map { it.scaled(kx, ky) }.let { joined(it, setup.gap) } }
+            find.run(mapOf(find.inputNames.first() to t), limit.run).use { r -> boxes(floats(r), w, h, setup.ink, setup.sure, setup.spread).map { it.scaled(kx, ky) }.let { joined(it, setup.gap) } }
         }
     }
 

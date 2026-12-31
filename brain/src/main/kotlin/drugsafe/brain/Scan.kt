@@ -25,6 +25,7 @@ class Frames {
     fun add(f: Fields): Boolean {
         val now = pack().batches.firstOrNull()
         if (now != null && f.labelled && !f.byCode && all.none { it.byCode } && f.spots.all { far(it.code, now) }) return false
+        if (all.size >= 12) all.removeAt(all.indexOfFirst { !it.byCode }) // a pack held in view for long does not fill the memory
         all += f
         return true
     }

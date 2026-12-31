@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan">Scan</string>
+    <string name="mine">My medicines</string>
+    <string name="recalls">Recalls</string>
+    <string name="light">Light</string>
+    <string name="type_batch">Type batch</string>
+    <string name="choose_photo">Choose photo</string>
+    <string name="list_of">List of %1$s</string>
+
+    <string name="hint_batch">Show the batch number</string>
+    <string name="hint_light">Too dark. Turn on the light</string>
+    <string name="hint_glare">Tilt the pack away from the light</string>
+    <string name="hint_still">Hold still</string>
+    <string name="hint_closer">Move closer</string>
+    <string name="hint_turn">Turn the pack to its batch number</string>
+    <string name="hint_flap">Open the flap. The batch is there</string>
+    <string name="hint_again">Hold still. Reading the batch again</string>
+    <string name="hint_clash">Code and print name different batches. Ask the shop</string>
+
+    <string name="match">Match</string>
+    <string name="near">Near match</string>
+    <string name="not_listed">Not listed</string>
+    <string name="match_do">Do not use this medicine</string>
+    <string name="near_do">Show the letters closer</string>
+    <string name="near_expiry">Now show the expiry date</string>
+    <string name="near_name">Now show the medicine name</string>
+    <string name="near_maker">Now show the maker\'s name</string>
+    <string name="not_listed_do">Not on the lists up to %1$s</string>
+    <string name="not_listed_limit">The lists name only batches that were tested and failed.</string>
+    <string name="expired">The expiry date is over. Do not use it</string>
+
+    <string name="pack">Pack</string>
+    <string name="list">List</string>
+    <string name="expiry">Expiry</string>
+    <string name="failed_for">Failed for</string>
+    <string name="named_in">On the list of</string>
+    <string name="took_it">I already took it</string>
+    <string name="keep">Keep in My medicines</string>
+    <string name="scan_next">Scan next</string>
+    <string name="compare">Compare</string>
+    <string name="not_read">not read</string>
+
+    <string name="camera_title">Allow the camera</string>
+    <string name="camera_why">DrugSafe reads the print on the pack. Pictures stay in this phone and are not saved.</string>
+    <string name="camera_allow">Allow camera</string>
+    <string name="camera_stopped">The camera stopped</string>
+</resources>

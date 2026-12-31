@@ -17,7 +17,7 @@ class Fields(val spots: List<Spot>, val labelled: Boolean, val exp: String, val 
 object Pick {
     private val months = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(' ')
     private val date = Regex("((?:(?<![A-Z])|(?<=EXP|MFG|MFD|DATE))(${months.joinToString("|")})[A-Z]{0,6}[\\s.,\\-/']{0,3}(20[0-4]\\d|[0-4]\\d)|(?<!\\d)(?:[0-3]?\\d[/\\-.])?(0?[1-9]|1[0-2])\\s?[/\\-.]\\s?(20[0-4]\\d|[0-4]\\d))(?!\\d)")
-    private val batch = Regex("(?:\\bB(?:ATCH)?[.,:\\s]*N[O0Q][.,:;\\s]*|\\bBATCH(?:\\s*(?:NUMBER|CODE))?|\\bLOT(?:\\s*N[O0])?|\\bB[./]?N(?=[.:\\s]))[\\s.:;,\\-]*")
+    private val batch = Regex("(?:\\bB(?:ATCH)?[.,:\\s]*N[O0Q][.,:;\\s]*|\\bB(?:ATCH)?[.\\s]\\s?[NMWH]{1,2}[O0QD][.:]|\\bBATCH(?:\\s*(?:NUMBER|CODE))?|\\bLOT(?:\\s*N[O0])?|\\bB[./]?N(?=[.:\\s]))[\\s.:;,\\-]*")
     private val expiry = Regex("E[XK]P(?:IRY)?|USE\\s*BEFORE|BEST\\s*BEFORE")
     private val made = Regex("MF[GD]|M[FA]NU?F|PKD|DOM\\b")
     private val notCode = Regex("^(?:MFG|MFD|MFR|EXP|EXPIRY|MRP|M\\.?R\\.?P|RS(?!\\d{4})|DATE|NO(?!\\d{3})|INCL|PRICE|LIC(?!\\d{3})|PKD)")
@@ -34,8 +34,12 @@ object Pick {
     /** The dates in a text, as 2027-04. */
     internal fun dates(text: String) = days(text.uppercase()).map { it.ym }
 
+    // Dotted zeros are often read as eights. No month is 84 and no year 2827, so these can only be 04 and 2027. Places stay the same.
+    private val month8 = Regex("(?<!\\d)(?<!\\d[./\\-])8(?=[1-9]\\s?[/\\-]\\s?(?:2[08]\\d\\d|\\d\\d)(?!\\d))|(?<=[/\\-])8(?=[1-9]\\s?[/\\-]\\s?2[08]\\d\\d(?!\\d))")
+    private fun zeros(s: String) = s.replace(month8, "0").let { if (Regex("[/\\-.\\s]28\\d\\d(?!\\d)").containsMatchIn(it)) it.replace(Regex("(?<=(?:\\d|${months.joinToString("|")})\\s?[/\\-.\\s]2)8(?=\\d\\d(?!\\d))"), "0") else it }
+
     // "Rs.309.18" is not September 2018: prices are blanked first, places stay the same.
-    private fun days(s: String) = date.findAll(price.replace(s) { " ".repeat(it.value.length) }).mapNotNull { m ->
+    private fun days(s: String) = date.findAll(zeros(price.replace(s) { " ".repeat(it.value.length) })).mapNotNull { m ->
         val g = m.groups; val y = (g[3] ?: g[5])!!.value.toInt(); val mo = g[2]?.let { months.indexOf(it.value) + 1 } ?: g[4]!!.value.toInt()
         val ym = "%d-%02d".format(java.util.Locale.ROOT, if (y < 100) 2000 + y else y, mo)
         if (ym >= "2015" && ym < "2036") Day(g[1]!!.range.first, g[1]!!.range.last, ym) else null

@@ -95,6 +95,15 @@ object Rule {
     private const val NO_PICTURE = -99.0
     fun neighbour(s: Scored) = s.code == Code.ONE && s.exp != Date.DIFFERENT && (s.fit ?: NO_PICTURE) > CLEAR
 
+    /** A listed batch stands inside what was read ("B.MO.25WPT34"): a piece of a label may stick to it. If the expiry, or the medicine or maker, agrees too, we ask. */
+    private fun inside(pack: Pack, rows: List<Row>, p: Points): Scored? {
+        val codes = pack.batches.map { it to Codes.fold(it) }; val seen by lazy { Names.telling(pack.text) }
+        for (r in rows) if (r.fold.length >= 5) { val c = codes.firstOrNull { (_, f) -> f != r.fold && r.fold in f } ?: continue
+            val e = date(pack.exp, r.exp); val m = words(r.makerWords, seen).first; val n = words(r.nameWords, seen).first
+            if (e == Date.SAME || (e != Date.DIFFERENT && (m == Word.FOUND || n == Word.FOUND))) return Scored(r, c.first, Code.ONE, e, m, n, 0.0, p.exp.getValue(e), p.maker.getValue(m), p.name.getValue(n)) }
+        return null
+    }
+
     /** The answer for one listed row by itself. */
     fun judge(s: Scored, p: Points) = when {
         s.total >= p.match && mayMatch(s) -> Answer.MATCH
@@ -127,7 +136,7 @@ object Rule {
             }
         }.filter { it.code != Code.ONE || size(it.row.fold) != "short" || (it.fit ?: -99.0) >= CLOSE || neighbour(it) }.sortedByDescending { it.total }
         val match = ranked.firstOrNull { it.total >= p.match && mayMatch(it) }
-        val best = match ?: ranked.firstOrNull()?.takeIf { it.total >= p.near } ?: ranked.firstOrNull(::mustAsk) ?: ranked.firstOrNull(::neighbour)
+        val best = match ?: ranked.firstOrNull()?.takeIf { it.total >= p.near } ?: ranked.firstOrNull(::mustAsk) ?: ranked.firstOrNull(::neighbour) ?: inside(pack, rows, p)
         return Verdict(if (match != null) Answer.MATCH else if (best != null) Answer.NEAR else Answer.NOT_LISTED, best, ranked.filter { it !== best }.take(4))
     }
 }

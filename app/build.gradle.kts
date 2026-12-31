@@ -25,6 +25,7 @@ android {
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     buildFeatures { compose = true }
+    testOptions { unitTests { isIncludeAndroidResources = true; all { it.systemProperty("roborazzi.test.record", "true"); it.systemProperty("robolectric.graphicsMode", "NATIVE"); it.maxHeapSize = "3g" } } }
     androidResources { noCompress += "onnx" }
     packaging { jniLibs.useLegacyPackaging = true // the reading library is stored packed
         resources.excludes += setOf("META-INF/versions/**", "META-INF/*.md", "org/bouncycastle/pqc/**", "org/bouncycastle/x509/**") }
@@ -42,4 +43,7 @@ dependencies {
     implementation("androidx.core:core-ktx:1.20.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
     for (part in listOf("core", "camera2", "lifecycle", "view")) implementation("androidx.camera:camera-$part:1.7.0")
+    testImplementation("junit:junit:4.13.2") // pictures of every screen, drawn without a phone
+    testImplementation("org.robolectric:robolectric:4.18.1")
+    for (part in listOf("roborazzi", "roborazzi-compose")) testImplementation("io.github.takahirom.roborazzi:$part:1.85.0")
 }

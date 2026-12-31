@@ -1,15 +1,49 @@
 package `in`.codersnextdoor.drugsafe
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 
-object Ink {
-    val text = Color(0xFF0E1726); val quiet = Color(0xFF4A5568); val paper = Color(0xFFFFFFFF); val edge = Color(0xFFD5DAE1)
-    val action = Color(0xFF1F3FBF); val listed = Color(0xFFC4121A); val again = Color(0xFFF2A900)
+/** Red is only for a listed batch, amber only for "look again". There is no green in this app. */
+class Inks(val text: Color, val quiet: Color, val paper: Color, val soft: Color, val edge: Color, val action: Color, val onAction: Color) {
+    val listed = Color(0xFFC4121A); val onListed = Color.White
+    val again = Color(0xFFF2A900); val onAgain = Color(0xFF0E1726)
+}
+val Day = Inks(Color(0xFF0E1726), Color(0xFF4A5568), Color.White, Color(0xFFE8ECF2), Color(0xFFC3CAD5), Color(0xFF1F3FBF), Color.White)
+val Night = Inks(Color(0xFFF1F4F9), Color(0xFFB4BDCB), Color(0xFF121A28), Color(0xFF243044), Color(0xFF46536A), Color(0xFFA9BCFF), Color(0xFF0E1726))
+private val Now = staticCompositionLocalOf { Day }
+val Ink: Inks @Composable get() = Now.current
+
+@OptIn(ExperimentalTextApi::class)
+private fun anek(w: Int, wide: Float = 100f) = Font(R.font.anek, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w), FontVariation.width(wide)))
+val Anek = FontFamily(anek(400), anek(500), anek(600), anek(700), anek(800))
+
+object Type {
+    val word = TextStyle(fontFamily = Anek, fontWeight = FontWeight(800), fontSize = 44.sp, lineHeight = 46.sp, letterSpacing = (-0.8).sp)
+    val lead = TextStyle(fontFamily = Anek, fontWeight = FontWeight(600), fontSize = 24.sp, lineHeight = 29.sp)
+    val body = TextStyle(fontFamily = Anek, fontWeight = FontWeight(400), fontSize = 18.sp, lineHeight = 25.sp)
+    val strong = body.copy(fontWeight = FontWeight(600))
+    val small = body.copy(fontSize = 16.sp, lineHeight = 21.sp)
+    val code = TextStyle(fontFamily = Anek, fontWeight = FontWeight(700), fontSize = 26.sp, lineHeight = 30.sp)
 }
 
 @Composable
-fun Look(content: @Composable () -> Unit) = MaterialTheme(
-    lightColorScheme(primary = Ink.action, onPrimary = Ink.paper, surface = Ink.paper, onSurface = Ink.text, background = Ink.paper, onBackground = Ink.text, outline = Ink.edge), content = content)
+fun Look(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+    val i = if (dark) Night else Day
+    val s = if (dark) darkColorScheme(primary = i.action, onPrimary = i.onAction, surface = i.paper, onSurface = i.text, background = i.paper, onBackground = i.text, outline = i.edge)
+        else lightColorScheme(primary = i.action, onPrimary = i.onAction, surface = i.paper, onSurface = i.text, background = i.paper, onBackground = i.text, outline = i.edge)
+    CompositionLocalProvider(Now provides i) { MaterialTheme(s, typography = Typography(bodyLarge = Type.body, labelLarge = Type.strong), content = content) }
+}

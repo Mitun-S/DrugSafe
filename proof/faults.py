@@ -34,7 +34,7 @@ if __name__ == "__main__":
         print(json.dumps(list(FAULTS)))
         sys.exit()
     module, file, old, new = FAULTS[name]
-    only = "*PhotoTest" if name in ("evidence-added-up", "scan-never-ends") else "*"
+    only = "*PhotoTest" if name == "evidence-added-up" else "*"
     only = "*BrainTest" if module == "brain" and only == "*" else only
     path = ROOT / file
     good = path.read_text(encoding="utf8")
