@@ -54,6 +54,15 @@ class LiveTest {
         assertEquals("SR-1399", h.show(page("COLDRIF SYRUP", "Batch No. SR-1399"), 1).batch)
     }
 
+    /** Three of 100 packs stayed behind the pack before them for up to five pictures: the label was read in one picture and lost in the next. */
+    @Test fun `another batch is noticed when its label comes and goes`() {
+        val with = page("COLDRIF SYRUP", "Batch No. SR-13", "EXP 04/2027", p = .84f); val without = page("COLDRIF SYRUP", "SR-13", "EXP 04/2027", p = .84f)
+        assertTrue(Pick.fields(with.lines).labelled); assertFalse(Pick.fields(without.lines).labelled); assertTrue(Pick.fields(without.lines).spots.isNotEmpty())
+        for ((a, b) in listOf(with to without, without to with)) { val h = Hand(); h.show(page("COLDRIF SYRUP", "B.No. QZX90817", "EXP 05/2028"), 3); assertEquals("QZX90817", h.said.last().batch)
+            h.show(a); h.show(b); h.show(a); h.show(b); assertEquals(Answer.MATCH, h.said.last().answer(), h.said.takeLast(4).joinToString { "${it.answer()} ${it.batch}" }) }
+        val same = Hand(); same.show(back, 3); same.show(page("SAMPLEX 500 TABLETS", "MH/2041-A", "Marketed by Bluehill Remedies"), 6); assertEquals("QZX90817", same.said.last().batch, "another number on the same pack changes nothing")
+    }
+
     /** Two packs of one medicine, batches almost alike, held up one after the other. */
     @Test fun `almost the same batch is not the same pack`() {
         var n = 0; var fine = 0

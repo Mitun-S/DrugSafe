@@ -86,6 +86,8 @@ A person tried the app and said: it sticks, it forgets, it asks again for what i
    A match stays until the person goes on.
 4. Two more ways to stick were closed: checks for square codes could pile up on a slow phone, and one broken picture ended the camera.
 5. Four new planted faults watch the memory.
-6. 100 tuning packs held up one after the other in one live scan (`python proof/score.py`, first line): one listed pack stayed behind the warning of the pack before it, because every picture
-   after one glimpse of another batch was held back. Repaired, with a test and a planted fault.
+6. 100 tuning packs held up one after the other in one live scan (`python proof/score.py`, first line): listed pack 94 stayed behind the warning of the pack before it.
+   First repair: after one glimpse of another batch every picture was held back. That was a real fault, but not this one: the same 100 packs gave the same result again.
+   A trace of every picture then showed the cause: the label "B. No" was read in one picture and lost in the next, and each kind of picture started the other's count anew.
+   Packs 6, 48 and 94 had it. A batch seen once with its label and once without now counts as seen twice. Both repairs have a test and a planted fault.
 7. On the emulator an unlisted pack was exchanged for a listed one and nobody touched the screen: "Not listed", then "Match".

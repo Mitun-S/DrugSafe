@@ -32,6 +32,7 @@ FAULTS = {
     "live-warning-goes-away": ("brain", BRAIN + "Live.kt", "if (match != null) return now", "if (match != null) forget()"),
     "live-not-listed-beside-another": ("brain", BRAIN + "Live.kt", "now.done?.takeIf { it.verdict.answer == Answer.NEAR }", "now.done"),
     "live-old-date-hides-batch": ("brain", BRAIN + "Scan.kt", "pack.exp.isNotEmpty() && !frames.expSure)", "false)"),
+    "live-label-comes-and-goes": ("brain", BRAIN + "Live.kt", "if (changed(f) || other(f, gap))", "if (other(f, gap))"),
     "live-stands-still": ("brain", BRAIN + "Live.kt", "        plain = false // only", "        // only"),
     "votes-by-luck": ("brain", BRAIN + "Scan.kt", "v[1].value * 2 > v[0].value", "v[1].value > v[0].value"),
 }

@@ -12,7 +12,7 @@ class Now(val batch: String = "", val exp: String = "", val done: Step.Done? = n
  *  After [limitMs] without an answer there is one instruction, so nobody waits for nothing. */
 class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, private val clock: () -> Long = { System.nanoTime() / 1_000_000 }) {
     private var scan = Scan(rows, clock = clock); private var now = Now()
-    private var began = clock(); private var moved = began; private var printed = began; private var last = ""; private var held = 0; private var since = 0L; private var strange = 0; private var away = false; private var turn = ""; private var plain = false; private var pictures = 0
+    private var began = clock(); private var moved = began; private var printed = began; private var last = ""; private var held = 0; private var since = 0L; private var strange = 0; private var away = false; private var turn = ""; private var plain = false; private var rival = ""; private var named = false; private var pictures = 0
 
     /** Everything needed is known: the next pictures only have to notice another pack. */
     val calm get() = now.done != null && now.exp.isNotEmpty() && now.done?.ask == null
@@ -21,7 +21,7 @@ class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, 
     /** Blurred pictures are left out, but never for longer than a moment. */
     fun skips(sight: Sight) = sight.blur && clock() - printed < 600
 
-    fun forget() { scan = Scan(rows, clock = clock); now = Now(); last = ""; held = 0; strange = 0; away = false; turn = ""; pictures = 0; began = clock(); moved = began; printed = began }
+    fun forget() { scan = Scan(rows, clock = clock); now = Now(); last = ""; held = 0; strange = 0; away = false; turn = ""; rival = ""; named = false; pictures = 0; began = clock(); moved = began; printed = began }
 
     fun add(page: Page, sight: Sight, codes: List<String> = emptyList()): Now {
         val t = clock(); val f = Pick.fields(page.lines); val match = now.done?.takeIf { it.verdict.answer == Answer.MATCH }
@@ -31,7 +31,7 @@ class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, 
             if (gap > KEEP && now.done == null) { val b = began; forget(); began = b }
             scan.take(f, page, sight, codes); return show(emptyList(), t)
         }
-        val before = strange; if (other(f, gap)) forget()
+        val before = strange; if (changed(f) || other(f, gap)) forget()
         printed = t; pictures++
         if (strange > before) return hold() // perhaps another pack: what it says is not mixed in
         if (next(f)) forget() else if (turn.isNotEmpty() && plain) return hold()
@@ -43,6 +43,16 @@ class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, 
     /** Something in view does not fit the pack in memory. "Not listed" must not stand beside another pack, so it goes at once and comes back
      *  when the pack does. A near match is a warning: it stays until the other pack is certain. */
     private fun hold(): Now = Now(now.batch, now.exp, now.done?.takeIf { it.verdict.answer == Answer.NEAR }, now.hint).also { if (it.done == null) last = ""; now = it }
+
+    /** Quite another batch was read twice, and at least once beside its label. The label is often lost in one picture and there in the next. */
+    private fun changed(f: Fields): Boolean {
+        if (now.batch.isEmpty() || f.spots.isEmpty()) return false
+        if (f.spots.any { !Frames.far(it.code, now.batch) }) { rival = ""; named = false; return false }
+        val label = named || f.labelled
+        if (rival.isNotEmpty() && label && f.spots.any { s -> s.code.length >= 4 && Codes.edits(Codes.fold(s.code), Codes.fold(rival)) <= maxOf(s.code.length, rival.length) / 3 }) return true
+        if (f.labelled || !named) { rival = f.spots.first().code; named = f.labelled }
+        return false
+    }
 
     /** Packs of one maker often have batches that are almost alike. When the same other batch is read twice in a row it is the next pack, not a misread letter.
      *  A batch that is quite another one is noticed by the memory itself, at once. */
