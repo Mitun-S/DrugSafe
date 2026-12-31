@@ -2,7 +2,7 @@ name: faults
 on:
   push:
     branches: [v4]
-    paths: [proof/faults.py]
+    paths: [proof/faults.py, "brain/**", "reader/**", .github/workflows/faults.yml]
 permissions: { contents: read }
 jobs:
   names:
