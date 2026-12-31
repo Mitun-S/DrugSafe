@@ -1,31 +1,28 @@
-# Threat model
+# Threats
 
-What could go wrong on purpose, and what stops it. Grouped by the STRIDE letters.
+What could go wrong on purpose, what we tried, and what came out. Tried on 31 December 2026. Each protection was also taken out once, to see that a test notices.
 
-| Threat | What stops it | What is left |
+| Threat | Tried by | What came out |
 |---|---|---|
-| **Spoofing.** A false list is passed to a phone | Ed25519 signature checked on the receiving phone | Whoever holds the signing key can sign anything. It is one file, `.keys/ed25519.hex` |
-| Someone pretends to be a shop or inspector | Keys of 32 random bytes; only a fingerprint is stored; 20 wrong keys a minute, then a wait | A key that is written down can be used until it is turned off by hand in the database |
-| A fake pack carries a copied code | The app says which batch the pack claims, never that it is genuine | Fakes with an unlisted batch are not caught |
-| **Tampering.** A list is changed, or an old one is sent to hide new failures | Changed, older and gap lists are refused | A phone that never gets a new list. The app warns after 45 days |
-| Server records are changed | Each log line holds the fingerprint of the one before | A person with full database access can rewrite all of it. Keep the last fingerprint elsewhere |
-| **Repudiation.** "I never said that" | Each decision is logged with the name of its key | Shared keys hide who it was |
-| **Information leak.** Shop stock or photos get out | Sharing is off at first; photos and other stock are never sent; a shop sees only its own cases | The server owner sees shop names and suppliers. It needs https |
-| **Denial of service.** Huge files or many requests | 5 MB and 50,000 line limits for stock files, 8 MB for requests, 240 requests a minute for each key | Limits are in memory, for one process. Use a web server in front |
-| **Elevation.** A shop acts as an inspector | Job checked on every address; tests for each | None known |
-| Harmful text in a list or stock file | Shown as text only, with a strict content policy; formula cells are made harmless in exported files | |
+| Forged, old or cut list | `AttackTest`, `RelayTest`, `test_lists_need_our_seal`, `test_a_month_cannot_be_replaced_even_with_the_right_seal` | refused |
+| The app sends data out | the APK job reads the permissions of the finished app | no internet permission |
+| Copied file of saved medicines | `KeepTest` | nothing readable; a changed file does not open |
+| Harmful link in a square code | `AttackTest`, 3,000 strange codes | stays text, never decides alone |
+| Orders hidden in a medicine name | `AttackTest`, `test_words_in_a_file_give_no_orders` | shown as text, no match, nothing in the note |
+| Shop pretends to be another, lost key | `test_every_door_is_locked` (every call, 5 wrong keys), `test_a_role_cannot_do_the_work_of_another`, `test_a_key_that_was_switched_off_opens_nothing` | refused; the key itself is stored nowhere |
+| Giant or broken request | `test_a_giant_request_is_refused_quickly`, `test_1000_broken_requests`, Schemathesis with three kinds of key | refused, no crash |
+| Changed log | `test_the_log_shows_every_change`, `test_the_log_cannot_be_emptied` | **hole found:** one command could empty the whole log. Closed |
+| Another website reads the board | `test_every_answer_is_safe_in_a_browser` | not allowed |
+| Wrong accusation | `test_notes` | 0 of 100 false notes pass |
 
-## Scans, 27 December 2026
+## What is left
 
-| Scan | Result |
-|---|---|
-| Semgrep, 5 rule sets, 87 files | One hit, in a test file that uses fixed table names |
-| Bandit, Python | No high findings. Two medium: a table built from fixed column names, and downloads from fixed government addresses. Both are fine |
-| `npm audit` | 0 |
-| `pip-audit`, packages the server uses | 0 |
-| `pip-audit`, tools on the developer's laptop | Pillow 13.0.0 has a crash bug with no fix yet (CVE-2026-137940), in a function we do not call. `mcp` and `wcmatch` come with Semgrep. `pip` itself is old |
-| Signing key and common token shapes, whole git history | None found |
-| gitleaks, whole git history | No leaks |
-| Trivy, the Docker image, high and critical | First run found one fixable fault in `setuptools`. The image no longer holds pip or setuptools. What is left are faults in Debian's own parts with no fix yet |
+- Who holds the signing key can sign any list. It is one file, not in this repository.
+- Who owns the board's database can take the protection of the log away first and write it anew. Keep the last fingerprint somewhere else.
+- The board speaks plain http and listens on its own computer only. It needs https before anyone else uses it.
+- A fake pack with a code that is not listed is not found. The app never says that a pack is genuine.
+- A phone that never gets a new list knows nothing new.
 
-An outside security test has not been done.
+## Scans
+
+gitleaks (whole history), Semgrep, Bandit, pip-audit, Trivy, Android Lint, a check of every library in the app against known holes, and Schemathesis with three kinds of key run on GitHub: [security.yml](../.github/workflows/security.yml). All are green. What they found, and the one exception with its reason, is in the [lab log](../proof/LAB.md), section 5.4.

@@ -1,32 +1,26 @@
 # Limits
 
-## Not tested with real things
+## Not proven
 
-- No real medicine pack. All photos are made up around real listed codes.
-- No real phone. Speeds are from one laptop.
-- No real shop file, shop or drugs office.
-- Two real phones passing the list. It worked between two windows on one laptop.
-- The Tamil text has not been read by a second Tamil speaker.
-- The 189 ban entries were read by a program and must be read by a person before anyone relies on them.
+- **Real packs.** The exam used 300 pictures drawn by a program. They are cleaner than life. Only a few real packs have been tried, and those were used to repair the app, so they prove nothing.
+- **Real phones.** One phone was tried with an older build, and it was too slow then. The times in the results come from an emulator.
+- **0 of 150 is not zero.** With 150 packs, up to about 2.5% could still be missed.
+- **Passing a list between two real phones** has only been tested by program, not by hand.
+- **No doctor has checked the care page.** Its lines come from WHO, NHS, AIIMS and Indian government pages. The app says so itself.
+- **Nobody has checked the Tamil and Hindi words.** They are marked as drafts.
+- **No real shop, supplier or inspector** has used the board. The shops shown are made up.
 
-## Marks we miss
+## Marks we missed
 
-- 95.4% of listed packs are found or asked about (mark 97%).
-- 75.5% are matched with no question (mark 95%).
-- 6.9% of unlisted packs get an extra question (mark 5%).
-- Page speed score is 86 (mark 90). On a simulated slow phone the main text shows after 4.2 seconds on the first visit.
+They are marked "missed" in the [results](../proof/RESULTS.md): the first picture alone gives batch and expiry too seldom, the camera starts too slowly on the emulator, memory grows too much, the server is too slow on older processors, and matching by itself asks "look again" too often for its precision mark. Before the exam: 96.8% of the rows of a government PDF were found by the two table readers, the mark was 98%. Rows that are not sure go to a person.
+
+Two ideas did not help and we say so. Our own training of the reader did not make it better on real photos. The closer look the app asks for changed no answer in the exam.
 
 ## Limits of the idea
 
-- Only batches that a laboratory tested and the government listed can be found. Most medicines sold are never tested.
-- Some states do not report every month. The app shows which.
-- The lists do not say how serious a failure is, so the clocks use the strictest class: 24 and 72 hours.
-- CDSCO's site asks for permission before its contents are reproduced. We must ask before a pilot.
-- Ban notices before June 2023 are not included.
-
-## Not built
-
-- Reading a photo of a bill.
-- Recorded Tamil and English clips. The app now speaks with the voice of the phone, and some phones have no Tamil voice.
-- Sending the inspector's decision back to the shop's phone.
-- A page to turn off a lost key.
+- It only knows batches that a laboratory tested and the government listed. Most medicines are never tested.
+- A fake that carries a code which is not listed is not found.
+- Some states send no list for some months. The app shows how many.
+- A phone that never gets a new list knows nothing new.
+- The square codes on most packs do not hold the batch, so the print must be read.
+- The website of CDSCO asks for permission before its contents are reproduced. We must ask before a pilot.

@@ -1,5 +1,7 @@
 # Validation
 
+> **This page describes the older version** (`web/`, `ledger/`, `server/`, `eval/`). For the app of today see the [README](../README.md) and the [results](../proof/RESULTS.md).
+
 ## Run every measure
 
 ```

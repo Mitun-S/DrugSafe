@@ -1,5 +1,7 @@
 # Handoff
 
+> **This page describes the older version** (`web/`, `ledger/`, `server/`, `eval/`). For the app of today see the [README](../README.md) and the [results](../proof/RESULTS.md).
+
 For the friend who continues. Read this page, then [PLAN.md](PLAN.md) for the work plan, [ARCHITECTURE.md](ARCHITECTURE.md) and [LIMITATIONS.md](LIMITATIONS.md). Where this page and PLAN differ on what comes next, follow PLAN.
 
 ## Start

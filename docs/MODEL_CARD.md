@@ -1,5 +1,7 @@
 # Model card
 
+> **This page describes the older version** (`web/`, `ledger/`, `server/`, `eval/`). For the app of today see the [README](../README.md) and the [results](../proof/RESULTS.md).
+
 ## Text reader
 
 Two small PaddleOCR networks (Apache 2.0), used as they are: one finds lines of text, one reads them. They run in the browser through ONNX Runtime Web. We did not train them.

@@ -1,62 +1,36 @@
-# Architecture
-
-## The idea in one paragraph
-
-Every month the government names medicine batches that failed tests. The names sit in long tables that a small shop never opens. DrugSafe-Link turns those tables into one small signed file, puts it on the phone, and compares it with the batch printed on a pack. The phone does all of this alone. A server is optional and only helps after a failed batch is found.
+# How it works
 
 ```mermaid
-flowchart TD
-  P[CDSCO portal and PDFs] --> C[Clean and merge]
-  C --> K{Month check}
-  K -->|looks odd| H[A person looks]
-  H --> S
-  K -->|fine| S[Sign the list]
-  S --> A[App on the phone]
-  A -->|QR or file| A2[Another phone]
-  I[Photo, pack code, typed text or stock file] --> A
-  A --> M[Match]
-  A --> N[Near match, asks the person]
-  A --> L[Not listed]
-  M --> R[Recall case, 24 and 72 hour clocks]
-  R -->|only if the shop agrees| V[Recall server]
-  V --> B[Inspector board]
+flowchart LR
+  P[Government PDFs] --> T[Two table readers] --> C{Do they agree?}
+  C -->|no| H[A person looks] --> S
+  C -->|yes| S[Sealed list, Ed25519]
+  S --> A[App]
+  A -->|moving code| A2[Next phone]
+  K[Camera] --> R[Find and read print] --> M[Memory of this pack] --> Q[Closed list and rule]
+  A --> Q --> X[Match, Near match, Not listed]
+  F[Stock file of a shop] --> B[Recall board] --> D[Set aside, returned, destroyed]
 ```
 
-## The parts
+The app and the board share the sealed lists and the same rule. They do not talk to each other: the app has no internet permission.
 
-| Part | Where | What it does |
+| Part | Where | What it decides |
 |---|---|---|
-| Lists | `ledger/` | Downloads, cleans, merges, checks and signs the monthly lists |
-| Matching | `web/src/core/score.ts` | Gives points for and against each field, then applies the match rule |
-| Reading | `web/src/worker.ts`, `web/src/core/` | Finds and reads text in a photo, inside the phone |
-| Whole shop | `web/src/core/stock.ts` | Checks a CSV or Excel stock file |
-| Banned combinations | `web/src/core/bans.ts`, `ledger/fdc.py` | Names medicines in five ban notices |
-| Phone to phone | `web/src/core/relay.ts` | Sends the newest list as moving QR codes |
-| Pack codes | `web/src/core/gs1.ts` | Reads batch and expiry from GS1 codes |
-| Offline copy | `web/src/sw.js` | Keeps every file of the app on the phone |
-| Server | `server/` | Shares findings, runs the clocks, keeps the log, shows the board |
-| Proof | `eval/`, `eval_manifest.json` | Runs every measure and stores each number with fingerprints |
+| Reader | `reader/` | Which letters are printed where. Two networks, 640 dots wide, on the phone's processor |
+| Print to fields | `brain/src/main/kotlin/drugsafe/brain/Fields.kt` | Which of the letters are batch, expiry, name and maker |
+| Memory | `brain/src/main/kotlin/drugsafe/brain/Live.kt` | What was read of the pack in view. Another pack clears it |
+| Rule | `brain/src/main/kotlin/drugsafe/brain/Rule.kt` | The answer. Fixed rules, no network |
+| Care page | `brain/src/main/resources/care.json` | What to do. The build stops if a line has no official source |
+| Board | `cloud/` | Who holds a listed batch, and what became of it. A chained log keeps each step |
 
-## Rules that always hold
+## Rules that never bend
 
-1. The phone works with the server off.
-2. A batch code alone never gives a match. At least one more field must agree.
-3. The app never calls a medicine safe. "Not listed" means only that our lists do not name it.
-4. Photos never leave the phone.
-5. The server can lower a claim from match to "a person must look". It never raises one.
-6. A list with one changed byte, an older list, or one that skips a month is refused.
-7. Saving twice changes nothing: five fast taps make one case, and five sends make one finding.
+1. A batch code alone never gives "Match". Expiry and name or maker must agree too.
+2. "Not listed" needs two pictures that agree letter for letter. For one chosen photo, every letter must have been read without doubt. Otherwise the app asks.
+3. The server may make a claim weaker, never stronger. A person confirms near matches.
+4. A list is used only when its seal is right and it is newer than the one on the phone.
+5. No network and no AI model decides an answer. The networks only read letters.
 
-## Why it is built this way
+## Why not a shop's camera search or a chatbot
 
-| Choice | Reason | What we gave up |
-|---|---|---|
-| Installable web page, not an app store app | One link works on any phone and computer, and costs nothing to publish | Weaker camera control |
-| Reading inside the phone | Works offline, costs nothing per check, keeps photos private | 12.7 MB of models to download once |
-| Points for each field, not a trained black box | Each answer can be explained line by line | A trained model might find a few more |
-| Signed files, not only a secure site | A list passed from phone to phone can still be trusted | One key must be guarded |
-| SQLite by default, PostgreSQL if named | One laptop needs no setup | Two databases to test |
-
-## The server's addresses
-
-`POST /api/lists/ingest`, `POST /api/stock`, `GET /api/matches`, `POST /api/matches/{id}/decision`, `GET /api/cases`, `GET /api/me`, `GET /api/log/check`, `GET /api/health`, `GET /api/metrics`. The full description is at `/api/docs` when the server runs. Errors follow RFC 7807.
+They recognise what a medicine looks like. A failed batch looks the same as a good one. Only the printed batch tells them apart, and only an official list says which one failed.

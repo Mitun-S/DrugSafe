@@ -93,7 +93,8 @@ def faults(folder):
 
 
 def main(folder):
-    r = dict(made_with="proof/run.py", runs=json.loads((HERE / "runs.json").read_text(encoding="utf8")), exam=exam(folder), server=server(folder), phone=phone(folder), app_faults=faults(folder),
+    from set_s import rows
+    r = dict(made_with="proof/run.py", listed_rows=len(rows()), listed_in_date=sum(x["exp"] >= "2026-12" for x in rows()), listed_november_2026=sum("2026-11" in x["months"] for x in rows()), runs=json.loads((HERE / "runs.json").read_text(encoding="utf8")), exam=exam(folder), server=server(folder), phone=phone(folder), app_faults=faults(folder),
              real_dates=json.loads((HERE / "exam_r_result.json").read_text(encoding="utf8")), matching=json.loads((HERE / "match_result.json").read_text(encoding="utf8")))
     (HERE / "results.json").write_text(json.dumps(r, indent=1, ensure_ascii=False) + "\n", encoding="utf8", newline="\n")
     e, met = r["exam"], lambda ok: "met" if ok else "**missed**"
@@ -105,12 +106,29 @@ def main(folder):
              f"| Listed packs found at 1% false alerts: at least 95% | {p(look['found_at_1_percent_false_alerts'])} | {met(look['found_at_1_percent_false_alerts'] >= .95)} |",
              f"| \"Look again\" on other, unlisted packs: at most 5% | {look['other_look_again']} of {look['other']} | {met(look['other_look_again_share'] <= .05)} |",
              f"| Batch letters wrong on clear print: at most 3% | {p(e['reader']['batch_letters_wrong_clear_share'])} | {met(e['reader']['batch_letters_wrong_clear_share'] <= .03)} |",
+             f"| Batch and expiry read in the first picture alone: 95% | {p(e['reader']['batch_and_expiry_in_first_picture_share'])} | {met(e['reader']['batch_and_expiry_in_first_picture_share'] >= .95)} |",
              f"| Unlisted packs called \"Match\": none | {look['other_match'] + look['neighbour_match']} of {look['other'] + look['neighbour']} | {met(look['other_match'] + look['neighbour_match'] == 0)} |",
              f"| Same work twice: the same numbers | {e['numbers_different_between_two_runs']} numbers differ (inner points of {e['packs_different_between_two_runs']} packs differ after the fourth decimal) | {met(e['numbers_different_between_two_runs'] == 0)} |",
              "", "| Way, on the same pictures | Match | Found at 1% false alerts | Listed called \"Not listed\" | Wrong \"Match\" on unlisted | F1 | PR-AUC |", "|---|---|---|---|---|---|---|"]
     names = dict(exact="Exact code, first picture", fuzzy="RapidFuzz, first picture", one="Our rule, first picture", many="Our rule, several pictures", look="Our rule, and the closer look the app asks for")
     line += [f"| {names[w]} | {p(e[w]['match_share'])} | {p(e[w]['found_at_1_percent_false_alerts'])} | {e[w]['listed_called_not_listed']} | {e[w]['other_match'] + e[w]['neighbour_match']} | {e[w]['f1']} | {e[w]['pr_auc']} |" for w in names]
+    em, load, t, d = r["phone"]["emulator"], r["server"]["load_runs"], r["matching"], r["real_dates"]
+    first, p95, grew = [x for a in em for x in a["first_picture_ms"]], [x["p95_ms"] for x in load], [a["memory_mb_at_the_end"] / a["memory_mb_after_20"] - 1 for a in em]
+    again = t["camera rule, Splink points"]
+    line += ["", "## Everything else", "", "| Mark | Result | |", "|---|---|---|",
+             f"| Scans in a row on an emulator that end with the right answer: all | {', '.join(a['scans_that_end'].split(' SR')[0] for a in em)} | {met(all(a['scans_that_end'].startswith(str(a['scans']) + ' x MATCH') for a in em))} |",
+             f"| Opening the app to the first camera picture: 1.5 s | {min(first) / 1000:.1f} to {max(first) / 1000:.1f} s, emulator | {met(max(first) <= 1500)} |",
+             f"| Memory grows by at most 10% over the scans | {p(min(grew))} to {p(max(grew))}, emulator | {met(max(grew) <= .1)} |",
+             f"| Faults planted on purpose that a test notices, app | {', '.join(str(x['noticed']) + ' of ' + str(x['planted']) for x in r['app_faults'].values())} | {met(all(x['noticed'] == x['planted'] for x in r['app_faults'].values()))} |",
+             f"| Faults planted on purpose that a test notices, server | {r['server']['planted_faults_noticed']} of {r['server']['planted_faults']} | {met(r['server']['planted_faults_noticed'] == r['server']['planted_faults'])} |",
+             f"| Server, 200 users at once, 95 of 100 answers within 200 ms | {min(p95):.0f} to {max(p95):.0f} ms over {len(p95)} runs, {r['server']['load_errors']} errors; slow on older processors | {met(max(p95) <= 200)} |",
+             f"| Matching alone, later months, misread letters added, \"look again\" counted as found: precision 98%, recall 97% | {p(again['precision'])}, {p(again['recall'])} | {met(again['precision'] >= .98 and again['recall'] >= .97)} |",
+             f"| Printed dates read whole on {d['tuned, both looks']['photos']} real photos (ExpDate) | {p(d['tuned, both looks']['read_without_a_mistake'])}; before our own tuning {p(d['untouched, both looks']['read_without_a_mistake'])}, so the tuning did not help here | no mark |"]
     (HERE / "RESULTS.md").write_text("\n".join(line) + "\n", encoding="utf8", newline="\n")
+    readme = HERE.parent / "README.md"
+    a, b = "<!-- results: written by proof/run.py -->", "<!-- end of results -->"
+    text = readme.read_text(encoding="utf8")
+    readme.write_text(text[:text.index(a) + len(a)] + "\n" + "\n".join(line[4:]).replace("## ", "### ") + "\n" + text[text.index(b):], encoding="utf8", newline="\n")
     print("\n".join(line))
 
 
