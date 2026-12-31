@@ -11,3 +11,4 @@ data/server.sqlite*
 eval/labels_*.json
 .schemathesis/
 .env
+*.apk
