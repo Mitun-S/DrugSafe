@@ -34,6 +34,7 @@ tap "I already took it" || good=0; adb exec-out screencap -p > shots/6_took.png;
 for i in 1 2; do adb shell input swipe 500 1800 500 500; sleep 1; done; tap Today || good=0; tap "Show the doctor" || good=0; adb exec-out screencap -p > shots/6_card.png; card=$(look); echo "card: $card"; grep -q "SR-13" <<< "$card" || good=0
 adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1; echo "back again: $(look | cut -c1-120)"
 # The ways beside the camera: type a batch, choose a photo, pass the list on.
+adb emu virtualscene-image wall "$PWD/brain/build/frames/000.png" > /dev/null; sleep 1 # no medicine in view, else its answer covers the buttons
 field() { tap "$1" || good=0; adb shell input text "$2"; adb shell input keyevent 111; sleep 1; }
 adb shell am force-stop $APP; adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 9
 tap "Type batch" || good=0; field Batch SR-13; tap Check || good=0; alone=$(look); adb exec-out screencap -p > shots/7_alone.png; echo "typed batch alone: $alone"; grep -q '"Match"' <<< "$alone" && { echo "A BATCH ALONE WAS CALLED MATCH"; good=0; }

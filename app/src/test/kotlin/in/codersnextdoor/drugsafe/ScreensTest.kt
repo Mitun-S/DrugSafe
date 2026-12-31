@@ -78,7 +78,7 @@ class ScreensTest {
     }
     private val theirs by lazy { official.rows.flatMap { listOf(it.product, it.maker, it.reason, it.brand, it.batch, short(it)) }.toSet() }
     /** Compose's own hasVisualOverflow compares with the widest room a text may take, so it is true for short words as well. Here the lines themselves are measured. */
-    private fun cutOff(t: TextLayoutResult) = t.multiParagraph.didExceedMaxLines || t.multiParagraph.height > t.size.height + 1 || (0 until t.lineCount).any { t.isLineEllipsized(it) || t.multiParagraph.getLineWidth(it) > t.size.width + 1 }
+    private fun cutOff(t: TextLayoutResult) = t.multiParagraph.didExceedMaxLines || t.multiParagraph.height > t.size.height + 1 || (0 until t.lineCount).any { t.isLineEllipsized(it) || t.getLineEnd(it, visibleEnd = true).let { e -> e > t.getLineStart(it) && t.getBoundingBox(e - 1).right > t.size.width + 1 } } // the space at the end of a line does not count
     private fun ofWord(c: Char) = c.isLetter() || c.category.code.startsWith("M") // Tamil and Hindi letters can end in a mark
     private fun broken(t: TextLayoutResult): Boolean { val s = t.layoutInput.text.text; return (0 until t.lineCount - 1).any { val e = t.getLineEnd(it); e in 1 until s.length && ofWord(s[e - 1]) && ofWord(s[e]) } }
 

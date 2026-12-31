@@ -19,7 +19,10 @@ import javax.crypto.SecretKey
 import zxingcpp.BarcodeReader
 
 /** The lists and the reader. They load once, beside each other, while the camera is opening. */
-class App : Application() {
+class App : Application(), androidx.camera.core.CameraXConfig.Provider {
+    /** Only the camera on the back is used. Otherwise the library first looks for one on the front, and waits seconds for it if there is none. */
+    override fun getCameraXConfig() = androidx.camera.core.CameraXConfig.Builder.fromConfig(androidx.camera.camera2.Camera2Config.defaultConfig()).setAvailableCamerasLimiter(androidx.camera.core.CameraSelector.DEFAULT_BACK_CAMERA).build()
+
     private val load = Executors.newFixedThreadPool(2) { Thread(it, "load").apply { isDaemon = true } }
     @Volatile lateinit var official: Future<Official> private set
     lateinit var reader: Future<Reader> private set

@@ -54,4 +54,4 @@ fun Say(word: String, back: Color, ink: Color, modifier: Modifier = Modifier, on
 fun Line() = HorizontalDivider(color = Ink.edge)
 
 /** "1800116117" as people read it aloud: 1800 116 117. */
-fun spaced(number: String) = if (number.length < 8) number else listOf(number.take(4), number.drop(4).take(3), number.drop(7)).joinToString(" ")
+fun spaced(number: String) = if (number.length < 8) number else listOf(number.take(4), number.drop(4).take(3), number.drop(7)).joinToString("\u00A0") // never broken over two lines

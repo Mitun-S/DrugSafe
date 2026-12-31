@@ -142,7 +142,7 @@ A person tried the app and said: it sticks, it forgets, it asks again for what i
 4. "At least one of the two" is counted with the right date in hand, so it is an upper limit for two pictures. These are 665 products of all kinds, not Indian medicine strips, and the exam asks for dates, not batches.
 5. This set is used up. It cannot judge a later version.
 
-## 18:32 to 18:50, the rest of Stage 3: type a batch, choose a photo, pass the list on
+## 18:32 to 19:30, the rest of Stage 3: type a batch, choose a photo, pass the list on
 
 Marks written before the code: `stage_3_screens`, `one_photo` and `pass_the_list` in `marks_v7.yaml`.
 
@@ -155,3 +155,7 @@ Marks written before the code: `stage_3_screens`, `one_photo` and `pass_the_list
    200 runs with three of ten codes lost at random and any starting point: all arrived byte for byte, 1.48 codes shown for each part in the middle run. 209 damaged or foreign packets: none taken, the list in use unchanged.
    A list with a month left out is refused, because it would say "Not listed" too often. A damaged saved list does not stop the app, it falls back to the lists it came with.
    Two real phones have not passed a list to each other yet.
+4. **Checks that were wrong themselves.** (a) The first version of the "nothing is cut off" check called nearly every text cut, because Compose compares with the widest room a text may take. Now the lines are measured.
+   It would also have missed a word broken inside a Tamil letter that ends in a mark; seen on a picture ("choose photo" in Tamil), words shortened. The check now has its own test with five things wrong on purpose.
+   (b) The first planted fault for the scrap of print was not noticed: the made-up scrap could not be taken for a batch at all. With another one the test turns red.
+   (c) Writing the codes as pictures for the emulator built every picture again for every dot and did not end; 13 minutes lost. Now 5 seconds.
