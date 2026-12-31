@@ -12,3 +12,7 @@ eval/labels_*.json
 .schemathesis/
 .env
 *.apk
+build/
+.gradle/
+.kotlin/
+local.properties

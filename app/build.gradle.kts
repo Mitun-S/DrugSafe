@@ -1,0 +1,35 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+android {
+    namespace = "in.codersnextdoor.drugsafe"
+    compileSdk = 37
+    defaultConfig {
+        applicationId = "in.codersnextdoor.drugsafe"
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 60
+        versionName = "6.0"
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+    }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    buildFeatures { compose = true }
+    androidResources { noCompress += "onnx" }
+    packaging { resources.excludes += setOf("META-INF/versions/**", "META-INF/*.md", "org/bouncycastle/pqc/**", "org/bouncycastle/x509/**") }
+}
+kotlin { compilerOptions { jvmTarget = JvmTarget.JVM_17 } }
+dependencies {
+    implementation(project(":reader"))
+    implementation(project(":brain"))
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.activity:activity-compose:1.13.1")
+    implementation("androidx.core:core-ktx:1.20.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
+    for (part in listOf("core", "camera2", "lifecycle", "view")) implementation("androidx.camera:camera-$part:1.7.0")
+}

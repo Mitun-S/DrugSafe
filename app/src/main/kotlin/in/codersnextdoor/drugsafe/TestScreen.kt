@@ -1,0 +1,95 @@
+package `in`.codersnextdoor.drugsafe
+
+import android.content.Intent
+import android.os.Build
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import drugsafe.brain.Scan
+import drugsafe.brain.Step
+import drugsafe.reader.Picture
+import drugsafe.reader.Reader
+import drugsafe.reader.Setup
+import drugsafe.reader.look
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.TimeUnit
+
+/** 20 scans, then short comparisons of other settings. Every scan has its limit, and a camera that sends nothing counts as a failed scan, so this always ends. */
+class PhoneTest(private val app: App, private val say: (String) -> Unit) {
+    private val newest = ArrayBlockingQueue<Picture>(1)
+    @Volatile var stop = false
+    fun picture(p: Picture) { newest.poll(); newest.offer(p) }
+
+    private class One(val ms: Long, val end: String, val find: List<Long>, val read: List<Long>, val lines: Int)
+
+    private fun scan(reader: Reader): One {
+        val rows = app.official.get().rows; newest.clear(); val began = System.nanoTime(); val s = Scan(rows)
+        val find = ArrayList<Long>(); val read = ArrayList<Long>(); var lines = 0; var step: Step = Step.Going
+        while (step is Step.Going) {
+            val p = if (s.left > 0) newest.poll(s.left, TimeUnit.MILLISECONDS) else null
+            step = if (p == null) s.end() else { val sight = look(p); val page = reader.read(p, s.left); find += page.times.find; read += page.times.read; lines = page.lines.size; s.add(page, sight) }
+        }
+        val end = when (step) { is Step.Done -> "${step.verdict.answer} ${step.pack.batches.firstOrNull()} ${step.pack.exp}"; is Step.Tell -> "no batch: ${step.hint}"; else -> "" }
+        return One((System.nanoTime() - began) / 1_000_000, end, find, read, lines)
+    }
+
+    private fun mid(x: List<Long>, share: Double = .5) = if (x.isEmpty()) 0 else x.sorted()[minOf(x.size - 1, Math.ceil(share * x.size).toInt() - 1).coerceAtLeast(0)]
+    private fun line(name: String, r: List<One>) = "$name: median ${mid(r.map { it.ms })} ms, slowest 1 in 20 ${mid(r.map { it.ms }, .95)} ms, find ${mid(r.flatMap { it.find })} ms, read ${mid(r.flatMap { it.read })} ms, pictures ${r.sumOf { it.find.size }}, lines ${r.last().lines}"
+
+    fun run(): String {
+        val out = ArrayList<String>()
+        out += "DrugSafe ${app.packageManager.getPackageInfo(app.packageName, 0).versionName}, ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}, ${Runtime.getRuntime().availableProcessors()} cores"
+        try {
+            val t = System.nanoTime(); val main = app.reader.get(); app.official.get(); out += "waited for lists and reader ${(System.nanoTime() - t) / 1_000_000} ms"
+            newest.clear(); newest.poll(3, TimeUnit.SECONDS)?.let { out += "picture ${it.width} x ${it.height}" } ?: run { out += "THE CAMERA SENT NO PICTURE" }
+            val all = ArrayList<One>()
+            for (i in 1..20) { if (stop) break; say("Scan $i of 20"); all += scan(main) }
+            if (all.isNotEmpty()) { out += line("main", all); out += "ends: " + all.groupingBy { it.end }.eachCount().entries.joinToString("; ") { "${it.value} x ${it.key}" }; out += "over the limit: ${all.count { it.ms > Scan.LIMIT + 200 }}" }
+            for ((name, setup) in listOf(
+                "side 512" to Setup(side = 512, threads = App.threads), "2 threads" to Setup(threads = 2),
+                "xnnpack" to Setup(threads = App.threads, tune = { it.addConfigEntry("session.intra_op.allow_spinning", "0"); it.addXnnpack(mapOf("intra_op_num_threads" to "${App.threads}")) }))) {
+                if (stop) break
+                say("Trying $name")
+                try { app.newReader(setup).use { r -> out += line(name, List(4) { scan(r) }) } } catch (e: Throwable) { out += "$name failed: ${e.message?.take(120)}" }
+            }
+        } catch (e: Throwable) { out += "STOPPED: $e ${e.stackTrace.take(4).joinToString(" < ")}" }
+        if (stop) out += "stopped by hand"
+        return out.joinToString("\n")
+    }
+}
+
+@Composable
+fun TestScreen(app: App, onBack: () -> Unit) {
+    val context = LocalContext.current; val scope = rememberCoroutineScope(); val main = context.mainExecutor
+    var now by remember { mutableStateOf("") }; var result by remember { mutableStateOf("") }; var fault by remember { mutableStateOf("") }; var busy by remember { mutableStateOf(false) }
+    val test = remember { PhoneTest(app) { s -> main.execute { now = s } } }
+    DisposableEffect(Unit) { onDispose { test.stop = true } }
+    Column(Modifier.fillMaxSize().background(Color.Black)) {
+        Camera(false, Modifier.fillMaxWidth().weight(1f), { e -> main.execute { fault = e.toString() } }, test::picture)
+        Column(Modifier.fillMaxWidth().background(Ink.paper).navigationBarsPadding().padding(20.dp).heightIn(max = 380.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(if (busy) now else if (result.isEmpty()) "Hold a pack still, then start." else "Finished", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            if (fault.isNotEmpty()) Text(fault, fontSize = 15.sp)
+            if (result.isNotEmpty()) SelectionContainer { Text(result, fontSize = 14.sp) }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (result.isEmpty()) Button({ busy = true; test.stop = false; scope.launch { result = withContext(Dispatchers.Default) { test.run() }; busy = false } }, Modifier.weight(1f).height(54.dp), enabled = !busy) { Text("Start", fontSize = 18.sp) }
+                else Button({ context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, listOf(result, fault).joinToString("\n")), null)) }, Modifier.weight(1f).height(54.dp)) { Text("Send result", fontSize = 18.sp) }
+                OutlinedButton({ if (busy) test.stop = true else onBack() }, Modifier.weight(1f).height(54.dp)) { Text(if (busy) "Stop" else "Back", fontSize = 18.sp) }
+            }
+        }
+    }
+}

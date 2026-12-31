@@ -1,0 +1,58 @@
+package drugsafe.brain
+
+import drugsafe.reader.*
+import kotlinx.serialization.json.*
+import java.io.File
+import java.util.Random
+import javax.imageio.ImageIO
+import kotlin.test.*
+
+/** The whole way from picture to answer, with the same reader that runs on the phone. */
+class PhotoTest {
+    private val dir = File("../proof/photos"); private val models = File("../app/src/main/assets/models")
+    private val meta = Json.parseToJsonElement(File(dir, "packs.json").readText()).jsonArray.map { it.jsonObject }
+    private fun JsonObject.t(k: String) = this[k]!!.jsonPrimitive.content
+    private fun photo(n: String): Picture { val i = ImageIO.read(File(dir, n)); return Picture(i.width, i.height, i.getRGB(0, 0, i.width, i.height, null, 0, i.width)) }
+    private val reader = Reader(File(models, "det.onnx").readBytes(), File(models, "rec.onnx").readBytes())
+    @AfterTest fun shut() = reader.close()
+
+    private fun lev(a: String, b: String): Int { var p = IntArray(b.length + 1) { it }; for (i in 1..a.length) { val c = IntArray(b.length + 1); c[0] = i; for (j in 1..b.length) c[j] = minOf(p[j] + 1, c[j - 1] + 1, p[j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1); p = c }; return p[b.length] }
+
+    @Test fun `60 saved photos`() {
+        var wrong = 0; var letters = 0; var wrongWorn = 0; var lettersWorn = 0; var found = 0; var listed = 0; val falseMatch = ArrayList<String>(); val times = ArrayList<Long>()
+        for (m in meta) {
+            val page = reader.read(photo(m.t("file")), 30_000); val f = Pick.fields(page.lines); val fr = Frames().apply { add(f) }; times += page.times.all
+            val v = Rule.decide(fr.pack(), official.rows, fr.eye); val print = Codes.bare(m.t("printed"))
+            val off = f.spots.minOfOrNull { lev(Codes.bare(it.code), print) } ?: print.length
+            if (m.t("worn") == "true") { wrongWorn += off; lettersWorn += print.length } else { wrong += off; letters += print.length }
+            if (off > 0) println("${m.t("file")} printed ${m.t("printed")} read ${f.spots.map { it.code }} exp ${f.exp} ${v.answer} worn ${m.t("worn")}")
+            if (m.t("want") == "listed") { listed++; if (v.answer == Answer.MATCH && v.best!!.row.id == m.t("id")) found++ } else if (v.answer == Answer.MATCH) falseMatch += m.t("file")
+        }
+        println("batch letters wrong: clear $wrong of $letters, worn $wrongWorn of $lettersWorn; listed packs with MATCH $found of $listed; look-alikes with MATCH $falseMatch; median ${times.sorted()[times.size / 2]} ms on this computer")
+        assertTrue(wrong <= letters * 0.03, "clear print: $wrong of $letters"); assertTrue(falseMatch.isEmpty(), "$falseMatch")
+    }
+
+    @Test fun `five copies of one picture say what one picture says`() {
+        for (m in meta.take(20)) {
+            val f = Pick.fields(reader.read(photo(m.t("file")), 30_000).lines)
+            fun say(n: Int): String { val fr = Frames(); repeat(n) { fr.add(f) }; val v = Rule.decide(fr.pack(), official.rows, fr.eye); return "${v.answer} ${v.best?.row?.id} ${v.best?.total?.let { Math.round(it * 1000) }}" }
+            assertEquals(say(1), say(5), m.t("file"))
+        }
+    }
+
+    /** 200 scans: good photos, and black, white, blurred, tiny and noisy pictures. Each one must end by itself in 3 seconds. */
+    @Test fun `every scan ends in time`() {
+        val rnd = Random(42); val w = 720; val h = 540
+        fun soft(p: Picture): Picture { val s = Picture(p.width / 24, p.height / 24, IntArray((p.width / 24) * (p.height / 24)) { i -> p.pixels[(i / (p.width / 24)) * 24 * p.width + (i % (p.width / 24)) * 24] }); return Picture(w, h, IntArray(w * h) { i -> s.pixels[(i / w * s.height / h) * s.width + i % w * s.width / w] }) }
+        val odd = listOf(Picture(w, h, IntArray(w * h)), Picture(w, h, IntArray(w * h) { -1 }), Picture(w, h, IntArray(w * h) { rnd.nextInt() }), Picture(40, 30, IntArray(1200) { rnd.nextInt() }), soft(photo("000.jpg")))
+        val good = meta.map { photo(it.t("file")) }; var slowest = 0L; val ends = HashMap<String, Int>()
+        for (n in 0 until 200) {
+            val p = if (n % 10 == 9) odd[n / 10 % odd.size] else good[n % good.size]; val began = System.nanoTime(); val scan = Scan(official.rows); var step: Step = Step.Going
+            while (step is Step.Going) step = if (scan.left <= 0) scan.end() else scan.add(reader.read(p, scan.left), look(p))
+            val ms = (System.nanoTime() - began) / 1_000_000; slowest = maxOf(slowest, ms)
+            val key = when (val s = step) { is Step.Done -> s.verdict.answer.name; is Step.Tell -> "TELL ${s.hint}"; else -> "?" }; ends[key] = (ends[key] ?: 0) + 1
+            assertTrue(ms <= Scan.LIMIT + 200, "scan $n took $ms ms")
+        }
+        println("200 scans ended: $ends; slowest $slowest ms")
+    }
+}

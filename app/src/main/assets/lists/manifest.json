@@ -1,0 +1,19 @@
+{
+ "v": 1,
+ "files": [
+  {
+   "file": "base-2026-10.json",
+   "sha256": "972e373d7c1061d9996f8d387d16825293f63f8fa77bc7ee4d06d0f8f4790714",
+   "sig": "567e090dc26e95d635277cabb6d2b1424189cfdde096bf8b0dcde65825f78a08dcaf1dbeb4ea85265f1559a52452fc5dff89ce1372afd1848a22d2c30c1a4d0e",
+   "month": "2026-10",
+   "rows": 5137
+  },
+  {
+   "file": "update-2026-11.json",
+   "sha256": "5d286f80480dcb22ed1009146811b4008d49d8c1b06dd03fcf5bf40e66754e0e",
+   "sig": "4629a7d9217f12f7a100d0f2fcd32da11a82bedbcd8fed20828a87b753065d90790eb1b80f33ff72999bb35b07923fe0bf5586ebbba9d83acfb1bb8c68a2ed0d",
+   "month": "2026-11",
+   "rows": 305
+  }
+ ]
+}
