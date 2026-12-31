@@ -37,7 +37,7 @@ jobs:
       - run: npm audit --omit=dev
         working-directory: web
       - run: semgrep scan --error --config p/python --config p/typescript --config p/react --config p/owasp-top-ten --config p/secrets --exclude test_server.py ledger server eval web/src
-      - run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest git /repo --no-banner
+      - run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest git /repo --no-banner --verbose --redact
       - run: docker build -t drugsafe .
       - run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock ghcr.io/aquasecurity/trivy:latest image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 drugsafe
       - run: npm sbom --package-lock-only --sbom-format cyclonedx --omit dev > ../sbom.json

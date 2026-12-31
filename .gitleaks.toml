@@ -1,0 +1,9 @@
+# All default rules stay on. One exact value is allowed: the PUBLIC half of the list key.
+# Every phone needs it to check the seal, and it cannot sign anything.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "public key that checks the lists"
+regexTarget = "match"
+regexes = ['''1719c4b923c0c40fa7c81e0c9c097ff27c34fce563714c48236fcd44a5801487''']

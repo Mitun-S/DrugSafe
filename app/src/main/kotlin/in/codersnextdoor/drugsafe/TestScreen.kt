@@ -48,11 +48,15 @@ class PhoneTest(private val app: App, private val say: (String) -> Unit) {
         return One((System.nanoTime() - began) / 1_000_000, end, find, read, lines)
     }
 
+    companion object { fun saved(app: App) = java.io.File(app.filesDir, "test.txt") }
+
     private fun mid(x: List<Long>, share: Double = .5) = if (x.isEmpty()) 0 else x.sorted()[minOf(x.size - 1, Math.ceil(share * x.size).toInt() - 1).coerceAtLeast(0)]
     private fun line(name: String, r: List<One>) = "$name: median ${mid(r.map { it.ms })} ms, slowest 1 in 20 ${mid(r.map { it.ms }, .95)} ms, find ${mid(r.flatMap { it.find })} ms, read ${mid(r.flatMap { it.read })} ms, pictures ${r.sumOf { it.find.size }}, lines ${r.last().lines}"
 
     fun run(): String {
-        val out = ArrayList<String>()
+        val out = object : ArrayList<String>() { // saved line by line: a crash must not lose the result
+            override fun add(element: String) = super.add(element).also { saved(app).writeText(joinToString("\n")) }
+        }
         out += "DrugSafe ${app.packageManager.getPackageInfo(app.packageName, 0).versionName}, ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}, ${Runtime.getRuntime().availableProcessors()} cores"
         try {
             val t = System.nanoTime(); val main = app.reader.get(); app.official.get(); out += "waited for lists and reader ${(System.nanoTime() - t) / 1_000_000} ms"
@@ -62,7 +66,7 @@ class PhoneTest(private val app: App, private val say: (String) -> Unit) {
             if (all.isNotEmpty()) { out += line("main", all); out += "ends: " + all.groupingBy { it.end }.eachCount().entries.joinToString("; ") { "${it.value} x ${it.key}" }; out += "over the limit: ${all.count { it.ms > Scan.LIMIT + 200 }}" }
             for ((name, setup) in listOf(
                 "side 512" to Setup(side = 512, threads = App.threads), "2 threads" to Setup(threads = 2),
-                "xnnpack" to Setup(threads = App.threads, tune = { it.addConfigEntry("session.intra_op.allow_spinning", "0"); it.addXnnpack(mapOf("intra_op_num_threads" to "${App.threads}")) }))) {
+                "no spinning" to Setup(threads = App.threads, tune = { it.addConfigEntry("session.intra_op.allow_spinning", "0") }))) {
                 if (stop) break
                 say("Trying $name")
                 try { app.newReader(setup).use { r -> out += line(name, List(4) { scan(r) }) } } catch (e: Throwable) { out += "$name failed: ${e.message?.take(120)}" }
@@ -76,7 +80,7 @@ class PhoneTest(private val app: App, private val say: (String) -> Unit) {
 @Composable
 fun TestScreen(app: App, onBack: () -> Unit) {
     val context = LocalContext.current; val scope = rememberCoroutineScope(); val main = context.mainExecutor
-    var now by remember { mutableStateOf("") }; var result by remember { mutableStateOf("") }; var fault by remember { mutableStateOf("") }; var busy by remember { mutableStateOf(false) }
+    var now by remember { mutableStateOf("") }; var result by remember { mutableStateOf(PhoneTest.saved(app).run { if (exists()) readText() else "" }) }; var fault by remember { mutableStateOf("") }; var busy by remember { mutableStateOf(false) }
     val test = remember { PhoneTest(app) { s -> main.execute { now = s } } }
     DisposableEffect(Unit) { onDispose { test.stop = true } }
     Column(Modifier.fillMaxSize().background(Color.Black)) {
@@ -86,9 +90,9 @@ fun TestScreen(app: App, onBack: () -> Unit) {
             if (fault.isNotEmpty()) Text(fault, fontSize = 15.sp)
             if (result.isNotEmpty()) SelectionContainer { Text(result, fontSize = 14.sp) }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (result.isEmpty()) Button({ busy = true; test.stop = false; scope.launch { result = withContext(Dispatchers.Default) { test.run() }; busy = false } }, Modifier.weight(1f).height(54.dp), enabled = !busy) { Text("Start", fontSize = 18.sp) }
+                if (result.isEmpty() || busy) Button({ busy = true; test.stop = false; scope.launch { result = withContext(Dispatchers.Default) { test.run() }; busy = false } }, Modifier.weight(1f).height(54.dp), enabled = !busy) { Text("Start", fontSize = 18.sp) }
                 else Button({ context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, listOf(result, fault).joinToString("\n")), null)) }, Modifier.weight(1f).height(54.dp)) { Text("Send result", fontSize = 18.sp) }
-                OutlinedButton({ if (busy) test.stop = true else onBack() }, Modifier.weight(1f).height(54.dp)) { Text(if (busy) "Stop" else "Back", fontSize = 18.sp) }
+                OutlinedButton({ if (busy) test.stop = true else if (result.isEmpty()) onBack() else { PhoneTest.saved(app).delete(); result = "" } }, Modifier.weight(1f).height(54.dp)) { Text(if (busy) "Stop" else if (result.isEmpty()) "Back" else "Again", fontSize = 18.sp) }
             }
         }
     }

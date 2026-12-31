@@ -32,12 +32,31 @@ class PhotoTest {
         assertTrue(wrong <= letters * 0.03, "clear print: $wrong of $letters"); assertTrue(falseMatch.isEmpty(), "$falseMatch")
     }
 
+    /** The six packs that people see in the demo. */
+    @Test fun `demo photos`() {
+        for (f in File("../demo").listFiles { f -> f.extension == "jpg" }!!.sorted()) {
+            val i = ImageIO.read(f); val p = Picture(i.width, i.height, i.getRGB(0, 0, i.width, i.height, null, 0, i.width))
+            val fr = Frames().apply { add(Pick.fields(reader.read(p, 30_000).lines)) }; val v = Rule.decide(fr.pack(), official.rows, fr.eye); val a = v.answer
+            println("${f.name} ${p.width}x${p.height} $a read ${fr.pack().batches} exp ${fr.pack().exp} listed ${v.best?.row?.batch} ask ${Scan.ask(v)}")
+            when { "_listed_coldrif" in f.name -> assertEquals(Answer.MATCH, a); "_listed_worn" in f.name -> assertTrue(a == Answer.MATCH || a == Answer.NEAR); "not_listed" in f.name -> assertEquals(Answer.NOT_LISTED, a, f.name); else -> assertNotEquals(Answer.MATCH, a) }
+        }
+    }
+
     @Test fun `five copies of one picture say what one picture says`() {
+        var tried = 0
         for (m in meta.take(20)) {
             val f = Pick.fields(reader.read(photo(m.t("file")), 30_000).lines)
             fun say(n: Int): String { val fr = Frames(); repeat(n) { fr.add(f) }; val v = Rule.decide(fr.pack(), official.rows, fr.eye); return "${v.answer} ${v.best?.row?.id} ${v.best?.total?.let { Math.round(it * 1000) }}" }
             assertEquals(say(1), say(5), m.t("file"))
+            // The evidence itself, for codes that were NOT read: five copies must not make a wrong code five times less likely, or a right one five times more.
+            val read = f.spots.firstOrNull()?.code ?: continue
+            for (i in read.indices.filter { read[it].isDigit() }) {
+                val other = read.replaceRange(i, i + 1, "${(read[i].digitToInt() + 3) % 10}")
+                fun eye(n: Int) = Frames().apply { repeat(n) { add(f) } }.eye!!(read, other)
+                assertEquals(eye(1), eye(5), 1e-9, "$read against $other"); if (eye(1) < 0) tried++
+            }
         }
+        assertTrue(tried > 50, "only $tried codes tried")
     }
 
     /** 200 scans: good photos, and black, white, blurred, tiny and noisy pictures. Each one must end by itself in 3 seconds. */
