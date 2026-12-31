@@ -19,7 +19,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
-MODEL = ROOT / "app/src/main/assets/models/rec.onnx"
+MODEL = ROOT / "reader/models/rec_untouched.onnx"
 LETTERS = (ROOT / "reader/src/main/resources/letters.txt").read_text(encoding="utf8").split("\n")
 AT = {c: i for i, c in enumerate(LETTERS) if i and len(c) == 1}
 MON = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()

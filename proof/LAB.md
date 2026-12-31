@@ -120,7 +120,7 @@ A person tried the app and said: it sticks, it forgets, it asks again for what i
    (mark 95, now met); live scan "Match" for 43 and 49 of 50 listed packs, 0 "Not listed" in both, 0 wrong "Match" in both. Nearly all of the gain is one thing: a zero with a stroke that was read as 8.
    **Careful:** the made training print uses free typefaces of the same families as these made packs, so this gain is partly home advantage. On 60 older saved photos it is mixed: clear print 1 and 3 of 317 letters wrong,
    worn print 4 and 0 of 127. On the few real packs we have at home both readers do the same. Real print is judged by exam R.
-   **Chosen before the exam was opened: setting c.** Setting g was still training at 18:18 and was not waited for.
+   **Chosen before the exam was opened: setting c.** Setting g was still training at 18:18 and was not waited for; it ended at 94.9% of real dates whole, so it would not have been chosen.
 4. **Stock file of a shop** (3.4). 1,000 made-up lines with real listed codes, typed with changes: 24 of 24 listed lines found, 22 of 24 codes one letter away and 9 of 952 others say "look again",
    nobody is called listed by mistake. About 1.5 seconds on this laptop. The file is read inside the phone. The return note names matches only, and a person sends it. Excel files are not read yet, only CSV.
 5. **Tamil, Hindi, voice** (3.5). Written by the AI assistant and marked "draft" in the app. Nobody who speaks the language as a mother tongue and no doctor has checked them.

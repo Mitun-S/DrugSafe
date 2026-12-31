@@ -19,7 +19,7 @@ class ExamR {
         val notes = Json.parseToJsonElement(File(dir, "annotations.json").readText()).jsonObject
         val names = notes.keys.sorted().filterIndexed { i, _ -> i % parts == part }; val models = File("../app/src/main/assets/models")
         val out = File(dir, "facts.jsonl").printWriter()
-        val readers = listOf("untouched" to File(models, "rec.onnx"), "tuned" to File(dir, "tuned.onnx")).filter { it.second.exists() }
+        val readers = listOf("untouched" to File("../reader/models/rec_untouched.onnx"), "tuned" to File(dir, "tuned.onnx")).filter { it.second.exists() }
         // SETUPS=640/24,960/40 tries other settings of the finder: longest side of the picture, most lines. Never in the exam itself.
         val setups = System.getenv("SETUPS")?.takeIf { it.isNotBlank() }?.split(",")?.map { it.split("/").map(String::toInt) }?.map { (a, b) -> " $a/$b" to Setup(side = a, most = b) } ?: listOf("" to Setup())
         for ((name, file) in readers) for ((more, setup) in setups) { val reader = name + more
