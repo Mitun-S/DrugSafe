@@ -25,7 +25,7 @@ class Setup(val side: Int = 640, val threads: Int = 4, val most: Int = 24, val t
 
 /** Finds and reads print. [read] never takes longer than the time it is given: the models are stopped in the middle if they must be. */
 class Reader(finder: ByteArray, letters: ByteArray, private val setup: Setup = Setup()) : AutoCloseable {
-    private val env = OrtEnvironment.getEnvironment()
+    private val env = OrtEnvironment.getEnvironment().apply { setTelemetry(false) }
     private val find = options(setup.threads).use { env.createSession(finder, it) }
     private val spell = options(1).use { env.createSession(letters, it) } // one thread for a line, several lines at once
     private val team = Executors.newFixedThreadPool(setup.threads) { Thread(it, "read").apply { isDaemon = true } }

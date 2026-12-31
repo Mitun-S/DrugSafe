@@ -1,0 +1,29 @@
+name: faults
+on:
+  push:
+    branches: [v4]
+    paths: [proof/faults.py]
+permissions: { contents: read }
+jobs:
+  names:
+    runs-on: ubuntu-latest
+    outputs: { all: "${{ steps.l.outputs.all }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - id: l
+        run: echo "all=$(python3 proof/faults.py list)" >> "$GITHUB_OUTPUT"
+  plant:
+    needs: names
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { fault: "${{ fromJson(needs.names.outputs.all) }}" } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: "~/.gradle/caches\n~/.gradle/wrapper", key: "app-brain-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/*') }}" }
+      - env: { FAULT: "${{ matrix.fault }}" }
+        run: |
+          export JAVA_HOME=$JAVA_HOME_21_X64
+          chmod +x gradlew && python3 proof/faults.py "$FAULT"

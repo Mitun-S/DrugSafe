@@ -13,12 +13,21 @@ android {
         targetSdk = 37
         versionCode = 60
         versionName = "6.0"
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        ndk { abiFilters += (providers.gradleProperty("abi").orNull ?: "arm64-v8a,armeabi-v7a").split(",") }
+    }
+    buildTypes {
+        release { // small and fast; signed with the test key until the project has its own store key
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "keep.pro")
+            signingConfig = signingConfigs.getByName("debug")
+        }
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     buildFeatures { compose = true }
     androidResources { noCompress += "onnx" }
-    packaging { resources.excludes += setOf("META-INF/versions/**", "META-INF/*.md", "org/bouncycastle/pqc/**", "org/bouncycastle/x509/**") }
+    packaging { jniLibs.useLegacyPackaging = true // the reading library is stored packed
+        resources.excludes += setOf("META-INF/versions/**", "META-INF/*.md", "org/bouncycastle/pqc/**", "org/bouncycastle/x509/**") }
 }
 kotlin { compilerOptions { jvmTarget = JvmTarget.JVM_17 } }
 dependencies {
