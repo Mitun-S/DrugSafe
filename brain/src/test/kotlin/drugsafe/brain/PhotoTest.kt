@@ -21,7 +21,7 @@ class PhotoTest {
     @Test fun `60 saved photos`() {
         var wrong = 0; var letters = 0; var wrongWorn = 0; var lettersWorn = 0; var found = 0; var listed = 0; val falseMatch = ArrayList<String>(); val times = ArrayList<Long>()
         for (m in meta) {
-            val page = reader.read(photo(m.t("file")), 30_000); val f = Pick.fields(page.lines); val fr = Frames().apply { add(f) }; times += page.times.all
+            val page = reader.read(photo(m.t("file")), 30_000, Pick::cut); val f = Pick.fields(page.lines); val fr = Frames().apply { add(f) }; times += page.times.all
             val v = Rule.decide(fr.pack(), official.rows, fr.eye); val print = Codes.bare(m.t("printed"))
             val off = f.spots.minOfOrNull { lev(Codes.bare(it.code), print) } ?: print.length
             if (m.t("worn") == "true") { wrongWorn += off; lettersWorn += print.length } else { wrong += off; letters += print.length }
@@ -36,7 +36,7 @@ class PhotoTest {
     @Test fun `demo photos`() {
         for (f in File("../demo").listFiles { f -> f.extension == "jpg" }!!.sorted()) {
             val i = ImageIO.read(f); val p = Picture(i.width, i.height, i.getRGB(0, 0, i.width, i.height, null, 0, i.width))
-            val fr = Frames().apply { add(Pick.fields(reader.read(p, 30_000).lines)) }; val v = Rule.decide(fr.pack(), official.rows, fr.eye); val a = v.answer
+            val fr = Frames().apply { add(Pick.fields(reader.read(p, 30_000, Pick::cut).lines)) }; val v = Rule.decide(fr.pack(), official.rows, fr.eye); val a = v.answer
             println("${f.name} ${p.width}x${p.height} $a read ${fr.pack().batches} exp ${fr.pack().exp} listed ${v.best?.row?.batch} ask ${Scan.ask(v)}")
             when { "_listed_coldrif" in f.name -> assertEquals(Answer.MATCH, a); "_listed_worn" in f.name -> assertTrue(a == Answer.MATCH || a == Answer.NEAR); "not_listed" in f.name -> assertEquals(Answer.NOT_LISTED, a, f.name); else -> assertNotEquals(Answer.MATCH, a) }
         }
@@ -45,7 +45,7 @@ class PhotoTest {
     @Test fun `five copies of one photo say what one photo says`() {
         var tried = 0
         for (m in meta.take(20)) {
-            val f = Pick.fields(reader.read(photo(m.t("file")), 30_000).lines)
+            val f = Pick.fields(reader.read(photo(m.t("file")), 30_000, Pick::cut).lines)
             fun say(n: Int): String { val fr = Frames(); repeat(n) { fr.add(f) }; val v = Rule.decide(fr.pack(), official.rows, fr.eye); return "${v.answer} ${v.best?.row?.id} ${v.best?.total?.let { Math.round(it * 1000) }}" }
             assertEquals(say(1), say(5), m.t("file"))
             // The evidence itself, for codes that were NOT read: five copies must not make a wrong code five times less likely, or a right one five times more.
@@ -68,11 +68,38 @@ class PhotoTest {
         val part = System.getenv("PART")?.toInt() // GitHub runs the 200 scans as four parts of 50 on four computers; without PART all 200 run here
         for (n in if (part == null) 0 until 200 else part * 50 until part * 50 + 50) {
             val p = if (n % 10 == 9) odd[n / 10 % odd.size] else good[n % good.size]; val began = System.nanoTime(); val scan = Scan(official.rows); var step: Step = Step.Going
-            while (step is Step.Going) step = if (scan.left <= 0) scan.end() else scan.add(reader.read(p, scan.left), look(p))
+            while (step is Step.Going) step = if (scan.left <= 0) scan.end() else scan.add(reader.read(p, scan.left, Pick::cut), look(p))
             val ms = (System.nanoTime() - began) / 1_000_000; slowest = maxOf(slowest, ms)
             val key = when (val s = step) { is Step.Done -> s.verdict.answer.name; is Step.Tell -> "TELL ${s.hint}"; else -> "?" }; ends[key] = (ends[key] ?: 0) + 1
             assertTrue(ms <= Scan.LIMIT + 200, "scan $n took $ms ms")
         }
         println("${ends.values.sum()} scans ended: $ends; slowest $slowest ms")
+    }
+
+    private fun turned(p: Picture, k: Int): Picture = if (k == 0) p else turned(Picture(p.height, p.width, IntArray(p.width * p.height) { i -> val x = i % p.height; val y = i / p.height; p.pixels[(p.height - 1 - x) * p.width + y] }), k - 1)
+
+    /** Real strips are often printed sideways. A turned picture must say what the upright one says. */
+    @Test fun `sideways and upside down`() {
+        var same = 0; var all = 0
+        for (m in meta.filter { it.t("worn") != "true" }.take(12)) for (k in 0..3) {
+            val f = Pick.fields(reader.read(turned(photo(m.t("file")), k), 30_000, Pick::cut).lines); all++
+            if (f.spots.any { Codes.fold(it.code) == Codes.fold(m.t("printed")) }) same++ else println("${m.t("file")} turned $k: printed ${m.t("printed")} read ${f.spots.map { it.code }}")
+        }
+        println("turned pictures: $same of $all batches read"); assertTrue(same >= all * 0.95, "$same of $all")
+    }
+
+    /** Photos of real packs stay on one laptop and are not in this repository. Elsewhere this test has nothing to do. */
+    @Test fun `real packs at home`() {
+        val home = File("../data/raw/home"); if (!File(home, "want.json").exists()) return
+        val want = Json.parseToJsonElement(File(home, "want.json").readText()).jsonObject; var right = 0; val wrong = ArrayList<String>()
+        for (f in home.listFiles { f -> f.extension == "jpg" }!!.sorted()) {
+            val i = ImageIO.read(f); val p = Picture(i.width, i.height, i.getRGB(0, 0, i.width, i.height, null, 0, i.width))
+            val scan = Scan(official.rows, limitMs = 30_000); var step: Step = Step.Going; var got: Fields? = null
+            while (step is Step.Going) { val g = reader.read(p, 30_000, Pick::cut); got = Pick.fields(g.lines); step = scan.add(g, look(p)) }
+            val say = when (val s = step) { is Step.Done -> "${s.verdict.answer}"; is Step.Tell -> "TELL ${s.hint}"; else -> "" }; val w = want[f.nameWithoutExtension]?.jsonArray?.map { it.jsonPrimitive.content }
+            println("${f.name} $say batch ${got!!.spots.map { it.code }} exp ${got.exp}")
+            if (w == null) { if (step is Step.Done) wrong += "${f.name} $say" } else if (got.spots.any { Codes.fold(it.code) == Codes.fold(w[0]) } && got.exp == w[1]) right++
+        }
+        println("real packs: $right of ${want.size} with batch and expiry read; packs without a batch that got an answer: $wrong"); assertTrue(wrong.isEmpty(), "$wrong")
     }
 }

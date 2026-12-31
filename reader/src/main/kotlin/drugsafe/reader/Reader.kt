@@ -5,9 +5,12 @@ import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import java.nio.FloatBuffer
 import java.util.concurrent.Callable
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executors
+import java.util.concurrent.Future
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** One letter that was read, and the steps of the table it came from. */
@@ -21,7 +24,7 @@ class Times(val find: Long, val read: Long, val all: Long)
 /** What one picture says. [whole] is false when the time was used up before every line was read. */
 class Page(val lines: List<Line>, val boxes: List<Quad>, val whole: Boolean, val times: Times)
 
-class Setup(val side: Int = 640, val threads: Int = 4, val most: Int = 24, val tune: (OrtSession.SessionOptions) -> Unit = {})
+class Setup(val side: Int = 640, val threads: Int = 4, val most: Int = 24, val ink: Float = 0.2f, val sure: Float = 0.4f, val spread: Float = 1.4f, val gap: Float = 0.8f, val tune: (OrtSession.SessionOptions) -> Unit = {})
 
 /** Finds and reads print. [read] never takes longer than the time it is given: the models are stopped in the middle if they must be. */
 class Reader(finder: ByteArray, letters: ByteArray, private val setup: Setup = Setup()) : AutoCloseable {
@@ -34,6 +37,7 @@ class Reader(finder: ByteArray, letters: ByteArray, private val setup: Setup = S
     private fun options(threads: Int) = OrtSession.SessionOptions().apply {
         setIntraOpNumThreads(threads)
         setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+        setSessionLogLevel(ai.onnxruntime.OrtLoggingLevel.ORT_LOGGING_LEVEL_ERROR)
         setup.tune(this)
     }
 
@@ -47,7 +51,8 @@ class Reader(finder: ByteArray, letters: ByteArray, private val setup: Setup = S
         override fun close() { alarm.cancel(false); synchronized(this) { closed = true; run.close() } }
     }
 
-    fun read(p: Picture, limitMs: Long): Page {
+    /** [cut] picks the lines whose rest is missing: "B.No." with nothing after it. Then the print is followed further along the same line. */
+    fun read(p: Picture, limitMs: Long, cut: (List<Line>) -> List<Line> = { emptyList() }): Page {
         val t0 = System.nanoTime()
         fun since(t: Long) = (System.nanoTime() - t) / 1_000_000
         if (limitMs <= 0) return Page(emptyList(), emptyList(), false, Times(0, 0, 0))
@@ -55,22 +60,29 @@ class Reader(finder: ByteArray, letters: ByteArray, private val setup: Setup = S
             val found = try { seek(p, limit.run) } catch (e: Exception) { if (limit.left() > 0) throw e; null }
             val t1 = System.nanoTime(); val findMs = since(t0)
             if (found == null) return Page(emptyList(), emptyList(), false, Times(findMs, 0, findMs))
-            // Batch and dates are small print: very large letters are read last, and tiny specks not at all.
-            val middle = found.map { it.tall }.sorted().let { if (it.isEmpty()) 0f else it[it.size / 2] }
-            val order = found.filter { it.tall >= 7 && it.wide >= it.tall }.sortedBy { if (it.tall > middle * 2.2f) 1 else 0 }.take(setup.most)
-            val jobs = order.map { q -> team.submit(Callable { one(p, q, limit) }) }
+            val good = found.filter { it.tall >= 7 && it.wide >= it.tall * 1.1f }
+            val middle = good.map { it.tall }.sorted().let { if (it.isEmpty()) 0f else it[it.size / 2] }
+            // Batch and dates are short lines of small print: they are read first, very large letters last.
+            val order = good.sortedBy { (it.wide / it.tall) + if (it.tall > middle * 2.2f) 100 else 0 }.take(setup.most)
             var whole = true
-            val lines = jobs.mapNotNull { j -> try { j.get() } catch (e: Exception) { whole = false; if (limit.left() > 5) throw e; null } }
+            fun <T> all(jobs: List<Future<T>>) = jobs.mapNotNull { j -> try { j.get() } catch (e: Exception) { whole = false; if (limit.left() > 5) throw e; null } }
+            // Print on one pack runs one way. A few lines are read both ways round, and the clearer way counts for all lines beside them.
+            val ways = order.groupBy { it.steep }.values.map { g ->
+                val tries = g.filter { it.wide > it.tall * 2.5f }.sortedBy { abs(it.wide / it.tall - 7) }.take(3)
+                g to tries.flatMap { q -> listOf(q to false, q.upsideDown() to true).map { (z, over) -> team.submit(Callable { line(p, z, limit.run) to over }) } }
+            }
+            var lines = all(ways.flatMap { (g, tries) ->
+                val v = all(tries); fun clear(over: Boolean) = v.filter { it.second == over }.sumOf { it.first.sure.toDouble() * minOf(it.first.text.length, 12) }
+                val over = clear(true) > clear(false); val had = v.filter { it.second == over }.map { it.first }; val done = if (had.size == tries.size / 2) had else emptyList()
+                g.map { if (over) it.upsideDown() else it }.filter { q -> done.none { it.quad.midX == q.midX && it.quad.midY == q.midY } }
+                    .map { q -> team.submit(Callable { line(p, q, limit.run) }) } + done.map { CompletableFuture.completedFuture(it) }
+            })
+            val more = all(cut(lines.filter { it.sure > 0.35f }).take(4).map { l -> team.submit(Callable { l to line(p, l.quad.longer(REACH), limit.run) }) })
+                .filter { (l, m) -> m.sure > 0.5f && m.text.length > l.text.length + 1 }
+            if (more.isNotEmpty()) lines = lines.filter { l -> more.none { (old, m) -> l === old || m.quad.holds(l.quad.midX, l.quad.midY) } } + more.map { it.second }
             if (limit.left() <= 0) whole = false
             return Page(lines.filter { it.sure > 0.35f && it.text.isNotBlank() }.sortedBy { it.quad.midY }, found, whole, Times(findMs, since(t1), since(t0)))
         }
-    }
-
-    private fun one(p: Picture, q: Quad, limit: Limit): Line {
-        val a = line(p, q, limit.run)
-        if (a.sure >= 0.72f || limit.left() < 200) return a
-        val b = line(p, q.upsideDown(), limit.run) // perhaps the pack is held upside down
-        return if (b.sure > a.sure + 0.1f) b else a
     }
 
     private fun seek(p: Picture, run: OrtSession.RunOptions): List<Quad> {
@@ -84,7 +96,7 @@ class Reader(finder: ByteArray, letters: ByteArray, private val setup: Setup = S
             x[at] = (c[0] / 255 - .485f) / .229f; x[n + at] = (c[1] / 255 - .456f) / .224f; x[2 * n + at] = (c[2] / 255 - .406f) / .225f
         }
         return OnnxTensor.createTensor(env, FloatBuffer.wrap(x), longArrayOf(1, 3, h.toLong(), w.toLong())).use { t ->
-            find.run(mapOf(find.inputNames.first() to t), run).use { r -> boxes(floats(r), w, h).map { it.scaled(kx, ky) } }
+            find.run(mapOf(find.inputNames.first() to t), run).use { r -> boxes(floats(r), w, h, setup.ink, setup.sure, setup.spread).map { it.scaled(kx, ky) }.let { joined(it, setup.gap) } }
         }
     }
 
@@ -110,6 +122,7 @@ class Reader(finder: ByteArray, letters: ByteArray, private val setup: Setup = S
     override fun close() { guard.shutdownNow(); team.shutdown(); team.awaitTermination(4, TimeUnit.SECONDS); find.close(); spell.close() }
 
     companion object {
+        private const val REACH = 9f // a batch or a date is at most about this many line heights long
         private const val TALL = 48 // line height the model was trained on
         /** The model's own letters, in its order. 0 is "nothing here". Every entry is one character, so places in the text and letters agree. */
         val LETTERS: CharArray = Reader::class.java.getResourceAsStream("/letters.txt")!!.bufferedReader(Charsets.UTF_8).use { it.readText() }

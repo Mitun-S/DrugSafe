@@ -5,10 +5,13 @@ import kotlin.math.abs
 import kotlin.math.hypot
 
 /** Where a batch code stands in a line that was read. Places are letters of the line. */
-class Spot(val line: Line, val from: Int, val to: Int, val code: String)
+class Spot(val line: Line, val from: Int, val to: Int, val code: String) {
+    /** The least sure letter of the code. */
+    val sure: Float get() = (from..to).minOf { line.letters[it].p }
+}
 
 /** What one picture says about the pack. An empty text means: not read. */
-class Fields(val spots: List<Spot>, val labelled: Boolean, val exp: String, val mfg: String, val text: String)
+class Fields(val spots: List<Spot>, val labelled: Boolean, val exp: String, val mfg: String, val text: String, val byCode: Boolean = false)
 
 /** Finds the batch and the dates among the lines of print. */
 object Pick {
@@ -17,7 +20,7 @@ object Pick {
     private val batch = Regex("(?:\\bB(?:ATCH)?[.,:\\s]*N[O0Q][.,:;\\s]*|\\bBATCH(?:\\s*(?:NUMBER|CODE))?|\\bLOT(?:\\s*N[O0])?|\\bB[./]?N(?=[.:\\s]))[\\s.:;,\\-]*")
     private val expiry = Regex("E[XK]P(?:IRY)?|USE\\s*BEFORE|BEST\\s*BEFORE")
     private val made = Regex("MF[GD]|M[FA]NU?F|PKD|DOM\\b")
-    private val notCode = Regex("^(?:MFG|MFD|MFR|EXP|EXPIRY|MRP|M\\.?R\\.?P|RS|DATE|NO|INCL|PRICE|LIC|PKD)")
+    private val notCode = Regex("^(?:MFG|MFD|MFR|EXP|EXPIRY|MRP|M\\.?R\\.?P|RS(?!\\d{4})|DATE|NO(?!\\d{3})|INCL|PRICE|LIC(?!\\d{3})|PKD)")
     private val money = Regex("MRP|M\\.R\\.P|RS\\.?\\s*\\d|LIC|₹|TAX")
     private val price = Regex("(?:M\\.?R\\.?P|RS|INR|₹)[\\s.:,]*(?:RS|INR|₹)?[\\s.:,/]*\\d[\\d,]*(?:\\.\\d{1,2})?")
     private val word = Regex("[A-Z0-9][A-Z0-9\\-/]{3,14}")
@@ -61,28 +64,66 @@ object Pick {
         return if (c.count(::plainChar) < 2 || notCode.containsMatchIn(c) || c.none { it.isDigit() }) null else Spot(l, i, j - 1, c)
     }
 
+    /** A code standing alone, away from its label: it must look like one. */
+    private fun value(l: Line) = code(l, 0)?.takeIf { it.code.count(::plainChar) > 2 && it.code.count { c -> c.isDigit() } > 1 }
+
     /** Lines right of a label at the same height, then the ones just below it. */
     private fun beside(a: Line, all: List<Line>): List<Line> {
-        val q = a.quad; val h = q.tall
-        return all.filter { l -> val dx = l.quad.midX - q.midX; val dy = l.quad.midY - q.midY
-            l !== a && ((abs(dy) < h * .7f && dx > 0) || (dy > 0 && dy < h * 2.2f && abs(dx) < h * 5)) }
-            .sortedBy { hypot((it.quad.midX - q.midX) / 3, (it.quad.midY - q.midY) * 1.5f) }
+        val q = a.quad.upright(); val h = q.tall
+        return all.filter { l -> val dx = l.quad.upright().midX - q.midX; val dy = l.quad.upright().midY - q.midY
+            l !== a && l.quad.tall > h * .55f && ((abs(dy) < h * .7f && dx > 0) || (dy > 0 && dy < h * 2.2f && abs(dx) < h * 5)) }
+            .sortedBy { hypot((it.quad.upright().midX - q.midX) / 3, (it.quad.upright().midY - q.midY) * 1.5f) }
     }
 
     /** A label and all print right of it, joined: print often breaks into pieces. */
-    private fun row(a: Line, all: List<Line>) = all.filter { it === a || (abs(it.quad.midY - a.quad.midY) < a.quad.tall * .6f && it.quad.midX > a.quad.midX) }
-        .sortedBy { it.quad.midX }.joinToString(" ") { up(it) }
+    private fun row(a: Line, all: List<Line>) = all.map { it to it.quad.upright() }.filter { (l, q) -> l === a || (abs(q.midY - a.quad.upright().midY) < q.tall * .6f && q.midX > a.quad.upright().midX) }
+        .sortedBy { it.second.midX }.map { it.first }.joinToString(" ") { up(it) }
 
+    /** Lines with a label for the batch or the expiry, but no value after it, beside it or under it. */
+    fun cut(all: List<Line>): List<Line> = all.groupBy { it.quad.way }.values.filter { stamp(it) == null }.flatMap { lines -> lines.filter { l ->
+        val s = up(l); val b = batch.find(s); val e = expiry.find(s)
+        (b != null && code(l, b.range.last + 1) == null && beside(l, lines).none { n -> days(up(n)).isEmpty() && value(n) != null }) ||
+            (e != null && days(s).none { it.at > e.range.first } && afterLabel(s, e) == null && beside(l, lines).take(2).none { days(up(it)).isNotEmpty() } && days(row(l, lines)).isEmpty())
+    } }
+
+    /** "EXPIRY DATE 0522027": the stroke between month and year was read as a digit, or not at all. Only believed right after the label. */
+    private fun afterLabel(s: String, e: MatchResult) = Regex("^[^0-9]{0,8}(0[1-9]|1[0-2])[127IL|]?(20[1-4]\\d)(?!\\d)").find(s.substring(e.range.last + 1))?.let { "${it.groupValues[2]}-${it.groupValues[1]}" }
+
+    /** Print can run across, up or down on the same pack. Each way is read by itself; the way with the batch counts first. */
     fun fields(lines: List<Line>): Fields {
+        val parts = lines.groupBy { it.quad.way }.values.map(::oneWay).sortedByDescending { (if (it.labelled) 1000 else 0) + it.text.length }
+        val labelled = parts.any { it.labelled }
+        val first = parts.firstOrNull() ?: return Fields(emptyList(), false, "", "", "")
+        return Fields(if (labelled) parts.filter { it.labelled }.flatMap { it.spots } else parts.flatMap { it.spots }.take(6), labelled,
+            first.exp.ifEmpty { if (labelled) "" else parts.firstNotNullOfOrNull { it.exp.ifEmpty { null } } ?: "" }, first.mfg, parts.joinToString(" ") { it.text })
+    }
+
+    /** Batch, making date and expiry stamped under each other, as the law orders them, with the labels printed elsewhere. */
+    private fun stamp(lines: List<Line>): Triple<Spot, String, String>? {
+        fun under(a: Line) = lines.filter { b -> val p = a.quad.upright(); val q = b.quad.upright(); val h = maxOf(p.tall, q.tall)
+            b !== a && q.midY - p.midY in h * .5f..h * 2.4f && abs(minOf(q.x[0], q.x[3]) - minOf(p.x[0], p.x[3])) < h * 1.6f }.minByOrNull { it.quad.upright().midY }
+        fun day(l: Line?) = l?.let { days(up(it)) }?.singleOrNull()?.ym
+        for (l in lines) {
+            val m = under(l); val made = day(m) ?: continue; val exp = day(under(m!!)) ?: continue
+            if (days(up(l)).isNotEmpty() || made >= exp) continue
+            if (batch.containsMatchIn(up(l))) continue // it has its label, that is read below
+            val c = code(l, 0) ?: continue
+            if (c.code.count(::plainChar) >= 3 && c.from == 0 && c.to >= l.text.trimEnd().length - 2) return Triple(c, made, exp)
+        }
+        return null
+    }
+
+    private fun oneWay(lines: List<Line>): Fields {
         val spots = ArrayList<Spot>(); var exp = ""; var mfg = ""; val seen = ArrayList<String>()
+        stamp(lines)?.let { (c, m, e) -> spots += c; mfg = m; exp = e }
         for (l in lines) {
             val s = up(l); val ds = days(s); seen += ds.map { it.ym }
             batch.find(s)?.let { b ->
-                val c = code(l, b.range.last + 1) ?: beside(l, lines).filter { days(up(it)).isEmpty() }.firstNotNullOfOrNull { code(it, 0) }
+                val c = code(l, b.range.last + 1) ?: beside(l, lines).filter { days(up(it)).isEmpty() }.firstNotNullOfOrNull(::value)
                 if (c != null && spots.none { it.code == c.code }) spots += c
             }
             val e = expiry.find(s); val m = made.find(s)
-            if (e != null && exp.isEmpty()) exp = ds.firstOrNull { it.at > e.range.first }?.ym
+            if (e != null && exp.isEmpty()) exp = ds.firstOrNull { it.at > e.range.first }?.ym ?: afterLabel(s, e)
                 ?: beside(l, lines).take(2).firstNotNullOfOrNull { days(up(it)).lastOrNull()?.ym } ?: days(row(l, lines)).lastOrNull()?.ym ?: ""
             if (m != null && mfg.isEmpty()) mfg = ds.firstOrNull { it.at > m.range.first }?.ym ?: ""
         }
@@ -92,7 +133,7 @@ object Pick {
             val ds = days(s)
             for (w in word.findAll(s)) {
                 val v = w.value
-                if (v.count { it.isDigit() } < 2 || Regex("(19|20)\\d\\d").matches(v) || amount.matches(v) || ds.any { it.at <= w.range.last && it.end >= w.range.first }) continue
+                if (v.count { it.isDigit() } < 2 || notCode.containsMatchIn(v) || Regex("(19|20)\\d\\d").matches(v) || amount.matches(v) || ds.any { it.at <= w.range.last && it.end >= w.range.first }) continue
                 if (spots.size < 6) spots += Spot(l, w.range.first, w.range.last, v)
             }
         }

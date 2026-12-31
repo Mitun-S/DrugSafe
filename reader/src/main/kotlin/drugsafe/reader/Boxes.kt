@@ -9,16 +9,28 @@ class Quad(val x: FloatArray, val y: FloatArray) {
     val tall get() = hypot(x[3] - x[0], y[3] - y[0])
     val midX get() = (x[0] + x[2]) / 2
     val midY get() = (y[0] + y[2]) / 2
+    /** The line runs up or down the picture, not across it. */
+    val steep get() = abs(y[1] - y[0]) > abs(x[1] - x[0])
     fun upsideDown() = Quad(floatArrayOf(x[2], x[3], x[0], x[1]), floatArrayOf(y[2], y[3], y[0], y[1]))
+    /** Which way the print runs: 0 to the right, 1 down, 2 to the left, 3 up. */
+    val way get() = if (steep) (if (y[1] > y[0]) 1 else 3) else if (x[1] > x[0]) 0 else 2
+    /** The same corners, turned so that the print runs to the right. */
+    fun upright() = when (way) { 1 -> Quad(y, FloatArray(4) { -x[it] }); 2 -> Quad(FloatArray(4) { -x[it] }, FloatArray(4) { -y[it] }); 3 -> Quad(FloatArray(4) { -y[it] }, x); else -> this }
+    /** The line made longer at its end by [n] times its height. */
+    fun longer(n: Float): Quad { val k = n * tall / maxOf(wide, 1f); val dx = (x[1] - x[0]) * k; val dy = (y[1] - y[0]) * k; return Quad(floatArrayOf(x[0], x[1] + dx, x[2] + dx, x[3]), floatArrayOf(y[0], y[1] + dy, y[2] + dy, y[3])) }
+    fun holds(px: Float, py: Float): Boolean {
+        val ux = (x[1] - x[0]) / wide; val uy = (y[1] - y[0]) / wide; val dx = px - (x[0] + x[3]) / 2; val dy = py - (y[0] + y[3]) / 2
+        return dx * ux + dy * uy in 0f..wide && abs(dy * ux - dx * uy) < tall / 2
+    }
     fun scaled(kx: Float, ky: Float) = Quad(FloatArray(4) { x[it] * kx }, FloatArray(4) { y[it] * ky })
 }
 
 /** Every connected patch of the finder's "this is print" map becomes one slanted box, grown to hold the whole letters. */
-internal fun boxes(map: FloatArray, w: Int, h: Int): List<Quad> {
+internal fun boxes(map: FloatArray, w: Int, h: Int, ink: Float, sure: Float, spread: Float): List<Quad> {
     val seen = BooleanArray(w * h); val stack = IntArray(w * h); val out = ArrayList<Quad>()
     val left = IntArray(h); val right = IntArray(h)
     for (start in 0 until w * h) {
-        if (seen[start] || map[start] < 0.3f) continue
+        if (seen[start] || map[start] < ink) continue
         var top = 0; var n = 0; var sum = 0f; var y0 = h; var y1 = -1
         stack[top++] = start; seen[start] = true
         while (top > 0) {
@@ -29,15 +41,15 @@ internal fun boxes(map: FloatArray, w: Int, h: Int): List<Quad> {
             while (y1 < y) { y1++; left[y1] = w; right[y1] = -1 }
             if (x < left[y]) left[y] = x
             if (x > right[y]) right[y] = x
-            if (x > 0 && !seen[p - 1] && map[p - 1] >= 0.3f) { seen[p - 1] = true; stack[top++] = p - 1 }
-            if (x < w - 1 && !seen[p + 1] && map[p + 1] >= 0.3f) { seen[p + 1] = true; stack[top++] = p + 1 }
-            if (y > 0 && !seen[p - w] && map[p - w] >= 0.3f) { seen[p - w] = true; stack[top++] = p - w }
-            if (y < h - 1 && !seen[p + w] && map[p + w] >= 0.3f) { seen[p + w] = true; stack[top++] = p + w }
+            if (x > 0 && !seen[p - 1] && map[p - 1] >= ink) { seen[p - 1] = true; stack[top++] = p - 1 }
+            if (x < w - 1 && !seen[p + 1] && map[p + 1] >= ink) { seen[p + 1] = true; stack[top++] = p + 1 }
+            if (y > 0 && !seen[p - w] && map[p - w] >= ink) { seen[p - w] = true; stack[top++] = p - w }
+            if (y < h - 1 && !seen[p + w] && map[p + w] >= ink) { seen[p + w] = true; stack[top++] = p + w }
         }
-        if (n < 12 || sum / n < 0.5f) continue
+        if (n < 12 || sum / n < sure) continue
         val edge = ArrayList<FloatArray>()
         for (y in y0..y1) if (right[y] >= 0) for (dy in 0..1) { edge += floatArrayOf(left[y].toFloat(), (y + dy).toFloat()); edge += floatArrayOf(right[y] + 1f, (y + dy).toFloat()) }
-        smallestBox(edge)?.let { out += it }
+        smallestBox(edge, spread)?.let { out += it }
     }
     return out
 }
@@ -60,7 +72,7 @@ private fun hull(points: MutableList<FloatArray>): List<FloatArray> {
     return half(points) + half(points.reversed())
 }
 
-private fun smallestBox(points: MutableList<FloatArray>): Quad? {
+private fun smallestBox(points: MutableList<FloatArray>, spread: Float): Quad? {
     val ring = hull(points)
     var least = Float.MAX_VALUE; var best: FloatArray? = null
     for (i in ring.indices) {
@@ -75,7 +87,7 @@ private fun smallestBox(points: MutableList<FloatArray>): Quad? {
     val b = best ?: return null
     val (c, s) = b; var u0 = b[2]; var u1 = b[3]; var v0 = b[4]; var v1 = b[5]
     if (minOf(u1 - u0, v1 - v0) < 3f) return null
-    val grow = 1.5f * (u1 - u0) * (v1 - v0) / (2 * (u1 - u0 + v1 - v0)) // the finder marks the heart of the letters only
+    val grow = spread * (u1 - u0) * (v1 - v0) / (2 * (u1 - u0 + v1 - v0)) // the finder marks the heart of the letters only
     u0 -= grow; u1 += grow; v0 -= grow; v1 += grow
     val us = floatArrayOf(u0, u1, u1, u0); val vs = floatArrayOf(v0, v0, v1, v1)
     var x = FloatArray(4) { us[it] * c - vs[it] * s }; var y = FloatArray(4) { us[it] * s + vs[it] * c }
@@ -84,4 +96,31 @@ private fun smallestBox(points: MutableList<FloatArray>): Quad? {
     val dx = x[1] - x[0]; val dy = y[1] - y[0]
     if (if (abs(dx) >= abs(dy)) dx < 0 else dy < 0) turn(2)
     return Quad(x, y)
+}
+
+/** On shiny foil the finder tears one line into pieces. Pieces on one straight line, equally tall and close together, become one line again. */
+internal fun joined(found: List<Quad>, gap: Float): List<Quad> {
+    val all = found.toMutableList()
+    fun mid(q: Quad, a: Int, b: Int) = floatArrayOf((q.x[a] + q.x[b]) / 2, (q.y[a] + q.y[b]) / 2)
+    fun one(a: Quad, b: Quad): Quad? { // b continues a
+        if (a.steep != b.steep || a.tall > b.tall * 1.5f || b.tall > a.tall * 1.5f) return null
+        val from = mid(a, 0, 3); val end = mid(a, 1, 2); val start = mid(b, 0, 3); val to = mid(b, 1, 2); val tall = maxOf(a.tall, b.tall)
+        val len = hypot(to[0] - from[0], to[1] - from[1]); if (len < maxOf(a.wide, b.wide)) return null
+        val c = (to[0] - from[0]) / len; val s = (to[1] - from[1]) / len
+        fun off(p: FloatArray) = abs((p[1] - from[1]) * c - (p[0] - from[0]) * s)
+        val between = (start[0] - end[0]) * c + (start[1] - end[1]) * s
+        if (between > gap * tall || between < -tall * .8f || off(end) > tall * .3f || off(start) > tall * .3f) return null
+        val h = tall / 2
+        return Quad(floatArrayOf(from[0] + s * h, to[0] + s * h, to[0] - s * h, from[0] - s * h), floatArrayOf(from[1] - c * h, to[1] - c * h, to[1] + c * h, from[1] + c * h))
+    }
+    var again = true
+    while (again) {
+        again = false
+        search@ for (i in all.indices) for (j in all.indices) if (i != j) {
+            val q = one(all[i], all[j]) ?: continue
+            if (q.wide > q.tall * 20) continue // the reader's longest line
+            all[minOf(i, j)] = q; all.removeAt(maxOf(i, j)); again = true; break@search
+        }
+    }
+    return all
 }

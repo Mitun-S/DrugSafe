@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 READER, BRAIN = "reader/src/main/kotlin/drugsafe/reader/", "brain/src/main/kotlin/drugsafe/brain/"
 FAULTS = {
     "no-time-limit": ("reader", READER + "Reader.kt", "if (!closed) run.setTerminate(true)", "if (closed) run.setTerminate(true)"),
-    "upside-down-ignored": ("reader", READER + "Reader.kt", "if (a.sure >= 0.72f ||", "if (a.sure >= 0f ||"),
+    "upside-down-ignored": ("reader", READER + "Reader.kt", "val over = clear(true) > clear(false)", "val over = false"),
     "code-alone-matches": ("brain", BRAIN + "Rule.kt", 'return agree >= if (size(s.row.fold) == "short") 2 else 1', "return agree >= 0"),
     "other-expiry-matches": ("brain", BRAIN + "Rule.kt", "if (s.exp == Date.DIFFERENT) return false", ""),
     "seal-not-checked": ("brain", BRAIN + "Lists.kt", 'if (!sealed(bytes, f.text("sig"), key)) throw BadList("seal")', ""),
@@ -20,6 +20,11 @@ FAULTS = {
     "scan-never-ends": ("brain", BRAIN + "Scan.kt", "private val limitMs: Long = LIMIT", "private val limitMs: Long = LIMIT * 3"),
     "price-is-a-date": ("brain", BRAIN + "Fields.kt", 'price.replace(s) { " ".repeat(it.value.length) }', "s"),
     "wrong-date-hides-batch": ("brain", BRAIN + "Rule.kt", "&& (s.name == Word.FOUND || s.maker == Word.FOUND))", "&& false)"),
+    "not-listed-from-one-picture": ("brain", BRAIN + "Scan.kt", "frames.sameCode(it) >= 2", "frames.sameCode(it) >= 1"),
+    "unlabelled-code-is-believed": ("brain", BRAIN + "Scan.kt", "if (f.labelled && f.spots.any { Codes.fold(it.code) == Codes.fold(code) }) (if", "if (f.spots.any { Codes.fold(it.code) == Codes.fold(code) }) (if"),
+    "neighbour-not-asked": ("brain", BRAIN + "Rule.kt", "fun neighbour(s: Scored) = s.code", "fun neighbour(s: Scored) = false && s.code"),
+    "square-code-alone-matches": ("brain", BRAIN + "Scan.kt", "&& frames.codeOnly(s.read)) Verdict", "&& false) Verdict"),
+    "clash-hidden": ("brain", BRAIN + "Scan.kt", "if (frames.clash) return", "if (false) return"),
     "votes-by-luck": ("brain", BRAIN + "Scan.kt", "v[1].value * 2 > v[0].value", "v[1].value > v[0].value"),
 }
 

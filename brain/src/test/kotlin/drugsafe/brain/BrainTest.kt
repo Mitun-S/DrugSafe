@@ -79,4 +79,60 @@ class BrainTest {
         assertEquals("2027-01", Frames.agreed(listOf("2027-01", "", "2027-01"))); assertEquals("", Frames.agreed(listOf("2027-01", "2027-07"))); assertEquals("", Frames.agreed(listOf("", "")))
         assertEquals("2027-01", Frames.agreed(listOf("2027-01", "2027-07", "2027-01"))); assertEquals("", Frames.agreed(listOf("2027-01", "2027-01", "2027-07", "2027-07", "2027-07")))
     }
+
+    // ---- marks of plan 7: proof/marks_v7.yaml
+
+    private val nobody = drugsafe.reader.Page(emptyList(), emptyList(), true, drugsafe.reader.Times(0, 0, 0)); private val clear = drugsafe.reader.Sight(false, false, false)
+    /** A picture in which these lines were read. [p] is how sure every letter is. */
+    private fun page(vararg text: String, p: Float = 0.97f, or: Char? = null): drugsafe.reader.Page {
+        val n = drugsafe.reader.Reader.LETTERS.size
+        val lines = text.mapIndexed { r, s -> val t = FloatArray(s.length * 2 * n) { 1e-4f }
+            val l = s.mapIndexed { i, c -> t[i * 2 * n + maxOf(0, drugsafe.reader.Reader.LETTERS.indexOf(c))] = p; if (or != null) t[i * 2 * n + drugsafe.reader.Reader.LETTERS.indexOf(or)] = .05f; t[(i * 2 + 1) * n] = .99f; drugsafe.reader.Letter(c, i * 2, i * 2, p) }
+            val y = r * 60f; drugsafe.reader.Line(s, l, drugsafe.reader.Quad(floatArrayOf(0f, s.length * 12f, s.length * 12f, 0f), floatArrayOf(y, y, y + 24, y + 24)), t, s.length * 2, p) }
+        return drugsafe.reader.Page(lines, lines.map { it.quad }, true, drugsafe.reader.Times(1, 1, 2))
+    }
+    private fun said(s: Step) = when (s) { is Step.Done -> s.verdict.answer.name; is Step.Tell -> s.hint.name; else -> "GOING" }
+
+    /** On a real phone a listed pack was called "Not listed" in 4 of 20 scans: one unsure picture was enough. */
+    @Test fun `one picture never says not listed`() {
+        val s = Scan(rows, clock = { 0 }); val p = page("Batch No. QZX90817", "EXP 05/2028", p = 0.6f)
+        assertEquals("GOING", said(s.add(p, clear))); assertEquals("AGAIN", said(Scan(rows, clock = { 0 }).run { add(p, clear); end() })); assertEquals("NOT_LISTED", said(s.add(p, clear)))
+    }
+
+    @Test fun `a code without its label never says not listed`() {
+        val s = Scan(rows, clock = { 0 }); var step: Step = Step.Going; repeat(5) { if (step is Step.Going) step = s.add(page("3081417", "QZX90817"), clear) }
+        assertTrue(step is Step.Tell, said(step))
+    }
+
+    /** SR-73 or N-25 was read for SR-13. The syrup is on the list with the next letter: ask, do not say "Not listed". */
+    @Test fun `one unsure letter beside a listed batch asks`() {
+        for (r in rows.filter { it.batch.uppercase() == "SR-13" }) for (read in listOf("SR-73", "SR-18")) {
+            val s = Scan(rows, clock = { 0 }); val p = page("COLDRIF SYRUP", "Batch No. $read", "EXP 04/2027", p = 0.55f, or = if (read == "SR-73") '1' else '3'); s.add(p, clear)
+            assertNotEquals("NOT_LISTED", said(s.add(p, clear).let { if (it is Step.Going) s.end() else it }), "$read ${r.product}")
+        }
+    }
+
+    @Test fun `flap and other side`() {
+        assertEquals("FLAP", said(Scan(rows, clock = { 0 }).run { add(page("Batch No.", "Refer on", "Flap"), clear); end() }))
+        assertEquals("TURN", said(Scan(rows, clock = { 0 }).run { add(page("Store below 30 C. Protect from light", "Dosage: as directed by the physician", "Keep out of reach of children"), clear); end() }))
+    }
+
+    @Test fun `batch and expiry in codes on packs`() {
+        val rnd = Random(42); var right = 0; val some = rows.filter { it.exp.isNotEmpty() && Regex("[A-Z0-9/\\-]{4,14}").matches(it.batch.uppercase()) && it.batch.any(Char::isDigit) }.shuffled(rnd).take(100)
+        for ((i, r) in some.withIndex()) {
+            val (y, m) = r.exp.split("-"); val b = r.batch.uppercase()
+            val text = when (i % 4) { 0 -> "(01)08901234567894(17)${y.drop(2)}${m}00(10)$b"; 1 -> "https://id.example.in/01/08901234567894/10/${b.replace("/", "%2F")}?17=${y.drop(2)}${m}31"
+                2 -> "Name: ${r.product}\nBatch No: $b\nMfg Date: 01/2015\nExp Date: $m/$y\nLic: 12/UA/2010"; else -> "Batch No: $b | Expiry: $m/$y | GTIN: 08901234567894" }
+            val f = PackCode.read(text); if (f != null && Codes.bare(f.spots.first().code) == Codes.bare(b) && f.exp == r.exp) right++ else println("$text -> ${f?.spots?.map { it.code }} ${f?.exp}")
+            val alone = Scan(rows, clock = { 0 }).run { add(nobody, clear, listOf(text)).let { if (it is Step.Going) end() else it } }
+            assertNotEquals("MATCH", said(alone), "a code alone: $text")
+        }
+        println("made codes: $right of ${some.size} right"); assertEquals(100, right)
+        for (t in listOf("8901234567894", "http://maker.example/leaflet.pdf", "", "(01)08901234567894", "x".repeat(5000))) assertNull(PackCode.read(t), t.take(40))
+    }
+
+    @Test fun `code and print that name different batches`() {
+        val s = Scan(rows, clock = { 0 }); val code = listOf("(01)08901234567894(17)280500(10)AB12345"); val p = page("Batch No. QZX90817", "EXP 05/2028")
+        s.add(p, clear, code); assertEquals("CLASH", said(s.add(p, clear, code)))
+    }
 }

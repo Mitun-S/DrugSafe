@@ -11,8 +11,8 @@ android {
         applicationId = "in.codersnextdoor.drugsafe"
         minSdk = 26
         targetSdk = 37
-        versionCode = 60
-        versionName = "6.0"
+        versionCode = 70
+        versionName = "7.0"
         ndk { abiFilters += (providers.gradleProperty("abi").orNull ?: "arm64-v8a,armeabi-v7a").split(",") }
     }
     buildTypes {
@@ -34,6 +34,7 @@ dependencies {
     implementation(project(":reader"))
     implementation(project(":brain"))
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
+    implementation("io.github.zxing-cpp:android:3.2.3") // QR, DataMatrix, bar codes; Apache 2.0
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.ui:ui")

@@ -5,7 +5,7 @@ import drugsafe.reader.Sight
 import kotlin.math.ln
 
 /** What the person should do to help the camera. */
-enum class Hint { LIGHT, GLARE, STILL, CLOSER, SHOW_BATCH }
+enum class Hint { LIGHT, GLARE, STILL, CLOSER, SHOW_BATCH, TURN, FLAP, AGAIN, CLASH }
 
 /** The one fact that would settle a "near match". */
 enum class Ask { EXPIRY, NAME, MAKER, CLOSER }
@@ -24,13 +24,15 @@ class Frames {
     /** False when this picture shows another pack. */
     fun add(f: Fields): Boolean {
         val now = pack().batches.firstOrNull()
-        if (now != null && f.labelled && f.spots.all { far(it.code, now) }) return false
+        if (now != null && f.labelled && !f.byCode && all.none { it.byCode } && f.spots.all { far(it.code, now) }) return false
         all += f
         return true
     }
 
     private fun seen(): List<Fields> = all.filter { it.labelled }.ifEmpty { all.filter { it.spots.isNotEmpty() } }
     val hasBatch get() = seen().isNotEmpty()
+    val codes get() = all.count { it.byCode }
+    val labelled get() = all.any { it.labelled }
 
     /** How well a code fits the pictures, on average. One hopeless picture can pull it down only so far. */
     private fun fits(code: String): Double {
@@ -45,7 +47,21 @@ class Frames {
         return Pack(good, agreed(all.map { it.exp }), all.flatMap { it.text.split(' ') }.distinct().joinToString(" "))
     }
 
+    /** How many pictures showed this very code beside its label. */
+    fun sameCode(code: String) = all.sumOf { f -> (if (f.labelled && f.spots.any { Codes.fold(it.code) == Codes.fold(code) }) (if (f.byCode) 2 else 1) else 0).toInt() }
+    private fun printed(code: String) = all.count { f -> !f.byCode && f.labelled && f.spots.any { Codes.fold(it.code) == Codes.fold(code) } }
+    /** The batch comes only from the square code, and no print was read that names it. */
+    fun codeOnly(code: String) = all.none { f -> !f.byCode && f.spots.any { Codes.fold(it.code) == Codes.fold(code) } }
+    /** Two pictures show one batch in print, and the square code names another. */
+    val clash: Boolean get() {
+        val inside = all.firstOrNull { it.byCode }?.spots?.first()?.code ?: return false
+        return printed(inside) == 0 && all.filter { !it.byCode && it.labelled }.flatMap { it.spots }.any { it.sure >= SURE && printed(it.code) >= 2 }
+    }
+    /** Every letter of the code was read without doubt in one of the pictures. */
+    fun sure(code: String) = all.any { f -> f.spots.any { it.code == code && it.sure >= SURE } }
+
     companion object {
+        const val SURE = 0.9f
         private fun far(a: String, b: String): Boolean { val x = Codes.fold(a); val y = Codes.fold(b); return Codes.edits(x, y) > 2 && x !in y && y !in x }
 
         /** What most pictures read. If the second reading has more than half as many votes, nobody knows, and it counts as not read. */
@@ -57,34 +73,59 @@ class Frames {
 }
 
 /** One scan. It always ends: with an answer, or with one instruction, never later than [limitMs]. */
-class Scan(private val rows: List<Row>, private var frames: Frames = Frames(), private val limitMs: Long = LIMIT, private val points: Points = Points.learned,
+class Scan(private val rows: List<Row>, frames: Frames = Frames(), private val limitMs: Long = LIMIT, private val points: Points = Points.learned,
            private val clock: () -> Long = { System.nanoTime() / 1_000_000 }) {
+    /** What was seen so far. The next scan of the same pack may go on from here. */
+    var frames = frames; private set
     private val began = clock(); private var last = ""; private var used = 0; private var trouble: Hint? = null
     val left get() = limitMs - (clock() - began)
     private val ms get() = clock() - began
+    /** A blurred picture may be left out, but only in the first moments. */
+    fun waits() = used == 0 && ms < 500
 
-    fun add(page: Page, sight: Sight): Step {
+    /** [codes] are the texts of QR, DataMatrix and bar codes in the same picture. */
+    fun add(page: Page, sight: Sight, codes: List<String> = emptyList()): Step {
         used++
         val f = Pick.fields(page.lines)
         if (!frames.add(f)) { frames = Frames(); frames.add(f); last = "" }
-        trouble = when { sight.dark -> Hint.LIGHT; sight.glare -> Hint.GLARE; page.boxes.size < 2 -> if (sight.blur) Hint.STILL else Hint.CLOSER; sight.blur -> Hint.STILL; else -> Hint.SHOW_BATCH }
-        if (frames.hasBatch && f.spots.isNotEmpty()) {
-            val pack = frames.pack(); val v = Rule.decide(pack, rows, frames.eye, points)
+        codes.firstNotNullOfOrNull(PackCode::read)?.let { c -> if (frames.codes == 0) frames.add(c) }
+        trouble = when { sight.dark -> Hint.LIGHT; sight.glare -> Hint.GLARE; page.boxes.size < 2 -> if (sight.blur) Hint.STILL else Hint.CLOSER; sight.blur -> Hint.STILL; else -> where(f.text) }
+        if (frames.hasBatch && (f.spots.isNotEmpty() || frames.codes > 0)) {
+            if (frames.clash) return Step.Tell(Hint.CLASH, ms)
+            val pack = frames.pack(); val v = decide(pack)
             val now = v.answer.name + v.best?.row?.id
-            if ((now == last && v.answer != Answer.NEAR) || used >= MOST) return done(v, pack)
+            if (v.answer != Answer.NEAR && (clear(v) || (now == last && known(v, pack)))) return done(v, pack)
             last = now
         }
-        return if (left <= 0) end() else Step.Going
+        return if (left <= 0 || used >= MOST) end() else Step.Going
     }
 
     /** The time is over, or the camera sent nothing. */
     fun end(): Step {
         if (!frames.hasBatch) return Step.Tell(trouble ?: Hint.CLOSER, ms)
         val pack = frames.pack()
-        return done(Rule.decide(pack, rows, frames.eye, points), pack)
+        return done(decide(pack), pack)
     }
 
-    private fun done(v: Verdict, pack: Pack) = if (v.answer == Answer.UNREAD) Step.Tell(Hint.SHOW_BATCH, ms) else Step.Done(v, pack, ask(v, points), ms, used)
+    /** A square code can be copied onto any pack. For a match, the print must agree: its batch, the medicine or the maker. */
+    private fun decide(pack: Pack): Verdict {
+        val v = Rule.decide(pack, rows, frames.eye, points); val s = v.best
+        return if (v.answer == Answer.MATCH && s!!.name != Word.FOUND && s.maker != Word.FOUND && frames.codeOnly(s.read)) Verdict(Answer.NEAR, s, v.others) else v
+    }
+
+    /** One picture is enough for a match when every letter is sure and the date and the medicine or maker agree as well. */
+    private fun clear(v: Verdict) = v.answer == Answer.MATCH && v.best!!.let { it.code == Code.EXACT && it.exp == Date.SAME && (it.name == Word.FOUND || it.maker == Word.FOUND) && frames.sure(it.read) }
+
+    /** "Not listed" from one unsure picture could hide a failed medicine: two pictures must show the same batch beside its label. */
+    private fun known(v: Verdict, pack: Pack) = v.answer != Answer.NOT_LISTED || pack.batches.firstOrNull()?.let { frames.sameCode(it) >= 2 } == true
+
+    private fun where(text: String) = when {
+        Regex("REFER\\s*ON|(?:SEE|ON)\\s*(?:THE\\s*)?(?:FLAP|CRIMP|BOTTOM|TOP)").containsMatchIn(text.uppercase()) -> Hint.FLAP
+        text.length > 60 -> Hint.TURN // plenty was read, but no batch: it is on another side
+        else -> Hint.SHOW_BATCH
+    }
+
+    private fun done(v: Verdict, pack: Pack) = if (v.answer == Answer.UNREAD) Step.Tell(Hint.SHOW_BATCH, ms) else if (!known(v, pack)) Step.Tell(if (frames.labelled) Hint.AGAIN else trouble ?: Hint.SHOW_BATCH, ms) else Step.Done(v, pack, ask(v, points), ms, used)
 
     companion object {
         const val LIMIT = 3000L
@@ -96,6 +137,7 @@ class Scan(private val rows: List<Row>, private var frames: Frames = Frames(), p
             if (v.answer != Answer.NEAR || s == null) return null
             if (s.exp == Date.DIFFERENT && Rule.mustAsk(s)) return Ask.EXPIRY // read it again
             val now = Rule.judge(s, p)
+            if (now == Answer.MATCH) return Ask.NAME // only the square code was read so far
             class Try(val ask: Ask, yes: Scored, no: Scored, val swing: Double) { val changes = listOf(yes, no).count { Rule.judge(it, p) != now } }
             val tries = ArrayList<Try>()
             fun e(d: Date) = s.with(exp = d, expPoints = p.exp.getValue(d))

@@ -1,0 +1,27 @@
+# New marks for plan 7, fixed on 31 December 2026 at 14:45, before the code they judge.
+# proof/marks_v6.yaml stays. Where both name the same thing, the stricter mark counts. No mark is lowered after a result is seen.
+# Reason: on a real phone (OPPO CPH1933) the 12:57 build called a listed pack "Not listed" in 4 of 20 scans and needed 3.0 s.
+scan_on_the_phone:
+  scans: 20
+  listed_pack_called_not_listed_max: 0
+  listed_pack_with_match_min: 19
+  median_s_max: 2
+  slowest_1_in_20_s_max: 3
+scan_on_made_packs:                # set S, exam part, 5 pictures for each pack
+  listed_pack_called_not_listed_share_max: 0.01
+  listed_found_at_1_percent_false_alerts_min: 0.95
+  look_again_on_unlisted_share_max: 0.05
+  batch_and_expiry_in_first_picture_share_min: 0.95   # tune part
+  runs_with_the_same_numbers: 2
+reader:
+  batch_letters_wrong_clear_max: 0.03
+  two_readers: used only if batch letters are not worse than with one reader and a scan is faster
+real_packs_seen_while_building:    # 15 photos, 3 show a batch. They stay on Mitun's laptop.
+  batch_and_expiry_right: 3
+  photos_without_batch_called_not_listed_max: 0
+codes:                             # QR, DataMatrix, bar code
+  made_codes_with_batch_and_expiry: 100
+  made_codes_read_right_min: 100
+  extra_time_s_max: 0.1
+  links_opened_max: 0
+  match_from_a_code_alone_max: 0

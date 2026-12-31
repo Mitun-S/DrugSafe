@@ -39,6 +39,9 @@ import kotlinx.coroutines.delay
 /** What the scanner shows right now. */
 class Seen(val boxes: List<Quad>, val wide: Int, val tall: Int)
 
+/** What the code finder has found by now. The answer never waits for it longer than a moment. */
+fun soon(f: java.util.concurrent.Future<List<String>>): List<String> = try { f.get(60, java.util.concurrent.TimeUnit.MILLISECONDS) } catch (e: Exception) { emptyList() }
+
 /** Feeds camera pictures to one scan after another. Each scan ends by itself; this class only starts the next one. */
 class Scanner(private val app: App, private val onStep: (Step, Seen) -> Unit) {
     private var scan: Scan? = null
@@ -49,9 +52,12 @@ class Scanner(private val app: App, private val onStep: (Step, Seen) -> Unit) {
         val reader = app.reader.get(); val rows = app.official.get().rows
         val s = scan ?: Scan(rows).also { scan = it }
         val sight = look(p)
-        val page = if (s.left > 0) reader.read(p, s.left) else null
-        val step = if (page == null) s.end() else s.add(page, sight)
-        if (step !is Step.Going) scan = null
+        if (sight.blur && s.waits()) return // a sharp picture comes in a moment
+        val codes = app.codes(p)
+        val page = if (s.left > 0) reader.read(p, s.left, Pick::cut) else null
+        val step = if (page == null) s.end() else s.add(page, sight, soon(codes))
+        // One instruction was given, but the batch was seen: the next pictures of the same pack go on from here.
+        if (step !is Step.Going) scan = if (step is Step.Tell && step.hint == Hint.AGAIN) Scan(rows, s.frames) else null
         if (step is Step.Done) paused = true
         onStep(step, Seen(page?.boxes ?: emptyList(), p.width, p.height))
     }
@@ -89,7 +95,7 @@ fun ScanScreen(app: App, onTest: () -> Unit) {
                         Button({ if (refused) context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) else ask.launch(Manifest.permission.CAMERA) }, Modifier.fillMaxWidth().height(54.dp)) { Text("Allow camera", fontSize = 18.sp) }
                     }
                     d != null -> AnswerSheet(d) { done = null; seen = null; scanner.paused = false }
-                    else -> Text(when (hint) { Hint.LIGHT -> "Too dark. Turn on the light."; Hint.GLARE -> "Tilt the pack away from the light."; Hint.STILL -> "Hold still."; Hint.CLOSER -> "Move closer."; Hint.SHOW_BATCH -> "Show the batch number."; null -> "Show the batch number." }, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    else -> Text(when (hint) { Hint.LIGHT -> "Too dark. Turn on the light."; Hint.GLARE -> "Tilt the pack away from the light."; Hint.STILL -> "Hold still."; Hint.CLOSER -> "Move closer."; Hint.SHOW_BATCH -> "Show the batch number."; Hint.TURN -> "Turn the pack. Find the batch number."; Hint.FLAP -> "Open the flap. The batch is there."; Hint.AGAIN -> "Hold still. Reading the batch again."; Hint.CLASH -> "Code and print name different batches. Ask the shop."; null -> "Show the batch number." }, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -120,6 +126,7 @@ private fun AnswerSheet(d: Step.Done, onNext: () -> Unit) {
         Answer.NEAR -> when (d.ask) { Ask.EXPIRY -> "Show the expiry date."; Ask.NAME -> "Show the medicine name."; Ask.MAKER -> "Show the maker's name."; else -> "Compare the letters below." }
         else -> "This batch is not on the lists in this phone."
     }, fontSize = 18.sp)
+    if (d.pack.exp.isNotEmpty() && d.pack.exp < java.time.YearMonth.now().toString()) Text("The expiry date is over. Do not use it.", fontSize = 18.sp, fontWeight = FontWeight.Bold)
     Fact("On the pack", listOfNotNull(d.pack.batches.firstOrNull(), d.pack.exp.ifEmpty { null }?.let { "expiry $it" }).joinToString(", "))
     if (r != null) { Fact("On the list", listOf(r.batch, if (r.exp.isEmpty()) "" else "expiry ${r.exp}").filter { it.isNotEmpty() }.joinToString(", ")); Fact("Medicine", r.product); Fact("Reason", r.reason) }
     Text("${"%.1f".format(d.ms / 1000.0)} s, ${d.frames} pictures", fontSize = 14.sp, color = Ink.quiet)

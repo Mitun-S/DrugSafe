@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import drugsafe.brain.Pick
 import drugsafe.brain.Scan
 import drugsafe.brain.Step
 import drugsafe.reader.Picture
@@ -35,23 +36,29 @@ class PhoneTest(private val app: App, private val say: (String) -> Unit) {
     @Volatile var stop = false
     fun picture(p: Picture) { newest.poll(); newest.offer(p) }
 
-    private class One(val ms: Long, val end: String, val find: List<Long>, val read: List<Long>, val lines: Int)
+    private class One(val ms: Long, val end: String, val find: List<Long>, val read: List<Long>, val lines: Int, val boxes: Int, val whole: Int, val first: String, val codes: Set<String>)
 
     private fun scan(reader: Reader): One {
         val rows = app.official.get().rows; newest.clear(); val began = System.nanoTime(); val s = Scan(rows)
-        val find = ArrayList<Long>(); val read = ArrayList<Long>(); var lines = 0; var step: Step = Step.Going
+        val find = ArrayList<Long>(); val read = ArrayList<Long>(); var lines = 0; var boxes = 0; var whole = 0; var first = ""; val codes = HashSet<String>(); var step: Step = Step.Going
         while (step is Step.Going) {
             val p = if (s.left > 0) newest.poll(s.left, TimeUnit.MILLISECONDS) else null
-            step = if (p == null) s.end() else { val sight = look(p); val page = reader.read(p, s.left); find += page.times.find; read += page.times.read; lines = page.lines.size; s.add(page, sight) }
+            step = if (p == null) s.end() else { 
+                val sight = look(p)
+                if (sight.blur && s.waits()) continue
+                val job = app.codes(p); val page = reader.read(p, s.left, Pick::cut); find += page.times.find; read += page.times.read; lines = page.lines.size; boxes = page.boxes.size; if (page.whole) whole++
+                if (find.size == 1) first = Pick.fields(page.lines).let { f -> (if (f.labelled) "batch" else "no batch") + if (f.exp.isEmpty()) "" else "+expiry" }
+                val c = soon(job); codes += c; s.add(page, sight, c)
+            }
         }
         val end = when (step) { is Step.Done -> "${step.verdict.answer} ${step.pack.batches.firstOrNull()} ${step.pack.exp}"; is Step.Tell -> "no batch: ${step.hint}"; else -> "" }
-        return One((System.nanoTime() - began) / 1_000_000, end, find, read, lines)
+        return One((System.nanoTime() - began) / 1_000_000, end, find, read, lines, boxes, whole, first, codes)
     }
 
     companion object { fun saved(app: App) = java.io.File(app.filesDir, "test.txt") }
 
     private fun mid(x: List<Long>, share: Double = .5) = if (x.isEmpty()) 0 else x.sorted()[minOf(x.size - 1, Math.ceil(share * x.size).toInt() - 1).coerceAtLeast(0)]
-    private fun line(name: String, r: List<One>) = "$name: median ${mid(r.map { it.ms })} ms, slowest 1 in 20 ${mid(r.map { it.ms }, .95)} ms, find ${mid(r.flatMap { it.find })} ms, read ${mid(r.flatMap { it.read })} ms, pictures ${r.sumOf { it.find.size }}, lines ${r.last().lines}"
+    private fun line(name: String, r: List<One>) = "$name: median ${mid(r.map { it.ms })} ms, slowest 1 in 20 ${mid(r.map { it.ms }, .95)} ms, find ${mid(r.flatMap { it.find })} ms, read ${mid(r.flatMap { it.read })} ms, pictures ${r.sumOf { it.find.size }}, whole ${r.sumOf { it.whole }}, lines ${r.last().lines} of ${r.last().boxes}"
 
     fun run(): String {
         val out = object : ArrayList<String>() { // saved line by line: a crash must not lose the result
@@ -64,8 +71,9 @@ class PhoneTest(private val app: App, private val say: (String) -> Unit) {
             val all = ArrayList<One>()
             for (i in 1..20) { if (stop) break; say("Scan $i of 20"); all += scan(main) }
             if (all.isNotEmpty()) { out += line("main", all); out += "ends: " + all.groupingBy { it.end }.eachCount().entries.joinToString("; ") { "${it.value} x ${it.key}" }; out += "over the limit: ${all.count { it.ms > Scan.LIMIT + 200 }}" }
+            if (all.isNotEmpty()) { out += "first picture: " + all.groupingBy { it.first }.eachCount().entries.joinToString("; ") { "${it.value} x ${it.key}" }; out += "square codes: " + all.flatMap { it.codes }.distinct().take(3).joinToString(" ; ") { it.take(60) }.ifEmpty { "none" } }
             for ((name, setup) in listOf(
-                "side 512" to Setup(side = 512, threads = App.threads), "2 threads" to Setup(threads = 2),
+                "side 512" to Setup(side = 512, threads = App.threads), "side 768" to Setup(side = 768, threads = App.threads), "2 threads" to Setup(threads = 2),
                 "no spinning" to Setup(threads = App.threads, tune = { it.addConfigEntry("session.intra_op.allow_spinning", "0") }))) {
                 if (stop) break
                 say("Trying $name")

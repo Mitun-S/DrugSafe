@@ -16,3 +16,22 @@ What was tried, what failed, what was changed. Newest at the bottom.
 - **Second emulator run:** the app opens, the camera shows, the phone test finishes, no crash, no scan over its limit, in airplane mode. No pack was in view: the walk to the picture on the wall did not start (wrong path). So reading a pack through an Android camera was not shown by this run.
 - **All eight planted faults are caught**, each by the test that was written for it.
 - **Dangerous fault, found on the emulator before any person relied on it.** Third run, now with the Coldrif demo pack in view: 20 of 20 scans in the phone test gave MATCH. But the first scan, while the camera was still moving, answered **"Not listed"** for this listed syrup. It had read the price "Rs.309.18" as an expiry of 2018-09. Two changes: prices are never dates and nothing expires before it is made; and when batch and medicine (or maker) agree but the date differs, the app asks for the date and no longer says "not listed". This can raise the number of questions. How much is to be measured on set S.
+
+## 14:40 to 15:10, repair after the first test on a real phone
+
+The 12:57 build on an OPPO CPH1933 (Android 11): 20 of 20 scans ended, but the median was 3.03 s (mark 2 s), 0 of 20 said MATCH for a
+listed pack, and **4 of 20 said "Not listed"**. That is the worst fault this app can have. Marks for the repair: `marks_v7.yaml`, written first.
+
+What was wrong, and what was tried:
+
+1. Reading the lines took the time, not finding them. Seven pairs of finder and reader were compared on the 60 saved photos.
+   PP-OCRv6 tiny (one small reader) was 5.8 times faster at reading than PP-OCRv5 mobile and made fewer mistakes on clear print
+   (2 of 317 letters wrong, against 8). The plan had a second, stronger reader for the batch. It was worse, so it was left out.
+2. The tiny model knows 6,906 letters. The app needs 438. Cutting the rest halved it (`reader/small_model.py`).
+3. One unsure picture was enough for "Not listed". Now two pictures must show the same batch beside its label. If a letter is unsure and
+   the listed letter is still possible, the app asks.
+4. 15 photos of real packs from a home (they are not published) showed what made packs never did: print that runs sideways, labels on the
+   left with the values stamped lower on the right, "Refer on flap", foil that tears a line into pieces. The old reader got 1 of 3 batches,
+   the new one 2 of 3 with batch and expiry; 12 photos without a batch give an instruction and never an answer. These photos were used
+   for the repair, so this is not a score.
+5. A new test found that a batch beginning with "RS" was taken for a price in rupees and dropped. Fixed.

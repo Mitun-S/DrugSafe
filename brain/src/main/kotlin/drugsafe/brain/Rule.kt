@@ -89,10 +89,16 @@ object Rule {
     fun mustAsk(s: Scored) = (s.code == Code.EXACT && s.exp != Date.DIFFERENT) ||
         ((s.code == Code.EXACT || s.code == Code.ALIKE) && (s.name == Word.FOUND || s.maker == Word.FOUND))
 
+    /** One letter away from a listed batch: SR-73 was read, SR-13 is on the list. "Not listed" is said only when the picture speaks
+     *  clearly against the listed letter, or the expiry is another one. Until then we ask. */
+    const val CLEAR = -4.6
+    private const val NO_PICTURE = -99.0
+    fun neighbour(s: Scored) = s.code == Code.ONE && s.exp != Date.DIFFERENT && (s.fit ?: NO_PICTURE) > CLEAR
+
     /** The answer for one listed row by itself. */
     fun judge(s: Scored, p: Points) = when {
         s.total >= p.match && mayMatch(s) -> Answer.MATCH
-        s.total >= p.near || mustAsk(s) -> Answer.NEAR
+        s.total >= p.near || mustAsk(s) || neighbour(s) -> Answer.NEAR
         else -> Answer.NOT_LISTED
     }
 
@@ -119,9 +125,9 @@ object Rule {
                 val t = p.code.getValue(size(s.row.fold)); val fit = eye(s.read, s.row.batch)
                 s.with(s.codePoints + max(0.0, t.getValue(Code.EXACT) + fit / ln(2.0) - t.getValue(s.code)), fit)
             }
-        }.filter { it.code != Code.ONE || size(it.row.fold) != "short" || (it.fit ?: -99.0) >= CLOSE }.sortedByDescending { it.total }
+        }.filter { it.code != Code.ONE || size(it.row.fold) != "short" || (it.fit ?: -99.0) >= CLOSE || neighbour(it) }.sortedByDescending { it.total }
         val match = ranked.firstOrNull { it.total >= p.match && mayMatch(it) }
-        val best = match ?: ranked.firstOrNull()?.takeIf { it.total >= p.near } ?: ranked.firstOrNull(::mustAsk)
+        val best = match ?: ranked.firstOrNull()?.takeIf { it.total >= p.near } ?: ranked.firstOrNull(::mustAsk) ?: ranked.firstOrNull(::neighbour)
         return Verdict(if (match != null) Answer.MATCH else if (best != null) Answer.NEAR else Answer.NOT_LISTED, best, ranked.filter { it !== best }.take(4))
     }
 }
