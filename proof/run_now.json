@@ -1,1 +1,1 @@
-{"set": "tune", "packs": 100, "parts": 5, "frame_ms": 700, "setups": {"640": "640,0.2,0.4,1.4,0.8"}, "why": "one live scan, after the standstill was repaired"}
+{"set": "tune", "packs": 100, "parts": 5, "frame_ms": 700, "setups": {"640": "640,0.2,0.4,1.4,0.8"}, "why": "a trace for packs that stay behind the pack before"}

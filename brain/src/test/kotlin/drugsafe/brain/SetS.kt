@@ -56,17 +56,18 @@ class SetS {
         // One live scan for all packs, one after the other, without a tap. Only a warning is closed by hand, as in the app.
         var t = 0L; val live = Live(official.rows, clock = { t })
         for ((m, view) in said zip views) {
-            var stale = 0; var first = -1L; val began = t; var now = Now(); val changes = ArrayList<String>()
+            var stale = 0; val steps = ArrayList<String>(); var first = -1L; val began = t; var now = Now(); val changes = ArrayList<String>()
             for (x in view) {
                 t += frame; if (live.skips(x.second)) continue
                 now = live.add(x.first, x.second); val d = now.done
+                val f = Pick.fields(x.first.lines); steps += "${f.spots.map { it.code + " %.2f".format(it.sure) }} ${if (f.labelled) "label" else "no label"} ${f.exp} ${Names.telling(f.text).take(12)} > ${d?.verdict?.answer} ${now.batch}"
                 if (d != null) { val same = Codes.edits(Codes.fold(d.pack.batches.first()), Codes.fold(m.t("batch"))) <= 2
                     if (!same) stale++ else if (first < 0) first = t - began
                     val a = d.verdict.answer.name + if (same) "" else " of another pack"; if (changes.lastOrNull() != a) changes += a }
             }
             val d = now.done
             out.appendText(JsonObject(m + ("live" to buildJsonObject { put("answer", d?.verdict?.answer?.name ?: "NONE"); put("id", d?.verdict?.best?.row?.id); put("batch", now.batch); put("exp", now.exp); put("hint", now.hint?.name)
-                put("stale", stale); put("first_ms", first); put("changes", changes.joinToString(" > ")) })).toString() + "\n")
+                put("stale", stale); if (stale > 1 || d == null) put("steps", steps.joinToString(" | ")); put("first_ms", first); put("changes", changes.joinToString(" > ")) })).toString() + "\n")
             if (live.warned) live.forget()
         }
         println("${meta.size} packs written down in $out"); TimeUnit.MILLISECONDS.sleep(1)
