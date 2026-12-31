@@ -92,6 +92,16 @@ def one_away(a: str, b: str) -> bool:
     return a[i + (len(a) == len(b)):] == b[i + 1:]
 
 
+def edits(a: str, b: str) -> int:
+    """How many letters must be changed, added or taken away."""
+    row = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        last, row[0] = row[0], i
+        for j, y in enumerate(b, 1):
+            last, row[j] = row[j], min(last + (x != y), row[j] + 1, row[j - 1] + 1)
+    return row[-1]
+
+
 def holes(code: str) -> set[str]:
     return {code} | {code[:i] + code[i + 1:] for i in range(len(code))}
 
@@ -104,10 +114,12 @@ def agrees(seen: set[str], listed: set[str], short: set[str] = frozenset()) -> b
 class Lists:
     """The listed batches in memory, found by code, also when one letter is wrong."""
     def __init__(self, rows: list[dict]):
-        self.exact, self.near = {}, {}
+        self.exact, self.near, self.month = {}, {}, {}
         for r in rows:
             r["words"], r["brand_words"], r["maker_words"] = words(r["product"]) or words(r["brand"]), words(r["brand"]), words(r["maker"])
             self.exact.setdefault(r["fold"], []).append(r)
+            if len(r["fold"]) > 6 and r["exp"]:
+                self.month.setdefault(r["exp"], []).append(r)
             if len(r["fold"]) > 4:
                 for h in holes(r["fold"]):
                     self.near.setdefault(h, []).append(r)
@@ -135,6 +147,10 @@ class Lists:
             points += agree + 2 * (batch != "one letter") + same
             if best is None or points > best[0]:
                 best = points, answer, r, dict(batch=batch, exp=exp, name="same" if name else "different" if item["name"] else "missing", maker="same" if maker else "different" if item["maker"] else "missing")
+        if best is None and len(code) > 4:  # two letters are wrong in a long code, but expiry, medicine and maker are all the same
+            for r in self.month.get(item["exp"], []):
+                if agrees(seen, r["maker_words"]) and agrees(seen, r["words"], r["brand_words"]) and edits(code, r["fold"]) == 2:
+                    return "NEAR", r, dict(batch="two letters", exp="same", name="same", maker="same")
         return best and best[1:]
 
 

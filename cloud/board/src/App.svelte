@@ -75,7 +75,7 @@
     <section class="map" aria-labelledby="recalls">
       <h2 id="recalls">Recalls</h2>
       {#if recall}
-        <p class="under">From {recall.total.shops} shops that reported. Other shops are not counted.</p>
+        <p class="under">{me.role === 'shop' ? 'Your own stock.' : `From ${recall.total.shops} ${recall.total.shops === 1 ? 'shop' : 'shops'} that reported. Other shops are not counted.`}</p>
         {#if recall.total.overdue}<p class="overdue">{recall.total.overdue} past the time limit</p>{/if}
         <ul>
           {#each recall.batches as b (b.batch + b.month)}

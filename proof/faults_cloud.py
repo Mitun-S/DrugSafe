@@ -28,6 +28,8 @@ FAULTS = {
     "silent-beside-a-misread-date": (RULES, "or (digit and name and maker)", ""),
     "note-other-month-passes": (RULES, "for x in sorted(dates(flat) - dates(own))", "for x in ()"),
     "one-ingredient-is-enough": (RULES, "len(seen & listed) * 2 >= len(listed)", "len(seen & listed) > 0"),
+    "two-letters-ignored": (RULES, "edits(code, r[\"fold\"]) == 2", "False"),
+    "readers-wait-with-writers": (APP, "read = store.readers(url)", "read = pool"),
     "clock-stands": (RULES, "overdue=bool(due and now > due)", "overdue=False"),
     "log-change-hidden": (DB, 'or r["hash"] != seal(prev, r["at"], r["who"], r["what"], r["body"])', ""),
 }

@@ -139,7 +139,7 @@ def test_the_same_answers_as_the_phone(world):
     print(f"phone and server the same in {1000 - len(stronger) - len(silent)} of 1000, server stronger {stronger}, server weaker {silent}")
     assert all(h[1]["id"] == truth[i][1] for i, h in enumerate(got) if h and h[0] == "MATCH"), "a match with the wrong row"
     assert not [i for i in stronger if mine[i] == "M"] and not [i for i in silent if phone[i] == "M"]
-    assert not stronger and len(silent) <= 1, (stronger, silent)
+    assert mine == phone, (stronger, silent)
 
 
 def test_a_code_alone_is_never_a_match(world):
@@ -214,7 +214,8 @@ def test_notes(world):
     path = f"/matches/{m['alert']}/{m['stock']}/note"
     text = world("one", "GET", path)["text"]
     assert world("one", "POST", path + "/check", json=dict(text=text)) == dict(ok=True, wrong=[])
-    assert not world("one", "POST", path + "/check", json=dict(text=text.replace("SR-13", "SR-73")))["ok"]
+    for wrong in (text.replace("SR-13", "SR-73"), text + "\nIt has been on the list since March 2019.", text + "\nCall 98765 43210.", text + "\nThis pack is genuine."):
+        assert not world("one", "POST", path + "/check", json=dict(text=wrong))["ok"], wrong
 
 
 def test_clock():
@@ -249,6 +250,27 @@ def test_the_log_shows_every_change(world):
         c.execute("update log set who = %s where id = 3", (old,))
         assert world("insp", "GET", "/log/check")["ok"]
         c.execute("alter table log enable trigger log_only_grows")
+
+
+def test_who_only_looks_cannot_write_and_does_not_wait(world):
+    """All writers stand in line for the log. The board still answers at once."""
+    read = store.readers(URL, 2)
+    with read.connection() as c, pytest.raises(psycopg.errors.ReadOnlySqlTransaction):
+        c.execute("update org set active = false")
+    read.close()
+    with psycopg.connect(URL) as hold:
+        hold.execute("select pg_advisory_xact_lock(724001)")
+        with ThreadPoolExecutor(12) as p:
+            waiting = [p.submit(send, world, "two", f"Coldrif {i} ml,SR-13,04/2027,{i + 1},Sresan,Metro") for i in range(12)]
+            time.sleep(.5)
+            t = time.perf_counter()
+            world("insp", "GET", "/recall")
+            world("insp", "GET", "/matches")
+            took = time.perf_counter() - t
+            hold.commit()
+            assert all(w.result()["new"] == 1 for w in waiting)
+    print(f"two looks while 12 writers wait: {took * 1000:.0f} ms")
+    assert took < .5
 
 
 def test_many_at_once(world):

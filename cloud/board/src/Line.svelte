@@ -9,7 +9,7 @@
     ['Medicine', m.name || 'not given', m.listed.brand || m.listed.product, m.evidence.name],
     ['Maker', m.maker || 'not given', m.listed.maker, m.evidence.maker],
   ])
-  const says = { same: 'same', alike: 'letters look alike', 'one letter': 'one letter differs', different: 'differs', missing: 'not given' }
+  const says = { same: 'same', alike: 'letters look alike', 'one letter': 'one letter differs', 'two letters': 'two letters differ', different: 'differs', missing: 'not given' }
   const next = $derived(m.clock?.next)
   const mine = $derived(next && (role === 'shop' ? next === 'aside' : role === 'supplier' && next !== 'aside'))
   const most = $derived(next === 'aside' ? m.held : next === 'returned' ? m.steps.aside?.quantity : m.steps.returned?.quantity)

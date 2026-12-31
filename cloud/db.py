@@ -13,12 +13,17 @@ HERE = Path(__file__).parent
 URL = os.environ.get("DS_CLOUD_DB", "postgresql://postgres:local@127.0.0.1:5433/drugsafe")
 
 
-def connect(url: str = URL, size: int = 16) -> ConnectionPool:
+def connect(url: str = URL, size: int = 8) -> ConnectionPool:
     pool = ConnectionPool(url, min_size=2, max_size=size, timeout=5, kwargs=dict(row_factory=dict_row, options="-c statement_timeout=8000 -c lock_timeout=5000 -c timezone=UTC"), open=True)
     with pool.connection() as c:
         c.execute("select pg_advisory_xact_lock(724000)")  # several server processes start at once
         c.execute((HERE / "schema.sql").read_text(encoding="utf8"))
     return pool
+
+
+def readers(url: str = URL, size: int = 12) -> ConnectionPool:
+    """Connections of their own for reading. Writers wait in line for the log; nobody who only looks has to wait with them. They cannot write anything."""
+    return ConnectionPool(url, min_size=2, max_size=size, timeout=5, kwargs=dict(row_factory=dict_row, autocommit=True, options="-c statement_timeout=8000 -c default_transaction_read_only=on -c timezone=UTC"), open=True)
 
 
 def seal(prev: str, at: str, who: str, what: str, body: dict) -> str:

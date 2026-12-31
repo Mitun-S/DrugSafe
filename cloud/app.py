@@ -217,6 +217,7 @@ def show(r: dict, now: datetime) -> dict:
 
 def make_app(url: str = store.URL, per_minute: int = PER_MINUTE) -> FastAPI:
     pool, limit, hub, lists = store.connect(url), Limit(), Hub(url), {}
+    read = store.readers(url)
 
     @asynccontextmanager
     async def life(_):
@@ -224,6 +225,7 @@ def make_app(url: str = store.URL, per_minute: int = PER_MINUTE) -> FastAPI:
         yield
         hub.stop = True
         pool.close()
+        read.close()
 
     app = FastAPI(title="DrugSafe-Link recall server", version="7", docs_url=None, redoc_url=None, openapi_url="/api/openapi.json", lifespan=life)
     api = APIRouter(prefix="/api", responses=ERRORS)
@@ -234,7 +236,7 @@ def make_app(url: str = store.URL, per_minute: int = PER_MINUTE) -> FastAPI:
             address = request.client.host if request.client else "?"
             if w := limit.wait("wrong " + address, WRONG_KEYS, 0):
                 raise Problem(429, "Too many wrong keys", f"Wait {w} seconds.")
-            with pool.connection() as c:
+            with read.connection() as c:
                 who = c.execute("select id, name, role, place, made_up from org where key_hash = %s and active", (fingerprint(key or ""),)).fetchone()
             if not who:
                 limit.wait("wrong " + address, WRONG_KEYS)
@@ -307,7 +309,7 @@ def make_app(url: str = store.URL, per_minute: int = PER_MINUTE) -> FastAPI:
     def matches(who: Annotated[dict, role("shop", "supplier", "inspector")], state: Literal["review", "confirmed", "rejected"] = "review",
                 after: Annotated[int, Query(ge=0, le=2**31 - 1)] = 0, limit: Annotated[int, Query(ge=1, le=200)] = 100) -> dict:
         may, args = seen_by(who)
-        with pool.connection() as c:
+        with read.connection() as c:
             got = c.execute(VIEW + f"where m.state = %(state)s and m.stock > %(after)s and {may} order by m.stock limit %(most)s", dict(state=state, after=after, most=limit, **args)).fetchall()  # nosec B608
         now = datetime.now(UTC)
         return dict(items=[show(r, now) for r in got], next=got[-1]["stock"] if len(got) == limit else None)
@@ -352,7 +354,7 @@ def make_app(url: str = store.URL, per_minute: int = PER_MINUTE) -> FastAPI:
     def recall(who: Annotated[dict, role("inspector", "supplier", "shop")]) -> dict:
         """How far each recall is, counted from what shops and suppliers reported. Shops that did not report are not in here."""
         may, args = seen_by(who)
-        with pool.connection() as c:
+        with read.connection() as c:
             rows = c.execute(f"""with x as (select m.alert, s.shop, s.held, m.found, max(f.quantity) filter (where f.step = 'aside') as aside, max(f.quantity) filter (where f.step = 'returned') as returned, max(f.quantity) filter (where f.step = 'destroyed') as destroyed
                   from match m join stock s on s.id = m.stock left join finding f on f.alert = m.alert and f.stock = m.stock where m.state = 'confirmed' and {may} group by m.alert, m.stock, s.shop, s.held, m.found)
                 select a.batch, a.product, a.brand, a.months[array_upper(a.months, 1)] as month, count(distinct shop)::int as shops, sum(held)::int as held, coalesce(sum(aside), 0)::int as aside, coalesce(sum(returned), 0)::int as returned,
@@ -364,7 +366,7 @@ def make_app(url: str = store.URL, per_minute: int = PER_MINUTE) -> FastAPI:
     @api.get("/matches/{alert}/{stock}/note")
     def note(alert: Alert, stock: Id, who: Annotated[dict, role("shop", "inspector")]) -> dict:
         """A note to the supplier, filled from the database. The server sends nothing: a person reads it and sends it."""
-        with pool.connection() as c:
+        with read.connection() as c:
             m = one(c, who, alert, stock)
         if m["state"] != "confirmed":
             raise Problem(409, "Not confirmed yet", "A person must confirm the batch first.")
@@ -373,7 +375,7 @@ def make_app(url: str = store.URL, per_minute: int = PER_MINUTE) -> FastAPI:
     @api.post("/matches/{alert}/{stock}/note/check")
     def note_check(alert: Alert, stock: Id, body: NoteIn, who: Annotated[dict, role("shop", "inspector")]) -> dict:
         """Compares a changed note with the database before a person sends it."""
-        with pool.connection() as c:
+        with read.connection() as c:
             m = one(c, who, alert, stock)
             newest(c)
         wrong = rules.check_note(body.text, m, lists.get("known", set()))
@@ -386,12 +388,12 @@ def make_app(url: str = store.URL, per_minute: int = PER_MINUTE) -> FastAPI:
     @api.get("/log/check")
     def log_check(who: Annotated[dict, role("inspector")]) -> dict:
         """Walks the whole log and says whether a line was changed."""
-        with pool.connection() as c:
+        with read.connection() as c:
             return store.check_log(c)
 
     @api.get("/health")
     def health() -> dict:
-        with pool.connection() as c:
+        with read.connection() as c:
             return dict(status="ok", list=c.execute("select max(month) as m from list").fetchone()["m"])
 
     @api.get("/events", response_class=StreamingResponse)
