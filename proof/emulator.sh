@@ -20,8 +20,7 @@ sleep 15; adb exec-out screencap -p > shots/1_scan.png
 for i in 1 2 3; do sleep 9; adb exec-out screencap -p > shots/1_pack_$i.png; done
 adb shell uiautomator dump /sdcard/u.xml > /dev/null; adb pull /sdcard/u.xml shots/scan.xml > /dev/null
 grep -oE 'text="[^"]+"' shots/scan.xml | tee shots/scan.txt; hidden=$(grep -c 'text="Not listed"' shots/scan.txt || true)
-adb shell am force-stop $APP; adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 6
-adb shell input tap 160 200; sleep 5; adb exec-out screencap -p > shots/2_test.png
+adb shell am force-stop $APP; adb shell am start -W -n $APP/.MainActivity --ez test true > /dev/null; sleep 11; adb exec-out screencap -p > shots/2_test.png
 size=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); w=${size%x*}; h=${size#*x}
 adb shell uiautomator dump /sdcard/u.xml > /dev/null; adb pull /sdcard/u.xml shots/u.xml > /dev/null
 xy=$(python3 - <<'P'

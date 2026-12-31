@@ -1,0 +1,38 @@
+{
+ "sources": {
+  "who_alert": {"name": "WHO medical product alert 5/2025", "url": "https://www.who.int/news/item/13-10-2025-medical-product-alert-n-5-2025--substandard-(contaminated)-oral-liquid-medicines", "read": "2026-12-31"},
+  "who_facts": {"name": "WHO fact sheet, substandard medicines", "url": "https://www.who.int/news-room/fact-sheets/detail/substandard-and-falsified-medical-products", "read": "2026-12-31"},
+  "nhs_allergy": {"name": "NHS, anaphylaxis", "url": "https://www.nhs.uk/conditions/anaphylaxis/", "read": "2026-12-31"},
+  "nhs_sepsis": {"name": "NHS, sepsis", "url": "https://www.nhs.uk/conditions/sepsis/", "read": "2026-12-31"},
+  "mha_112": {"name": "Ministry of Home Affairs, emergency number 112", "url": "https://www.mha.gov.in/emergency-response-support-system-erss", "read": "2026-12-31"},
+  "aiims_poison": {"name": "AIIMS, National Poisons Information Centre", "url": "https://www.aiims.edu/index.php/en/npic_intro", "read": "2026-12-31"},
+  "pvpi": {"name": "Indian Pharmacopoeia Commission, side effect helpline", "url": "https://www.ipc.gov.in/PvPI/adr.html", "read": "2026-12-31"}
+ },
+ "calls": {
+  "emergency": {"number": "112", "source": "mha_112"},
+  "poison": {"number": "1800116117", "source": "aiims_poison"},
+  "report": {"number": "18001803024", "source": "pvpi"}
+ },
+ "always": [
+  {"id": "allergy_throat", "en": "Swelling of the throat or tongue", "source": "nhs_allergy"},
+  {"id": "allergy_breath", "en": "Hard to breathe", "source": "nhs_allergy"},
+  {"id": "allergy_faint", "en": "Fainting or dizziness", "source": "nhs_allergy"}
+ ],
+ "groups": {
+  "contaminated": {"now": true, "say": {"id": "say_poison", "en": "It may contain poison. Get medical help now, even without signs.", "source": "who_alert"},
+   "signs": [
+    {"id": "poison_urine", "en": "Little or no urine", "source": "who_alert"},
+    {"id": "poison_vomit", "en": "Vomiting or loose motions", "source": "who_alert"},
+    {"id": "poison_belly", "en": "Belly pain", "source": "who_alert"},
+    {"id": "poison_mind", "en": "Headache or confusion", "source": "who_alert"}]},
+  "not_sterile": {"now": false, "say": {"id": "say_germs", "en": "It may carry germs. Ask a doctor today.", "source": "who_facts"},
+   "signs": [
+    {"id": "germ_breath", "en": "Breathing very fast", "source": "nhs_sepsis"},
+    {"id": "germ_mind", "en": "Confusion or slurred speech", "source": "nhs_sepsis"},
+    {"id": "germ_skin", "en": "Blue, grey, pale or blotchy skin", "source": "nhs_sepsis"},
+    {"id": "germ_rash", "en": "A rash that does not fade when pressed", "source": "nhs_sepsis"}]},
+  "weak": {"now": false, "say": {"id": "say_weak", "en": "It may not treat the illness. Ask a doctor or pharmacist today.", "source": "who_facts"}, "signs": []},
+  "unknown": {"now": false, "say": {"id": "say_unknown", "en": "It failed an official test. Ask a doctor or pharmacist today.", "source": "who_facts"}, "signs": []}
+ },
+ "of": {"contaminated": "contaminated", "not_sterile": "not_sterile", "wrong_strength": "weak", "dissolves_badly": "weak", "fake": "unknown", "wrong_medicine": "unknown", "impure": "unknown", "label": "unknown", "looks_or_ph": "unknown", "other": "unknown"}
+}

@@ -92,7 +92,7 @@ fun hintText(h: Hint?) = stringResource(when (h) { Hint.LIGHT -> R.string.hint_l
 fun ScanView(listMonth: String, seen: Seen?, hint: Hint?, done: Step.Done?, torch: Boolean, onTorch: () -> Unit, onNext: () -> Unit, onTest: () -> Unit = {}, onPlace: (Place) -> Unit = {}, onTook: (() -> Unit)? = null, onKeep: (() -> Unit)? = null, camera: @Composable () -> Unit) {
     Column(Modifier.fillMaxSize().background(Color.Black)) {
         Box(Modifier.fillMaxWidth().weight(1f)) {
-            camera(); Marks(seen, done?.verdict?.answer)
+            camera(); Marks(if (done == null) seen else null, done?.verdict?.answer)
             if (done == null) Fixed(1.3f) { Row(Modifier.fillMaxWidth().statusBarsPadding().padding(16.dp, 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.list_of, month(listMonth)), Modifier.weight(1f, fill = false).clip(RoundedCornerShape(24.dp)).clickable(onClick = onTest).background(Color(0xB30E1726)).padding(16.dp, 13.dp), Color.White, style = Type.small)
                 Spacer(Modifier.width(8.dp)); Row(Modifier.clip(CircleShape).clickable(role = Role.Switch, onClick = onTorch).background(if (torch) Color.White else Color(0xB30E1726)).heightIn(min = 48.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {

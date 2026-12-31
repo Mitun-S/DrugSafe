@@ -35,3 +35,27 @@ What was wrong, and what was tried:
    the new one 2 of 3 with batch and expiry; 12 photos without a batch give an instruction and never an answer. These photos were used
    for the repair, so this is not a score.
 5. A new test found that a batch beginning with "RS" was taken for a price in rupees and dropped. Fixed.
+
+## 15:10 to 15:35, set S and what it found
+
+Set S are made packs (`proof/set_s.py`), five pictures each, with a new angle, light and distance every time. Every picture says "TEST PRINT, NOT A
+MEDICINE". Only the 100 tuning packs were used here (50 listed, 25 one letter away from a listed batch, 25 others). The 300 exam packs are still closed.
+Numbers: `python proof/score.py`. The time per picture (0.7 s) is assumed, not measured, so no time from set S is a result.
+
+1. **A listed pack was called "Not listed".** The label "B.NO." was read as "B.MO." and stuck to the batch. Now misread labels are known, and a listed batch
+   that stands inside a longer code is asked about.
+2. **Zeros with a dot in them are read as eights**, in "84/2027" and "09/2827" too. No month is 84 and no year 2827, so dates are put right. In a batch
+   nobody can know, so the app asks. This made print has dotted zeros everywhere, real packs do not. The set stays as it is.
+3. **After the repair, one listed pack was lost in the closer look:** a scrap of print ("7A") was taken for a new pack and wiped out the warning. Now another pack
+   is believed only when its batch is read surely, or twice.
+4. Five settings of the finder gave almost the same result (640, 512 and 800 dots wide, wider boxes, lower limits). 640 stays. The phone test shows
+   the time of 512 and 768 beside it.
+5. **Still missed on the tuning packs:** batch and expiry in the first picture, 75% (mark 95%), and letters wrong on clear print, 4.5% (mark 3%). Both before
+   the last repair, which does not touch them. More pictures make up for it: the scan uses up to five.
+
+Two tests had become blind, because the reader is faster now: the planted fault "scan never ends" was not noticed (the limit of five pictures ended the scan
+before the clock did), and the time limit test finished before its limits. Both use a slow case now. That showed a real gap: preparing a very large picture
+did not look at the clock. It does now.
+
+Lists: two PDF readers (pdfplumber, Camelot) must agree on batch and expiry. On April, May and June 2025, 192 of 196, 181 of 188 and 182 of 188 rows pass by
+themselves, the others go to a person. The new build gives the same 7,342 batches as the sealed lists, except one leading zero, so the seal was not renewed.

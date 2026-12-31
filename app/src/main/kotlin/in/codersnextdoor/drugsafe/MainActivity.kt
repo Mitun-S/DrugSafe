@@ -20,7 +20,7 @@ class MainActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContent {
             Look {
-                var test by rememberSaveable { mutableStateOf(false) }
+                var test by rememberSaveable { mutableStateOf(intent.getBooleanExtra("test", false)) }
                 BackHandler(test) { test = false }
                 if (test) TestScreen(application as App) { test = false } else ScanScreen(application as App) { test = true }
             }
