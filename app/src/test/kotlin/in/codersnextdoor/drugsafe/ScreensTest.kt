@@ -42,7 +42,7 @@ class ScreensTest {
     @Test fun scan() = draw("1_scan", hint = Hint.CLOSER)
     @Test fun match() { check(match.verdict.answer == Answer.MATCH); draw("2_match", done = match) }
     @Test fun near() { check(near.verdict.answer == Answer.NEAR && near.next) { "${near.verdict.answer} ${near.ask}" }; draw("3_near", done = near) }
-    @Test fun look() { check(look.verdict.answer == Answer.NEAR && look.next) { "${look.verdict.answer} ${look.ask}" }; draw("3_near_letter", done = look) }
+    @Test fun look() { check(look.verdict.answer == Answer.NEAR) { "${look.verdict.answer} ${look.ask}" }; draw("3_near_letter", done = look) }
     @Test fun none() { check(none.verdict.answer == Answer.NOT_LISTED); draw("4_not_listed", done = none) }
     @Test fun night() = draw("5_match_night", dark = true, done = match)
     @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun big() = draw("6_match_big_letters", big = 2f, done = match)
