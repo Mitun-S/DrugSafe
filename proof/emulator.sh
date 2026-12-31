@@ -16,7 +16,7 @@ adb logcat -c
 adb shell am start -W -n $APP/.MainActivity | tee shots/start.txt
 sleep 15; adb exec-out screencap -p > shots/1_scan.png
 # The emulator has a room with a picture on the wall. Hang a demo pack there and walk to it.
-(adb emu virtualscene-image wall "$PWD/demo/1_listed_coldrif.jpg"; adb emu automation play Walk_to_image_room) 2>&1 | tee shots/room.txt || true
+(ls "$SDK/emulator/resources/macros"; adb emu virtualscene-image wall "$PWD/demo/1_listed_coldrif.jpg"; adb emu automation play "$SDK/emulator/resources/macros/Walk_to_image_room") 2>&1 | tee shots/room.txt || true
 for i in 1 2 3; do sleep 9; adb exec-out screencap -p > shots/1_pack_$i.png; done
 adb shell am force-stop $APP; adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 6
 adb shell input tap 160 200; sleep 5; adb exec-out screencap -p > shots/2_test.png

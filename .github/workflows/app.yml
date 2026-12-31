@@ -16,14 +16,18 @@ jobs:
         include: # independent parts beside each other, each alone on its computer, so times are fair
           - { part: reader, only: "*" }
           - { part: brain, only: "*BrainTest" }
-          - { part: brain, only: "*PhotoTest" }
+          - { part: brain, only: "*PhotoTest.*photo*" }
+          - { part: brain, only: "*PhotoTest.every scan*", scans: 0 }
+          - { part: brain, only: "*PhotoTest.every scan*", scans: 1 }
+          - { part: brain, only: "*PhotoTest.every scan*", scans: 2 }
+          - { part: brain, only: "*PhotoTest.every scan*", scans: 3 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with: { path: "~/.gradle/caches\n~/.gradle/wrapper", key: "app-${{ matrix.part }}-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/*') }}" }
       - run: |
-          export JAVA_HOME=$JAVA_HOME_21_X64
+          export JAVA_HOME=$JAVA_HOME_21_X64 ${{ matrix.scans != null && format('PART={0}', matrix.scans) || '' }}
           chmod +x gradlew && ./gradlew --no-daemon :${{ matrix.part }}:test --tests "${{ matrix.only }}"
   apk:
     runs-on: ubuntu-latest
