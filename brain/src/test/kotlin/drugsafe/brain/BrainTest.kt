@@ -40,6 +40,19 @@ class BrainTest {
         for (r in rows.filter { Rule.date("2035-12", it.exp) == Date.DIFFERENT }) assertNotEquals(Answer.MATCH, Rule.decide(Pack(listOf(r.batch), "2035-12", "${r.product} ${r.maker}"), listOf(r)).answer)
     }
 
+    /** Found on the emulator: the price "Rs.309.18" was read as an expiry of 2018-09, and a listed syrup came out as "not listed". */
+    @Test fun `a price is never a date`() {
+        for (s in listOf("M.R.P. Rs.309.18", "MRP RS 15.25", "Rs. 1,309.18", "309.18", "MRP: 12.27", "₹ 10.28")) assertEquals(emptyList(), Pick.dates(s), s)
+        for ((s, d) in listOf("EXP.APR-27" to "2027-04", "EXP 05/2027" to "2027-05", "15.05.27" to "2027-05", "MRP RS 309.18 EXP 05.27" to "2027-05", "MFD:AUG.2025" to "2025-08", "05MAY27" to "2027-05")) assertEquals(listOf(d), Pick.dates(s), s)
+    }
+
+    @Test fun `one wrong date never hides a listed medicine`() {
+        for (r in rows.filter { it.exp.isNotEmpty() && it.nameWords.isNotEmpty() && Rule.date("2035-12", it.exp) == Date.DIFFERENT }) {
+            val v = Rule.decide(Pack(listOf(r.batch), "2035-12", r.product.ifEmpty { r.brand } + " " + r.brand), listOf(r))
+            assertEquals(Answer.NEAR, v.answer, r.batch); assertEquals(Ask.EXPIRY, Scan.ask(v), r.batch)
+        }
+    }
+
     @Test fun `20000 codes that are not listed never give MATCH`() {
         val taken = rows.map { it.fold }.toSet(); val rnd = Random(42); var n = 0; var asked = 0
         while (n < 20_000) {

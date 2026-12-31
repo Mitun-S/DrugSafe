@@ -94,6 +94,7 @@ class Scan(private val rows: List<Row>, private var frames: Frames = Frames(), p
         fun ask(v: Verdict, p: Points = Points.learned): Ask? {
             val s = v.best
             if (v.answer != Answer.NEAR || s == null) return null
+            if (s.exp == Date.DIFFERENT && Rule.mustAsk(s)) return Ask.EXPIRY // read it again
             val now = Rule.judge(s, p)
             class Try(val ask: Ask, yes: Scored, no: Scored, val swing: Double) { val changes = listOf(yes, no).count { Rule.judge(it, p) != now } }
             val tries = ArrayList<Try>()

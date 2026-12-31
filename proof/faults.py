@@ -18,6 +18,8 @@ FAULTS = {
     "seal-not-checked": ("brain", BRAIN + "Lists.kt", 'if (!sealed(bytes, f.text("sig"), key)) throw BadList("seal")', ""),
     "evidence-added-up": ("brain", BRAIN + "Scan.kt", "ClosedList.fit(it, code) }) } / s.size", "ClosedList.fit(it, code) }) }"),
     "scan-never-ends": ("brain", BRAIN + "Scan.kt", "private val limitMs: Long = LIMIT", "private val limitMs: Long = LIMIT * 3"),
+    "price-is-a-date": ("brain", BRAIN + "Fields.kt", 'price.replace(s) { " ".repeat(it.value.length) }', "s"),
+    "wrong-date-hides-batch": ("brain", BRAIN + "Rule.kt", "&& (s.name == Word.FOUND || s.maker == Word.FOUND))", "&& false)"),
     "votes-by-luck": ("brain", BRAIN + "Scan.kt", "v[1].value * 2 > v[0].value", "v[1].value > v[0].value"),
 }
 

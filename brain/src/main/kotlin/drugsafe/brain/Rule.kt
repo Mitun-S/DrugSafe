@@ -84,10 +84,15 @@ object Rule {
         return agree >= if (size(s.row.fold) == "short") 2 else 1
     }
 
+    /** The same code is listed and nothing speaks against it, or the medicine or maker agrees too. Then one date that differs may be
+     *  a misread one, and "not listed" could hide a failed medicine. So we ask. It can never become MATCH this way. */
+    fun mustAsk(s: Scored) = (s.code == Code.EXACT && s.exp != Date.DIFFERENT) ||
+        ((s.code == Code.EXACT || s.code == Code.ALIKE) && (s.name == Word.FOUND || s.maker == Word.FOUND))
+
     /** The answer for one listed row by itself. */
     fun judge(s: Scored, p: Points) = when {
         s.total >= p.match && mayMatch(s) -> Answer.MATCH
-        s.total >= p.near || (s.code == Code.EXACT && s.exp != Date.DIFFERENT) -> Answer.NEAR
+        s.total >= p.near || mustAsk(s) -> Answer.NEAR
         else -> Answer.NOT_LISTED
     }
 
@@ -116,8 +121,7 @@ object Rule {
             }
         }.filter { it.code != Code.ONE || size(it.row.fold) != "short" || (it.fit ?: -99.0) >= CLOSE }.sortedByDescending { it.total }
         val match = ranked.firstOrNull { it.total >= p.match && mayMatch(it) }
-        // The very same code is listed and nothing speaks against it: always ask, whatever the points say.
-        val best = match ?: ranked.firstOrNull()?.takeIf { it.total >= p.near } ?: ranked.firstOrNull { it.code == Code.EXACT && it.exp != Date.DIFFERENT }
+        val best = match ?: ranked.firstOrNull()?.takeIf { it.total >= p.near } ?: ranked.firstOrNull(::mustAsk)
         return Verdict(if (match != null) Answer.MATCH else if (best != null) Answer.NEAR else Answer.NOT_LISTED, best, ranked.filter { it !== best }.take(4))
     }
 }

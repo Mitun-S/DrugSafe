@@ -18,6 +18,8 @@ sleep 15; adb exec-out screencap -p > shots/1_scan.png
 # The emulator has a room with a picture on the wall. Hang a demo pack there and walk to it.
 (ls "$SDK/emulator/resources/macros"; adb emu virtualscene-image wall "$PWD/demo/1_listed_coldrif.jpg"; adb emu automation play "$SDK/emulator/resources/macros/Walk_to_image_room") 2>&1 | tee shots/room.txt || true
 for i in 1 2 3; do sleep 9; adb exec-out screencap -p > shots/1_pack_$i.png; done
+adb shell uiautomator dump /sdcard/u.xml > /dev/null; adb pull /sdcard/u.xml shots/scan.xml > /dev/null
+grep -oE 'text="[^"]+"' shots/scan.xml | tee shots/scan.txt; hidden=$(grep -c 'text="Not listed"' shots/scan.txt || true)
 adb shell am force-stop $APP; adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 6
 adb shell input tap 160 200; sleep 5; adb exec-out screencap -p > shots/2_test.png
 size=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); w=${size%x*}; h=${size#*x}
@@ -34,4 +36,6 @@ for i in $(seq 1 14); do sleep 10; adb shell uiautomator dump /sdcard/u.xml > /d
 adb exec-out screencap -p > shots/3_result.png
 grep -oE 'text="DrugSafe [^"]*"' shots/u.xml | sed 's/&#10;/\n/g' || echo "THE PHONE TEST DID NOT FINISH"
 adb logcat -d > shots/log.txt; grep -E "FATAL EXCEPTION|Fatal signal" -A12 shots/log.txt | cut -c1-200 | head -30 || true
+[ "$hidden" = 0 ] || { echo "A LISTED PACK WAS CALLED NOT LISTED"; exit 1; }
+grep -q "20 x MATCH SR-13" shots/u.xml || { echo "THE LISTED PACK WAS NOT MATCHED 20 TIMES"; exit 1; }
 adb shell pidof $APP > /dev/null && ! grep -qE "FATAL EXCEPTION|Fatal signal.*drugsafe" shots/log.txt && grep -q 'text="Finished"' shots/u.xml
