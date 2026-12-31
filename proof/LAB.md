@@ -159,3 +159,51 @@ Marks written before the code: `stage_3_screens`, `one_photo` and `pass_the_list
    It would also have missed a word broken inside a Tamil letter that ends in a mark; seen on a picture ("choose photo" in Tamil), words shortened. The check now has its own test with five things wrong on purpose.
    (b) The first planted fault for the scrap of print was not noticed: the made-up scrap could not be taken for a batch at all. With another one the test turns red.
    (c) Writing the codes as pictures for the emulator built every picture again for every dot and did not end; 13 minutes lost. Now 5 seconds.
+   (d) After the labels were centred, the "cut off" check was wrong a second time: centred words are handed back in a wider box. Now each line's own width counts, and a centred word is part of the check's own test.
+
+**Emulator, runs 52976798716 and 52979622927** (2 processor cores, so slower than most phones, and the picture hangs on a wall):
+
+| Mark | Result | |
+|---|---|---|
+| Batch typed alone is never "Match" | "Near match"; with name and expiry "Match" | met |
+| Chosen photo of the listed pack | "Match" | met |
+| Take the list through the camera | codes read from the wall, "This phone already has this list" after 78 s | works; a new list between two real phones is not tried |
+| 100 scans in a row | twice 100 times MATCH SR-13, middle 788 and 860 ms, slowest 1 in 20 1,143 and 1,109 ms | met |
+| Memory after 100 scans at most 10% above 20 scans | 169 to 185 MB (9.5%), then 129 to 160 MB (24%); a run before fell from 178 to 55 | **missed** in one of three; a leak is neither shown nor ruled out |
+| First camera picture in 1,500 ms | 3,023 to 6,446 ms, before the repair 6,700 to 8,000 | **missed** |
+
+The camera library had been looking for a front camera, which the app never uses. Now it only opens the one on the back. The rest of the wait is the emulator's own start. The phone shows its own time on the test page.
+
+## 19:26 to 20:00, Stage 4: the new server
+
+Marks written before the code: `stage_4_server` in `marks_v7.yaml`. PostgreSQL 18, FastAPI on Granian, board in Svelte 5. All shops and suppliers are made up, the listed batches are real.
+
+| Mark | Result | |
+|---|---|---|
+| Supplier A sees nothing of B, same words for "not yours" and "not there" | 0 seen | met |
+| 1,000 random broken requests, none ends in a crash | 0 | met |
+| Recall counts equal to the example counted by hand (65 held, 60 set aside, 38 back, 38 destroyed) | equal | met |
+| The same file twice changes nothing | 0 changes | met |
+| 1,000 stock lines, never a stronger answer than the phone | all 1,000 the same | met |
+| 100 notes with a false fact, 100 true ones | 0 false pass, 100 true pass | met |
+| A change is seen on another open board | board drawn again 21 to 27 ms after the server's answer; since the log was changed (point 7) the notice alone arrives after 42 to 49 ms, on this laptop | met |
+| 200 people at once on GitHub, p95 under 200 ms, 0 errors | last version, six runs: 17, 25, 40 ms on newer processors; 114, 577, 853 ms on an AMD EPYC 7763; 0 errors in all | **missed**, the worst run counts |
+
+**What went wrong on the way:**
+
+1. A new pack count for a line that was already there reached no board, and could make "held" smaller than "set aside". Found by the test for live changes.
+2. The first planted faults: "another expiry is still a match" was **not noticed**. A test over all listed rows was added.
+3. 747 of the first 1,000 broken requests were turned away at the door for a wrong method and tested nothing of ours. Now 606 of 1,000 reach our own checks.
+4. Totals had looked right, but line by line the server was silent on 7 lines where the phone asks. It now follows the phone: one letter and one digit of the date away, same medicine and maker, means "look again".
+5. One shared ingredient counted as the same medicine. Now half of the listed words or the whole brand name must agree, as on the phone.
+
+6. The first load run was good (27.5 ms) and I nearly stopped there. The second gave 199.6 ms, and then two of three gave more than 1,200 ms.
+   Two guesses were wrong and were ruled out by measuring: a bad search plan in PostgreSQL (8.6 against 6.1 ms) and the time to check one file (8 ms).
+7. A real fault was found on the way: everyone who saved stood in line for the log until the disk had confirmed. With a disk slowed to 20 ms on purpose, a look at the board took 1,169 ms.
+   Now each saves its line at once and one thread ties the lines into the chain. The same look takes 27 to 39 ms. Test and planted fault added.
+8. That did not settle the load runs. They depend on the processor GitHub hands out. The load test, PostgreSQL and the server share its four cores, and the older processor is full.
+   Checking a file was made twice as fast. How much of the rest is the load test itself is not measured; that needs a second computer.
+
+All 25 planted server faults are noticed. In the first round two were not.
+
+**Known and left visible:** The number of requests a minute is counted in each process by itself. Someone who controls the whole database could write the log anew; its last fingerprint must be kept elsewhere to notice that. The app itself sends nothing yet: a shop brings its stock file to the board.
