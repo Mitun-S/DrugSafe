@@ -21,6 +21,7 @@ class BadList(why: String) : Exception(why)
 object Lists {
     const val PUBLIC_KEY = "1719c4b923c0c40fa7c81e0c9c097ff27c34fce563714c48236fcd44a5801487"
     private const val BIGGEST = 40_000_000
+    private const val FEWEST = 5_000 // the official lists since 2019 hold more rows than this
 
     private fun hex(s: String): ByteArray { if (s.length % 2 != 0) throw BadList("seal"); return ByteArray(s.length / 2) { s.substring(it * 2, it * 2 + 2).toInt(16).toByte() } }
 
@@ -30,10 +31,19 @@ object Lists {
         s.size == 64 && Ed25519Signer().run { init(false, Ed25519PublicKeyParameters(hex(key), 0)); update(file, 0, file.size); verifySignature(s) }
     } catch (_: Exception) { false }
 
-    /** Reads the manifest, checks every seal, and joins the monthly additions. Throws [BadList] and uses nothing if one file is wrong. */
-    fun open(manifest: ByteArray, key: String = PUBLIC_KEY, file: (String) -> ByteArray): Official {
+    /** Reads the manifest, checks every seal, and joins the monthly additions. Throws [BadList] and uses nothing if one file is wrong.
+     *  The manifest itself has no seal, so a file could be left out of it. A shorter list would say "not listed" too often: a missing month, too few rows,
+     *  or less than [have], the list in use, is refused. */
+    fun open(manifest: ByteArray, key: String = PUBLIC_KEY, have: Official? = null, file: (String) -> ByteArray): Official = try { all(manifest, key, have, file) }
+        catch (e: BadList) { throw e } catch (e: Exception) { throw BadList("broken") } catch (e: StackOverflowError) { throw BadList("broken") }
+
+    private fun next(ym: String): String { val n = ym.substring(0, 4).toInt() * 12 + ym.substring(5, 7).toInt(); return "%d-%02d".format(java.util.Locale.ROOT, n / 12, n % 12 + 1) }
+
+    private fun all(manifest: ByteArray, key: String, have: Official?, file: (String) -> ByteArray): Official {
+        if (manifest.size > 100_000) throw BadList("size")
         val files = Json.parseToJsonElement(manifest.decodeToString()).jsonObject["files"]!!.jsonArray.map { it.jsonObject }.sortedBy { it.text("month") }
         if (files.isEmpty()) throw BadList("empty")
+        if (files.zipWithNext().any { (a, b) -> next(a.text("month")) != b.text("month") }) throw BadList("a month is missing")
         val all = LinkedHashMap<String, Row>(); var missing = emptyList<String>()
         for (f in files) {
             val name = f.text("file")
@@ -54,6 +64,8 @@ object Lists {
             }
             missing = j["missing"]?.jsonObject?.get(j.text("month"))?.jsonArray?.map { it.jsonPrimitive.content } ?: emptyList()
         }
+        if (all.size < maxOf(FEWEST, have?.rows?.size ?: 0)) throw BadList("rows are missing")
+        if (have != null && files.last().text("month") < have.month) throw BadList("older than the list in use")
         return Official(files.last().text("month"), all.values.toList(), missing)
     }
 

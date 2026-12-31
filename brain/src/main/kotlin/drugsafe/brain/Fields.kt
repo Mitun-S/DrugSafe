@@ -83,8 +83,15 @@ object Pick {
     private fun row(a: Line, all: List<Line>) = all.map { it to it.quad.upright() }.filter { (l, q) -> l === a || (abs(q.midY - a.quad.upright().midY) < q.tall * .6f && q.midX > a.quad.upright().midX) }
         .sortedBy { it.second.midX }.map { it.first }.joinToString(" ") { up(it) }
 
-    /** Lines with a label for the batch or the expiry, but no value after it, beside it or under it. */
-    fun cut(all: List<Line>): List<Line> = all.groupBy { it.quad.way }.values.filter { stamp(it) == null }.flatMap { lines -> lines.filter { l ->
+    // Foil has dimples, and the finder loses print between them. What is left of "B.No." and "EXPIRY DATE" shows where the stamp is.
+    private val scrap = Regex("^\\W{0,2}(?:B\\W?)?[NH]?\\W?[O0Q]\\W{0,2}$|^\\W{0,2}(?:B\\W?)?N[O0Q]\\W.{0,2}$|XPIR|PIRY")
+    private const val BACK = 2.5f
+
+    /** Lines with a label for the batch or the expiry, but no value after it, beside it or under it. Then the pieces of a broken label. */
+    fun cut(all: List<Line>): List<Pair<Line, Float>> = whole(all).map { it to 0f } + all.groupBy { it.quad.way }.values.filter { g -> g.none { batch.containsMatchIn(up(it)) } }
+        .flatMap { g -> g.filter { l -> l.text.length <= 8 && !expiry.containsMatchIn(up(l)) && scrap.containsMatchIn(up(l).trim()) } }.map { it to BACK }
+
+    private fun whole(all: List<Line>): List<Line> = all.groupBy { it.quad.way }.values.filter { stamp(it) == null }.flatMap { lines -> lines.filter { l ->
         val s = up(l); val b = batch.find(s); val e = expiry.find(s)
         (b != null && code(l, b.range.last + 1) == null && beside(l, lines).none { n -> days(up(n)).isEmpty() && value(n) != null }) ||
             (e != null && days(s).none { it.at > e.range.first } && afterLabel(s, e) == null && beside(l, lines).take(2).none { days(up(it)).isNotEmpty() } && days(row(l, lines)).isEmpty())

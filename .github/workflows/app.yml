@@ -16,6 +16,9 @@ jobs:
         include: # independent parts beside each other, each alone on its computer, so times are fair
           - { part: reader, only: "*" }
           - { part: brain, only: "*BrainTest" }
+          - { part: brain, only: "*AttackTest" }
+          - { part: brain, only: "*ShelfTest" }
+          - { part: brain, only: "*CareTest" }
           - { part: brain, only: "*PhotoTest.*photo*" }
           - { part: brain, only: "*PhotoTest.sideways*" }
           - { part: brain, only: "*PhotoTest.every scan*", scans: 0 }
@@ -60,7 +63,7 @@ jobs:
           grep -rhA3 "android.permission.INTERNET" app/build/outputs/logs/ | head -20
           cp app/build/outputs/apk/release/app-release.apk DrugSafe.apk && ls -l DrugSafe.apk && sha256sum DrugSafe.apk
           $ANDROID_HOME/build-tools/36.0.0/aapt2 dump permissions DrugSafe.apk
-          ! $ANDROID_HOME/build-tools/36.0.0/aapt2 dump permissions DrugSafe.apk | grep INTERNET
+          if $ANDROID_HOME/build-tools/36.0.0/aapt2 dump permissions DrugSafe.apk | grep INTERNET; then echo 'the app asks for internet'; exit 1; fi
           test "$(stat -c %s DrugSafe.apk)" -lt 60000000
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: DrugSafe-apk, path: DrugSafe.apk }

@@ -52,8 +52,9 @@ class Reader(finder: ByteArray, letters: ByteArray, private val setup: Setup = S
         override fun close() { alarm.cancel(false); synchronized(this) { closed = true; run.close() } }
     }
 
-    /** [cut] picks the lines whose rest is missing: "B.No." with nothing after it. Then the print is followed further along the same line. */
-    fun read(p: Picture, limitMs: Long, cut: (List<Line>) -> List<Line> = { emptyList() }): Page {
+    /** [cut] picks the lines whose rest is missing: "B.No." with nothing after it. Then the print is followed further along the same line.
+     *  Beside each line it says how far to go back as well, in line heights, for labels that lost their first letters. */
+    fun read(p: Picture, limitMs: Long, cut: (List<Line>) -> List<Pair<Line, Float>> = { emptyList() }): Page {
         val t0 = System.nanoTime()
         fun since(t: Long) = (System.nanoTime() - t) / 1_000_000
         if (limitMs <= 0) return Page(emptyList(), emptyList(), false, Times(0, 0, 0))
@@ -78,7 +79,7 @@ class Reader(finder: ByteArray, letters: ByteArray, private val setup: Setup = S
                 g.map { if (over) it.upsideDown() else it }.filter { q -> done.none { it.quad.midX == q.midX && it.quad.midY == q.midY } }
                     .map { q -> team.submit(Callable { line(p, q, limit.run) }) } + done.map { CompletableFuture.completedFuture(it) }
             })
-            val more = all(cut(lines.filter { it.sure > 0.35f }).take(4).map { l -> team.submit(Callable { l to line(p, l.quad.longer(REACH), limit.run) }) })
+            val more = all(cut(lines.filter { it.sure > 0.35f }).take(4).map { (l, back) -> team.submit(Callable { l to line(p, l.quad.longer(REACH, back), limit.run) }) })
                 .filter { (l, m) -> m.sure > 0.5f && m.text.length > l.text.length + 1 }
             if (more.isNotEmpty()) lines = lines.filter { l -> more.none { (old, m) -> l === old || m.quad.holds(l.quad.midX, l.quad.midY) } } + more.map { it.second }
             if (limit.left() <= 0) whole = false

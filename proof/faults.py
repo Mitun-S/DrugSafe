@@ -26,6 +26,8 @@ FAULTS = {
     "square-code-alone-matches": ("brain", BRAIN + "Scan.kt", "&& frames.codeOnly(s.read)) Verdict", "&& false) Verdict"),
     "scrap-wipes-warning": ("brain", BRAIN + "Scan.kt", "return !(again || (c.sure >= SURE && c.code.count { it.isLetterOrDigit() } >= 4))", "return false"),
     "clash-hidden": ("brain", BRAIN + "Scan.kt", "if (frames.clash) return", "if (false) return"),
+    "short-list-is-taken": ("brain", BRAIN + "Lists.kt", "if (all.size < maxOf(FEWEST, have?.rows?.size ?: 0)) throw BadList(\"rows are missing\")", ""),
+    "old-list-is-taken": ("brain", BRAIN + "Lists.kt", "maxOf(FEWEST, have?.rows?.size ?: 0)) throw BadList(\"rows are missing\")\n        if (have != null", "FEWEST) throw BadList(\"rows are missing\")\n        if (false && have != null"),
     "votes-by-luck": ("brain", BRAIN + "Scan.kt", "v[1].value * 2 > v[0].value", "v[1].value > v[0].value"),
 }
 
@@ -36,6 +38,7 @@ if __name__ == "__main__":
         sys.exit()
     module, file, old, new = FAULTS[name]
     only = "*PhotoTest" if name == "evidence-added-up" else "*"
+    only = "*AttackTest" if name.endswith("list-is-taken") else only
     only = "*BrainTest" if module == "brain" and only == "*" else only
     path = ROOT / file
     good = path.read_text(encoding="utf8")

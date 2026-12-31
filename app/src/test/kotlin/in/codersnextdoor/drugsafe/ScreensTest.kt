@@ -30,7 +30,8 @@ class ScreensTest {
     private fun answer(batch: String, exp: String, text: String): Step.Done { val p = Pack(listOf(batch), exp, text); val v = Rule.decide(p, official.rows); return Step.Done(v, p, Scan.ask(v), 1400, 2) }
     private val match by lazy { answer("SR-13", "2027-04", "COLDRIF SYRUP SRESAN PHARMACEUTICAL MANUFACTURER") }
     private val near by lazy { answer("SR-13", "", "COLDRIF SYRUP") }
-    private val look by lazy { answer("SR-73", "2027-04", "COLDRIF SYRUP") }
+    /** One letter other than a listed code, and the picture is not clear about it. */
+    private val look by lazy { val p = Pack(listOf("SR-73"), "2027-04", "COLDRIF SYRUP"); val v = Rule.decide(p, official.rows, { _, _ -> -2.0 }); Step.Done(v, p, Scan.ask(v), 1400, 2) }
     private val none by lazy { answer("KTX40917", "2028-05", "PARACETAMOL TABLETS IP 500 MG") }
 
     @Composable private fun Pack() { val b = javaClass.getResourceAsStream("/pack.jpg")!!.use { BitmapFactory.decodeStream(it) }; Image(b.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }

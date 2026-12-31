@@ -59,3 +59,17 @@ did not look at the clock. It does now.
 
 Lists: two PDF readers (pdfplumber, Camelot) must agree on batch and expiry. On April, May and June 2025, 192 of 196, 181 of 188 and 182 of 188 rows pass by
 themselves, the others go to a person. The new build gives the same 7,342 batches as the sealed lists, except one leading zero, so the seal was not renewed.
+
+## 15:44 to 16:05, foil, zeros, and attack day
+
+1. **Foil breaks labels.** The dimples of a strip can break "B.No." into "NO.", and then the batch was never read. Taking the mean of the pixels, in the finder or in the line reader,
+   did not help and cost time: both taken out again. What helped: reading on from the pieces of the label.
+2. **Zeros read as eights: a repair that was not good enough.** A small network was taught on 1,438 letters from made prints in five typefaces (four of five packs to learn, one
+   to check, each letter also shifted a little). On 1,595 looks kept aside it was right in 96.7%, but it called 42 eights a zero. The reader alone did that in none of the 319
+   letters behind them. A wrong zero could end in a wrong MATCH, so the network was thrown away. In doubt the app keeps asking.
+3. **Attack day found a hole.** Every list file is sealed, but not the table of contents. With the large file left out, 305 rows opened and almost every listed pack would have been
+   "Not listed". Now a missing month, too few rows, or a list older or shorter than the one in use is refused. Two new planted faults watch this.
+4. **A check that could never fail.** The build was meant to stop if the app asks for internet, but the line was written so that it never stopped. Repaired.
+5. Also tried: a stranger's seal, damaged and nested files, 3,025 strange square codes (links, orders, invisible letters, noise), orders printed on the pack, eight strange pictures.
+   No crash, no MATCH from a square code alone, every scan ended in time.
+6. The app's data is now kept out of cloud copies and out of the copy to a new phone.

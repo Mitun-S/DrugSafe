@@ -20,7 +20,7 @@ class BrainTest {
             "first byte" to { Lists.open(m.toByteArray(), file = change { 0 }) }, "last byte" to { Lists.open(m.toByteArray(), file = change { it.size - 1 }) },
             "middle byte" to { Lists.open(m.toByteArray(), file = change { it.size / 2 }) }, "cut short" to { Lists.open(m.toByteArray()) { good(it).copyOf(5000) } },
             "one byte more" to { Lists.open(m.toByteArray()) { good(it) + 32 } }, "empty file" to { Lists.open(m.toByteArray()) { ByteArray(0) } },
-            "foreign key" to { Lists.open(m.toByteArray(), "ab".repeat(32), good) }, "seals swapped" to { Lists.open(m.replace(sig[0], "x").replace(sig[1], sig[0]).replace("\"x\"", "\"${sig[1]}\"").toByteArray(), file = good) },
+            "foreign key" to { Lists.open(m.toByteArray(), "ab".repeat(32), file = good) }, "seals swapped" to { Lists.open(m.replace(sig[0], "x").replace(sig[1], sig[0]).replace("\"x\"", "\"${sig[1]}\"").toByteArray(), file = good) },
             "no seal" to { Lists.open(m.replace(sig[0], "").toByteArray(), file = good) }, "seal of zeros" to { Lists.open(m.replace(sig[0], "0".repeat(128)).toByteArray(), file = good) },
             "path in the name" to { Lists.open(m.replace("base-2026-10.json", "../base-2026-10.json").toByteArray(), file = good) }, "wrong month" to { Lists.open(m.replace("\"month\": \"2026-11\"", "\"month\": \"2027-11\"").toByteArray(), file = good) },
         )
@@ -91,6 +91,12 @@ class BrainTest {
             val y = r * 60f; drugsafe.reader.Line(s, l, drugsafe.reader.Quad(floatArrayOf(0f, s.length * 12f, s.length * 12f, 0f), floatArrayOf(y, y, y + 24, y + 24)), t, s.length * 2, p) }
         return drugsafe.reader.Page(lines, lines.map { it.quad }, true, drugsafe.reader.Times(1, 1, 2))
     }
+    /** Found on a real strip: foil dimples broke "B.No." into "NO." and "EXPIRY DATE" into "XPIRYD". */
+    @Test fun `pieces of a broken label show where to read on`() {
+        assertEquals(listOf("NO.", "XPIRYD"), Pick.cut(page("NO.", "SAMPLEX", "XPIRYD", "20721").lines).map { it.first.text })
+        assertTrue(Pick.cut(page("NO.", "XPIRYD").lines).all { it.second > 0 }); assertTrue(Pick.cut(page("B.No.ABC12345", "NO.", "EXP 12/2027").lines).isEmpty())
+    }
+
     /** On a slow phone the clock must end the scan, not the number of pictures. */
     @Test fun `a slow phone still ends in time`() {
         for (slow in listOf(700L, 1100, 1400, 2900)) {

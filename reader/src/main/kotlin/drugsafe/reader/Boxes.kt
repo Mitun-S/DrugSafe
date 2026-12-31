@@ -16,8 +16,11 @@ class Quad(val x: FloatArray, val y: FloatArray) {
     val way get() = if (steep) (if (y[1] > y[0]) 1 else 3) else if (x[1] > x[0]) 0 else 2
     /** The same corners, turned so that the print runs to the right. */
     fun upright() = when (way) { 1 -> Quad(y, FloatArray(4) { -x[it] }); 2 -> Quad(FloatArray(4) { -x[it] }, FloatArray(4) { -y[it] }); 3 -> Quad(FloatArray(4) { -y[it] }, x); else -> this }
-    /** The line made longer at its end by [n] times its height. */
-    fun longer(n: Float): Quad { val k = n * tall / maxOf(wide, 1f); val dx = (x[1] - x[0]) * k; val dy = (y[1] - y[0]) * k; return Quad(floatArrayOf(x[0], x[1] + dx, x[2] + dx, x[3]), floatArrayOf(y[0], y[1] + dy, y[2] + dy, y[3])) }
+    /** The line made longer at its end by [n] times its height, and at its start by [m] times. */
+    fun longer(n: Float, m: Float = 0f): Quad {
+        val k = tall / maxOf(wide, 1f); val dx = (x[1] - x[0]) * k; val dy = (y[1] - y[0]) * k
+        return Quad(floatArrayOf(x[0] - m * dx, x[1] + n * dx, x[2] + n * dx, x[3] - m * dx), floatArrayOf(y[0] - m * dy, y[1] + n * dy, y[2] + n * dy, y[3] - m * dy))
+    }
     fun holds(px: Float, py: Float): Boolean {
         val ux = (x[1] - x[0]) / wide; val uy = (y[1] - y[0]) / wide; val dx = px - (x[0] + x[3]) / 2; val dy = py - (y[0] + y[3]) / 2
         return dx * ux + dy * uy in 0f..wide && abs(dy * ux - dx * uy) < tall / 2
