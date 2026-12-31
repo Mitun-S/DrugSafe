@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import drugsafe.brain.*
 import drugsafe.reader.Quad
 import drugsafe.reader.look
@@ -188,7 +189,7 @@ private fun Marks(seen: Seen?) = Canvas(Modifier.fillMaxSize()) {
 
 @Composable
 fun ScanScreen(app: App, scan: ScanState, onTest: () -> Unit, onPlace: (Place) -> Unit, onTook: () -> Unit, onKeep: () -> Unit, onType: () -> Unit, onPhoto: () -> Unit) {
-    val context = LocalContext.current; val touch = LocalHapticFeedback.current; val main = context.mainExecutor; val now = scan.now; val answer = now.done?.verdict?.answer
+    val context = LocalContext.current; val touch = LocalHapticFeedback.current; val main = ContextCompat.getMainExecutor(context); val now = scan.now; val answer = now.done?.verdict?.answer
     var may by remember { mutableStateOf(context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }
     var refused by remember { mutableStateOf(false) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { may = it; refused = !it }

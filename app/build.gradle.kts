@@ -32,6 +32,7 @@ android {
 }
 kotlin { compilerOptions { jvmTarget = JvmTarget.JVM_17 } }
 dependencies {
+    constraints { implementation("com.google.guava:guava:33.7.2-android") { because("GHSA-xxph-c9ww-hj94: the version the camera library asks for has a known hole") } }
     implementation(project(":reader"))
     implementation(project(":brain"))
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")

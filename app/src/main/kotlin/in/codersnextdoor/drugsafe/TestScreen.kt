@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import drugsafe.brain.Pick
 import drugsafe.brain.Scan
 import drugsafe.brain.Step
@@ -103,7 +104,7 @@ class PhoneTest(private val app: App, private val scans: Int = 20, private val s
 
 @Composable
 fun TestScreen(app: App, scans: Int = 20, onBack: () -> Unit) {
-    val context = LocalContext.current; val scope = rememberCoroutineScope(); val main = context.mainExecutor
+    val context = LocalContext.current; val scope = rememberCoroutineScope(); val main = ContextCompat.getMainExecutor(context)
     var now by remember { mutableStateOf("") }; var result by remember { mutableStateOf(PhoneTest.saved(app).run { if (exists()) readText() else "" }) }; var fault by remember { mutableStateOf("") }; var busy by remember { mutableStateOf(false) }
     val test = remember { PhoneTest(app, scans) { s -> main.execute { now = s } } }
     DisposableEffect(Unit) { onDispose { test.stop = true } }

@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import drugsafe.brain.*
 import drugsafe.reader.Picture
 import kotlinx.coroutines.Dispatchers
@@ -73,7 +74,7 @@ fun TakeView(t: Taking, onAgain: () -> Unit, onScan: () -> Unit, onBack: () -> U
 
 @Composable
 fun TakeScreen(app: App, onTaken: (Official) -> Unit, onScan: () -> Unit, onBack: () -> Unit) {
-    val context = LocalContext.current; val main = context.mainExecutor; var state by remember { mutableStateOf(Taking()) }; var turn by remember { mutableIntStateOf(0) }
+    val context = LocalContext.current; val main = ContextCompat.getMainExecutor(context); var state by remember { mutableStateOf(Taking()) }; var turn by remember { mutableIntStateOf(0) }
     var may by remember { mutableStateOf(context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { may = it }
     val taker = remember(turn) { Taker(app) { t, o -> main.execute { state = t; if (o != null) onTaken(o) } } }

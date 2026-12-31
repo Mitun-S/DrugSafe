@@ -186,7 +186,7 @@ def teach(source, name, target):
     from onnx import numpy_helper
     from onnx2torch import convert
     torch.manual_seed(42)
-    rng, how, d = random.Random(42), SETTINGS[name], pickle.loads(Path(source).read_bytes())
+    rng, how, d = random.Random(42), SETTINGS[name], pickle.loads(Path(source).read_bytes())  # nosec B301: a file this script wrote itself, one job before
     graph = onnx.load(MODEL)
     net = convert(graph)
     net.eval()  # the network keeps its own averages

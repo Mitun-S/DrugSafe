@@ -17,6 +17,7 @@
         android:label="DrugSafe"
         android:supportsRtl="true"
         android:theme="@style/Theme.DrugSafe">
+        <!-- nosemgrep: exported_activity (the start screen; another app can at most open the test page, 20 to 200 scans) -->
         <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="portrait" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|fontScale|density">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

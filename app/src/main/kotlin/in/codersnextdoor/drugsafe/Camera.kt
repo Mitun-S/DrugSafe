@@ -17,6 +17,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import drugsafe.reader.Picture
 import java.nio.ByteOrder
@@ -37,7 +38,7 @@ fun Camera(torch: Boolean, modifier: Modifier, onError: (Throwable) -> Unit, are
             try { val p = image.use { upright(it, area) }; if (p != null) now.value(p) } catch (e: Throwable) { onError(e) }
         }
         try { controller.bindToLifecycle(owner) } catch (e: Exception) { onError(e) }
-        controller.initializationFuture.addListener({ try { controller.initializationFuture.get() } catch (e: Exception) { onError(e) } }, context.mainExecutor)
+        controller.initializationFuture.addListener({ try { controller.initializationFuture.get() } catch (e: Exception) { onError(e) } }, ContextCompat.getMainExecutor(context))
         onDispose { controller.clearImageAnalysisAnalyzer(); controller.unbind(); worker.shutdown() }
     }
     controller.enableTorch(torch)

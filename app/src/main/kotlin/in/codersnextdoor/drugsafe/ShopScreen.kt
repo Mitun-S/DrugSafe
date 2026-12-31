@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import drugsafe.brain.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -63,7 +64,7 @@ fun ShopScreen(lists: Official?, onBack: () -> Unit) {
     val context = LocalContext.current; val work = rememberCoroutineScope(); var state by remember { mutableStateOf(ShopState()) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null && lists != null) work.launch {
         state = ShopState(0, 1)
-        state = try { withContext(Dispatchers.Default) { val items = Stock.read(bytes(context, uri)); ShopState(found = Stock.check(items, lists.rows) { n -> context.mainExecutor.execute { if (state.all > 0) state = ShopState(n, items.size) } }) } }
+        state = try { withContext(Dispatchers.Default) { val items = Stock.read(bytes(context, uri)); ShopState(found = Stock.check(items, lists.rows) { n -> ContextCompat.getMainExecutor(context).execute { if (state.all > 0) state = ShopState(n, items.size) } }) } }
             catch (e: BadStock) { ShopState(trouble = word(e.why)) } catch (e: Exception) { ShopState(trouble = R.string.shop_kind) }
     } }
     ShopView(state, lists?.month ?: "", { pick.launch(arrayOf("text/*", "application/csv", "application/vnd.ms-excel", "application/octet-stream")) }, {

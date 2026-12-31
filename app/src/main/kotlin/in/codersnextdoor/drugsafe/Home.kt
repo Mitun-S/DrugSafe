@@ -9,6 +9,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import drugsafe.brain.*
 import drugsafe.brain.Row as Listed
 import java.time.LocalDate
@@ -31,7 +32,7 @@ private enum class Side { TYPE, PHOTO, PASS, SHOW, TAKE }
 /** Moves between the places. Everything that lies over a place closes with the back key, the newest first. */
 @Composable
 fun Home(app: App, onTest: () -> Unit) {
-    val context = LocalContext.current; val work = rememberCoroutineScope(); val scan = remember { ScanState(app, context.mainExecutor) }
+    val context = LocalContext.current; val work = rememberCoroutineScope(); val scan = remember { ScanState(app, ContextCompat.getMainExecutor(context)) }
     var place by rememberSaveable { mutableStateOf(Place.SCAN) }; var typed by rememberSaveable { mutableStateOf("") }
     var took by remember { mutableStateOf<Listed?>(null) }; var at by remember { mutableStateOf<Taken?>(null) }; var card by remember { mutableStateOf(false) }
     var open by remember { mutableStateOf<Listed?>(null) }; var shop by remember { mutableStateOf(false) }; var keep by remember { mutableStateOf<Kept?>(null) }

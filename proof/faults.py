@@ -67,7 +67,7 @@ if __name__ == "__main__":
     text = run.stdout + run.stderr
     assert "\ne: " not in "\n" + text, "the fault does not even compile:\n" + text[-1500:]
     results = (ROOT / module / "build/test-results/test").glob("*.xml")
-    failed = [c.get("name") for f in results for c in ET.parse(f).iter("testcase") if c.find("failure") is not None or c.find("error") is not None]
+    failed = [c.get("name") for f in results for c in ET.parse(f).iter("testcase") if c.find("failure") is not None or c.find("error") is not None]  # nosec B314  # nosemgrep: use-defused-xml-parse  (our own test results)
     print(name, "NOTICED by" if run.returncode else "NOT NOTICED", *failed, sep="\n  ")
     if run.returncode and not failed:
         print("no test failed, the build itself broke:\n" + text[-1500:])
