@@ -23,9 +23,12 @@ jobs:
           - { name: faults 2, run: "python proof/faults_cloud.py 1 4" }
           - { name: faults 3, run: "python proof/faults_cloud.py 2 4" }
           - { name: faults 4, run: "python proof/faults_cloud.py 3 4" }
-          - { name: load 1, run: "python -m cloud init && (granian --interface asgi --factory --workers 2 --port 8080 cloud.app:serve > server.log 2>&1 &) && sleep 6 && python -m cloud.load http://127.0.0.1:8080 60 || { tail -20 server.log; exit 1; }" }
-          - { name: load 2, run: "python -m cloud init && (granian --interface asgi --factory --workers 2 --port 8080 cloud.app:serve > server.log 2>&1 &) && sleep 6 && python -m cloud.load http://127.0.0.1:8080 60 || { tail -20 server.log; exit 1; }" }
-          - { name: load 3, run: "python -m cloud init && (granian --interface asgi --factory --workers 2 --port 8080 cloud.app:serve > server.log 2>&1 &) && sleep 6 && python -m cloud.load http://127.0.0.1:8080 60 || { tail -20 server.log; exit 1; }" }
+          - { name: load 2x1, run: "nproc && grep -m1 'model name' /proc/cpuinfo && python -m cloud init && (granian --interface asgi --factory --workers 2 --port 8080 cloud.app:serve > server.log 2>&1 &) && sleep 6 && python -m cloud.load http://127.0.0.1:8080 60 || { tail -20 server.log; exit 1; }" }
+          - { name: load 2x2, run: "nproc && grep -m1 'model name' /proc/cpuinfo && python -m cloud init && (granian --interface asgi --factory --workers 2 --port 8080 cloud.app:serve > server.log 2>&1 &) && sleep 6 && python -m cloud.load http://127.0.0.1:8080 60 || { tail -20 server.log; exit 1; }" }
+          - { name: load 2x3, run: "nproc && grep -m1 'model name' /proc/cpuinfo && python -m cloud init && (granian --interface asgi --factory --workers 2 --port 8080 cloud.app:serve > server.log 2>&1 &) && sleep 6 && python -m cloud.load http://127.0.0.1:8080 60 || { tail -20 server.log; exit 1; }" }
+          - { name: load 4x1, run: "nproc && grep -m1 'model name' /proc/cpuinfo && python -m cloud init && (granian --interface asgi --factory --workers 4 --port 8080 cloud.app:serve > server.log 2>&1 &) && sleep 6 && python -m cloud.load http://127.0.0.1:8080 60 || { tail -20 server.log; exit 1; }" }
+          - { name: load 4x2, run: "nproc && grep -m1 'model name' /proc/cpuinfo && python -m cloud init && (granian --interface asgi --factory --workers 4 --port 8080 cloud.app:serve > server.log 2>&1 &) && sleep 6 && python -m cloud.load http://127.0.0.1:8080 60 || { tail -20 server.log; exit 1; }" }
+          - { name: load 4x3, run: "nproc && grep -m1 'model name' /proc/cpuinfo && python -m cloud init && (granian --interface asgi --factory --workers 4 --port 8080 cloud.app:serve > server.log 2>&1 &) && sleep 6 && python -m cloud.load http://127.0.0.1:8080 60 || { tail -20 server.log; exit 1; }" }
     services:
       postgres:
         image: postgres:18-alpine
