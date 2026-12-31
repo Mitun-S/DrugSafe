@@ -90,4 +90,15 @@
     <string name="draft">This translation is a draft. Nobody has checked it yet.</string>
     <string name="no_voice">This phone has no voice for this language</string>
     <string name="language">Language</string>
+
+    <string name="shop">Check a stock file</string>
+    <string name="shop_what">Choose a CSV file with a batch column. It stays in this phone.</string>
+    <string name="shop_pick">Choose the file</string>
+    <string name="shop_line">Line %1$d of %2$d</string>
+    <string name="shop_return">Share the return note</string>
+    <string name="shop_aside">Set it aside. Do not sell it</string>
+    <string name="shop_big">The file is too big. Choose one with at most 20,000 lines</string>
+    <string name="shop_kind">This is no CSV file. Save the list as CSV first</string>
+    <string name="shop_column">No batch column found. Name one column Batch</string>
+    <string name="shop_empty">The file has no lines</string>
 </resources>

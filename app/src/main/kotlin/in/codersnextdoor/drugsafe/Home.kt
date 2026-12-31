@@ -28,7 +28,7 @@ fun Home(app: App, onTest: () -> Unit) {
     val context = LocalContext.current; val work = rememberCoroutineScope(); val scan = remember { ScanState(app, context.mainExecutor) }
     var place by rememberSaveable { mutableStateOf(Place.SCAN) }; var typed by rememberSaveable { mutableStateOf("") }
     var took by remember { mutableStateOf<Listed?>(null) }; var at by remember { mutableStateOf<Taken?>(null) }; var card by remember { mutableStateOf(false) }
-    var open by remember { mutableStateOf<Listed?>(null) }; var keep by remember { mutableStateOf<Kept?>(null) }
+    var open by remember { mutableStateOf<Listed?>(null) }; var shop by remember { mutableStateOf(false) }; var keep by remember { mutableStateOf<Kept?>(null) }
     var lists by remember { mutableStateOf<Official?>(null) }; val search = remember(lists) { lists?.let { Search(it.rows) } }; val shelf = remember(lists) { lists?.let { Shelf(it.rows) } }
     var mine by remember { mutableStateOf<List<Kept>?>(null) }; var trouble by remember { mutableStateOf<Int?>(null) }; val today = LocalDate.now()
     LaunchedEffect(Unit) { while (!app.official.isDone) delay(50); lists = try { app.official.get() } catch (e: Exception) { null } }
@@ -40,15 +40,16 @@ fun Home(app: App, onTest: () -> Unit) {
     val call = { n: String -> try { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", n, null))) } catch (e: Exception) { } }
     val start = { r: Listed -> at = null; card = false; took = r }
 
-    val back: (() -> Unit)? = when { card -> { { card = false } }; took != null -> { { took = null } }; keep != null -> { { keep = null } }; open != null -> { { open = null } }; place != Place.SCAN -> { { place = Place.SCAN } }; else -> null }
+    val back: (() -> Unit)? = when { card -> { { card = false } }; took != null -> { { took = null } }; keep != null -> { { keep = null } }; open != null -> { { open = null } }; shop -> { { shop = false } }; place != Place.SCAN -> { { place = Place.SCAN } }; else -> null }
     val t = took; val k = keep; val o = open
     when {
         t != null && card -> CardView(t, taken(at, today)) { card = false }
         t != null -> TookView(t, at, { at = it }, call, { card = true }) { took = null }
         k != null -> KeepView(k, { new -> val old = mine; if (old != null) save(old.filter { it.batch != new.batch || !it.name.equals(new.name, true) } + new) { keep = null; place = Place.MINE; scan.next() } }) { keep = null }
         o != null -> RowView(o, { start(o) }) { open = null }
+        shop -> ShopScreen(lists) { shop = false }
         place == Place.MINE -> MineView(checked?.first, checked?.second ?: emptyList(), lists?.month ?: "", today.toString(), trouble, { gone -> save(mine.orEmpty().filter { it !== gone }) }, start) { place = it }
-        place == Place.RECALLS -> RecallsView(lists, search, typed, { typed = it }, { open = it }) { place = it }
+        place == Place.RECALLS -> RecallsView(lists, search, typed, { typed = it }, { open = it }, { shop = true }) { place = it }
         else -> ScanScreen(app, scan, onTest, { place = it }, { scan.now.done?.verdict?.best?.row?.let(start) }) {
             val d = scan.now.done; if (d != null) { val name = shelf?.ingredients(d.pack.text)?.sorted()?.take(2)?.joinToString(", ")?.replaceFirstChar(Char::uppercase) ?: ""
                 keep = Kept(name, d.pack.batches.first(), scan.now.exp, d.pack.text, today.toString()) }

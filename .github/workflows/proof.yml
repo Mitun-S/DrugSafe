@@ -3,7 +3,7 @@ on:
   push:
     branches: [v4]
     paths: [proof/run_now.json, .github/workflows/proof.yml]
-permissions: { contents: read }
+permissions: { contents: read, actions: read }
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -28,10 +28,11 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with: { path: "~/.gradle/caches\n~/.gradle/wrapper", key: "app-brain-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/*') }}" }
-      - env: { SET_NAME: "${{ matrix.run.set }}", N: "${{ matrix.run.packs }}", PART: "${{ matrix.run.part }}/${{ matrix.run.parts }}", SETUP: "${{ matrix.run.setup }}", FRAME_MS: "${{ matrix.run.frame_ms }}" }
+      - env: { SET_NAME: "${{ matrix.run.set }}", N: "${{ matrix.run.packs }}", PART: "${{ matrix.run.part }}/${{ matrix.run.parts }}", SETUP: "${{ matrix.run.setup }}", FRAME_MS: "${{ matrix.run.frame_ms }}", GH_TOKEN: "${{ github.token }}", RUN: "${{ matrix.run.tuned_run }}", HOW: "${{ matrix.run.tuned }}", NAME: "${{ matrix.run.name }}" }
         run: |
           sudo apt-get install -y -qq fonts-liberation > /dev/null && pip install -q pillow==13.0.0
           python3 proof/set_s.py "$SET_NAME" "$N" /tmp/s
+          if [ "$NAME" = tuned ]; then gh run download "$RUN" -n "tuned-$HOW" -D /tmp/t && cp /tmp/t/rec.onnx app/src/main/assets/models/rec.onnx; fi
           export JAVA_HOME=$JAVA_HOME_21_X64 SET=/tmp/s; unset PART
           chmod +x gradlew && ./gradlew --no-daemon -q :brain:test --tests "*SetS*" && wc -l /tmp/s/facts.jsonl
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -56,12 +56,15 @@ class ScreensTest {
     @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun mineBig() = page("c_mine_big_letters", big = 2f) { Mine(home) }
     @Test fun mineEmpty() = page("c_mine_empty") { Mine(emptyList()) }
     @Test fun keep() = page("d_keep") { KeepView(Kept("Paracetamol", "QZX90817", "2028-05", "", ""), {}, {}) }
-    @Test fun recalls() = page("e_recalls") { RecallsView(official, search, "", {}, {}, {}) }
-    @Test fun recallsFind() { check(search.find("SR-13").first().batch == "SR-13"); page("e_recalls_find") { RecallsView(official, search, "SR-13", {}, {}, {}) } }
-    @Test fun recallsNone() = page("e_recalls_none") { RecallsView(official, search, "QZX90817", {}, {}, {}) }
-    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun recallsBig() = page("e_recalls_big_letters", big = 2f) { RecallsView(official, search, "", {}, {}, {}) }
+    @Test fun recalls() = page("e_recalls") { RecallsView(official, search, "", {}, {}, {}, {}) }
+    @Test fun recallsFind() { check(search.find("SR-13").first().batch == "SR-13"); page("e_recalls_find") { RecallsView(official, search, "SR-13", {}, {}, {}, {}) } }
+    @Test fun recallsNone() = page("e_recalls_none") { RecallsView(official, search, "QZX90817", {}, {}, {}, {}) }
+    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun recallsBig() = page("e_recalls_big_letters", big = 2f) { RecallsView(official, search, "", {}, {}, {}, {}) }
     @Test fun row() = page("f_row") { RowView(coldrif, {}, {}) }
 
+    @Test fun shopEmpty() = page("i_shop") { ShopView(ShopState(), official.month, {}, {}, {}) }
+    @Test fun shop() { val f = Stock.check(Stock.read(File("../demo/shop_test.csv").readBytes()), official.rows).sortedBy { it.answer }; page("i_shop_done") { ShopView(ShopState(found = f), official.month, {}, {}, {}) } }
+    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun shopBig() = page("i_shop_big_letters", big = 2f) { ShopView(ShopState(trouble = R.string.shop_column), official.month, {}, {}, {}) }
     @Test @Config(qualifiers = "ta-rIN-w360dp-h740dp-xhdpi") fun scanTamil() = draw("g_ta_scan", hint = Hint.TURN)
     @Test @Config(qualifiers = "ta-rIN-w360dp-h740dp-xhdpi") fun matchTamil() = draw("g_ta_match", done = match)
     @Test @Config(qualifiers = "ta-rIN-w360dp-h740dp-xhdpi") fun noneTamil() = draw("g_ta_none", done = none)

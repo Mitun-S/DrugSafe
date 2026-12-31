@@ -21,6 +21,7 @@ jobs:
           - { part: brain, only: "*ShelfTest" }
           - { part: brain, only: "*KeepTest" }
           - { part: brain, only: "*CareTest" }
+          - { part: brain, only: "*StockTest" }
           - { part: brain, only: "*PhotoTest.*photo*" }
           - { part: brain, only: "*PhotoTest.sideways*" }
           - { part: brain, only: "*PhotoTest.every scan*", scans: 0 }

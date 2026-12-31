@@ -25,7 +25,7 @@
     <string name="near_expiry">காலாவதி தேதியைக் காட்டுங்கள்</string>
     <string name="near_name">மருந்தின் பெயரைக் காட்டுங்கள்</string>
     <string name="near_maker">தயாரிப்பாளர் பெயரைக் காட்டுங்கள்</string>
-    <string name="not_listed_do">%1$s வரையான பட்டியல்களில் இல்லை</string>
+    <string name="not_listed_do">%1$s வரையான பட்டியல்கள்</string>
     <string name="not_listed_limit">சோதனையில் தோல்வியடைந்த பேட்ச்கள் மட்டுமே பட்டியலில் உள்ளன.</string>
     <string name="expired">காலாவதியாகிவிட்டது. பயன்படுத்த வேண்டாம்</string>
     <string name="pack">பாக்கெட்</string>
@@ -33,8 +33,8 @@
     <string name="expiry">காலாவதி</string>
     <string name="batch">பேட்ச்</string>
     <string name="reading">படிக்கிறது</string>
-    <string name="not_yet">இன்னும் படிக்கவில்லை</string>
-    <string name="failed_for">தோல்விக்குக் காரணம்</string>
+    <string name="not_yet">படிக்கிறது</string>
+    <string name="failed_for">தோல்வி காரணம்</string>
     <string name="named_in">எந்தப் பட்டியல்</string>
     <string name="took_it">நான் ஏற்கனவே எடுத்துவிட்டேன்</string>
     <string name="keep">என் மருந்துகளில் சேர்க்கவும்</string>
@@ -83,4 +83,15 @@
     <string name="language">மொழி</string>
     <plurals name="failed"><item quantity="one">%2$s இல் %1$d பேட்ச் தோல்வி</item><item quantity="other">%2$s இல் %1$d பேட்ச்கள் தோல்வி</item></plurals>
     <plurals name="missing"><item quantity="one">%1$d மாநிலம் இந்த மாதப் பட்டியலை அனுப்பவில்லை</item><item quantity="other">%1$d மாநிலங்கள் இந்த மாதப் பட்டியலை அனுப்பவில்லை</item></plurals>
+
+    <string name="shop">ஸ்டாக் கோப்பைச் சரிபார்க்க</string>
+    <string name="shop_what">பேட்ச் எண் உள்ள CSV கோப்பைத் தேர்ந்தெடுங்கள். அது இந்த போனிலேயே இருக்கும்.</string>
+    <string name="shop_pick">கோப்பைத் தேர்ந்தெடுங்கள்</string>
+    <string name="shop_line">வரி %1$d / %2$d</string>
+    <string name="shop_return">திருப்பி அனுப்பும் குறிப்பைப் பகிருங்கள்</string>
+    <string name="shop_aside">தனியே வையுங்கள். விற்க வேண்டாம்</string>
+    <string name="shop_big">கோப்பு மிகப் பெரியது. 20,000 வரிகளுக்குள் தேர்ந்தெடுங்கள்</string>
+    <string name="shop_kind">இது CSV கோப்பு அல்ல. முதலில் CSV ஆகச் சேமியுங்கள்</string>
+    <string name="shop_column">பேட்ச் பத்தி இல்லை. ஒரு பத்திக்கு Batch எனப் பெயரிடுங்கள்</string>
+    <string name="shop_empty">கோப்பில் வரிகள் இல்லை</string>
 </resources>

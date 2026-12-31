@@ -83,4 +83,15 @@
     <string name="language">भाषा</string>
     <plurals name="failed"><item quantity="one">%2$s में %1$d बैच फ़ेल</item><item quantity="other">%2$s में %1$d बैच फ़ेल</item></plurals>
     <plurals name="missing"><item quantity="one">%1$d राज्य ने इस महीने की सूची नहीं भेजी</item><item quantity="other">%1$d राज्यों ने इस महीने की सूची नहीं भेजी</item></plurals>
+
+    <string name="shop">स्टॉक फ़ाइल जाँचें</string>
+    <string name="shop_what">बैच वाले कॉलम की CSV फ़ाइल चुनें। वह इसी फ़ोन में रहती है।</string>
+    <string name="shop_pick">फ़ाइल चुनें</string>
+    <string name="shop_line">पंक्ति %1$d / %2$d</string>
+    <string name="shop_return">वापसी का नोट भेजें</string>
+    <string name="shop_aside">अलग रखें। न बेचें</string>
+    <string name="shop_big">फ़ाइल बहुत बड़ी है। 20,000 पंक्तियों तक की चुनें</string>
+    <string name="shop_kind">यह CSV फ़ाइल नहीं है। पहले सूची को CSV में सहेजें</string>
+    <string name="shop_column">बैच का कॉलम नहीं मिला। एक कॉलम का नाम Batch रखें</string>
+    <string name="shop_empty">फ़ाइल में कोई पंक्ति नहीं है</string>
 </resources>

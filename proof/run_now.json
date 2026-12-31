@@ -1,1 +1,1 @@
-{"set": "tune", "packs": 100, "parts": 5, "frame_ms": 700, "setups": {"640": "640,0.2,0.4,1.4,0.8"}, "why": "one live scan, after the label that comes and goes was repaired"}
+{"set": "tune", "packs": 100, "parts": 5, "frame_ms": 700, "tuned_run": "52962434909", "tuned": "c", "setups": {"untouched": "640,0.2,0.4,1.4,0.8", "tuned": "640,0.2,0.4,1.4,0.8"}, "why": "the tuned reader against the untouched one, live scan with the closer look"}
