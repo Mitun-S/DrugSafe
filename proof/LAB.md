@@ -1,0 +1,12 @@
+# Lab notes, v6
+
+What was tried, what failed, what was changed. Newest at the bottom.
+
+## 31 December 2026
+
+- **Old app hung on a real phone.** The scan was stuck and the speed test never ended. From the code: a web page on one processor thread, up to 40 lines read one after another, no time limit. No log from the phone exists, so this is a reading of the code, not a proof. The old app is replaced, not repaired.
+- **First build failed** on a Kotlin syntax error and on an Android version that was too low (37.0, the libraries need 37.1).
+- **The APK was 96 MB**, over our own 60 MB mark. Packing the reading library and removing unused code brought it to 41 MB.
+- **The camera library asked for internet access.** Taken out. A build that asks for it now fails.
+- **Planted faults: the first count was worthless.** The tests did turn red, but the script could not name the test that noticed, so it refused to count any. It now reads the result files, and tells a failed test from a broken build.
+- **60 saved photos, same reader as on the phone, on GitHub's computer:** see the `app` run. These photos are made by us and were used while building the old app, so they are a check of the code, not a result to show.

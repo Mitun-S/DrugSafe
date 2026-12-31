@@ -2,7 +2,7 @@ name: app
 on:
   push:
     branches: [main, v4]
-    paths: ["app/**", "brain/**", "reader/**", "proof/**", "*.kts", "gradle*", "gradle/**", ".github/workflows/app.yml"]
+    paths: ["app/**", "brain/**", "reader/**", "proof/photos/**", "proof/emulator.sh", "*.kts", "gradle*", "gradle/**", ".github/workflows/app.yml"]
   workflow_dispatch:
 permissions: { contents: read }
 concurrency: { group: "app-${{ github.ref }}", cancel-in-progress: true }
@@ -12,7 +12,11 @@ jobs:
     timeout-minutes: 20
     strategy:
       fail-fast: false
-      matrix: { part: [reader, brain] }
+      matrix:
+        include: # independent parts beside each other, each alone on its computer, so times are fair
+          - { part: reader, only: "*" }
+          - { part: brain, only: "*BrainTest" }
+          - { part: brain, only: "*PhotoTest" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -20,7 +24,7 @@ jobs:
         with: { path: "~/.gradle/caches\n~/.gradle/wrapper", key: "app-${{ matrix.part }}-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/*') }}" }
       - run: |
           export JAVA_HOME=$JAVA_HOME_21_X64
-          chmod +x gradlew && ./gradlew --no-daemon :${{ matrix.part }}:test
+          chmod +x gradlew && ./gradlew --no-daemon :${{ matrix.part }}:test --tests "${{ matrix.only }}"
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 20

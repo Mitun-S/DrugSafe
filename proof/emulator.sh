@@ -3,10 +3,12 @@
 set -e
 SDK=$ANDROID_HOME; export PATH="$SDK/platform-tools:$SDK/emulator:$SDK/cmdline-tools/latest/bin:$PATH"
 IMG="system-images;android-34;google_apis;x86_64"; APP=in.codersnextdoor.drugsafe; mkdir -p shots
+export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
 sudo chmod 666 /dev/kvm
 yes | sdkmanager --install "$IMG" emulator > /dev/null 2>&1 || true
 echo no | avdmanager create avd -n t -k "$IMG" -d pixel_6 --force > /dev/null
 emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back virtualscene > shots/emulator.log 2>&1 &
+sleep 8; kill -0 $! 2>/dev/null || { cat shots/emulator.log; exit 1; }
 timeout 240 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
 adb install -g app/build/outputs/apk/release/app-release.apk
 adb shell cmd connectivity airplane-mode enable

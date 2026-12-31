@@ -5,6 +5,7 @@ python proof/faults.py <name>      plants it, runs the tests, puts the file back
 import json
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,16 +27,21 @@ if __name__ == "__main__":
         print(json.dumps(list(FAULTS)))
         sys.exit()
     module, file, old, new = FAULTS[name]
+    only = "*PhotoTest" if name in ("evidence-added-up", "scan-never-ends") else "*"
+    only = "*BrainTest" if module == "brain" and only == "*" else only
     path = ROOT / file
     good = path.read_text(encoding="utf8")
     assert good.count(old) == 1, f"{name}: the line to change is not there once"
     path.write_text(good.replace(old, new), encoding="utf8", newline="\n")
     try:
-        run = subprocess.run(["./gradlew", "--no-daemon", "-q", f":{module}:test"], cwd=ROOT, capture_output=True, text=True, timeout=900)
+        run = subprocess.run(["./gradlew", "--no-daemon", "-q", f":{module}:test", "--tests", only], cwd=ROOT, capture_output=True, text=True, timeout=900)
     finally:
         path.write_text(good, encoding="utf8", newline="\n")
     text = run.stdout + run.stderr
     assert "\ne: " not in "\n" + text, "the fault does not even compile:\n" + text[-1500:]
-    failed = [x.strip() for x in text.splitlines() if x.rstrip().endswith("FAILED")]
+    results = (ROOT / module / "build/test-results/test").glob("*.xml")
+    failed = [c.get("name") for f in results for c in ET.parse(f).iter("testcase") if c.find("failure") is not None or c.find("error") is not None]
     print(name, "NOTICED by" if run.returncode else "NOT NOTICED", *failed, sep="\n  ")
+    if run.returncode and not failed:
+        print("no test failed, the build itself broke:\n" + text[-1500:])
     sys.exit(0 if run.returncode and failed else 1)
