@@ -1,0 +1,90 @@
+{
+ "typed exact": {
+  "precision": 1.0,
+  "recall": 0.973,
+  "f1": 0.9863,
+  "neighbours": 0.0
+ },
+ "typed rapidfuzz": {
+  "precision": 0.9989,
+  "recall": 0.9827,
+  "f1": 0.9907,
+  "neighbours": 0.0076
+ },
+ "typed splink": {
+  "precision": 0.96,
+  "recall": 0.986,
+  "f1": 0.9728,
+  "neighbours": 0.6533
+ },
+ "typed rule, old points": {
+  "precision": 0.9448,
+  "recall": 0.9978,
+  "f1": 0.9706,
+  "neighbours": 0.9039,
+  "near": 15.5,
+  "match_only": {
+   "precision": 1.0,
+   "recall": 0.9654,
+   "f1": 0.9824,
+   "neighbours": 0.0
+  }
+ },
+ "typed rule, Splink points": {
+  "precision": 0.9574,
+  "recall": 0.9946,
+  "f1": 0.9756,
+  "neighbours": 0.7441,
+  "near": 23.0,
+  "match_only": {
+   "precision": 1.0,
+   "recall": 0.9654,
+   "f1": 0.9824,
+   "neighbours": 0.0
+  }
+ },
+ "camera exact": {
+  "precision": 1.0,
+  "recall": 0.7246,
+  "f1": 0.8403,
+  "neighbours": 0.0022
+ },
+ "camera rapidfuzz": {
+  "precision": 0.9244,
+  "recall": 0.8985,
+  "f1": 0.9113,
+  "neighbours": 0.406
+ },
+ "camera splink": {
+  "precision": 0.9245,
+  "recall": 0.9784,
+  "f1": 0.9507,
+  "neighbours": 0.8942
+ },
+ "camera rule, old points": {
+  "precision": 0.9513,
+  "recall": 0.9492,
+  "f1": 0.9503,
+  "neighbours": 0.7592,
+  "near": 15.5,
+  "match_only": {
+   "precision": 1.0,
+   "recall": 0.77,
+   "f1": 0.87,
+   "neighbours": 0.0022
+  }
+ },
+ "camera rule, Splink points": {
+  "precision": 0.9616,
+  "recall": 0.9201,
+  "f1": 0.9404,
+  "neighbours": 0.622,
+  "near": 23.0,
+  "match_only": {
+   "precision": 1.0,
+   "recall": 0.77,
+   "f1": 0.87,
+   "neighbours": 0.0022
+  }
+ }
+}

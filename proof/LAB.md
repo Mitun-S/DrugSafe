@@ -91,3 +91,17 @@ A person tried the app and said: it sticks, it forgets, it asks again for what i
    A trace of every picture then showed the cause: the label "B. No" was read in one picture and lost in the next, and each kind of picture started the other's count anew.
    Packs 6, 48 and 94 had it. A batch seen once with its label and once without now counts as seen twice. Both repairs have a test and a planted fault.
 7. On the emulator an unlisted pack was exchanged for a listed one and nobody touched the screen: "Not listed", then "Match".
+
+## 17:35 to 17:55, lists, names and points (Stage 2.1 to 2.4)
+
+1. **Lists.** Two PDF readers against the government portal, month June 2025 kept aside: 96.8% of rows found, mark 98% **missed**. Fields: batch, expiry and product 100%, maker 99.45%,
+   mark 97% met. No batch and no expiry was wrong. Six rows go to a person. Cause of most misses: a tall cell whose text runs into the batch cell. June has been seen now, so it cannot judge again.
+2. **Clean names.** 3,352 ways of writing makers become 2,156 makers. Reading the list by eye showed two mistakes of the first version: "Medicure" and "Medicate" were taken for "Medicare",
+   and "Vitamin D3" lost its 3. Both repaired, both have a test. Then 200 rows were read beside the government's PDF by the AI assistant, not by a second person: no two makers joined by mistake.
+   The official text on the phone stays as it is. The clean names serve the matching of stock files.
+3. **Points from Splink 4.** The first run made a long equal batch look weak: 1,500 true pairs had been counted as chance. Repaired by learning chance from other rows only.
+   Packs from rows of September to November 2026, reading errors simulated (`proof/match_result.json`):
+   on typed lines RapidFuzz is as good as our rule or better; on one camera picture the points in use find 94.9% and the Splink points 92.0%.
+   A missed failed batch is the worse mistake, so **the Splink points were not taken**. The points in use had their limits set on September and October in an older version, so for them this is no blind test.
+   Marks: precision 0.98 **missed** when "look again" counts as an alarm (0.94 to 0.95), met when only MATCH counts (1.0). Recall 0.97 met on typed lines, **missed** on one single picture. The live scan reads many.
+4. **Seal.** 12 of 12 damaged lists refused, tested on every build.

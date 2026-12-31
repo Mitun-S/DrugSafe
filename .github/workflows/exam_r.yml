@@ -1,0 +1,36 @@
+name: exam r
+on:
+  push:
+    branches: [v4]
+    paths: [proof/exam_r_now.json]
+permissions: { contents: read, actions: read }
+jobs:
+  read: # the photos stay on this computer; only the counts leave it
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { part: [0, 1, 2, 3, 4, 5] } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - env: { GH_TOKEN: "${{ github.token }}", PART: "${{ matrix.part }}/6" }
+        run: |
+          SET=$(python3 -c "import json;print(json.load(open('proof/exam_r_now.json'))['set'])"); RUN=$(python3 -c "import json;print(json.load(open('proof/exam_r_now.json'))['tuned_run'])"); HOW=$(python3 -c "import json;print(json.load(open('proof/exam_r_now.json'))['tuned'])")
+          curl -sSfL -o /tmp/real.zip https://huggingface.co/datasets/dimun/ExpirationDate/resolve/main/Products-Real.zip
+          echo "31dff6e0045ab6f4683c9e20b5dd04fedd751c174b681193744a013637e38da6  /tmp/real.zip" | sha256sum -c
+          python3 - "$SET" <<'P'
+          import json, random, sys, zipfile
+          from pathlib import Path
+          part = {"try": "train", "exam": "evaluation"}[sys.argv[1]]
+          z, out = zipfile.ZipFile("/tmp/real.zip"), Path("/tmp/r/images")
+          out.mkdir(parents=True)
+          notes = json.loads(z.read(f"Products-Real/{part}/annotations.json"))
+          if part == "train":  # only the 200 photos that the tuning never learned from
+              names = sorted(notes); random.Random(42).shuffle(names); notes = {n: notes[n] for n in names[:200]}
+          for n in notes: (out / Path(n).name).write_bytes(z.read(f"Products-Real/{part}/images/{n}"))
+          (out.parent / "annotations.json").write_text(json.dumps(notes))
+          P
+          if [ -n "$RUN" ]; then gh run download "$RUN" -n "tuned-$HOW" -D /tmp/t && cp /tmp/t/rec.onnx /tmp/r/tuned.onnx; fi
+          export JAVA_HOME=$JAVA_HOME_21_X64 EXAM=/tmp/r
+          chmod +x gradlew && ./gradlew --no-daemon -q :brain:test --tests "*ExamR*" && wc -l /tmp/r/facts.jsonl
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "r-${{ matrix.part }}", path: /tmp/r/facts.jsonl }

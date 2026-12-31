@@ -10,6 +10,7 @@ from lists.build import merge, on_phone
 from lists.clean import batches, maker, month, reason_group
 from lists.makers import key, state
 from lists.read_pdf import agree, rows
+from lists.names import folded, form, key, makers, salts, strength, whole
 from lists.seal import APP, check, public, seal
 
 
@@ -108,3 +109,28 @@ def test_older_lists_and_other_keys_are_refused(made, tmp_path):
     (out / "update-2026-11.json").unlink()
     with pytest.raises(SystemExit, match="newer list"):
         seal(out, app, signer, pub)
+
+
+def test_makers_get_one_spelling_and_names_stay_apart():
+    same = [("Astonea Labs Pvt. Ltd", "ASTONEA LABORATORIES LIMITED"), ("Medisky Pharmacetuicals", "Medisky Pharmaceuticals Pvt.Ltd"), ("Ridley Life Science", "Ridley Lifesciences"), ("Laborate Pharmaceuticals India Ltd. # 31", "Laborate pharmaceuticals India Ltd")]
+    apart = [("Medicure Pharma", "Medicare Pharma"), ("Medley Pharmaceuticals", "Medline Pharmaceuticals"), ("JM Laboratories", "JMM Laboratories"), ("Alpa Pharma", "Alpa Pharmaceuticals"), ("Unit Labs", "United Labs")]
+    assert all(key(a) == key(b) for a, b in same)
+    assert all(key(a) != key(b) and folded(key(a)) != folded(key(b)) for a, b in apart)
+
+
+def test_one_doubled_letter_needs_the_same_state():
+    rows = [dict(maker="Stallion Laboratories", state="Gujarat"), dict(maker="Stallion Laboratories", state="Gujarat"), dict(maker="Stalion Laboratories", state="Gujarat"), dict(maker="Stalion Labs", state="Kerala")]
+    assert makers(rows[:3])["Stalion Laboratories"] == "Stallion Laboratories"
+    assert makers([rows[0], rows[3]])["Stalion Labs"] == "Stalion Labs"
+
+
+def test_strength_form_and_salts():
+    assert strength("Paracetamol Tablets IP 500mg.") == "500 mg" and strength("Levosulpiride 2.50 mg/ 5ml") == "2.5 mg in 5 ml" and strength("Batch 500") == ""
+    assert strength("Calcium and Vitamin D3 (500 mg +250 iu)") == "500 mg; 250 IU"
+    assert form("Tab. Atenolol") == "tablet" and form("Aceclofenac Tablets for suspension") == "tablet" and form("Cotton wool") == ""
+    assert salts("Ambroxol HCl Syrup IP") == salts("Ambroxol Hydrochloride Syrup I.P.") and "d3" in salts("Vitamin D3 Tablets")
+
+
+def test_broken_words_are_joined_and_two_words_stay_two():
+    names = ["sulphamethoxazole"] * 3 + ["sulp hamethoxazole and trimethoprim", "vitamin c", "vitamin c", "folic acid"]
+    assert whole(names)[3] == "sulphamethoxazole and trimethoprim" and whole(names)[4:] == names[4:]

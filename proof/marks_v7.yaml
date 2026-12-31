@@ -51,4 +51,11 @@ names:
 matching:                          # rows first listed in September to November 2026; learned from the months before
   precision_min: 0.98
   recall_min: 0.97
-  rivals: exact code, RapidFuzz, Splink alone, Splink with our rule
+  rivals: exact code, RapidFuzz, Splink alone, our rule with the old points, our rule with points from Splink
+  # definitions, fixed at 17:52 before the first run
+  found: the answer is MATCH or NEAR and names the right listed row
+  precision: found answers of all MATCH and NEAR answers, over listed packs and the same packs before their list came out
+  judged_twice: typed stock lines (1 letter in 300 wrong), and one single picture (3 or 8 letters in 100 wrong)
+  weights_from: rows up to June 2026
+  limits_from: rows of July and August 2026
+  test: rows of September, October and November 2026, not used for any choice here
