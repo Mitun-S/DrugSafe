@@ -18,6 +18,8 @@ object Still {
         val scan = Scan(rows, limitMs = limitMs, clock = clock); var step: Step = Step.Going
         for ((side, lines) in LOOKS) { if (step !is Step.Going || scan.left < 100) break; step = scan.add(read(scan.left, lines, side), sight, codes) }
         if (step is Step.Going) step = scan.end()
-        return if (step is Step.Done && step.verdict.answer == Answer.NOT_LISTED && !scan.frames.sure(step.pack.batches.first())) Step.Tell(Hint.AGAIN, step.ms) else step
+        // A scrap of print without a label beside it, read with doubt, is no batch: found on a real pack that showed none.
+        val done = step as? Step.Done ?: return step; val sure = scan.frames.sure(done.pack.batches.first())
+        return if (!sure && (done.verdict.answer == Answer.NOT_LISTED || !scan.frames.labelled)) Step.Tell(Hint.AGAIN, done.ms) else done
     }
 }

@@ -25,7 +25,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.text.TextLayoutResult
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -49,7 +48,7 @@ class ScreensTest {
 
     @Composable private fun Pack() { val b = javaClass.getResourceAsStream("/pack.jpg")!!.use { BitmapFactory.decodeStream(it) }; Image(b.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
 
-    @get:Rule val screen = createComposeRule()
+    @get:org.junit.Rule val screen = createComposeRule()
     private fun draw(name: String, dark: Boolean = false, big: Float = 1f, hint: Hint? = null, done: Step.Done? = null, batch: String = done?.pack?.batches?.first() ?: "", exp: String = done?.pack?.exp ?: "") =
         page(name, dark, big) { ScanView(official.month, null, Now(batch, exp, done, hint), false, {}, {}, onTook = {}, onKeep = {}) { Pack() } }
 
@@ -78,10 +77,10 @@ class ScreensTest {
     @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun mineBig() = page("c_mine_big_letters", big = 2f) { Mine(home) }
     @Test fun mineEmpty() = page("c_mine_empty") { Mine(emptyList()) }
     @Test fun keep() = page("d_keep") { KeepView(Kept("Paracetamol", "QZX90817", "2028-05", "", ""), {}, {}) }
-    @Test fun recalls() = page("e_recalls") { RecallsView(official, search, "", {}, {}, {}, {}) }
-    @Test fun recallsFind() { check(search.find("SR-13").first().batch == "SR-13"); page("e_recalls_find") { RecallsView(official, search, "SR-13", {}, {}, {}, {}) } }
-    @Test fun recallsNone() = page("e_recalls_none") { RecallsView(official, search, "QZX90817", {}, {}, {}, {}) }
-    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun recallsBig() = page("e_recalls_big_letters", big = 2f) { RecallsView(official, search, "", {}, {}, {}, {}) }
+    @Test fun recalls() = page("e_recalls") { RecallsView(official, search, "", {}, {}, {}, {}, {}) }
+    @Test fun recallsFind() { check(search.find("SR-13").first().batch == "SR-13"); page("e_recalls_find") { RecallsView(official, search, "SR-13", {}, {}, {}, {}, {}) } }
+    @Test fun recallsNone() = page("e_recalls_none") { RecallsView(official, search, "QZX90817", {}, {}, {}, {}, {}) }
+    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun recallsBig() = page("e_recalls_big_letters", big = 2f) { RecallsView(official, search, "", {}, {}, {}, {}, {}) }
     @Test fun row() = page("f_row") { RowView(coldrif, {}, {}) }
 
     /** The ways beside the live camera, and passing the list on. */

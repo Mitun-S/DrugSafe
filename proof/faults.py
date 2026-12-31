@@ -40,7 +40,8 @@ FAULTS = {
     "passed-list-gap-is-taken": ("brain", BRAIN + "Relay.kt", "if (s.month != Lists.next(m)) throw NotTaken(NotTaken.Why.GAP)", ""),
     "passed-list-seal-not-checked": ("brain", BRAIN + "Relay.kt", 'if (!Lists.sealed(raw, sig, key)) throw IOException("seal")', ""),
     "passed-list-false-part": ("brain", BRAIN + "Relay.kt", "packet.takeIf { good }", "packet"),
-    "photo-unsure-not-listed": ("brain", BRAIN + "Still.kt", "&& !scan.frames.sure(step.pack.batches.first())", "&& false"),
+    "photo-unsure-not-listed": ("brain", BRAIN + "Still.kt", "done.verdict.answer == Answer.NOT_LISTED || ", ""),
+    "photo-scrap-is-a-batch": ("brain", BRAIN + "Still.kt", " || !scan.frames.labelled", ""),
     "votes-by-luck": ("brain", BRAIN + "Scan.kt", "v[1].value * 2 > v[0].value", "v[1].value > v[0].value"),
 }
 

@@ -102,15 +102,16 @@ class PhotoTest {
     /** Photos of real packs stay on one laptop and are not in this repository. Elsewhere this test has nothing to do. */
     @Test fun `real packs at home`() {
         val home = File("../data/raw/home"); if (!File(home, "want.json").exists()) return
-        val want = Json.parseToJsonElement(File(home, "want.json").readText()).jsonObject; var right = 0; val wrong = ArrayList<String>()
+        val want = Json.parseToJsonElement(File(home, "want.json").readText()).jsonObject; var right = 0; var still = 0; val wrong = ArrayList<String>()
         for (f in home.listFiles { f -> f.extension == "jpg" }!!.sorted()) {
             val i = ImageIO.read(f); val p = Picture(i.width, i.height, i.getRGB(0, 0, i.width, i.height, null, 0, i.width))
             val scan = Scan(official.rows, limitMs = 30_000); var step: Step = Step.Going; var got: Fields? = null
             while (step is Step.Going) { val g = reader.read(p, 30_000, Pick::cut); got = Pick.fields(g.lines); step = scan.add(g, look(p)) }
             val say = when (val s = step) { is Step.Done -> "${s.verdict.answer}"; is Step.Tell -> "TELL ${s.hint}"; else -> "" }; val w = want[f.nameWithoutExtension]?.jsonArray?.map { it.jsonPrimitive.content }
+            val one = Still.check(reader, p, official.rows, limitMs = 30_000); if (one is Step.Done) { if (w == null) wrong += "${f.name} as one photo"; if (Codes.fold(one.pack.batches.first()) == w?.let { Codes.fold(it[0]) }) still++ }
             println("${f.name} $say batch ${got!!.spots.map { it.code }} exp ${got.exp}")
             if (w == null) { if (step is Step.Done) wrong += "${f.name} $say" } else if (got.spots.any { Codes.fold(it.code) == Codes.fold(w[0]) } && got.exp == w[1]) right++
         }
-        println("real packs: $right of ${want.size} with batch and expiry read; packs without a batch that got an answer: $wrong"); assertTrue(wrong.isEmpty(), "$wrong")
+        println("real packs: as one chosen photo $still answered with the right batch; live $right of ${want.size} with batch and expiry read; packs without a batch that got an answer: $wrong"); assertTrue(wrong.isEmpty(), "$wrong")
     }
 }
