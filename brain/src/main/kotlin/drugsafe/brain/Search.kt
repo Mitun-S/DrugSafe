@@ -16,6 +16,6 @@ class Search(private val rows: List<Row>) {
             val f = l.row.fold
             val place = when { f == code -> 0; number && code.length >= 3 && f.startsWith(code) -> 1; number && code.length >= 4 && code in f -> 2; words.all { " $it" in l.words } -> 3; else -> return@mapNotNull null }
             place to l.row
-        }.sortedBy { it.first }.take(most).map { it.second }
+        }.let { all -> if (number && all.any { it.first < 3 }) all.filter { it.first < 3 } else all }.sortedBy { it.first }.take(most).map { it.second }
     }
 }

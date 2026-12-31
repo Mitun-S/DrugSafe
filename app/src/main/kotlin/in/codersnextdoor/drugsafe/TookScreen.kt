@@ -49,7 +49,7 @@ fun TookView(row: Listed, at: Taken?, onAt: (Taken) -> Unit, onCall: (String) ->
             Say(stringResource(R.string.call_poison, spaced(poison)), Ink.text, Ink.paper) { onCall(poison) }
             Spacer(Modifier.height(4.dp))
             Text(stringResource(R.string.when_taken), Modifier.semantics { heading() }, Ink.text, style = Type.lead)
-            Fixed(1.3f) { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Fixed(1.05f) { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (t in Taken.entries) Text(stringResource(t.word), Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).selectable(t == at, role = Role.RadioButton) { onAt(t) }.background(if (t == at) Ink.text else Ink.soft).heightIn(min = 52.dp).wrapContentHeight().padding(4.dp, 0.dp),
                     if (t == at) Ink.paper else Ink.text, style = Type.strong, textAlign = TextAlign.Center)
             } }

@@ -9,7 +9,7 @@ from nacl.signing import SigningKey
 from lists.build import merge, on_phone
 from lists.clean import batches, maker, month, reason_group
 from lists.makers import key, state
-from lists.read_pdf import rows
+from lists.read_pdf import agree, rows
 from lists.seal import APP, check, public, seal
 
 
@@ -40,6 +40,15 @@ def test_state(address, want):
 def test_a_row_over_a_page_break_is_joined():
     got = rows([(1, [["1.", "Para", "AB\n1", "01/2025", "12/2026", "Acme", "Assay", "CDL"]]), (2, [["", "cetamol", "", "", "", "", "", ""]])])
     assert len(got) == 1 and got[0]["product"] == "Para\ncetamol"
+
+
+def test_a_name_that_runs_into_the_batch_cell():
+    a = dict(product="Norfloxacin Tablets\nI.P.400mg,", batch="0004", exp="Jul-26")
+    assert agree(a, dict(product="Norfloxacin Tablets", batch="0004 \nI.P.400mg,", exp="Jul-26"))
+    assert not agree(a, dict(product="Norfloxacin Tablets", batch="0005 \nI.P.400mg,", exp="Jul-26"))  # another batch
+    assert not agree(a, dict(product="Norfloxacin Tablets", batch="0004 \nI.P.400mg,", exp="Jun-26"))  # another date
+    assert not agree(a, dict(product="Norfloxacin Tablets\nI.P.400mg,", batch="0004A", exp="Jul-26"))  # a letter more, unexplained
+    assert not agree(dict(product="Norfloxacin Tablets", batch="0004 \nI.P.400mg,", exp="Jul-26"), a)  # the unclean cell is never taken
 
 
 def test_merge_keeps_repeats_and_zeros():

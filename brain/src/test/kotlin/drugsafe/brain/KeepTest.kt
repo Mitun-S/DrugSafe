@@ -15,6 +15,7 @@ class KeepTest {
     @Test fun `every listed batch is found when it is typed as printed`() {
         val s = Search(rows); s.find("SR-13"); val bad = rows.filter { it.fold.length >= 2 && it.batch.any(Char::isLetterOrDigit) }.filter { r -> s.find(r.batch, 400).none { it.id == r.id } }
         assertTrue(bad.isEmpty(), "${bad.size} not found: ${bad.take(5).map { it.batch }}")
+        assertTrue(s.find("SR-13").all { "SR13" in it.bare }, "only batches when a batch was typed"); assertTrue(rows.none { it.brand.lowercase().trim('.', ' ') in setOf("nil", "na", "none") })
         assertEquals("SR-13", s.find("sr 13").first().batch); assertEquals("SR-13", s.find("SR-l3").first().batch); assertTrue(s.find("coldrif").any { it.batch == "SR-13" })
         assertTrue(s.find("").isEmpty() && s.find("?").isEmpty() && s.find("ZZQQ99887766").isEmpty()); assertTrue(s.month(official.month).size >= 300)
     }

@@ -21,6 +21,7 @@ class BadList(why: String) : Exception(why)
 
 object Lists {
     const val PUBLIC_KEY = "1719c4b923c0c40fa7c81e0c9c097ff27c34fce563714c48236fcd44a5801487"
+    private val NO_NAME = setOf("nil", "na", "none", "notapplicable", "notmentioned", "notavailable") // written where a brand is asked for
     private const val BIGGEST = 40_000_000
     private const val FEWEST = 5_000 // the official lists since 2019 hold more rows than this
 
@@ -60,7 +61,7 @@ object Lists {
                 fun t(k: String) = at[k]?.let { r[it].jsonPrimitive.contentOrNull } ?: ""
                 val months = r[at.getValue("months")].jsonArray.map { it.jsonPrimitive.content }
                 val old = all[t("id")]
-                all[t("id")] = Row(t("id"), t("batch"), t("product"), t("brand"), t("maker"), t("mfg"), t("exp"), t("reason"), t("group"),
+                all[t("id")] = Row(t("id"), t("batch"), t("product"), t("brand").takeUnless { it.lowercase().replace(Regex("[^a-z]"), "") in NO_NAME } ?: "", t("maker"), t("mfg"), t("exp"), t("reason"), t("group"),
                     if (old?.kind == "S") "S" else t("kind"), ((old?.months ?: emptyList()) + months).distinct(), t("lab"), t("state"))
             }
             missing = j["missing"]?.jsonObject?.get(j.text("month"))?.jsonArray?.map { it.jsonPrimitive.content } ?: emptyList()

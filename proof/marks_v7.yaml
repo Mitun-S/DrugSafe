@@ -34,3 +34,21 @@ screens:                           # fixed at 17:25, before the screens were wri
   search_finds_every_listed_batch_share_min: 1 # every batch of the lists, typed as printed
   search_calls_a_code_a_match_max: 0           # a list line is shown, never the word "Match"
   search_ms_max: 100
+tuned_reader:                      # fixed at 17:42, before the first training step
+  goes_in_only_if:
+    real_dates_read_whole: more than with the untouched reader, on 200 photos kept aside
+    made_batch_letters_wrong: less than with the untouched reader, on made lines kept aside
+    name_letters_wrong: at most 0.002 more than with the untouched reader
+    set_s_tune_batch_letters_wrong: less, and not fewer MATCH, and 0 listed packs called "Not listed"
+    network: the same graph, only its weights change, so it cannot be slower
+exam_r:                            # 665 real photos (ExpDate, evaluation part), opened once
+  printed_expiry_found_in_what_was_read: reported, whatever it is
+  readers_compared: the untouched one and the one in the app, in the same single run
+names:
+  pairs_of_rows_checked_by_eye_min: 200
+  two_makers_joined_by_mistake_max: 0
+  every_change_listed: true
+matching:                          # rows first listed in September to November 2026; learned from the months before
+  precision_min: 0.98
+  recall_min: 0.97
+  rivals: exact code, RapidFuzz, Splink alone, Splink with our rule

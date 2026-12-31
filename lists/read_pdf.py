@@ -45,6 +45,20 @@ def codes(r):
     return [norm(b) for b in batches(r["batch"])], month(r["exp"])
 
 
+def agree(r, t):
+    """Both readers read the same. A name that is too tall for its cell runs into the batch cell in one of them: when exactly the
+    name's last lines are the difference, and nothing else, the batch is the same."""
+    if codes(r) == codes(t):
+        return True
+    if month(r["exp"]) != month(t["exp"]):
+        return False
+    for a, b in ((r, t), (t, r)):
+        name = a["product"].split("\n")
+        if any(norm(b["batch"]) == norm(a["batch"] + "".join(name[-n:])) and norm(b["product"]) == norm("".join(name[:-n])) for n in range(1, len(name))):
+            return a is r  # the clean cell is the one that is kept
+    return False
+
+
 def read(path):
     """(rows both readers agree on, rows for a person with the reason why)"""
     a, b = first(path), {}
@@ -54,7 +68,7 @@ def read(path):
     for r in a:
         twin = next((x for x in b.get(r["serial"], []) if x["page"] == r["page"]), None) or next(iter(b.get(r["serial"], [])), None)
         why = "no batch" if not batches(r["batch"]) else "no expiry" if not month(r["exp"]) else "no name" if not tidy(r["product"]) else \
-            "only one reader saw it" if twin is None else "readers disagree" if codes(twin) != codes(r) else ""
+            "only one reader saw it" if twin is None else "readers disagree" if not agree(r, twin) else ""
         (ask if why else good).append(dict(r, why=why) if why else r)
     seen = {r["serial"] for r in a}
     ask += [dict(x, why="only one reader saw it") for n, v in b.items() if n not in seen for x in v]

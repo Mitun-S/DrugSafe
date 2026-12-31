@@ -11,7 +11,7 @@ from collections import Counter
 
 import yaml
 
-from lists.clean import batches, maker, maker_key, month, norm, reason_group, tidy
+from lists.clean import NO_BATCH, batches, maker, maker_key, month, norm, reason_group, tidy
 from lists.fetch import MON, PDFS, RAW
 from lists.makers import state
 from lists.read_pdf import read
@@ -72,7 +72,7 @@ def merge(rows):
             stats["pdf_only"] += r["src"] == "pdf"
             by_code.setdefault(key[0], []).append(key)
             brand = tidy(r["brand"])
-            out[key] = dict(id=hashlib.sha256("|".join(key).encode()).hexdigest()[:10], batch=code, product=tidy(r["product"])[:140], brand="" if brand.upper() in ("NA", "N/A") else brand[:60],
+            out[key] = dict(id=hashlib.sha256("|".join(key).encode()).hexdigest()[:10], batch=code, product=tidy(r["product"])[:140], brand="" if NO_BATCH.match(norm(brand)) else brand[:60],
                             maker=maker(r["maker"]), mfg=month(r["mfg"]) or "", exp=exp, reason=tidy(r["reason"])[:220], group="fake" if r["kind"] == "S" else reason_group(r["reason"]),
                             kind=r["kind"], months=[r["month"]], lab=tidy(r["lab"])[:60], state=state(r["maker"]))
     return sorted(out.values(), key=lambda r: (r["months"][0], r["id"])), stats

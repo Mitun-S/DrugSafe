@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 
@@ -47,7 +48,7 @@ fun Back(ink: Color, onBack: () -> Unit) = Text(stringResource(R.string.back), M
 
 @Composable
 fun Say(word: String, back: Color, ink: Color, modifier: Modifier = Modifier, on: Boolean = true, onClick: () -> Unit) =
-    Button(onClick, modifier.fillMaxWidth().heightIn(min = 58.dp), on, RoundedCornerShape(16.dp), ButtonDefaults.buttonColors(back, ink, Ink.soft, Ink.quiet)) { Text(word, style = Type.strong) }
+    Button(onClick, modifier.fillMaxWidth().heightIn(min = 58.dp), on, RoundedCornerShape(16.dp), ButtonDefaults.buttonColors(back, ink, Ink.soft, Ink.quiet)) { Text(word, style = Type.strong, textAlign = TextAlign.Center) }
 
 @Composable
 fun Line() = HorizontalDivider(color = Ink.edge)

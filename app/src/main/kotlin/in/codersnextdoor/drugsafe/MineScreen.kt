@@ -39,11 +39,13 @@ fun MineView(all: List<Checked>?, twice: List<Pair<String, List<Kept>>>, listMon
             return@Page
         }
         Text(stringResource(R.string.mine_checked, month(listMonth)), color = Ink.quiet, style = Type.small)
+        val (loud, rest) = order(all, today).partition { it.verdict.answer != Answer.NOT_LISTED }
+        for (c in loud) key(c.kept.name, c.kept.batch, c.kept.added) { One(c, today, { onRemove(c.kept) }, onTook) }
         for ((what, packs) in twice) Column(Modifier.fillMaxWidth().background(Ink.soft, RoundedCornerShape(16.dp)).padding(18.dp, 14.dp)) {
             Text(stringResource(R.string.twice, what.replaceFirstChar(Char::uppercase)), color = Ink.text, style = Type.strong)
             Text(packs.joinToString(", ") { it.name }, color = Ink.text, style = Type.body); Text(stringResource(R.string.twice_do), color = Ink.text, style = Type.body)
         }
-        for (c in order(all, today)) key(c.kept.name, c.kept.batch, c.kept.added) { One(c, today, { onRemove(c.kept) }, onTook) }
+        for (c in rest) key(c.kept.name, c.kept.batch, c.kept.added) { One(c, today, { onRemove(c.kept) }, onTook) }
     }
 
 @Composable
