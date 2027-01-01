@@ -1,0 +1,30 @@
+# New marks for plan 10, fixed on 1 January 2027, before the code they judge.
+# The marks of plans 6 to 9 stay. Where two name the same thing, the stricter mark counts. No mark is lowered after a result is seen.
+everyday_things:                       # free photos of things with print on them, each shown as several slightly moved pictures
+  learn_part_may_be_looked_at: true
+  blind_part_opened: once, after the code freeze
+  any_answer_for_a_thing_that_is_no_medicine: 0
+  food_packs_called_match_or_near: 0
+  the_old_code_must_show_the_fault: true   # otherwise the test is worth nothing
+scan:
+  listed_called_not_listed: 0          # new blind set T
+  others_called_match: 0
+  near_match_before_the_missing_fact_was_asked_for: 0
+  scans_after_8_s_without_answer_instruction_or_choice: 0
+  answers_on_the_100_tuning_packs: not worse than before
+ingredients:
+  shown_and_wrong_max: 0.01
+  strength_shown_and_wrong_max: 0.01
+dangers:                               # 50 made boxes with planted dangers, and clean packs between them
+  planted_danger_missed: 0
+  false_warnings_per_pack_max: 0.02
+  warnings_without_an_official_page: 0
+  ban_shown_when_one_ingredient_differs: 0
+  warning_gone_after_an_edit: 0
+bill:                                  # made bills only, and the app and the table say so
+  lines_right_min: 0.90
+  wrong_lines_without_a_mark: 0
+new_list:
+  packs_of_the_new_list_without_a_warning: 0
+privacy:
+  permission_to_use_the_internet: none

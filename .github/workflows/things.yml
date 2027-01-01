@@ -1,0 +1,43 @@
+name: things
+# Things that are no medicine in front of the scan. The blind part is opened by hand, once.
+on:
+  push:
+    branches: [v4]
+    paths: [proof/things.py, "brain/src/main/**", "reader/src/main/**", brain/src/test/kotlin/drugsafe/brain/ThingsTest.kt, .github/workflows/things.yml]
+  workflow_dispatch:
+    inputs: { part: { type: choice, options: [learn, blind], default: learn } }
+permissions: { contents: read }
+concurrency: { group: "things-${{ github.ref }}-${{ inputs.part || 'learn' }}", cancel-in-progress: true }
+jobs:
+  photos: # fetched once, then kept in a private cache
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - id: kept
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: things, key: "things-${{ hashFiles('proof/things.py') }}" }
+      - if: steps.kept.outputs.cache-hit != 'true'
+        run: |
+          curl -sSfL -o /tmp/real.zip https://huggingface.co/datasets/dimun/ExpirationDate/resolve/main/Products-Real.zip
+          test "$(stat -c %s /tmp/real.zip)" = 660701583 && python3 proof/things.py things /tmp/real.zip && du -sh things
+  ask:
+    needs: photos
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { share: [0, 1, 2, 3] } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: things, key: "things-${{ hashFiles('proof/things.py') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: "~/.gradle/caches\n~/.gradle/wrapper", key: "app-brain-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/*') }}" }
+      - env: { THINGS: "${{ github.workspace }}/things", PART: "${{ inputs.part || 'learn' }}", SHARE: "${{ matrix.share }}/4" }
+        run: |
+          set -o pipefail; export JAVA_HOME=$JAVA_HOME_21_X64
+          chmod +x gradlew && ./gradlew --no-daemon :brain:test --tests "*ThingsTest" -i | grep -E "^\s*(\{|learn:|blind:)|FAILED|BUILD|^e: "
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "said-${{ matrix.share }}", path: "things/*.json" }
