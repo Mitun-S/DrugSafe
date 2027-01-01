@@ -9,6 +9,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.core.content.ContextCompat
 import drugsafe.brain.*
 import drugsafe.brain.Row as Listed
@@ -73,11 +74,12 @@ fun Home(app: App, onTest: () -> Unit) {
     val billAsk = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { may -> if (may) billShoot.launch(shared(context, billFile(context))) }
     fun shoot() { if (context.checkSelfPermission(android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED) try { billShoot.launch(shared(context, billFile(context))) } catch (e: Exception) { billPick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } else billAsk.launch(android.Manifest.permission.CAMERA) }
     fun share(text: String) { try { context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)) } catch (e: Exception) { } }
+    val words = LocalResources.current // follows a change of the language
     /** The list as a file, for phones that are far apart. The seal is checked in the same way as with the moving code. */
     val listOpen = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) work.launch {
-        passed = try { val o = withContext(Dispatchers.IO) { app.take(bytes(context, uri)) }; lists = o; context.getString(R.string.pass_done, month(o.month)) } catch (e: BadStock) { context.getString(R.string.pass_bad) } catch (e: Exception) { context.getString(why(e)) } } }
+        passed = try { val o = withContext(Dispatchers.IO) { app.take(bytes(context, uri)) }; lists = o; words.getString(R.string.pass_done, month(o.month)) } catch (e: BadStock) { words.getString(R.string.pass_bad) } catch (e: Exception) { words.getString(why(e)) } } }
     fun send() { work.launch { try { val f = withContext(Dispatchers.IO) { val o = app.official.get(); java.io.File(java.io.File(context.cacheDir, "list").apply { mkdirs() }, "DrugSafe-${o.month}.list").also { it.writeBytes(Relay.wrap(app.store.pass(o))) } }
-        context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("application/octet-stream").putExtra(Intent.EXTRA_STREAM, shared(context, f)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null)) } catch (e: Exception) { passed = context.getString(R.string.mine_not_saved) } } }
+        context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("application/octet-stream").putExtra(Intent.EXTRA_STREAM, shared(context, f)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null)) } catch (e: Exception) { passed = words.getString(R.string.mine_not_saved) } } }
 
     /** Shown as saved only when it is saved. */
     fun save(all: List<Kept>, then: () -> Unit = {}) { work.launch { try { withContext(Dispatchers.IO) { app.vault.write(all, child) }; mine = all; trouble = null; then() } catch (e: Exception) { trouble = R.string.mine_not_saved; place = Place.MINE; keep = null; edit = null } } }

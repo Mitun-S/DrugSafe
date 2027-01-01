@@ -74,7 +74,7 @@ object Substance {
     }
 
     /** Words between the ingredients of a composition that are no ingredient. */
-    internal val PLAIN = set("each tablet tablets tab capsule capsules cap film coated uncoated enteric gastro resistant dispersible chewable sustained extended prolonged modified release hard gelatin soft softgel effervescent contains contain containing composition and with as equivalent equiv eq to of in the a an is " +
+    internal val PLAIN = set("each tablet tablets tab capsule capsules cap film coated uncoated enteric gastro resistant dispersible chewable sustained extended prolonged modified immediate delayed release hard gelatin soft softgel effervescent contains contain containing composition and with as equivalent equiv eq to of in the a an is " +
         "ip bp usp ph eur nf ep qs base form pellets granules per ml syrup suspension oral liquid solution injection drops cream ointment gel powder approx flavoured flavored vehicle aqueous sterile water for strength vial ampoule dose measured spoonful teaspoonful acid w v total " +
         "combipack kit sachet strip blister colour color mouth dissolving orally disintegrating bilayered layer extract complex compound")
 }
@@ -88,14 +88,15 @@ object Composition {
 
     private class One(val name: String, var amount: String, val sure: Boolean)
 
-    fun read(text: String): Contents {
+    /** [typed]: a person wrote it, so a strength that is missing says nothing about the others. */
+    fun read(text: String, typed: Boolean = false): Contents {
         val found = token.findAll(text.lowercase().replace(Regex("\\b(?:i\\.\\s?p|b\\.\\s?p|u\\.\\s?s\\.\\s?p)\\b\\.?"), " ")).toList(); if (found.isEmpty()) return Contents.NONE
         val words = found.map { m -> if (m.groups[1] != null) "" else Substance.spell(m.value) }
         val form = found.map { it.value }.toSet().let { all -> forms.firstOrNull { (_, v) -> v.any { it in all } }?.first ?: "" }
         val start = words.indices.filter { words[it] == "contains" || words[it] == "contain" || words[it] == "composition" }.map { it + 1 }
         // The composition itself first. A name on the front can be shortened, and a warning may name other medicines.
         for (s in start) { var e = s; while (e < words.size && e - s < 90 && !(e > s + 1 && (words[e] in end || words[e] == "b" && words.getOrNull(e + 1) == "no"))) e++
-            val (all, whole) = region(words, found, s, e); if (all.isNotEmpty()) return Contents(all.map { Part(it.name, it.amount, it.sure) }, whole, form) }
+            val (all, whole) = region(words, found, s, e, typed); if (all.isNotEmpty()) return Contents(all.map { Part(it.name, it.amount, it.sure) }, whole, form) }
         val best = titles(words, found).maxByOrNull { it.first.size } ?: return Contents(emptyList(), false, form)
         return Contents(best.first.map { Part(it.name, it.amount, it.sure) }, best.second, form)
     }
@@ -103,16 +104,19 @@ object Composition {
     private fun amount(m: MatchResult) = m.groups[1]!!.value.replace(',', '.').let { if ('.' in it) it.trimEnd('0').trimEnd('.') else it } + when (val u = m.groups[2]!!.value) { "%" -> "%"; "gm" -> " g"; "µg" -> " mcg"; "iu" -> " IU"; else -> " $u" }
 
     /** Everything between "contains" and the next part of the label. An amount without a name, or a word nobody knows, means: not all was understood. */
-    private fun region(words: List<String>, found: List<MatchResult>, from: Int, to: Int): Pair<List<One>, Boolean> {
-        val out = ArrayList<One>(); var last: One? = null; var open = false; var strange = 0; var i = from
+    private fun region(words: List<String>, found: List<MatchResult>, from: Int, to: Int, typed: Boolean): Pair<List<One>, Boolean> {
+        val out = ArrayList<One>(); var last: One? = null; var open = false; var strange = 0; var stray = false; var other = false; var i = from
         while (i < to) { val m = found[i]
-            if (m.groups[1] != null) { if (m.groups[2]!!.value != "ml") { val l = last; if (l == null || !open && l.amount.isNotEmpty()) strange++ else { l.amount = amount(m); open = false } }; i++; continue }
+            if (m.groups[1] != null) { if (m.groups[2]!!.value != "ml") { val l = last; if (other) other = false /* the strength of a word nobody knows */ else if (l == null || !open && l.amount.isNotEmpty()) { strange++; stray = true } else { l.amount = amount(m); open = false } }; i++; continue }
             val w = words[i]; if (!w[0].isLetter()) { i++; continue }
             val hit = Substance.at(words, i)
-            if (hit == null || i + hit.first > to) { if (w.length >= 4 && w !in Substance.PLAIN && w !in Substance.SALT) strange++; i++; continue }
+            if (hit == null || i + hit.first > to) { if (w.length >= 4 && w !in Substance.PLAIN && w !in Substance.SALT) { strange++; other = true }; i++; continue }
+            other = false
             val same = out.firstOrNull { it.name == hit.second }; if (same != null) { last = same; open = true } else { last = One(hit.second, "", hit.third); out += last; open = true }
             i += hit.first; while (i < to && words[i] in Substance.SALT) i++ // "hydrochloride" belongs to the name before it
         }
+        // One strength without a name, or one name without a strength: then the others may stand beside the wrong name too, and none is said.
+        if (!typed && (stray || out.any { it.amount.isEmpty() })) out.forEach { it.amount = "" }
         return out to (strange == 0 && out.isNotEmpty())
     }
 

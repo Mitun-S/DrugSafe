@@ -68,7 +68,7 @@ jobs:
         with: { path: ~/.android/debug.keystore, key: test-key-1 }
       - run: |
           export JAVA_HOME=$JAVA_HOME_21_X64
-          chmod +x gradlew && ./gradlew --no-daemon :app:assembleRelease
+          chmod +x gradlew; b() { ./gradlew --no-daemon :app:assembleRelease; }; b || { sleep 45; b; }
           grep -rhA3 "android.permission.INTERNET" app/build/outputs/logs/ | head -20
           cp app/build/outputs/apk/release/app-release.apk DrugSafe.apk && ls -l DrugSafe.apk && sha256sum DrugSafe.apk
           $ANDROID_HOME/build-tools/36.0.0/aapt2 dump permissions DrugSafe.apk
@@ -87,7 +87,7 @@ jobs:
         with: { path: "~/.gradle/caches\n~/.gradle/wrapper", key: "app-apk-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/*') }}" }
       - run: |
           export JAVA_HOME=$JAVA_HOME_21_X64
-          chmod +x gradlew && ./gradlew --no-daemon -Pabi=x86_64 :app:assembleRelease
+          chmod +x gradlew; b() { ./gradlew --no-daemon -Pabi=x86_64 :app:assembleRelease; }; b || { sleep 45; b; } # the library server sometimes says "too many requests"
           FRAMES=1 ./gradlew --no-daemon :brain:test --tests "*RelayTest.every drawn*"
       - run: bash proof/emulator.sh ${{ matrix.part }}
       - if: always()

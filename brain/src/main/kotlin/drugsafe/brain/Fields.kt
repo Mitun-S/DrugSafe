@@ -2,7 +2,10 @@ package drugsafe.brain
 
 import drugsafe.reader.Line
 import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.sin
 
 /** Where a batch code stands in a line that was read. Places are letters of the line. */
 class Spot(val line: Line, val from: Int, val to: Int, val code: String) {
@@ -152,6 +155,14 @@ object Pick {
         if (exp.isEmpty() && late.size > 1) exp = late.last()
         if (exp.isNotEmpty() && exp == mfg && late.last() > exp) exp = late.last()
         if (exp.isNotEmpty() && mfg.isNotEmpty() && exp < mfg) exp = "" // nothing expires before it is made: misread
-        return Fields(spots, labelled, exp, mfg, lines.joinToString(" ") { it.text })
+        return Fields(spots, labelled, exp, mfg, rows(lines).joinToString(" ") { it.text })
     }
+
+    /** The lines as a person reads them: row after row, from left to right. A pack in a hand is never quite straight, and then the strength at the right end of a row stands beside the wrong name. */
+    private fun rows(lines: List<Line>): List<Line> { if (lines.size < 2) return lines; val all = lines.map { it to it.quad.upright() }
+        val turn = all.map { it.second }.sortedByDescending { it.wide }.take(15).map { atan2(it.y[1] - it.y[0], it.x[1] - it.x[0]) }.sorted().let { it[it.size / 2] }; val c = cos(turn); val s = sin(turn)
+        class At(val l: Line, val x: Float, val y: Float, val tall: Float); val out = ArrayList<ArrayList<At>>()
+        for (a in all.map { (l, q) -> At(l, q.midX * c + q.midY * s, q.midY * c - q.midX * s, q.tall) }.sortedBy { it.y }) {
+            val r = out.lastOrNull(); if (r != null && a.y - r.sumOf { it.y.toDouble() } / r.size < minOf(a.tall, r.last().tall) * .5) r += a else out += arrayListOf(a) }
+        return out.flatMap { r -> r.sortedBy { it.x }.map { it.l } } }
 }

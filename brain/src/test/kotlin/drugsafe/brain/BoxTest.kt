@@ -9,6 +9,7 @@ class BoxTest {
     private val rows by lazy { official.rows }; private val today = "2027-01-02"
     private fun read(s: String) = Composition.read(s)
     private fun show(c: Contents) = c.parts.joinToString("; ") { (it.name + " " + it.amount).trim() } + if (c.whole) " whole" else ""
+    @Test fun `what a person typed is kept as it is`() = assertEquals("paracetamol 500 mg; caffeine whole", show(Composition.read("contains Paracetamol 500 mg, Caffeine", typed = true)))
     private var nr = 0
     private fun pack(text: String, batch: String = "QZX9%04d".format(nr++), exp: String = "2028-09", said: Answer? = null, row: String = "") = Gathered().let { g -> g.add(text); Kept("", batch, exp, text, today, g.now(), said, row) }
     private fun box(vararg k: Kept, child: Boolean? = false) = Box(rows).check(k.toList(), today, child)
@@ -26,6 +27,8 @@ class BoxTest {
             "Each tablet contains Cetirizine HCl 5 mg, Zorbexin 20 mg, Phenylephrine HCl 10 mg" to "cetirizine 5 mg; phenylephrine 10 mg",
             "Each tablet contains: Cetirizine Hydrochloride IP 5 mg, Paracetamol IP 325 mg, Phenylephrine Hydrochloride IP 5 mg B.No. XCW60219 MFD. 02/2026 EXP. 01/2029 M.R.P. Rs. 96.50 Manufactured by: Example" to "cetirizine 5 mg; paracetamol 325 mg; phenylephrine 5 mg whole",
             "Each capsule contains Omeprazole IP 20 mg Lot QK20417 Mkt. by Example Labs" to "omeprazole 20 mg whole",
+            "Each tablet contains Paracetamol IP Zorbexin 20 mg Caffeine 30 mg" to "paracetamol; caffeine", // whose 20 mg is it
+            "Each tablet contains Paracetamol IP Caffeine IP 325 mg Cetirizine IP 30 mg 5 mg Excipients" to "paracetamol; caffeine; cetirizine whole", // a column that slipped by one row
             "Xyzolam, Paracetamol and Caffeine Tablets" to "paracetamol; caffeine", "Vitamin D3 Capsules each softgel capsule contains Cholecalciferol IP 60000 IU" to "colecalciferol 60000 IU whole", "HAND SANITIZER 500 ml" to ""))
             assertEquals(said, show(read(print)).trim(), print)
     }

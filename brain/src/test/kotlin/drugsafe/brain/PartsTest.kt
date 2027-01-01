@@ -55,6 +55,6 @@ class PartsTest {
             for (p in c.parts) { val right = m.want[p.name]; if (right == null) { wrong++; println("pack $n: WRONG NAME ${p.name}, on it is ${m.want}") } else if (p.amount.isNotEmpty()) { strengths++; if (p.amount != right) { bad++; println("pack $n: WRONG STRENGTH ${p.name} ${p.amount}, on it is $right") } } }
             if (c.whole) { whole++; if (c.parts.map { it.name }.toSet() != m.want.keys) false_ += "pack $n: ${c.parts.map { it.name }} called complete, on it is ${m.want.keys}" } } }
         println("made packs 120, ingredients $all, shown $shown, wrong names $wrong; strengths shown $strengths, wrong $bad; called complete $whole, falsely ${false_.size} $false_")
-        assertTrue(wrong <= shown * .01, "$wrong of $shown names"); assertTrue(bad <= strengths * .01, "$bad of $strengths strengths"); assertTrue(false_.isEmpty(), "$false_"); assertTrue(shown >= all * .8, "only $shown of $all are shown")
+        assertTrue(wrong <= shown * .01, "$wrong of $shown names"); assertTrue(bad <= strengths * .01, "$bad of $strengths strengths"); assertTrue(false_.isEmpty(), "$false_"); assertTrue(shown >= all * .8, "only $shown of $all are shown"); assertTrue(strengths >= all * .8, "only $strengths of $all strengths are shown")
     }
 }

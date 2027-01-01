@@ -10,6 +10,8 @@
 - **Nobody has checked the Tamil and Hindi words.** They are marked as drafts.
 - **Warnings of the medicine box.** No doctor or pharmacist has checked them. Each one names its official page and the day we read it. A page can change after that day.
 - **Names of ingredients** come from Wikidata, which everybody can edit. A name that is not known is shown as "not read", and then the checks for ingredients stay silent for that pack.
+- **Strengths** are shown only when every ingredient of the composition has one in the same picture. Otherwise the app shows the names alone.
+- **Zoom.** The camera of the emulator cannot zoom, so zoom has not been tried on any device yet.
 - **Bills.** The bill photo was tried only with bills drawn by a program. Nobody has given us a real one.
 - **One order cannot be found on a pack.** S.O. 3299(E) speaks of a flavoured syrup base, and no pack prints that in a form the app can compare.
 - **Banned combinations.** Courts have stopped some orders. So the app names the order and asks for a pharmacist. It does not say "illegal".

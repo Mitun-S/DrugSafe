@@ -43,7 +43,6 @@
     <string name="took_it">मैं यह ले चुका हूँ</string>
     <string name="keep">मेरी दवाओं में रखें</string>
     <string name="scan_next">अगला स्कैन करें</string>
-    <string name="compare">मिलाएँ</string>
     <string name="not_read">नहीं पढ़ा</string>
     <string name="camera_title">कैमरे की अनुमति दें</string>
     <string name="camera_why">DrugSafe पैक की छपाई पढ़ता है। तस्वीरें इसी फ़ोन में रहती हैं और सहेजी नहीं जातीं।</string>

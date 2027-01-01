@@ -107,7 +107,7 @@ private fun Write(word: Int, value: String, below: String? = null, last: Boolean
 fun EditView(k: Kept, onSave: (Kept) -> Unit, onRemove: () -> Unit, onBack: () -> Unit) {
     val was = remember(k) { k.contents.parts.joinToString(", ") { "${it.name.replaceFirstChar(Char::uppercase)} ${it.amount}".trim() } }
     var name by rememberSaveable { mutableStateOf(k.name) }; var batch by rememberSaveable { mutableStateOf(k.batch) }; var date by rememberSaveable { mutableStateOf(if (k.exp.length == 7) k.exp.drop(5) + "/" + k.exp.take(4) else "") }; var parts by rememberSaveable { mutableStateOf(was) }; var sure by remember { mutableStateOf(false) }
-    val exp = Stock.day(date.trim()); val inside = if (parts.trim() == was) k.contents else Composition.read("contains $parts"); val fine = Codes.fold(batch).isNotEmpty() && (date.isBlank() || exp.isNotEmpty())
+    val exp = Stock.day(date.trim()); val inside = if (parts.trim() == was) k.contents else Composition.read("contains $parts", typed = true); val fine = Codes.fold(batch).isNotEmpty() && (date.isBlank() || exp.isNotEmpty())
     Page(stringResource(R.string.edit), onBack) {
         Write(R.string.name_it, name) { name = it.take(60) }
         Write(R.string.batch, batch, caps = KeyboardCapitalization.Characters) { batch = it.take(40) }

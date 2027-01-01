@@ -24,7 +24,7 @@ class Ban(val order: String, val date: String, val text: String, internal val ra
     val names: List<String> = raw.map(Substance::key)
     internal fun amount(i: Int): String? = strengths.firstOrNull()?.get(i)?.let { if (it == it.toInt().toDouble()) "${it.toInt()}" else "$it" }
     /** All ingredients are the same, none more and none less. If the order names a form or strengths, these must be read and be the same too. */
-    fun fits(c: Contents): Boolean = c.whole && c.parts.map { it.name }.toSet() == names.toSet() && (form.isEmpty() || form == c.form) &&
+    private fun fits(c: Contents): Boolean = c.parts.map { it.name }.toSet() == names.toSet() && (form.isEmpty() || form == c.form) &&
         (strengths.isEmpty() || strengths.any { s -> names.indices.all { i -> c.parts.first { it.name == names[i] }.amount.removeSuffix(" mg").removeSuffix("%").toDoubleOrNull() == s[i] } })
 
     companion object {
@@ -32,6 +32,7 @@ class Ban(val order: String, val date: String, val text: String, internal val ra
         val source by lazy { j["source"]!!.jsonObject.let { Source(it["name"]!!.jsonPrimitive.content, it["url"]!!.jsonPrimitive.content) } }
         val all: List<Ban> by lazy { j["bans"]!!.jsonArray.map { e -> val o = e.jsonObject; fun t(k: String) = o[k]?.jsonPrimitive?.content ?: ""
             Ban(t("order"), t("date"), t("text"), o["parts"]!!.jsonArray.map { it.jsonPrimitive.content }, t("form"), o["strengths"]?.jsonArray?.map { s -> s.jsonArray.map { it.jsonPrimitive.double } } ?: emptyList()) } }
+        /** Silent when something on the pack was not understood. */
         fun of(c: Contents): Ban? = if (c.whole && c.parts.size > 1) all.firstOrNull { it.fits(c) } else null
     }
 }

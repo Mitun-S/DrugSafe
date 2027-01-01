@@ -55,8 +55,11 @@ FAULTS = {
     "photo-unsure-not-listed": ("brain", BRAIN + "Still.kt", "done.verdict.answer == Answer.NOT_LISTED || ", ""),
     "photo-scrap-is-a-batch": ("brain", BRAIN + "Still.kt", " || !scan.frames.labelled", ""),
     "box-edit-takes-warning-away": ("brain", BRAIN + "Dangers.kt", "for (x in listOfNotNull(k, k.seen))", "for (x in listOf(k))"),
-    "box-order-with-one-missing": ("brain", BRAIN + "Dangers.kt", "fun fits(c: Contents): Boolean = c.whole && c.parts.map { it.name }.toSet() == names.toSet()", "fun fits(c: Contents): Boolean = c.whole && names.containsAll(c.parts.map { it.name })"),
-    "box-order-with-something-unknown": ("brain", BRAIN + "Dangers.kt", "fun fits(c: Contents): Boolean = c.whole && ", "fun fits(c: Contents): Boolean = "),
+    "box-strength-of-another-row": ("brain", BRAIN + "Contents.kt", "if (!typed && (stray || out.any { it.amount.isEmpty() }))", "if (false)"),
+    "box-strength-of-an-unknown-word": ("brain", BRAIN + "Contents.kt", "if (other) other = false", "if (false) other = false"),
+    "parts-slant-not-straightened": ("brain", BRAIN + "Fields.kt", "val c = cos(turn); val s = sin(turn)\n        class At", "val c = 1f; val s = 0f\n        class At"),
+    "box-order-with-one-missing": ("brain", BRAIN + "Dangers.kt", "fun fits(c: Contents): Boolean = c.parts.map { it.name }.toSet() == names.toSet()", "fun fits(c: Contents): Boolean = names.containsAll(c.parts.map { it.name })"),
+    "box-order-with-something-unknown": ("brain", BRAIN + "Dangers.kt", "if (c.whole && c.parts.size > 1)", "if (c.parts.size > 1)"),
     "box-order-any-strength": ("brain", BRAIN + "Dangers.kt", "(strengths.isEmpty() ||", "(true ||"),
     "box-same-strip-is-a-danger": ("brain", BRAIN + "Dangers.kt", "if (!Shelf.sameProduct(a, b)) for", "for"),
     "box-child-not-asked-is-no": ("brain", BRAIN + "Dangers.kt", "child != false", "child == true"),
@@ -90,7 +93,7 @@ if __name__ == "__main__":
     only = "*LiveTest" if name.startswith("live-") else only
     only = "*StockTest" if name.startswith("stock-") else "*RelayTest" if name.startswith("passed-") else "*LiveTest" if name.startswith("photo-") else only
     only = "*BoxTest" if name.startswith(("box-", "card-")) else "*BillTest" if name.startswith("bill-") else "*ShelfTest" if name.startswith("reminder-") else "*StockTest" if name.startswith("stock-") else "*RoundTest" if name.startswith("round-") else only
-    only = "*AttackTest" if name.endswith("list-is-taken") else only
+    only = "*AttackTest" if name.endswith("list-is-taken") else "*PartsTest" if name.startswith("parts-") else only
     only = "*BrainTest" if module == "brain" and only == "*" else only
     path = ROOT / file
     good = path.read_text(encoding="utf8")
