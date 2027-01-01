@@ -3,7 +3,7 @@ package drugsafe.brain
 /** What a person shows to the shop or to the pharmacist, or sends. Only facts from the pack, the list and the rules. The app itself sends nothing. */
 object Note {
     /** The name as the pack or the list says it. */
-    fun name(k: Kept, row: Row? = null) = k.name.ifEmpty { row?.brand?.ifEmpty { null } ?: k.contents.parts.joinToString(", ") { "${it.name.replaceFirstChar(Char::uppercase)} ${it.amount}".trim() }.ifEmpty { row?.product ?: "Name not read" } }
+    fun name(k: Kept, row: Row? = null) = k.name.ifEmpty { row?.let { it.brand.ifEmpty { it.product.substringBefore(" (") } } ?: k.contents.parts.joinToString(", ") { "${it.name.replaceFirstChar(Char::uppercase)} ${it.amount}".trim() }.ifEmpty { "Name not read" } }
 
     fun shop(k: Kept, r: Row): List<Pair<String, String>> = listOf("Medicine" to name(k, r), "Batch on the pack" to k.batch, "Expiry on the pack" to k.exp, "Batch on the official list" to r.batch, "List of" to r.months.last(), "Medicine on the list" to r.product, "Maker on the list" to r.maker, "Failed for" to r.reason, "Tested by" to r.lab).filter { it.second.isNotEmpty() }
 

@@ -57,7 +57,7 @@ object Bill {
             if (batch.isEmpty() && exp.isEmpty()) { // a long name goes on in the next line of the paper
                 val last = out.lastOrNull(); if (last != null && name.isNotEmpty() && name.size == r.size) out[out.lastIndex] = Billed(last.name + " " + name.joinToString(" ") { it.text }, last.batch, last.exp, last.sure, last.at); continue }
             val code = batch.joinToString("") { it.text }.trim('.', ':', ',', '-', '*'); val day = Stock.day(exp.joinToString(" ") { it.text })
-            val said = name.joinToString(" ") { it.text }.trim(); val sure = batch.size == 1 && code.any(Char::isDigit) && Codes.fold(code).length >= 3 && day.isNotEmpty() && Names.telling(said).isNotEmpty() && (batch + exp).all { it.p >= SURE }
+            val said = name.joinToString(" ") { it.text }.trim().replace(Regex("(?<=[A-Za-z])0(?=[A-Za-z]{2})"), "O"); val sure = batch.size == 1 && code.any(Char::isDigit) && Codes.fold(code).length >= 3 && day.isNotEmpty() && Names.telling(said).isNotEmpty() && (batch + exp).all { it.p >= SURE }
             out += Billed(said.take(80), code.take(40), day, sure, (r.map { it.y }.average().toFloat() - top) / tall)
         }
         return out

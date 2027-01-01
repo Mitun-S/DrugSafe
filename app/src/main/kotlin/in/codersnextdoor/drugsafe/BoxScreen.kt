@@ -31,7 +31,7 @@ fun substance(name: String): String { val en = name.replaceFirstChar(Char::upper
 
 /** What people call the pack: the name they gave it, the name on the list, or what is in it. Nothing is guessed. */
 @Composable
-fun title(k: Kept, row: Listed? = null): String = k.name.ifEmpty { row?.let { it.brand.ifEmpty { null } } ?: k.contents.parts.filter { it.name in k.contents.names }.ifEmpty { k.contents.parts }.take(3).map { (substance(it.name) + "\u00A0" + it.amount.replace(' ', '\u00A0')).trim('\u00A0') }.joinToString(", ").ifEmpty { row?.let(::short) ?: stringResource(R.string.no_name) } }
+fun title(k: Kept, row: Listed? = null): String = k.name.ifEmpty { row?.let(::short) ?: k.contents.parts.filter { it.name in k.contents.names }.ifEmpty { k.contents.parts }.take(3).map { (substance(it.name) + "\u00A0" + it.amount.replace(' ', '\u00A0')).trim('\u00A0') }.joinToString(", ").ifEmpty { stringResource(R.string.no_name) } }
 
 /** The warning in words. */
 @Composable
