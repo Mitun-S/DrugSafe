@@ -11,8 +11,8 @@ class Line(val text: String, val letters: List<Letter>, val quad: Quad, val tabl
 
 class Times(val find: Long, val read: Long, val all: Long)
 
-/** What one picture says. [whole] is false when the time was used up before every line was read. */
-class Page(val lines: List<Line>, val boxes: List<Quad>, val whole: Boolean, val times: Times)
+/** What one picture says. [whole] is false when the time was used up before every line was read. [wide] and [tall] are the size of the picture. */
+class Page(val lines: List<Line>, val boxes: List<Quad>, val whole: Boolean, val times: Times, val wide: Int = 0, val tall: Int = 0)
 
 /** Numbers for a model, and the shape they have: 3 colours, [tall] rows, [wide] columns. */
 class Sheet(val x: FloatArray, val wide: Int, val tall: Int)
@@ -90,7 +90,10 @@ object Reading {
         return if (more.isEmpty()) lines else lines.filter { l -> more.none { (old, m) -> l === old || m.quad.holds(l.quad.midX, l.quad.midY) } } + more.map { it.second }
     }
 
-    fun page(lines: List<Line>, boxes: List<Quad>, whole: Boolean, times: Times) = Page(lines.filter { it.sure > 0.35f && it.text.isNotBlank() }.sortedBy { it.quad.midY }, boxes, whole, times)
+    fun page(lines: List<Line>, boxes: List<Quad>, whole: Boolean, times: Times, p: Picture) = Page(lines.filter { it.sure > 0.35f && it.text.isNotBlank() }.sortedBy { it.quad.midY }, boxes, whole, times, p.width, p.height)
+
+    /** How large the finding model sees a near look: a little finer than the first look, and much less of it. */
+    fun nearSide(p: Picture, whole: Int) = (maxOf(p.width, p.height) * 800f / maxOf(whole, 1)).roundToInt().coerceIn(256, 640)
 
     /** The likeliest letter at each step. Repeats and "nothing" fall away. */
     fun decode(table: FloatArray, q: Quad): Line {

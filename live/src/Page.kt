@@ -11,7 +11,7 @@ import kotlinx.coroutines.promise
 private fun of(vararg all: Pair<String, Any?>): dynamic { val o = js("({})"); for ((k, v) in all) o[k] = v; return o }
 private fun row(r: Row) = of("id" to r.id, "batch" to r.batch, "product" to r.product, "brand" to r.brand, "maker" to r.maker, "mfg" to r.mfg, "exp" to r.exp, "reason" to r.reason, "group" to r.group, "kind" to r.kind, "month" to r.months.last(), "lab" to r.lab)
 private fun fact(f: Fact) = of("en" to f.en, "ta" to f.draft("ta"), "hi" to f.draft("hi"), "source" to Care.sources[f.source], "link" to Care.page(f.source))
-private fun box(q: Quad): Any = arrayOf(q.x.toTypedArray(), q.y.toTypedArray())
+private fun box(q: Quad, x: Float = 0f, y: Float = 0f): Any = arrayOf(Array(4) { q.x[it] + x }, Array(4) { q.y[it] + y })
 private fun said(v: Verdict, batch: String, exp: String, ask: Ask?) = of("answer" to v.answer.name, "batch" to batch, "exp" to exp, "ask" to ask?.name, "row" to v.best?.row?.let(::row))
 
 /** The app's own code behind the live page: the same lists, the same reading, the same rule. Only the camera and the screen are the page's own.
@@ -28,24 +28,24 @@ class Engine(manifest: ByteArray, file: (String) -> ByteArray, private val run: 
     /** Dots as a browser gives them: red, green, blue, see-through. */
     private fun picture(dots: ByteArray, w: Int, h: Int) = Picture(w, h, IntArray(w * h) { val i = it * 4; (255 shl 24) or ((dots[i].toInt() and 255) shl 16) or ((dots[i + 1].toInt() and 255) shl 8) or (dots[i + 2].toInt() and 255) })
 
-    private suspend fun read(p: Picture, limitMs: Long, most: Int, side: Int, seen: (Array<Any>) -> Unit = {}): Page {
+    private suspend fun read(p: Picture, limitMs: Long, most: Int, side: Int, x: Float = 0f, y: Float = 0f, seen: (Array<Any>) -> Unit = {}): Page {
         val t0 = clockMs(); val none = Page(emptyList(), emptyList(), false, Times(0, 0, 0)); val s = Reading.sheet(p, side) ?: return none
         val boxes = Reading.found(run("find", s.x, s.wide, s.tall).await(), s, p, Reading.INK, Reading.SURE, Reading.SPREAD, Reading.GAP); val t1 = clockMs()
-        seen(Array(boxes.size) { box(boxes[it]) }); var whole = true
+        seen(Array(boxes.size) { box(boxes[it], x, y) }); var whole = true
         val lines = Reading.lines(Reading.order(boxes, most), Pick::cut) { quads -> quads.map { q ->
             if (clockMs() - t0 > limitMs) { whole = false; null } else { val x = Reading.strip(p, q); Reading.decode(run("spell", x.x, x.wide, x.tall).await(), q) } } }
-        return Reading.page(lines, boxes, whole, Times(t1 - t0, clockMs() - t1, clockMs() - t0))
+        return Reading.page(lines, boxes, whole, Times(t1 - t0, clockMs() - t1, clockMs() - t0), p)
     }
 
     /** One camera picture into the scan that never ends. [seen] hears where print is before it is read. */
     fun look(dots: ByteArray, w: Int, h: Int, codes: Array<String>, seen: (Array<Any>) -> Unit): Promise<dynamic> = GlobalScope.promise {
         val l = live; val p = picture(dots, w, h); val sight = look(p)
         if (l.warned || l.skips(sight)) return@promise null
-        val near = l.closer
-        val page = read(p, 9_000, if (l.calm) 10 else if (near) Live.LINES else 24, if (near) Live.SIDE else 640, seen)
+        val part = l.area; val c = part.cut(p); val x = (part.left * p.width).toInt().toFloat(); val y = (part.top * p.height).toInt().toFloat()
+        val page = read(c, 9_000, l.lines, l.side(c), x, y, seen)
         if (l !== live) return@promise null // the person went on while this picture was being read
         val n = l.add(page, sight, codes.toList()); val d = n.done
-        of("batch" to n.batch, "exp" to n.exp, "hint" to n.hint?.name, "marks" to Array(n.marks.size) { box(n.marks[it]) }, "ms" to page.times.all.toInt(), "calm" to l.calm,
+        of("batch" to n.batch, "exp" to n.exp, "hint" to n.hint?.name, "marks" to Array(n.marks.size) { box(n.marks[it], x, y) }, "ms" to page.times.all.toInt(), "calm" to l.calm,
             "done" to d?.let { said(it.verdict, it.pack.batches.firstOrNull() ?: "", it.pack.exp, it.ask) })
     }
     fun next() { live = Live(official.rows) }

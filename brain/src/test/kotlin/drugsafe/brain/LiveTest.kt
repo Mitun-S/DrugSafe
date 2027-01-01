@@ -10,6 +10,8 @@ class LiveTest {
     private val rows get() = official.rows
     private inner class Hand(val step: Long = 700, stay: Boolean = false) { var t = 0L; val live = Live(rows, stay = stay, clock = { t }); val said = ArrayList<Now>()
         fun show(p: Page, times: Int = 1, sight: Sight = clear): Now { repeat(times) { t += step; said += live.add(p, sight) }; return said.last() }
+        /** Shows it until there is an answer, but not for ever. */
+        fun until(p: Page) { var n = 0; while (said.lastOrNull()?.done == null) { assertTrue(n++ < 60, "no answer"); show(p) } }
         fun nothing(ms: Long) { val end = t + ms; while (t < end) show(nobody) } }
     private fun Now.answer() = done?.verdict?.answer
     private val front = page("SAMPLEX 500 TABLETS", "Keep out of reach of children", "Marketed by Bluehill Remedies"); private val back = page("SAMPLEX 500 TABLETS", "B.No. QZX90817", "MFG 05/2026")
@@ -47,11 +49,31 @@ class LiveTest {
         val n = Hand(); n.show(page("COLDRIF SYRUP", "Batch No. SR-13"), 3); assertEquals(Answer.NEAR, n.show(page("Batch No. 7A", p = .6f)).answer(), "a warning is not wiped out by a scrap")
     }
 
+    /** Every picture misreads another letter. Together they know all of them. */
+    @Test fun `letters that flicker are settled by all pictures together`() {
+        fun shaky(code: String, at: Int, wrong: Char) = page("SAMPLEX TABLETS", "B.No. " + code.replaceRange(at, at + 1, "$wrong"), "EXP 05/2028").also { p -> val n = drugsafe.reader.Reader.LETTERS.size; val i = 6 + at; val t = p.lines[1].table
+            t[i * 2 * n + drugsafe.reader.Reader.LETTERS.indexOf(wrong)] = .5f; t[i * 2 * n + drugsafe.reader.Reader.LETTERS.indexOf(code[at])] = .4f; p.lines[1].letters[i].p = .5f }
+        val h = Hand(stay = true); val code = "QZX90817"; h.show(shaky(code, 4, '8')); h.show(shaky(code, 6, '7')); assertNull(h.said.last().done)
+        val now = h.show(shaky(code, 2, 'Y')); assertEquals(Answer.NOT_LISTED, now.answer()); assertEquals(code, now.batch, "no picture read this code without a fault")
+        val one = Hand(stay = true); repeat(6) { one.show(shaky(code, 4, '8')) }; assertEquals("QZX98817", one.said.last().batch, "the same fault in every picture is not repaired, and not hidden")
+        for (s in listOf("SR-13", "GB08DA1990")) { val w = Hand(stay = true); for (i in s.indices.filter { s[it].isDigit() }) w.show(shaky(s, i, '7')); assertNotEquals(Answer.NOT_LISTED, w.said.last().answer(), s) }
+    }
+
+    /** Once the batch is found, only its place is read again. */
+    @Test fun `the near look stays at the batch and lets go again`() {
+        fun sized(p: Page) = Page(p.lines, p.boxes, true, p.times, 1000, 1000); val h = Hand(stay = true); val p = sized(page("SAMPLEX 500 TABLETS", "B.No. QZX90817", p = .6f)); assertEquals(Look.MIDDLE, h.live.look)
+        h.show(p); assertEquals(Look.NEAR, h.live.look); val a = h.live.area; assertTrue(a.wide * a.tall <= .6f); val q = p.lines[1].quad
+        assertTrue(a.left * 1000 <= q.x.min() && (a.left + a.wide) * 1000 >= q.x.max() && a.top * 1000 <= q.y.min() && (a.top + a.tall) * 1000 >= q.y.max(), "the batch is in it")
+        h.show(nobody); assertEquals(Look.MIDDLE, h.live.look, "nothing there: back to the whole pack"); h.show(nobody); assertEquals(Look.WHOLE, h.live.look); assertEquals(1f, h.live.area.wide)
+        val n = Hand(stay = true); n.show(sized(page("B.No. QZX90817", p = .6f))); assertEquals(Look.MIDDLE, n.live.look, "what it is must still be read")
+        val e = Hand(stay = true); repeat(3) { e.show(sized(page("COLDRIF SYRUP", "Batch No. SR-73", p = .5f))) }; assertNotEquals(Look.NEAR, e.live.look, "after two near looks the whole pack is looked at")
+    }
+
     /** One chosen photo is looked at up to three times, but three looks are still one photo. */
     @Test fun `one unsure photo never says not listed`() {
         fun say(p: Page, ms: Long = 500): Step { var t = 0L; return Still.check(rows, clear, emptyList(), Still.LIMIT, { t }) { _, _, _ -> t += ms; p } }
         assertEquals(Answer.NOT_LISTED, (say(back) as Step.Done).verdict.answer); assertEquals(Hint.AGAIN, (say(page("SAMPLEX 500 TABLETS", "B.No. QZX90817", "MFG 05/2026", p = .8f)) as Step.Tell).hint)
-        assertEquals(Answer.MATCH, (say(listed) as Step.Done).verdict.answer); assertTrue(say(front) is Step.Tell); for (scrap in listOf("SR13", "SR-13")) assertTrue(say(page("SAMPLEX GEL", scrap, p = .53f)) is Step.Tell, "a scrap without a label is no batch"); val slow = say(back, 9000); assertTrue(slow is Step.Tell, "one look is not two")
+        assertEquals(Answer.MATCH, (say(listed) as Step.Done).verdict.answer); assertTrue(say(front) is Step.Tell); for (scrap in listOf("SR13", "SR-13")) assertTrue(say(page("SAMPLEX GEL", scrap, p = .53f)) is Step.Tell, "a scrap without a label is no batch"); for (scrap in listOf("SR13", "SR-13")) assertTrue(say(page("COLDRIF SYRUP", scrap, "EXP 04/2027", p = .53f)) is Step.Tell, "also when the rest agrees"); val slow = say(back, 9000); assertTrue(slow is Step.Tell, "one look is not two")
     }
 
     /** Found on 200 real photos: small dates on crowded packs were left out, because only the 24 clearest lines are read. */
@@ -92,7 +114,7 @@ class LiveTest {
 
     /** The expiry of the pack before must not turn a listed batch into "not listed". */
     @Test fun `an expiry from the pack before never hides a listed one`() {
-        val h = Hand(); h.show(page("EXP 05/2030"), 2); h.show(page("COLDRIF SYRUP", "Batch No. SR-13"), 6)
+        val h = Hand(); h.show(page("EXP 05/2030"), 2); h.show(page("SAMPLEX TABLETS", "Batch No. SR-13"), 6) // the name does not help here, so only the date could hide it
         for (n in h.said) assertNotEquals(Answer.NOT_LISTED, n.answer()); assertEquals(Answer.NEAR, h.said.last().answer())
     }
 
@@ -116,7 +138,7 @@ class LiveTest {
     }
 
     @Test fun `after the answer a warning can only get stronger`() {
-        val n = Hand(stay = true); while (n.said.lastOrNull()?.done == null) n.show(page("COLDRIF SYRUP", "Batch No. SR-13")); assertEquals(Answer.NEAR, n.said.last().answer())
+        val n = Hand(stay = true); n.until(page("COLDRIF SYRUP", "Batch No. SR-13")); assertEquals(Answer.NEAR, n.said.last().answer())
         assertEquals(Answer.MATCH, n.show(listed).answer(), "the same pack, now with its expiry")
         fun rank(x: Now) = listOf(Answer.NOT_LISTED, Answer.NEAR, Answer.MATCH).indexOf(x.answer())
         val rnd = Random(42); var answers = 0
@@ -147,9 +169,9 @@ class LiveTest {
     }
 
     @Test fun `the missing fact can be shown, and the warning comes back without it`() {
-        val a = Hand(stay = true); while (a.said.lastOrNull()?.done == null) a.show(page("COLDRIF SYRUP", "Batch No. SR-13")); a.nothing(5000)
+        val a = Hand(stay = true); a.until(page("COLDRIF SYRUP", "Batch No. SR-13")); a.nothing(5000)
         assertNull(a.live.more().done); assertFalse(a.live.rests); a.show(page("COLDRIF SYRUP", "EXP 04/2027"), 3); assertEquals(Answer.MATCH, a.said.last().answer(), "the batch is remembered")
-        val b = Hand(stay = true); while (b.said.lastOrNull()?.done == null) b.show(page("COLDRIF SYRUP", "Batch No. SR-13")); b.live.more(); b.show(page("KEEP UPRIGHT ALWAYS", "Marketed by Greenfield Lifesciences", "Kasauli Himachal"), 6); b.nothing(Live.GIVE_UP + 1000); assertEquals(Answer.NEAR, b.said.last().answer())
+        val b = Hand(stay = true); b.until(page("COLDRIF SYRUP", "Batch No. SR-13")); b.live.more(); b.show(page("KEEP UPRIGHT ALWAYS", "Marketed by Greenfield Lifesciences", "Kasauli Himachal"), 6); b.nothing(Live.GIVE_UP + 1000); assertEquals(Answer.NEAR, b.said.last().answer())
         val m = Hand(stay = true); m.show(listed); assertEquals(Answer.MATCH, m.live.more().answer(), "a match is not opened again")
     }
 

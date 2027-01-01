@@ -8,7 +8,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import drugsafe.brain.*
@@ -22,10 +21,10 @@ import kotlinx.coroutines.withContext
 
 /** The one live scan of the app. It is kept while the person looks at another place, so nothing has to be read twice. */
 class ScanState(app: App, main: Executor) {
-    var now by mutableStateOf(Now()); var seen by mutableStateOf<Seen?>(null); var still by mutableStateOf<ImageBitmap?>(null)
-    val scanner = Scanner(app, { s -> main.execute { seen = Seen(s.boxes, s.wide, s.tall, seen?.marks ?: emptyList()) } }) { n, s -> main.execute { come(n, s) } }
+    var now by mutableStateOf(Now()); var seen by mutableStateOf<Seen?>(null); var still by mutableStateOf<Seen?>(null); var shot by mutableStateOf<drugsafe.reader.Picture?>(null)
+    val scanner = Scanner(app, { p -> main.execute { shot = p } }) { n, s -> main.execute { come(n, s) } }
     /** What was read before the tap must not bring the old answer back. */
-    private fun come(n: Now, s: Seen) { if (scanner.waits) return; now = n; seen = s; if (n.done == null) still = null else if (s.still != null) still = s.still }
+    private fun come(n: Now, s: Seen) { if (scanner.waits) return; now = n; seen = s; if (n.done == null) still = null else if (s.still != null) still = s }
     fun next() { scanner.next(); now = Now(); seen = null; still = null }
     fun more() { scanner.more(); now = Now(now.batch, now.exp); seen = null; still = null }
 }
@@ -49,9 +48,11 @@ fun Home(app: App, onTest: () -> Unit) {
     var side by remember { mutableStateOf<Side?>(null) }; val typing = remember { Typed() }; var result by remember { mutableStateOf<Step.Done?>(null) }; var bad by remember { mutableStateOf<Int?>(null) }
     /** One photo is read at a time, and only as long as the person waits for it. */
     var reading by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-    val photo = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) { reading?.cancel(); bad = null; result = null; side = Side.PHOTO; reading = work.launch {
-        val s = try { withContext(Dispatchers.Default) { val p = picture(context, uri); if (p == null) null else { val codes = app.codes(p); Still.check(app.reader.get(), p, app.official.get().rows, try { codes.get(800, java.util.concurrent.TimeUnit.MILLISECONDS) } catch (e: Exception) { emptyList() }) } } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { null }
-        if (side == Side.PHOTO) when (s) { is Step.Done -> result = s; null -> bad = R.string.photo_bad; else -> bad = R.string.photo_none } } } }
+    fun look(load: () -> drugsafe.reader.Picture?) { reading?.cancel(); bad = null; result = null; side = Side.PHOTO; reading = work.launch {
+        val s = try { withContext(Dispatchers.Default) { val p = load(); if (p == null) null else { val codes = app.codes(p); Still.check(app.reader.get(), p, app.official.get().rows, try { codes.get(800, java.util.concurrent.TimeUnit.MILLISECONDS) } catch (e: Exception) { emptyList() }) } } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { null }
+        if (side == Side.PHOTO) when (s) { is Step.Done -> result = s; null -> bad = R.string.photo_bad; else -> bad = R.string.photo_none } } }
+    val photo = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) look { picture(context, uri) } }
+    LaunchedEffect(scan.shot) { scan.shot?.let { p -> scan.shot = null; look { p } } }
     val pick = { photo.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
     fun close() { reading?.cancel(); result = null; bad = null; side = null; typing.batch = ""; typing.name = ""; typing.date = "" }
     fun scanNow() { close(); scan.next(); place = Place.SCAN }

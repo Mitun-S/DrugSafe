@@ -55,10 +55,23 @@ class Frames {
     val eye: Eye? get() = if (hasBatch) { read, listed -> fits(listed) - fits(read) } else null
 
     fun pack(): Pack {
-        val codes = seen().flatMap { f -> f.spots.map { it.code } }.distinct().map { it to fits(it) }.sortedByDescending { it.second }
+        val read = seen().flatMap { f -> f.spots.map { it.code } }; val codes = (read + listOfNotNull(woven())).distinct().map { it to fits(it) }.sortedByDescending { it.second }
         val good = codes.filter { it.second >= codes[0].second + Rule.CLOSE }.take(6).map { it.first }
         return Pack(good, agreed(all.map { it.exp }), text)
     }
+    /** Every picture can misread another letter. Here each place of the code takes the letter that the pictures together are surest of, so the code may be one that no single picture read.
+     *  It is only a proposal: [fits] tries it against the pictures like every other code. */
+    private fun woven(): String? {
+        val s = all.filter { it.labelled && !it.byCode }.flatMap { it.spots }.filter { it.to - it.from + 1 == it.code.length }; val n = s.groupingBy { it.code.length }.eachCount().maxByOrNull { it.value }?.key ?: return null
+        val same = s.filter { it.code.length == n }; if (same.size < 3) return null
+        return CharArray(n) { i -> same.groupBy { it.code[i] }.maxByOrNull { (_, v) -> v.sumOf { it.line.letters[it.from + i].p.toDouble() } }!!.key }.concatToString()
+    }
+    /** In how many pictures this code fits the print beside the label, letter by letter, about as well as what was read there. */
+    fun votes(code: String) = all.count { f -> f.labelled && !f.byCode && f.spots.any { it.code == code || ClosedList.fit(it, code) >= Rule.CLOSE } }
+    /** Every letter of the code was read without doubt in at least one picture, not all of them in the same one. */
+    fun everyLetter(code: String): Boolean { val s = all.filter { it.labelled }.flatMap { it.spots }.filter { it.code.length == code.length && it.to - it.from + 1 == code.length }
+        return code.indices.all { i -> s.any { it.code[i] == code[i] && it.line.letters[it.from + i].p >= SURE } } }
+
     /** All print that was read by now. */
     val text get() = words.joinToString(" ")
     /** What was read of the expiry by now. */
@@ -73,7 +86,7 @@ class Frames {
     fun sameCode(code: String) = all.sumOf { f -> (if (f.labelled && f.spots.any { Codes.fold(it.code) == Codes.fold(code) }) (if (f.byCode) 2 else 1) else 0).toInt() }
     private fun printed(code: String) = all.count { f -> !f.byCode && f.labelled && f.spots.any { Codes.fold(it.code) == Codes.fold(code) } }
     /** The batch comes only from the square code, and no print was read that names it. */
-    fun codeOnly(code: String) = all.none { f -> !f.byCode && f.spots.any { Codes.fold(it.code) == Codes.fold(code) } }
+    fun codeOnly(code: String) = codes > 0 && all.none { f -> !f.byCode && f.spots.any { Codes.fold(it.code) == Codes.fold(code) } }
     /** Two pictures show one batch in print, and the square code names another. */
     val clash: Boolean get() {
         val inside = all.firstOrNull { it.byCode }?.spots?.first()?.code ?: return false
@@ -160,8 +173,9 @@ class Scan(private val rows: List<Row>, frames: Frames = Frames(), private val l
     /** One picture is enough for a match when every letter is sure and the date and the medicine or maker agree as well. */
     internal fun clear(v: Verdict) = v.answer == Answer.MATCH && v.best!!.let { it.code == Code.EXACT && it.exp == Date.SAME && (it.name == Word.FOUND || it.maker == Word.FOUND) && frames.sure(it.read) }
 
-    /** "Not listed" from one unsure picture could hide a failed medicine: two pictures must show the same batch beside its label. */
-    internal fun known(v: Verdict, pack: Pack) = v.answer != Answer.NOT_LISTED || pack.batches.firstOrNull()?.let { frames.sameCode(it) >= 2 && (frames.sure(it) || it.count(Char::isLetterOrDigit) >= 3) } == true
+    /** "Not listed" from one unsure picture could hide a failed medicine: two pictures must show the same batch beside its label.
+     *  Or three pictures agree letter by letter, each letter was sure at least once, and no other code comes near. */
+    internal fun known(v: Verdict, pack: Pack) = v.answer != Answer.NOT_LISTED || pack.batches.firstOrNull()?.let { (frames.sameCode(it) >= 2 && (frames.sure(it) || it.count(Char::isLetterOrDigit) >= 3)) || (pack.batches.size == 1 && it.count(Char::isLetterOrDigit) >= 4 && frames.votes(it) >= 3 && frames.everyLetter(it)) } == true
 
     private fun where(text: String) = when {
         Regex("REFER\\s*ON|(?:SEE|ON)\\s*(?:THE\\s*)?(?:FLAP|CRIMP|BOTTOM|TOP)").containsMatchIn(text.uppercase()) -> Hint.FLAP

@@ -12,6 +12,7 @@ import androidx.camera.view.LifecycleCameraController
 import androidx.camera.view.PreviewView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
@@ -19,29 +20,29 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import drugsafe.reader.Area
 import drugsafe.reader.Picture
 import java.nio.ByteOrder
 import java.util.concurrent.Executors
 
-/** The part of the camera picture that is read, as shares of what the person sees. */
-class Area(val left: Float, val top: Float, val wide: Float, val tall: Float) { companion object { val GUIDE = Area(Guide.LEFT, Guide.TOP, Guide.WIDE, Guide.TALL); val ALL = Area(0f, 0f, 1f, 1f) } }
-object Guide { const val LEFT = 0.04f; const val WIDE = 0.92f; const val TOP = 0.16f; const val TALL = 0.42f }
+/** The middle of the view, where a pack is held by itself. It is read first, as shares of what the person sees. */
+val MIDDLE = Area(.04f, .16f, .92f, .42f)
 
 /** Shows the back camera. [onPicture] gets the newest picture, one at a time, on its own thread. Older ones are dropped, and so is every picture that nobody [wants]: the phone stays cool. */
 @Composable
-fun Camera(torch: Boolean, modifier: Modifier, onError: (Throwable) -> Unit, area: Area = Area.GUIDE, wants: () -> Boolean = { true }, onPicture: (Picture) -> Unit) {
+fun Camera(torch: Boolean, modifier: Modifier, onError: (Throwable) -> Unit, area: () -> Area = { MIDDLE }, zoom: Float = 1f, wants: () -> Boolean = { true }, onPicture: (Picture) -> Unit) {
     val context = LocalContext.current; val owner = LocalLifecycleOwner.current; val now = rememberUpdatedState(onPicture)
     val app = context.applicationContext as? App; val worker = remember { Executors.newSingleThreadExecutor() }
     val controller = remember { app?.moment("screen"); controller(context) }
     DisposableEffect(owner) {
         controller.setImageAnalysisAnalyzer(worker) { image ->
-            try { val p = image.use { if (wants()) upright(it, area) else null }; if (p != null) now.value(p) } catch (e: Throwable) { onError(e) }
+            try { val p = image.use { if (wants()) upright(it, area()) else null }; if (p != null) now.value(p) } catch (e: Throwable) { onError(e) }
         }
         try { controller.bindToLifecycle(owner) } catch (e: Exception) { onError(e) }
         controller.initializationFuture.addListener({ try { controller.initializationFuture.get(); app?.moment("camera library") } catch (e: Exception) { onError(e) } }, ContextCompat.getMainExecutor(context))
         onDispose { controller.clearImageAnalysisAnalyzer(); controller.unbind(); worker.shutdown() }
     }
-    controller.enableTorch(torch)
+    controller.enableTorch(torch); LaunchedEffect(zoom) { if (zoom != 1f || controller.zoomState.value != null) controller.setZoomRatio(zoom) }
     AndroidView({ PreviewView(it).apply { scaleType = PreviewView.ScaleType.FILL_CENTER; this.controller = controller; previewStreamState.observe(owner) { if (it == PreviewView.StreamState.STREAMING) app?.moment("picture on the screen") } } }, modifier)
 }
 
@@ -54,7 +55,7 @@ private fun controller(context: Context) = LifecycleCameraController(context).ap
         .setResolutionStrategy(ResolutionStrategy(Size(1920, 1440), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER)).build()
 }
 
-/** Cuts the guide out of the camera picture and turns it upright. The picture lives only in memory. */
+/** Cuts one part out of the camera picture and turns it upright. The picture lives only in memory. */
 private fun upright(image: ImageProxy, a: Area): Picture? {
     val plane = image.planes[0]; val px = plane.buffer.order(ByteOrder.LITTLE_ENDIAN).asIntBuffer(); val row = plane.rowStride / 4
     val c = image.cropRect; val turn = image.imageInfo.rotationDegrees; val side = turn == 90 || turn == 270

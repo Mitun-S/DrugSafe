@@ -53,7 +53,7 @@ class Reader(finder: ByteArray, letters: ByteArray, private val setup: Setup = S
             fun all(quads: List<Quad>): List<Line?> = quads.map { q -> team.submit(Callable { line(p, q, limit.run) }) }.map { j -> try { j.get() } catch (e: Exception) { whole = false; if (limit.left() > 5) throw e; null } }
             val lines = Reading.lines(Reading.order(boxes, most), cut, ::all)
             if (limit.left() <= 0) whole = false
-            return Reading.page(lines, boxes, whole, Times(findMs, since(t1), since(t0)))
+            return Reading.page(lines, boxes, whole, Times(findMs, since(t1), since(t0)), p)
         }
     }
 

@@ -23,6 +23,25 @@ class Picture(val width: Int, val height: Int, val pixels: IntArray) {
     }
 }
 
+/** A part of a picture, as shares of it. */
+class Area(val left: Float, val top: Float, val wide: Float, val tall: Float) {
+    /** [a] is a part of this part. Gives its place in the whole. */
+    fun inside(a: Area) = Area(left + a.left * wide, top + a.top * tall, a.wide * wide, a.tall * tall)
+    fun cut(p: Picture) = p.crop((left * p.width).toInt(), (top * p.height).toInt(), (wide * p.width).toInt(), (tall * p.height).toInt())
+    companion object {
+        val ALL = Area(0f, 0f, 1f, 1f)
+        private const val ROOM = 6f // line heights on every side, because the hand moves between two pictures
+        /** Where these lines stand in a picture of this size. Null when that is nearly all of it: then nothing is gained. */
+        fun around(lines: List<Quad>, w: Int, h: Int): Area? {
+            if (lines.isEmpty() || w <= 0 || h <= 0) return null
+            val room = lines.maxOf { it.tall } * ROOM
+            fun side(from: Float, to: Float, all: Int): Pair<Float, Float> { val more = maxOf(0f, all * .4f - (to - from + 2 * room)) / 2; val a = ((from - room - more) / all).coerceIn(0f, 1f); return a to ((to + room + more) / all).coerceIn(0f, 1f) - a }
+            val (x, a) = side(lines.minOf { it.x.min() }, lines.maxOf { it.x.max() }, w); val (y, b) = side(lines.minOf { it.y.min() }, lines.maxOf { it.y.max() }, h)
+            return if (a * b > .6f || a <= 0f || b <= 0f) null else Area(x, y, a, b)
+        }
+    }
+}
+
 /** What is wrong with a picture, before any reading. */
 class Sight(val dark: Boolean, val glare: Boolean, val blur: Boolean) { val clear get() = !dark && !blur }
 

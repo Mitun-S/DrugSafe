@@ -14,6 +14,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -26,10 +27,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -39,6 +43,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -50,18 +55,19 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import drugsafe.brain.*
+import drugsafe.reader.Area
 import drugsafe.reader.Quad
 import drugsafe.reader.look
 import kotlinx.coroutines.delay
 
-/** Where print was found in the picture, and which lines hold the batch and the dates. */
-class Seen(val boxes: List<Quad>, val wide: Int, val tall: Int, val marks: List<Quad> = emptyList(), val still: ImageBitmap? = null)
+/** One picture: which part of the view it shows, its size, and the lines that hold the batch and the dates. */
+class Seen(val area: Area, val wide: Int, val tall: Int, val marks: List<Quad> = emptyList(), val still: ImageBitmap? = null)
 
 /** What the code finder has found by now. The answer never waits for it longer than a moment. */
 fun soon(f: java.util.concurrent.Future<List<String>>): List<String> = try { f.get(60, java.util.concurrent.TimeUnit.MILLISECONDS) } catch (e: Exception) { emptyList() }
 
 /** Feeds every camera picture to one live scan. An answer stays until the person goes on. */
-class Scanner(private val app: App, private val onFound: (Seen) -> Unit, private val onNow: (Now, Seen) -> Unit) {
+class Scanner(private val app: App, private val onShot: (drugsafe.reader.Picture) -> Unit, private val onNow: (Now, Seen) -> Unit) {
     private var live: Live? = null; private var with: Official? = null; private var code: java.util.concurrent.Future<List<String>>? = null; private var broken = 0; private var told: Step.Done? = null
     /** The person goes on to the next pack. */
     @Volatile private var fresh = false
@@ -70,29 +76,35 @@ class Scanner(private val app: App, private val onFound: (Seen) -> Unit, private
     @Volatile private var open = false
     fun more() { open = true }
     private var noted = false
+    /** The person presses the button: one picture of all that is in view, checked like a chosen photo. */
+    @Volatile private var shot = false
+    fun shoot() { shot = true }
+    /** Which part of the view the next picture shows. Asked on the camera's own thread, like [picture]. */
+    fun area() = if (shot) Area.ALL else live?.area ?: MIDDLE
     /** The person went on, but the scan has not started again yet: what still comes in belongs to the pack before. */
     val waits get() = fresh || open
     /** False while an answer waits for the person. Asked on the camera's own thread. */
-    fun wants() = waits || live?.rests != true || with !== app.official.get()
+    fun wants() = shot || waits || live?.rests != true || with !== app.official.get()
 
     fun picture(p: drugsafe.reader.Picture) {
+        if (shot) { shot = false; onShot(p); return }
         app.moment(App.PICTURE); val reader = app.reader.get(); val lists = app.official.get()
-        val l = live?.takeIf { with === lists } ?: Live(lists.rows, stay = true).also { live = it; with = lists } // a new list came from another phone: scan again with it
-        if (fresh) { if (l.diary.pictures > 0 && told == null && !noted) app.note("no answer, ${l.diary}"); l.forget(); fresh = false; open = false; code = null; told = null; noted = false }
-        if (open) { open = false; val n = l.more(); told = null; onNow(n, Seen(emptyList(), p.width, p.height)) }
+        val old = live; val l = old?.takeIf { with === lists } ?: Live(lists.rows, stay = true, middle = MIDDLE).also { live = it; with = lists } // a new list came from another phone: scan again with it
+        if (old != null && old !== l) return // this picture was taken for the scan before
+        if (fresh) { if (l.diary.pictures > 0 && told == null && !noted) app.note("no answer, ${l.diary}"); l.forget(); fresh = false; open = false; code = null; told = null; noted = false; return }
+        if (open) { open = false; val n = l.more(); told = null; onNow(n, Seen(l.area, p.width, p.height)); return }
         if (l.rests) return // the answer stays on the screen until the person goes on
         val sight = look(p)
         if (l.skips(sight)) return // a sharp picture comes in a moment
         try {
             val job = code ?: app.codes(p)
-            val near = l.closer
-            val page = reader.read(p, LONGEST, Pick::cut, if (l.calm) 10 else if (near) Live.LINES else 24, if (near) Live.SIDE else 640) { onFound(Seen(it, p.width, p.height)) }
+            val at = l.area; val page = reader.read(p, LONGEST, Pick::cut, l.lines, l.side(p))
             app.moment("first reading"); if (fresh) return // the person went on while this picture was being read
             val now = l.add(page, sight, soon(job)); code = if (job.isDone) null else job // one code job at a time, or they pile up on a slow phone
             // The answer stands beside the very picture it was read from. It lives only in memory.
             val still = if (now.done != null && now.done !== told) Bitmap.createBitmap(p.pixels, p.width, p.height, Bitmap.Config.ARGB_8888).asImageBitmap() else null
             now.done?.let { if (it !== told && it.verdict.answer != told?.verdict?.answer) app.note("${it.verdict.answer}, ${l.diary.wait} ms after the batch came into view, last picture ${page.times.all} ms; ${l.diary}"); told = it }
-            onNow(now, Seen(page.boxes, p.width, p.height, now.marks, still)); broken = 0
+            onNow(now, Seen(at, p.width, p.height, now.marks, still)); broken = 0
         } catch (e: Exception) { if (++broken > 5) throw e } // one bad picture does not end the scan
         if (l.calm) Thread.sleep(250) // all is known: the phone stays cool
     }
@@ -121,33 +133,34 @@ private fun Field(name: Int, value: String, ink: Color, quiet: Color, modifier: 
 
 /** Everything on the scan screen except the camera itself, so that it can be drawn and checked without a phone. */
 @Composable
-fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: () -> Unit, onNext: () -> Unit, onTest: () -> Unit = {}, onPlace: (Place) -> Unit = {}, onTook: (() -> Unit)? = null, onKeep: (() -> Unit)? = null, onMore: () -> Unit = {}, onType: () -> Unit = {}, onPhoto: () -> Unit = {}, still: ImageBitmap? = null, camera: @Composable () -> Unit) {
+fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: () -> Unit, onNext: () -> Unit, onTest: () -> Unit = {}, onPlace: (Place) -> Unit = {}, onTook: (() -> Unit)? = null, onKeep: (() -> Unit)? = null, onMore: () -> Unit = {}, onType: () -> Unit = {}, onPhoto: () -> Unit = {}, onShoot: () -> Unit = {}, zoom: Float = 1f, onZoom: () -> Unit = {}, still: Seen? = null, camera: @Composable () -> Unit) {
     val done = now.done; val match = done?.verdict?.answer == Answer.MATCH; Bars(Night.paper, if (match) Ink.paper else Night.paper)
     BoxWithConstraints(Modifier.fillMaxSize().background(Night.paper)) {
         val most = maxHeight * .64f
         // The camera keeps its size and keeps running while an answer lies over it.
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxWidth().weight(1f)) {
-                camera(); if (done == null) Marks(seen) else if (still != null && !match) Frozen(still)
+                camera(); if (done == null) Glow(seen) else if (still != null && !match) Frozen(still)
                 if (!match) Fixed(1.3f) { Row(Modifier.fillMaxWidth().statusBarsPadding().padding(16.dp, 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.list_of, month(listMonth)), Modifier.weight(1f, fill = false).clip(RoundedCornerShape(24.dp)).clickable(onClick = onTest).background(Color(0xD90E1726)).padding(16.dp, 13.dp), Color.White, style = Type.small)
-                    Spacer(Modifier.width(8.dp)); Change(Color.White, Color(0xD90E1726)); Spacer(Modifier.width(8.dp)); Row(Modifier.clip(CircleShape).clickable(role = Role.Switch, onClick = onTorch).background(if (torch) Color.White else Color(0xD90E1726)).heightIn(min = 48.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        val c = if (torch) Day.text else Color.White
-                        Icon(painterResource(R.drawable.ic_flashlight_on), null, tint = c); Text(stringResource(R.string.light), Modifier.padding(start = 6.dp), c, style = Type.small)
-                    }
+                    Text(stringResource(R.string.list_of, month(listMonth)), Modifier.weight(1f, fill = false).clip(RoundedCornerShape(24.dp)).clickable(onClick = onTest).background(VEIL).padding(16.dp, 13.dp), Color.White, style = Type.small)
+                    Spacer(Modifier.width(8.dp)); Change(Color.White, VEIL); Spacer(Modifier.width(8.dp)); val light = stringResource(R.string.light)
+                    Box(Modifier.size(48.dp).clip(CircleShape).toggleable(torch, role = Role.Switch) { onTorch() }.background(if (torch) Color.White else VEIL).semantics { contentDescription = light }, Alignment.Center) { Icon(painterResource(R.drawable.ic_flashlight_on), null, tint = if (torch) Day.text else Color.White) }
                 } }
+                if (done == null) Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Brush.verticalGradient(0f to Color.Transparent, .3f to Color(0x990E1726), 1f to Color(0xF20E1726))).padding(20.dp, 44.dp, 20.dp, 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    val exp = if (now.exp.isEmpty()) "" else month(now.exp)
+                    if (now.batch.isNotEmpty() || exp.isNotEmpty()) Fixed(1.3f) { Row(Modifier.padding(bottom = 10.dp).clip(RoundedCornerShape(26.dp)).background(Color.White).padding(20.dp, 9.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (now.batch.isNotEmpty()) Text(now.batch, Modifier.weight(1f, fill = false), Day.text, style = Type.lead); if (exp.isNotEmpty()) Text(exp, color = Day.quiet, style = Type.strong) } }
+                    Fixed(1.3f) { Text(if (now.choose) stringResource(R.string.choose_way) else if (now.ask != null) stringResource(askText(now.ask!!)) else if (now.hint != null) hintText(now.hint) else stringResource(if (now.batch.isEmpty() && exp.isEmpty()) R.string.hint_medicine else R.string.reading),
+                        Modifier.semantics { liveRegion = LiveRegionMode.Polite }, Color.White, style = Type.lead, textAlign = TextAlign.Center) }
+                    Fixed(1.15f) { Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.Top) {
+                        Other(R.string.choose_photo, Modifier.weight(1f), onPhoto, now.choose) { Icon(painterResource(R.drawable.ic_image), null, Modifier.size(26.dp), it) }
+                        Other(R.string.take_photo, Modifier.weight(1f), onShoot, now.choose) { c -> Canvas(Modifier.size(34.dp)) { drawCircle(c, style = Stroke(3.dp.toPx()), radius = size.minDimension / 2 - 2.dp.toPx()); drawCircle(c, size.minDimension / 2 - 7.dp.toPx()) } }
+                        Other(R.string.type_batch, Modifier.weight(1f), onType, now.choose) { Icon(painterResource(R.drawable.ic_keyboard), null, Modifier.size(26.dp), it) }
+                    } }
+                }
+                if (done == null) { val word = stringResource(R.string.zoom); Box(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onZoom).background(VEIL).semantics { contentDescription = word }, Alignment.Center) { Fixed(1.15f) { Text(if (zoom > 1f) "2x" else "1x", color = Color.White, style = Type.strong) } } }
             }
-            Column(Modifier.fillMaxWidth()) {
-                Fixed(1.3f) { Column(Modifier.fillMaxWidth().padding(24.dp, 16.dp, 24.dp, 12.dp)) {
-                    Text(if (now.ask != null) stringResource(askText(now.ask!!)) else if (now.batch.isNotEmpty() && now.hint == null) stringResource(R.string.reading) else hintText(now.hint), Modifier.semantics { liveRegion = LiveRegionMode.Polite }.heightIn(min = 44.dp), Night.text, style = Type.lead)
-                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Field(R.string.batch, now.batch, Night.text, Night.quiet, Modifier.weight(1f)); Field(R.string.expiry, if (now.exp.isEmpty()) "" else month(now.exp), Night.text, Night.quiet, Modifier.weight(1f))
-                    }
-                } }
-                Fixed(1.15f) { Row(Modifier.fillMaxWidth().padding(16.dp, 0.dp, 16.dp, 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Other(R.drawable.ic_keyboard, R.string.type_batch, Modifier.weight(1f), onType); Other(R.drawable.ic_image, R.string.choose_photo, Modifier.weight(1f), onPhoto) } }
-                Places(Place.SCAN, onPlace, Night)
-            }
+            Places(Place.SCAN, onPlace, Night)
         }
         if (match) Column(Modifier.fillMaxSize().background(Ink.paper).semantics { liveRegion = LiveRegionMode.Assertive }) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
@@ -181,10 +194,14 @@ fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: 
     }
 }
 
-/** Another way than the live camera. */
+/** Lies over the camera picture, so that white letters can be read on any pack. */
+private val VEIL = Color(0xB30E1726)
+
+/** Another way than the live camera. After a while without an answer the ways stand out: [now]. */
 @Composable
-private fun Other(icon: Int, word: Int, modifier: Modifier, onClick: () -> Unit) = Row(modifier.clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button, onClick = onClick).background(Night.soft).heightIn(min = 50.dp).padding(10.dp, 6.dp), Arrangement.Center, Alignment.CenterVertically) {
-    Icon(painterResource(icon), null, Modifier.size(22.dp), Night.text); Text(stringResource(word), Modifier.padding(start = 8.dp).weight(1f, fill = false), Night.text, style = Type.small) }
+private fun Other(word: Int, modifier: Modifier, onClick: () -> Unit, now: Boolean, icon: @Composable (Color) -> Unit) = Column(modifier.clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = onClick).padding(2.dp, 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Box(Modifier.size(54.dp).clip(CircleShape).background(if (now) Color.White else Color(0x40FFFFFF)), Alignment.Center) { icon(if (now) Day.text else Color.White) }
+    Text(stringResource(word), Modifier.padding(top = 4.dp), Color.White, style = Type.small, textAlign = TextAlign.Center) }
 
 @Composable
 fun Action(word: Int, back: Color, ink: Color, onClick: () -> Unit) = Button(onClick, Modifier.fillMaxWidth().heightIn(min = 58.dp), shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(back, ink)) { Text(stringResource(word), style = Type.strong, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
@@ -201,22 +218,20 @@ fun Places(at: Place, onPlace: (Place) -> Unit, inks: Inks = Ink) = Fixed(1.15f)
     }
 } }
 
-/** The picture the answer was read from, in the place where the camera showed it. */
+/** The picture the answer was read from, with its batch lit. */
 @Composable
-private fun Frozen(picture: ImageBitmap) = Canvas(Modifier.fillMaxSize().background(Night.paper)) {
-    drawImage(picture, dstOffset = IntOffset((size.width * Guide.LEFT).toInt(), (size.height * Guide.TOP).toInt()), dstSize = IntSize((size.width * Guide.WIDE).toInt(), (size.height * Guide.TALL).toInt()))
+private fun Frozen(s: Seen) = Canvas(Modifier.fillMaxSize().background(Night.paper)) {
+    val k = minOf(size.width * .92f / s.wide, size.height * .36f / s.tall); val w = s.wide * k; val h = s.tall * k; val x = (size.width - w) / 2; val y = size.height * .1f + (size.height * .36f - h) / 2
+    drawImage(s.still!!, dstOffset = IntOffset(x.toInt(), y.toInt()), dstSize = IntSize(w.toInt(), h.toInt())); for (q in s.marks) glow(q, x, y, k, k)
 }
 
-/** The four corners of the frame, a line under each piece of print that was found, and a light field over the batch and the dates. */
+/** A soft light over the batch and the dates, at the place where the camera shows them. Nothing else is drawn over the pack. */
 @Composable
-private fun Marks(seen: Seen?) = Canvas(Modifier.fillMaxSize()) {
-    val x = size.width * Guide.LEFT; val y = size.height * Guide.TOP; val w = size.width * Guide.WIDE; val h = size.height * Guide.TALL
-    val c = 38.dp.toPx(); val s = Stroke(7.dp.toPx())
-    for ((cx, cy, sx, sy) in listOf(listOf(x, y, 1f, 1f), listOf(x + w, y, -1f, 1f), listOf(x, y + h, 1f, -1f), listOf(x + w, y + h, -1f, -1f)))
-        drawPath(Path().apply { moveTo(cx + sx * c, cy); lineTo(cx, cy); lineTo(cx, cy + sy * c) }, Color.White, style = s)
-    seen?.let { v -> val k = w / v.wide; val m = h / v.tall
-        for (q in v.boxes) drawLine(Color.White, Offset(x + q.x[3] * k, y + q.y[3] * m), Offset(x + q.x[2] * k, y + q.y[2] * m), 3.dp.toPx())
-        for (q in v.marks) drawPath(Path().apply { moveTo(x + q.x[0] * k, y + q.y[0] * m); for (n in 1..3) lineTo(x + q.x[n] * k, y + q.y[n] * m); close() }, Color(0x664D7CFF)) }
+private fun Glow(seen: Seen?) = Canvas(Modifier.fillMaxSize()) { seen?.let { s -> val a = s.area; for (q in s.marks) glow(q, size.width * a.left, size.height * a.top, size.width * a.wide / s.wide, size.height * a.tall / s.tall) } }
+
+private fun DrawScope.glow(q: Quad, x: Float, y: Float, kx: Float, ky: Float) {
+    val path = Path().apply { moveTo(x + q.x[0] * kx, y + q.y[0] * ky); for (n in 1..3) lineTo(x + q.x[n] * kx, y + q.y[n] * ky); close() }
+    for (wide in listOf(26f, 18f, 10f)) drawPath(path, Color(0x1FBFD4FF), style = Stroke(wide.dp.toPx(), join = StrokeJoin.Round)); drawPath(path, Color(0x4DBFD4FF))
 }
 
 @Composable
@@ -227,7 +242,7 @@ fun ScanScreen(app: App, scan: ScanState, onTest: () -> Unit, onPlace: (Place) -
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { may = it; refused = !it }
     LaunchedEffect(Unit) { if (!may) ask.launch(Manifest.permission.CAMERA) }
 
-    var fault by remember { mutableStateOf<String?>(null) }; var torch by remember { mutableStateOf(false) }
+    var fault by remember { mutableStateOf<String?>(null) }; var torch by remember { mutableStateOf(false) }; var zoom by remember { mutableFloatStateOf(1f) }
     var listMonth by remember { mutableStateOf("") }
     LaunchedEffect(Unit) { while (!app.official.isDone) delay(50); listMonth = try { app.official.get().month } catch (e: Exception) { fault = "The list in this phone is damaged: ${e.cause}"; "" } }
     val code = now.done?.pack?.batches?.firstOrNull(); var felt by rememberSaveable { mutableStateOf("") }
@@ -239,7 +254,7 @@ fun ScanScreen(app: App, scan: ScanState, onTest: () -> Unit, onPlace: (Place) -
     if (f != null) Notice(stringResource(R.string.camera_stopped), f, null) {}
     else if (!may) Notice(stringResource(R.string.camera_title), stringResource(R.string.camera_why), stringResource(R.string.camera_allow), onPlace) {
         if (refused) context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) else ask.launch(Manifest.permission.CAMERA) }
-    else ScanView(listMonth, scan.seen, now, torch, { torch = !torch }, scan::next, onTest, onPlace, onTook, onKeep, scan::more, onType, onPhoto, scan.still) { Camera(torch && answer != Answer.MATCH, Modifier.fillMaxSize(), { e -> main.execute { fault = e.toString() } }, wants = scan.scanner::wants, onPicture = scan.scanner::picture) }
+    else ScanView(listMonth, scan.seen, now, torch, { torch = !torch }, scan::next, onTest, onPlace, onTook, onKeep, scan::more, onType, onPhoto, scan.scanner::shoot, zoom, { zoom = if (zoom > 1f) 1f else 2f }, scan.still) { Camera(torch && answer != Answer.MATCH, Modifier.fillMaxSize(), { e -> main.execute { fault = e.toString() } }, area = scan.scanner::area, zoom = zoom, wants = scan.scanner::wants, onPicture = scan.scanner::picture) }
 }
 
 /** Without the camera the lists and My medicines still work, so the way to them stays. */

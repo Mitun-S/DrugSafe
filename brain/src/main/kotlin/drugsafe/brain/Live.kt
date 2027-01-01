@@ -1,7 +1,10 @@
 package drugsafe.brain
 
+import drugsafe.reader.Area
 import drugsafe.reader.Page
+import drugsafe.reader.Picture
 import drugsafe.reader.Quad
+import drugsafe.reader.Reading
 import drugsafe.reader.Sight
 import drugsafe.reader.clockMs
 
@@ -9,6 +12,9 @@ import drugsafe.reader.clockMs
 class Now(val batch: String = "", val exp: String = "", val done: Step.Done? = null, val hint: Hint? = null, val marks: List<Quad> = emptyList(),
           /** The one fact that is missing. It is asked for before "near match" is said. */ val ask: Ask? = null,
           /** Nothing came of it for a while: offer a photo or typing. */ val choose: Boolean = false)
+
+/** Which part of the view the next picture shows, and how finely it is read: the middle, only the place of the batch, the middle very finely, or all of it. */
+enum class Look { MIDDLE, NEAR, CLOSER, WHOLE }
 
 /** Why a scan took as long as it did. Only counts and times: no batch, no name, so it can be sent to us. */
 class Diary(private val start: Long) {
@@ -34,7 +40,7 @@ class Diary(private val start: Long) {
  *
  *  With [stay] the answer belongs to the person: only [forget] or [more] takes it away. For [QUIET] ms more pictures of the same pack are still weighed,
  *  and they can only make a warning stronger. Then the scan rests. A near match is not said before its missing fact was asked for. Without [stay] the next pack is noticed by itself: for shops, pack after pack. */
-class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, private val stay: Boolean = false, private val clock: () -> Long = ::clockMs) {
+class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, private val stay: Boolean = false, private val middle: Area = Area.ALL, private val clock: () -> Long = ::clockMs) {
     private var scan = Scan(rows, clock = clock); private var now = Now()
     private var began = clock(); private var moved = began; private var printed = began; private var last = ""; private var held = 0; private var since = 0L; private var strange = 0; private var away = false; private var turn = ""; private var plain = false; private var rival = ""; private var named = false; private var pictures = 0
     private var answered = 0L; private var asked: Ask? = null; private var nearAt = 0L
@@ -42,8 +48,18 @@ class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, 
 
     /** Everything needed is known: the next pictures only have to notice another pack. */
     val calm get() = now.done != null && now.exp.isNotEmpty() && now.done?.ask == null
-    /** The last picture was full of print and showed no batch: the next one is read finer and with more lines ([CLOSER]). Every second picture stays a fast one. */
-    var closer = false; private set
+    /** How to take the next picture. Every second one without a batch is read finer or wider, so that nobody has to aim. */
+    var look = Look.MIDDLE; private set
+    /** The part of the view that the next picture shows. */
+    var area = middle; private set
+    private var nears = 0; private var turns = 0
+    /** The last picture was full of print and showed no batch: the next one is read with more lines. */
+    val closer get() = look == Look.CLOSER
+    /** How many lines of the next picture are read at most. */
+    val lines get() = when (look) { Look.NEAR -> 10; Look.CLOSER -> LINES; Look.WHOLE -> 40; Look.MIDDLE -> if (calm) 10 else 24 }
+    /** The longest side on which print is looked for in [p], the picture of [area]. */
+    fun side(p: Picture) = when (look) { Look.MIDDLE -> 640; Look.CLOSER -> SIDE; Look.WHOLE -> 800
+        Look.NEAR -> Reading.nearSide(p, maxOf(p.width / area.wide * middle.wide, p.height / area.tall * middle.tall).toInt()) }
     /** A listed pack is on the screen. */
     val warned get() = now.done?.verdict?.answer == Answer.MATCH
     /** Nothing more to read until the person goes on. */
@@ -58,11 +74,26 @@ class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, 
     fun more(): Now { val d = now.done; if (d == null || warned) return now
         asked = d.ask; nearAt = clock(); last = ""; held = 0; moved = nearAt; return Now(now.batch, now.exp, ask = d.ask).also { now = it } }
 
-    private fun clear() { scan = Scan(rows, clock = clock); now = Now(); last = ""; held = 0; strange = 0; away = false; turn = ""; rival = ""; named = false; pictures = 0; asked = null; nearAt = 0; began = clock(); moved = began; printed = began }
+    private fun clear() { scan = Scan(rows, clock = clock); now = Now(); last = ""; held = 0; strange = 0; away = false; turn = ""; rival = ""; named = false; pictures = 0; asked = null; nearAt = 0; look = Look.MIDDLE; area = middle; nears = 0; began = clock(); moved = began; printed = began }
 
-    fun add(page: Page, sight: Sight, codes: List<String> = emptyList()): Now {
-        closer = !closer && page.boxes.size > CROWD && !scan.frames.labelled && Pick.fields(page.lines).spots.isEmpty()
-        val t = clock(); val f = Pick.fields(page.lines); val match = now.done?.takeIf { it.verdict.answer == Answer.MATCH }
+    fun add(page: Page, sight: Sight, codes: List<String> = emptyList()): Now { val f = Pick.fields(page.lines); return see(f, page, sight, codes).also { plan(f, page) } }
+
+    /** Once the batch is found, only its place is read again: that is faster and finer. After two such looks the whole pack is looked at once more, and also whenever something else is missing. */
+    private fun plan(f: Fields, page: Page) {
+        val was = look; val spot = if (f.labelled && now.done == null && scan.sign && nears < 2 && (now.ask == null || now.ask == Ask.EXPIRY || now.ask == Ask.CLOSER)) Area.around(places(f, page), page.wide, page.tall) else null
+        nears = if (spot != null) nears + 1 else 0
+        look = when {
+            spot != null -> Look.NEAR
+            f.labelled -> if (was == Look.WHOLE) was else Look.MIDDLE
+            was != Look.MIDDLE || now.done != null -> Look.MIDDLE
+            else -> { turns++; if (page.boxes.size > CROWD && !scan.frames.labelled && f.spots.isEmpty() && turns % 3 != 0) Look.CLOSER else Look.WHOLE }
+        }
+        area = when (look) { Look.NEAR -> area.inside(spot!!); Look.WHOLE -> Area.ALL; else -> middle }
+    }
+    private fun places(f: Fields, page: Page) = f.spots.filter { f.labelled }.map { it.line.quad } + page.lines.filter { Pick.dates(it.text).isNotEmpty() }.map { it.quad }
+
+    private fun see(f: Fields, page: Page, sight: Sight, codes: List<String>): Now {
+        val t = clock(); val match = now.done?.takeIf { it.verdict.answer == Answer.MATCH }
         if (match != null) return now // a warning stays until the person goes on
         diary.saw(page.lines.isNotEmpty(), f.labelled, t)
         if (stay && now.done != null) return quiet(f, page, sight, codes, t)
@@ -77,7 +108,7 @@ class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, 
         if (next(f)) { clear(); diary.swapped++ } else if (turn.isNotEmpty() && plain) return hold()
         if (scan.take(f, page, sight, codes)) { val keep = scan.frames; clear(); diary.swapped++; scan = Scan(rows, keep, clock = clock); pictures = 1 }
         if (scan.frames.doubt) return hold()
-        return show(f.spots.filter { f.labelled }.map { it.line.quad } + page.lines.filter { Pick.dates(it.text).isNotEmpty() }.map { it.quad }, t)
+        return show(places(f, page), t)
     }
 
     /** After the answer: only a picture that shows this very batch counts. Another pack, or an empty view, changes nothing. */

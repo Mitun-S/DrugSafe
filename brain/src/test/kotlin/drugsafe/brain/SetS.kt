@@ -61,7 +61,7 @@ class SetS {
             var stale = 0; var closer = 0; val steps = ArrayList<String>(); var first = -1L; val began = t; var now = Now(); val changes = ArrayList<String>()
             for (x in view) {
                 t += frame; if (live.skips(x.second)) continue
-                val page = if (live.closer) { closer++; t += frame / 2; reader.read(photo(x.third), 60_000, Pick::cut, Live.LINES, Live.SIDE) } else x.first // as the app does it
+                val page = if (live.closer) { closer++; t += frame / 2; reader.read(photo(x.third), 60_000, Pick::cut, live.lines, Live.SIDE) } else x.first // as the app does it
                 now = live.add(page, x.second); val d = now.done
                 val f = Pick.fields(page.lines); steps += "${f.spots.map { it.code + " %.2f".format(it.sure) }} ${if (f.labelled) "label" else "no label"} ${f.exp} ${Names.telling(f.text).take(12)} > ${d?.verdict?.answer} ${now.batch}"
                 if (d != null) { val same = Codes.edits(Codes.fold(d.pack.batches.first()), Codes.fold(m.t("batch"))) <= 2

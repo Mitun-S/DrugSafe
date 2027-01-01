@@ -57,11 +57,13 @@ class ScreensTest {
     private val look by lazy { val p = Pack(listOf("SR-73"), "2027-04", "COLDRIF SYRUP"); val v = Rule.decide(p, official.rows, { _, _ -> -2.0 }); Step.Done(v, p, Scan.ask(v), 1400, 2) }
     private val none by lazy { answer("KTX40917", "2028-05", "PARACETAMOL TABLETS IP 500 MG") }
 
+    /** A batch and an expiry that were found in the middle of the view. */
+    private val lit by lazy { fun box(y: Float) = drugsafe.reader.Quad(floatArrayOf(250f, 620f, 620f, 250f), floatArrayOf(y, y + 8, y + 52, y + 44)); Seen(MIDDLE, 1000, 800, listOf(box(330f), box(400f))) }
     @Composable private fun Pack() { val b = javaClass.getResourceAsStream("/pack.jpg")!!.use { BitmapFactory.decodeStream(it) }; Image(b.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
 
     @get:org.junit.Rule val screen = createComposeRule()
-    private fun draw(name: String, dark: Boolean = false, big: Float = 1f, hint: Hint? = null, done: Step.Done? = null, batch: String = done?.pack?.batches?.first() ?: "", exp: String = done?.pack?.exp ?: "") =
-        page(name, dark, big) { ScanView(official.month, null, Now(batch, exp, done, hint), false, {}, {}, onTook = {}, onKeep = {}) { Pack() } }
+    private fun draw(name: String, dark: Boolean = false, big: Float = 1f, hint: Hint? = null, done: Step.Done? = null, ask: Ask? = null, choose: Boolean = false, batch: String = done?.pack?.batches?.first() ?: "", exp: String = done?.pack?.exp ?: "") =
+        page(name, dark, big) { ScanView(official.month, if (batch.isEmpty()) null else lit, Now(batch, exp, done, hint, ask = ask, choose = choose), false, {}, {}, onTook = {}, onKeep = {}) { Pack() } }
 
     private fun page(name: String, dark: Boolean = false, big: Float = 1f, view: @Composable () -> Unit) {
         screen.setContent { CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, big)) { Look(dark, view) } }
@@ -155,6 +157,11 @@ class ScreensTest {
     @Test fun scan() = draw("1_scan", hint = Hint.CLOSER)
     @Test fun reading() = draw("1_scan_expiry_known", exp = "2027-04")
     @Test fun batch() = draw("1_scan_batch_known", batch = "SR-13", exp = "2027-04")
+    @Test fun start() = draw("1_scan_start")
+    @Test fun asks() = draw("1_scan_asks", batch = "SR-13", ask = Ask.EXPIRY)
+    @Test fun chooses() = draw("1_scan_chooses", hint = Hint.SHOW_BATCH, choose = true)
+    @Test @Config(qualifiers = "ta-rIN-w320dp-h640dp-xhdpi") fun choosesTamil() = draw("1_ta_scan_chooses_big", big = 2f, hint = Hint.MEDICINE, choose = true)
+    @Test @Config(qualifiers = "hi-rIN-w360dp-h740dp-xhdpi") fun choosesHindi() = draw("1_hi_scan_chooses", hint = Hint.MEDICINE, choose = true, batch = "GB08DA1990")
     @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun bigNone() = draw("9_none_big_letters", big = 2f, done = none)
     @Test fun match() { check(match.verdict.answer == Answer.MATCH); draw("2_match", done = match) }
     @Test fun near() { check(near.verdict.answer == Answer.NEAR && near.next) { "${near.verdict.answer} ${near.ask}" }; draw("3_near", done = near) }
