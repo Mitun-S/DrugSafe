@@ -87,6 +87,7 @@ fun Home(app: App, onTest: () -> Unit) {
     // The phone may end an app that is not in view.
     androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { val old = mine; if (scan.whole && scan.packs.isNotEmpty() && old != null) save(Round.join(old, scan.packs)) }
     var remind by remember { mutableStateOf(Reminder.on(context)) }
+    LaunchedEffect(Unit) { if (remind) Reminder.plan(context) } // an update of the app, or stopping it, takes its alarms away
     val remindAsk = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { may -> if (may) { Reminder.set(context, true); remind = true; trouble = null } else trouble = R.string.remind_not }
     fun reminds(on: Boolean) { if (on && android.os.Build.VERSION.SDK_INT >= 33) remindAsk.launch(android.Manifest.permission.POST_NOTIFICATIONS) else { Reminder.set(context, on); remind = on } }
     fun ready() { val old = mine; val new = scan.packs; if (old != null) save(Round.join(old, new)) { scan.mode(false); place = Place.MINE } }

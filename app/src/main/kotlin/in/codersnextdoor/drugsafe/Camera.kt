@@ -41,7 +41,7 @@ val MIDDLE = Area(.04f, .16f, .92f, .42f)
 
 /** Shows the back camera. [onPicture] gets the newest picture, one at a time, on its own thread. Older ones are dropped, and so is every picture that nobody [wants]: the phone stays cool. */
 @Composable
-fun Camera(torch: Boolean, modifier: Modifier, onError: (Throwable) -> Unit, area: () -> Area = { MIDDLE }, zoom: Float = 1f, onZoomed: (Float) -> Unit = {}, wants: () -> Boolean = { true }, onPicture: (Picture) -> Unit) {
+fun Camera(torch: Boolean, modifier: Modifier, onError: (Throwable) -> Unit, area: () -> Area = { MIDDLE }, zoom: Float = 1f, /** How near the picture is now, and how near this camera can go. */ onZoomed: (Float, Float) -> Unit = { _, _ -> }, wants: () -> Boolean = { true }, onPicture: (Picture) -> Unit) {
     val context = LocalContext.current; val owner = LocalLifecycleOwner.current; val now = rememberUpdatedState(onPicture); val zoomed = rememberUpdatedState(onZoomed); var tapped by remember { mutableStateOf<Offset?>(null) }
     val app = context.applicationContext as? App; val worker = remember { Executors.newSingleThreadExecutor() }
     val controller = remember { app?.moment("screen"); controller(context) }
@@ -49,7 +49,7 @@ fun Camera(torch: Boolean, modifier: Modifier, onError: (Throwable) -> Unit, are
         controller.setImageAnalysisAnalyzer(worker) { image ->
             try { val p = image.use { if (wants()) upright(it, area()) else null }; if (p != null) now.value(p) } catch (e: Throwable) { onError(e) }
         }
-        controller.zoomState.observe(owner) { s -> if (s != null) zoomed.value(Math.round(s.zoomRatio * 10) / 10f) } // two fingers zoom as well
+        controller.zoomState.observe(owner) { s -> if (s != null) { android.util.Log.i("DrugSafe", "zoom ${s.zoomRatio} of ${s.maxZoomRatio}"); zoomed.value(Math.round(s.zoomRatio * 10) / 10f, s.maxZoomRatio) } } // two fingers zoom as well
         try { controller.bindToLifecycle(owner) } catch (e: Exception) { onError(e) }
         controller.initializationFuture.addListener({ try { controller.initializationFuture.get(); app?.moment("camera library") } catch (e: Exception) { onError(e) } }, ContextCompat.getMainExecutor(context))
         onDispose { controller.clearImageAnalysisAnalyzer(); controller.unbind(); worker.shutdown() }

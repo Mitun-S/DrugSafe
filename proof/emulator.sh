@@ -48,10 +48,10 @@ tap "I already took it" || good=0; adb exec-out screencap -p > shots/6_took.png;
 for i in 1 2; do adb shell input swipe 500 1800 500 500; sleep 1; done; tap Today || good=0; tap "Show the doctor" || good=0; adb exec-out screencap -p > shots/6_card.png; card=$(look); echo "card: $card"; grep -q "SR-13" <<< "$card" || good=0
 adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1; echo "back again: $(look | cut -c1-120)"
 # Small print, far away: two times zoom, and a tap to focus.
-adb shell am force-stop $APP; adb emu virtualscene-image wall "$PWD/proof/small.jpg" > /dev/null; adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 6; shot 13_far; adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb pull /sdcard/u.xml shots/u.xml > /dev/null 2>&1
-if grep -q '"Match"' shots/u.xml; then echo "small print: read without zoom"; else xy=$(python3 proof/where.py "Zoom" shots/u.xml content-desc); [ -n "$xy" ] && adb shell input tap $xy || { echo "NO ZOOM BUTTON"; good=0; }; fi
+adb shell am force-stop $APP; adb emu virtualscene-image wall "$PWD/proof/small.jpg" > /dev/null; sleep 3; adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 6; shot 13_far; adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb pull /sdcard/u.xml shots/u.xml > /dev/null 2>&1
+if grep -q '"Match"' shots/u.xml; then echo "small print: read without zoom"; else xy=$(python3 proof/where.py "Zoom" shots/u.xml content-desc); [ -n "$xy" ] && adb shell input tap $xy || { adb logcat -d | grep -oE "zoom [0-9.]+ of [0-9.]+" | sort -u | tail -2; adb logcat -d | grep -qE "zoom 1.0 of 1.0" && echo "the camera of this emulator cannot zoom, so there is no button" || { echo "NO ZOOM BUTTON"; good=0; }; }; fi
 adb shell "input tap 540 1000; screencap -p /sdcard/focus.png"; adb pull /sdcard/focus.png shots/13_focus.png > /dev/null; sleep 9; shot 13_zoom; far=$(look); echo "small print with zoom: $far"; grep -qE '"Not( |&#10;)listed"' <<< "$far" && { echo "SMALL PRINT WAS CALLED NOT LISTED"; good=0; }; grep -q '"Match"' <<< "$far" || { echo "SMALL PRINT WAS NOT READ"; good=0; }
-adb shell am force-stop $APP; adb emu virtualscene-image wall "$PWD/brain/build/frames/000.png" > /dev/null; adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 9
+adb shell am force-stop $APP; adb emu virtualscene-image wall "$PWD/brain/build/frames/000.png" > /dev/null; sleep 3; adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 9
 ;;
 ways)
 # The ways beside the camera: type a batch, choose a photo, pass the list on.
@@ -64,9 +64,9 @@ adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1
 sleep 9; things=$(look); adb exec-out screencap -p > shots/7_no_medicine.png; echo "no medicine in view: $things"; grep -qE '"(Match|Near( |&#10;)match|Not( |&#10;)listed)"' <<< "$things" && { echo "AN ANSWER WITHOUT A MEDICINE"; good=0; }; grep -q "Not found yet" <<< "$things" || { echo "NO WAY OUT WAS OFFERED"; good=0; }
 tap "Take photo" || good=0; sleep 7; adb exec-out screencap -p > shots/7_taken.png; shot=$(look); echo "photo of no medicine: $shot"; grep -q "cannot be read" <<< "$shot" || { echo "THE PHOTO BUTTON SAID NOTHING"; good=0; }; adb shell input keyevent 4; sleep 1
 # A near match: the missing fact is asked for first. Kept, it stands under "Ask first".
-adb shell am force-stop $APP; adb emu virtualscene-image wall "$PWD/demo/6_one_character_away.jpg" > /dev/null; adb shell am start -W -n $APP/.MainActivity > /dev/null; first=""; for i in $(seq 1 15); do sleep 2; near=$(look); grep -qE '"Near( |&#10;)match"' <<< "$near" && break; first="$first $near"; done; shot 15_near; echo "near match after $((i * 2)) s: $near"; grep -qE '"Near( |&#10;)match"' <<< "$near" || { echo "NO NEAR MATCH"; good=0; }
+adb shell am force-stop $APP; adb emu virtualscene-image wall "$PWD/demo/6_one_character_away.jpg" > /dev/null; sleep 3; adb shell am start -W -n $APP/.MainActivity > /dev/null; first=""; for i in $(seq 1 15); do sleep 2; near=$(look); grep -qE '"Near( |&#10;)match"' <<< "$near" && break; first="$first $near"; done; shot 15_near; echo "near match after $((i * 2)) s: $near"; grep -qE '"Near( |&#10;)match"' <<< "$near" || { echo "NO NEAR MATCH"; good=0; }; grep -q "Show the letters closer" <<< "$first" || { echo "NEAR MATCH BEFORE THE MISSING FACT WAS ASKED FOR: $first"; good=0; }
 press "Keep in My medicines"; sleep 1; tap "Name of the medicine" || true; adb shell input text Nearpack; adb shell input keyevent 66; sleep 3; find Nearpack || good=0; asked=$(look); shot 15_ask; echo "the near match in the box: $asked"; grep -qE "Ask first|lmost the same" <<< "$asked" || { echo "THE NEAR MATCH IS NOT UNDER ASK FIRST"; good=0; }; adb shell am force-stop $APP
-adb shell am force-stop $APP; adb emu virtualscene-image wall "$PWD/brain/build/frames/000.png" > /dev/null
+adb shell am force-stop $APP; adb emu virtualscene-image wall "$PWD/brain/build/frames/000.png" > /dev/null; sleep 3
 adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 9
 touch demo/1_listed_coldrif.jpg; adb push demo/1_listed_coldrif.jpg /sdcard/Pictures/pack.jpg > /dev/null; adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/pack.jpg > /dev/null; sleep 3
 tap "Choose photo" || good=0; sleep 3; adb exec-out screencap -p > shots/8_picker.png; adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb pull /sdcard/u.xml shots/picker.xml > /dev/null 2>&1
@@ -74,7 +74,7 @@ xy=$(python3 proof/where.py "Photo taken" shots/picker.xml content-desc); [ -n "
 ;;
 box)
 # A round for the whole box: one pack after another, each counted once, and then what to do with them.
-adb shell am force-stop $APP; adb emu virtualscene-image wall "$PWD/demo/3_not_listed.jpg" > /dev/null; adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 9; tap "Whole box" || good=0
+adb shell am force-stop $APP; adb emu virtualscene-image wall "$PWD/brain/build/frames/000.png" > /dev/null; sleep 3; adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 9; tap "Whole box" || good=0; adb emu virtualscene-image wall "$PWD/demo/3_not_listed.jpg" > /dev/null
 count 1 || good=0; adb exec-out screencap -p > shots/10_one.png; adb emu virtualscene-image wall "$PWD/demo/1_listed_coldrif.jpg" > /dev/null; count 2 || good=0; adb exec-out screencap -p > shots/10_two.png
 adb emu virtualscene-image wall "$PWD/demo/3_not_listed.jpg" > /dev/null; sleep 8; again=$(look); adb exec-out screencap -p > shots/10_again.png; grep -qE '"2 packs"' <<< "$again" || { echo "THE SAME PACK WAS COUNTED TWICE: $again"; good=0; }
 tap Done || good=0; sleep 2; adb exec-out screencap -p > shots/10_box.png; all=$(look); echo "the box: $all"; grep -q "Do not take" <<< "$all" && grep -q "SR-13" <<< "$all" || { echo "THE LISTED PACK IS NOT ON TOP OF THE BOX"; good=0; }
@@ -93,12 +93,12 @@ adb shell cmd statusbar expand-notifications; sleep 2; shot 11_reminder; adb she
 adb shell am force-stop $APP; sleep 1; adb shell am broadcast -n $APP/.Reminding -a android.intent.action.BOOT_COMPLETED > /dev/null; sleep 3; adb shell dumpsys alarm | grep -q "drugsafe.REMIND" || { echo "THE REMINDER IS LOST AFTER A RESTART OF THE PHONE"; good=0; }
 adb shell content delete --uri content://media/external/images/media > /dev/null 2>&1 || true; adb shell rm -f /sdcard/Pictures/bill.jpg
 # An expired pack that was typed: kept, and the way to throw it away.
-adb emu virtualscene-image wall "$PWD/brain/build/frames/000.png" > /dev/null; adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 9
+adb emu virtualscene-image wall "$PWD/brain/build/frames/000.png" > /dev/null; sleep 3; adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 9
 tap "Type batch" || good=0; field Batch QZX55512; field "Name of the medicine" Oldsyrup; field Expiry 01/2025; tap Check || good=0; sleep 1; press "Keep in My medicines"; sleep 1; shot 12_keep; tap "Name of the medicine" || true; adb shell input keyevent 66; sleep 3
 press "How to throw it away"; sleep 1; shot 12_throw; grep -q "take-back place" <<< "$(look)" || { echo "NO WAY TO THROW IT AWAY"; good=0; }
 ;;
 list)
-adb shell am force-stop $APP; adb emu virtualscene-image wall "$PWD/brain/build/frames/000.png" > /dev/null
+adb shell am force-stop $APP; adb emu virtualscene-image wall "$PWD/brain/build/frames/000.png" > /dev/null; sleep 3
 adb shell am force-stop $APP; adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 9; tap Recalls || good=0; tap "Pass the list on" || good=0; adb exec-out screencap -p > shots/9_pass.png; tap "Show my list" || good=0
 for i in 1 2 3; do sleep 1; adb exec-out screencap -p > shots/9_show_$i.png; done; [ "$(md5sum shots/9_show_*.png | cut -d' ' -f1 | sort -u | wc -l)" = 3 ] || { echo "THE CODE DOES NOT MOVE"; good=0; }
 adb shell input keyevent 4; sleep 2; tap "Take a list" || good=0; sleep 3
@@ -111,7 +111,7 @@ press "Open a list file"; sleep 4; shot 14_files; if ! look | grep -q '"november
 tap "november.list" || good=0; sleep 5; shot 14_opened; opened=$(look); echo "a list file: $opened"; grep -q "already has" <<< "$opened" || { echo "THE LIST FILE WAS NOT READ"; good=0; }
 ;;
 exam)
-adb emu virtualscene-image wall "$PWD/demo/1_listed_coldrif.jpg"
+adb emu virtualscene-image wall "$PWD/demo/1_listed_coldrif.jpg"; sleep 3
 adb shell am force-stop $APP; adb shell am start -W -n $APP/.MainActivity --ez test true --ei scans 200 > /dev/null; sleep 11; adb exec-out screencap -p > shots/2_test.png
 size=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); w=${size%x*}; h=${size#*x}
 adb shell uiautomator dump /sdcard/u.xml > /dev/null; adb pull /sdcard/u.xml shots/u.xml > /dev/null

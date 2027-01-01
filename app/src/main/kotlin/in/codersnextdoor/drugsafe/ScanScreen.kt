@@ -156,7 +156,7 @@ private fun Field(name: Int, value: String, ink: Color, quiet: Color, modifier: 
 
 /** Everything on the scan screen except the camera itself, so that it can be drawn and checked without a phone. */
 @Composable
-fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: () -> Unit, onNext: () -> Unit, onTest: () -> Unit = {}, onPlace: (Place) -> Unit = {}, onTook: (() -> Unit)? = null, onKeep: (() -> Unit)? = null, onShop: () -> Unit = {}, onMore: () -> Unit = {}, onType: () -> Unit = {}, onPhoto: () -> Unit = {}, onShoot: () -> Unit = {}, zoom: Float = 1f, onZoom: () -> Unit = {}, still: Seen? = null, tour: Tour? = null, onMode: (Boolean) -> Unit = {}, onReady: () -> Unit = {}, camera: @Composable () -> Unit) {
+fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: () -> Unit, onNext: () -> Unit, onTest: () -> Unit = {}, onPlace: (Place) -> Unit = {}, onTook: (() -> Unit)? = null, onKeep: (() -> Unit)? = null, onShop: () -> Unit = {}, onMore: () -> Unit = {}, onType: () -> Unit = {}, onPhoto: () -> Unit = {}, onShoot: () -> Unit = {}, zoom: Float = 1f, canZoom: Boolean = true, onZoom: () -> Unit = {}, still: Seen? = null, tour: Tour? = null, onMode: (Boolean) -> Unit = {}, onReady: () -> Unit = {}, camera: @Composable () -> Unit) {
     val done = now.done.takeIf { tour == null }; val match = done?.verdict?.answer == Answer.MATCH; Bars(Night.paper, if (match) Ink.paper else Night.paper)
     BoxWithConstraints(Modifier.fillMaxSize().background(Night.paper)) {
         val most = maxHeight * .78f
@@ -173,7 +173,7 @@ fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: 
                     Row(Modifier.fillMaxWidth().padding(bottom = 18.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                     Fixed(1.1f) { Row(Modifier.weight(1f, fill = false).clip(RoundedCornerShape(26.dp)).background(VEIL)) { for ((w, on) in listOf(R.string.one_pack to false, R.string.whole_box to true)) { val at = (tour != null) == on
                         Text(stringResource(w), Modifier.clip(RoundedCornerShape(26.dp)).background(if (at) Color.White else Color.Transparent).selectable(at, role = Role.Tab) { if (!at) onMode(on) }.heightIn(min = 48.dp).wrapContentHeight().padding(16.dp, 6.dp), if (at) Day.text else Color.White, style = Type.small.copy(fontWeight = FontWeight(600))) } } }
-                    val word = stringResource(R.string.zoom); Box(Modifier.padding(start = 10.dp).size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onZoom).background(VEIL).semantics { contentDescription = word }, Alignment.Center) { Fixed(1.15f) { Text("%.1fx".format(java.util.Locale.ROOT, zoom).replace(".0", ""), color = Color.White, style = Type.strong) } }
+                    val word = stringResource(R.string.zoom); if (canZoom) Box(Modifier.padding(start = 10.dp).size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onZoom).background(VEIL).semantics { contentDescription = word }, Alignment.Center) { Fixed(1.15f) { Text("%.1fx".format(java.util.Locale.ROOT, zoom).replace(".0", ""), color = Color.White, style = Type.strong) } }
                     }
                     val exp = if (now.exp.isEmpty()) "" else month(now.exp)
                     if (now.batch.isNotEmpty() || exp.isNotEmpty()) Fixed(1.3f) { Row(Modifier.padding(bottom = 10.dp).clip(RoundedCornerShape(26.dp)).background(Color.White).padding(20.dp, 9.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -278,7 +278,7 @@ fun ScanScreen(app: App, scan: ScanState, onTest: () -> Unit, onPlace: (Place) -
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { may = it; refused = !it }
     LaunchedEffect(Unit) { if (!may) ask.launch(Manifest.permission.CAMERA) }
 
-    var fault by remember { mutableStateOf<String?>(null) }; var torch by remember { mutableStateOf(false) }; var zoom by remember { mutableFloatStateOf(1f) }
+    var fault by remember { mutableStateOf<String?>(null) }; var torch by remember { mutableStateOf(false) }; var zoom by remember { mutableFloatStateOf(1f) }; var nearest by remember { mutableFloatStateOf(1f) }
     var listMonth by remember { mutableStateOf("") }
     LaunchedEffect(Unit) { while (!app.official.isDone) delay(50); listMonth = try { app.official.get().month } catch (e: Exception) { fault = "The list in this phone is damaged: ${e.cause}"; "" } }
     val code = now.done?.pack?.batches?.firstOrNull(); var felt by rememberSaveable { mutableStateOf("") }
@@ -291,7 +291,7 @@ fun ScanScreen(app: App, scan: ScanState, onTest: () -> Unit, onPlace: (Place) -
     if (f != null) Notice(stringResource(R.string.camera_stopped), f, null) {}
     else if (!may) Notice(stringResource(R.string.camera_title), stringResource(R.string.camera_why), stringResource(R.string.camera_allow), onPlace) {
         if (refused) context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) else ask.launch(Manifest.permission.CAMERA) }
-    else ScanView(listMonth, scan.seen, now, torch, { torch = !torch }, scan::next, onTest, onPlace, onTook, onKeep, onShop, scan::more, onType, onPhoto, scan.scanner::shoot, zoom, { zoom = if (zoom > 1f) 1f else 2f }, scan.still, if (scan.whole) Tour(scan.packs.size, scan.again) else null, scan::mode, onReady) { Camera(torch && answer != Answer.MATCH, Modifier.fillMaxSize(), { e -> main.execute { fault = e.toString() } }, area = scan.scanner::area, zoom = zoom, onZoomed = { zoom = it }, wants = scan.scanner::wants, onPicture = scan.scanner::picture) }
+    else ScanView(listMonth, scan.seen, now, torch, { torch = !torch }, scan::next, onTest, onPlace, onTook, onKeep, onShop, scan::more, onType, onPhoto, scan.scanner::shoot, zoom, nearest >= 1.5f, { zoom = if (zoom > 1f) 1f else minOf(2f, nearest) }, scan.still, if (scan.whole) Tour(scan.packs.size, scan.again) else null, scan::mode, onReady) { Camera(torch && answer != Answer.MATCH, Modifier.fillMaxSize(), { e -> main.execute { fault = e.toString() } }, area = scan.scanner::area, zoom = zoom, onZoomed = { at, most -> zoom = at; nearest = most }, wants = scan.scanner::wants, onPicture = scan.scanner::picture) }
 }
 
 /** Without the camera the lists and My medicines still work, so the way to them stays. */
