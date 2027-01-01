@@ -63,7 +63,7 @@ def main():
         ("200 scans in a row on an emulator that end with \"Match\"", ", ".join(map(str, ends)), all(e == 200 for e in ends)),
         ("Walks through the app on an emulator without a fault, each part twice", f"{sum(ok for _, ok in walks)} of {len(walks)}", all(ok for _, ok in walks)),
         ("Test jobs green", f"{sum(ok for _, ok in tests)} of {len(tests)}", all(ok for _, ok in tests)),
-        ("Faults planted on purpose that a test notices", f"{sum(planted_)} of {len(planted_)}", all(planted_)),
+        ("Faults planted on purpose that a test notices", f"{sum(planted_)} of {len(planted_)}" + ("" if all(ok for _, ok in tests) else "; does not count, because a test was red without a fault too"), all(planted_) and all(ok for _, ok in tests)),
     ]
     (HERE / "box.json").write_text(json.dumps(dict(runs=runs, rows=[dict(mark=m, result=r, met=ok) for m, r, ok in table]), indent=1, ensure_ascii=False) + "\n", encoding="utf8", newline="\n")
     text = ["# Scan and medicine box", "", "Written by `proof/box.py` from the runs named in `proof/box_runs.json`. Marks: `proof/marks_v10.yaml`. Packs, boxes and bills are drawn by a program, not real ones. Nothing here was measured on a phone.", "", "| Mark | Result | |", "|---|---|---|"]

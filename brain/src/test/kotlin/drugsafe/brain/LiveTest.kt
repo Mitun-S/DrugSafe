@@ -67,7 +67,7 @@ class LiveTest {
         assertTrue(a.left * 1000 <= q.x.min() && (a.left + a.wide) * 1000 >= q.x.max() && a.top * 1000 <= q.y.min() && (a.top + a.tall) * 1000 >= q.y.max(), "the batch is in it")
         h.show(nobody); assertEquals(Look.MIDDLE, h.live.look, "nothing there: back to the whole pack"); h.show(nobody); assertEquals(Look.WHOLE, h.live.look); assertEquals(1f, h.live.area.wide)
         val n = Hand(stay = true); n.show(sized(page("B.No. QZX90817", p = .6f))); assertEquals(Look.MIDDLE, n.live.look, "what it is must still be read")
-        val e = Hand(step = 200, stay = true); val near = sized(page("COLDRIF SYRUP", "Batch No. SR-73", p = .5f)); val looks = List(3) { e.show(near); e.live.look }; assertNull(e.said.last().done); assertEquals(listOf(Look.NEAR, Look.NEAR), looks.take(2)); assertNotEquals(Look.NEAR, looks[2], "after two near looks the whole pack is looked at")
+        val e = Hand(step = 200, stay = true); val near = sized(page("COLDRIF SYRUP", "Paracetamol", "Batch No. SR-13")); val looks = List(3) { e.show(near); e.live.look }; assertNull(e.said.last().done); assertEquals(listOf(Look.NEAR, Look.NEAR), looks.take(2)); assertNotEquals(Look.NEAR, looks[2], "after two near looks the whole pack is looked at")
     }
 
     /** One chosen photo is looked at up to three times, but three looks are still one photo. */
