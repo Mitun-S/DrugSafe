@@ -100,17 +100,35 @@ class ScreensTest {
     }
     private val coldrif by lazy { official.rows.first { it.batch == "SR-13" } }; private val germs by lazy { official.rows.first { it.group == "not_sterile" } }; private val search by lazy { Search(official.rows) }
     private val home by lazy { listOf(Kept("Coldrif", "SR-13", "2027-04", "COLDRIF SYRUP SRESAN PHARMACEUTICAL MANUFACTURER PARACETAMOL", "2026-12-31"), Kept("Samplex 500", "QZX90817", "2028-05", "SAMPLEX PARACETAMOL TABLETS IP", "2026-12-31"), Kept("Eye drops", "ZZT5521", "2026-10", "EYE DROPS", "2026-12-31")) }
-    @Composable private fun Mine(all: List<Kept>) { val s = remember { Shelf(official.rows) }; MineView(all.map { Checked(it, s.check(it)) }, s.twice(all), official.month, "2026-12-31", null, {}, {}, {}) }
+    private fun kept(print: String, batch: String, exp: String, name: String = "") = Gathered().let { g -> g.add(print); Kept(name, batch, exp, print, "2026-12-31", g.now()) }
+    /** A made box with every kind of warning. Only the Coldrif row and the order are real. */
+    private val full by lazy { home + listOf(kept("DOLORIN Each tablet contains Paracetamol IP 650 mg", "QZX90101", "2028-09"), kept("Each tablet contains Cetirizine HCl 5 mg Phenylephrine HCl 10 mg Paracetamol 325 mg", "QZX90102", "2028-09"),
+        kept("Warfarin Sodium Tablets IP 5 mg", "QZX90103", "2028-09"), kept("Aspirin Tablets IP 75 mg", "QZX90104", "2028-09"), kept("Metformin Hydrochloride Tablets IP 500 mg", "QZX90105", "2027-01"), kept("TABLETS", "QZX90106", "2028-09")) }
+    @Composable private fun Mine(all: List<Kept>, child: Boolean? = null) = BoxView(remember { Box(official.rows) }.check(all, "2026-12-31", child), official.month, null, child, {}, {}, {}, {}, {})
 
     @Test fun took() = page("a_took_poison") { TookView(coldrif, Taken.TODAY, {}, {}, {}, {}) }
     @Test fun tookGerms() = page("a_took_germs") { TookView(germs, null, {}, {}, {}, {}) }
     @Test @Config(qualifiers = "w320dp-h1400dp-xhdpi") fun tookBig() = page("a_took_big_letters", big = 2f) { TookView(coldrif, Taken.TODAY, {}, {}, {}, {}) }
     @Test @Config(qualifiers = "w360dp-h1300dp-xhdpi") fun tookLong() = page("a_took_whole") { TookView(coldrif, Taken.TODAY, {}, {}, {}, {}) }
     @Test fun card() = page("b_card") { CardView(coldrif, taken(Taken.TODAY, java.time.LocalDate.of(2026, 12, 31)), {}) }
-    @Test fun mine() { check(Shelf(official.rows).check(home[0]).answer == Answer.MATCH); page("c_mine") { Mine(home) } }
+    @Test fun mine() { check(Box(official.rows).check(home, "2026-12-31").first().todo == Todo.NO); page("c_mine") { Mine(home) } }
     @Test fun mineNight() = page("c_mine_night", dark = true) { Mine(home) }
     @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun mineBig() = page("c_mine_big_letters", big = 2f) { Mine(home) }
     @Test fun mineEmpty() = page("c_mine_empty") { Mine(emptyList()) }
+    @Test @Config(qualifiers = "w360dp-h3000dp-xhdpi") fun boxFull() { val all = Box(official.rows).check(full, "2026-12-31"); val seen = all.flatMap { c -> c.warnings.map { it.danger } }.toSet(); check(seen.containsAll(Danger.entries - Danger.UNSURE)) { "$seen" }; page("c_box_whole") { Mine(full) } }
+    @Test @Config(qualifiers = "ta-rIN-w360dp-h3400dp-xhdpi") fun boxTamil() = page("c_ta_box_whole") { Mine(full, true) }
+    @Test @Config(qualifiers = "hi-rIN-w360dp-h3400dp-xhdpi") fun boxHindi() = page("c_hi_box_whole") { Mine(full, false) }
+    @Test @Config(qualifiers = "ta-rIN-w320dp-h640dp-xhdpi") fun boxTamilBig() = page("c_ta_box_big", big = 2f) { Mine(full) }
+    @Test fun edit() = page("d_edit") { EditView(full[3], {}, {}, {}) }
+    @Test @Config(qualifiers = "ta-rIN-w320dp-h640dp-xhdpi") fun editTamil() = page("d_ta_edit_big", big = 2f) { EditView(full[3], {}, {}, {}) }
+    private fun round(name: String, packs: Int, again: Boolean = false, big: Float = 1f, done: Step.Done? = null, hint: Hint? = null) =
+        page(name, big = big) { ScanView(official.month, if (done == null) null else lit, Now(done?.pack?.batches?.first() ?: "", done?.pack?.exp ?: "", done, hint), false, {}, {}, onTook = {}, onKeep = {}, tour = Tour(packs, again)) { Pack() } }
+    @Test fun round() = round("1_round", 5, done = none)
+    @Test fun roundStart() = round("1_round_start", 0)
+    @Test fun roundListed() = round("1_round_listed", 3, done = match)
+    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun roundBig() = round("1_round_big", 12, again = true, big = 2f, done = none)
+    @Test @Config(qualifiers = "ta-rIN-w320dp-h640dp-xhdpi") fun roundTamil() = round("1_ta_round_big", 12, again = true, big = 2f, done = none)
+    @Test @Config(qualifiers = "hi-rIN-w360dp-h740dp-xhdpi") fun roundHindi() = round("1_hi_round", 1, hint = Hint.MEDICINE)
     @Test fun keep() = page("d_keep") { KeepView(Kept("Paracetamol", "QZX90817", "2028-05", "", ""), {}, {}) }
     @Test fun recalls() = page("e_recalls") { RecallsView(official, search, "", {}, {}, {}, {}, {}) }
     @Test fun recallsFind() { check(search.find("SR-13").first().batch == "SR-13"); page("e_recalls_find") { RecallsView(official, search, "SR-13", {}, {}, {}, {}, {}) } }

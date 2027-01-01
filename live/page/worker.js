@@ -6,6 +6,9 @@ import zxing from 'zxing-wasm/reader/zxing_reader.wasm?url'
 import care from '../../brain/src/main/resources/care.json?raw'
 import names from '../../brain/src/main/resources/names.txt?raw'
 import weights from '../../brain/src/main/resources/weights.json?raw'
+import medicines from '../../brain/src/main/resources/medicines.txt?raw'
+import bans from '../../brain/src/main/resources/bans.json?raw'
+import dangers from '../../brain/src/main/resources/dangers.json?raw'
 import letters from '../../reader/src/main/resources/letters.txt?raw'
 import { bring } from './platform.js'
 
@@ -17,7 +20,7 @@ async function bytes(u) { const r = await fetch(u); if (!r.ok) throw new Error(`
 const signed = (b) => new Int8Array(b.buffer, b.byteOffset, b.byteLength)
 
 async function open(base) {
-  for (const [n, t] of Object.entries({ 'care.json': care, 'names.txt': names, 'weights.json': weights, 'letters.txt': letters })) bring(n, t)
+  for (const [n, t] of Object.entries({ 'care.json': care, 'names.txt': names, 'weights.json': weights, 'medicines.txt': medicines, 'bans.json': bans, 'dangers.json': dangers, 'letters.txt': letters })) bring(n, t)
   ort.env.wasm.numThreads = 1 // more need a browser setting that this address cannot give
   ort.env.wasm.wasmPaths = { wasm: here(wasm) }
   prepareZXingModule({ overrides: { locateFile: () => here(zxing) }, fireImmediately: true })

@@ -62,14 +62,10 @@
     <string name="doctor_card">மருத்துவரிடம் காட்டுங்கள்</string>
     <string name="for_doctor">மருத்துவருக்காக</string>
     <string name="from_pages">ஆதாரம்: %1$s. இந்தப் பக்கத்தை எந்த மருத்துவரும் இன்னும் சரிபார்க்கவில்லை.</string>
-    <string name="mine_empty">ஒரு பாக்கெட்டை ஸ்கேன் செய்து இங்கே சேமியுங்கள். ஒவ்வொரு புதிய பட்டியலிலும் அது சரிபார்க்கப்படும்.</string>
     <string name="mine_scan">பாக்கெட்டை ஸ்கேன் செய்யுங்கள்</string>
     <string name="mine_checked">%1$s வரையான பட்டியல்களில் சரிபார்க்கப்பட்டது</string>
     <string name="mine_lost">சேமித்த மருந்துகளைத் திறக்க முடியவில்லை. மீண்டும் ஸ்கேன் செய்யுங்கள்.</string>
     <string name="mine_not_saved">மாற்றம் சேமிக்கப்படவில்லை. மீண்டும் முயலுங்கள்.</string>
-    <string name="twice">%1$s ஒன்றுக்கு மேற்பட்ட மருந்தில் உள்ளது</string>
-    <string name="twice_do">சேர்த்து எடுப்பதற்கு முன் மருந்தாளரிடம் கேளுங்கள்.</string>
-    <string name="near_kept">இந்தப் பாக்கெட்டை மீண்டும் ஸ்கேன் செய்யுங்கள்</string>
     <string name="soon">விரைவில் காலாவதியாகும்</string>
     <string name="remove">நீக்கு</string>
     <string name="remove_sure">நீக்க மீண்டும் தட்டவும்</string>
@@ -117,4 +113,37 @@
     <string name="pass_gap">இடையில் ஒரு மாதம் இல்லை. செயலியை மீண்டும் நிறுவுங்கள்</string>
     <string name="pass_bad">இது அதிகாரப் பட்டியல் அல்ல. எதுவும் மாறவில்லை</string>
     <string name="pass_again">மீண்டும் முயல்க</string>
+
+    <string name="one_pack">ஒரு பாக்கெட்</string>
+    <string name="whole_box">முழுப் பெட்டி</string>
+    <string name="ready">முடிந்தது</string>
+    <string name="round_next">பதிவானது. அடுத்ததைக் காட்டுங்கள்</string>
+    <string name="round_same">ஏற்கெனவே எண்ணப்பட்டது. அடுத்ததைக் காட்டுங்கள்</string>
+    <string name="box_empty">உங்கள் மருந்துகளை ஒவ்வொன்றாகக் காட்டுங்கள். ஒவ்வொன்றும் தனியாகவும் மற்றவற்றுடனும் சரிபார்க்கப்படும்.</string>
+    <string name="box_start">மருந்துகளைக் காட்டு</string>
+    <string name="box_more">மேலும் சேர்க்க</string>
+    <string name="child_ask">வீட்டில் 5 வயதுக்குட்பட்ட குழந்தை உள்ளதா?</string>
+    <string name="child_yes">5 வயதுக்குட்பட்ட குழந்தை உண்டு. மாற்று</string>
+    <string name="child_no">5 வயதுக்குட்பட்ட குழந்தை இல்லை. மாற்று</string>
+    <string name="yes">ஆம்</string>
+    <string name="no">இல்லை</string>
+    <string name="do_not">எடுக்க வேண்டாம்</string>
+    <string name="ask_first">முதலில் கேளுங்கள்</string>
+    <string name="nothing_found">எதுவும் கிடைக்கவில்லை</string>
+    <string name="ask_do">மருத்துவர் அல்லது மருந்தாளரிடம் கேளுங்கள். நீங்களாக மருந்தை நிறுத்த வேண்டாம்.</string>
+    <string name="nothing_limit">இந்தச் சோதனைகளில் எதுவும் கிடைக்கவில்லை. இது சான்று அல்ல.</string>
+    <string name="no_name">பெயர் படிக்கப்படவில்லை</string>
+    <string name="parts">இதில் உள்ளவை</string>
+    <string name="parts_not_read">உட்பொருள்கள் படிக்கப்படவில்லை. பேட்ச், காலாவதி மட்டும் சரிபார்க்கப்பட்டன.</string>
+    <string name="parts_unknown">எல்லாப் பெயர்களும் இங்கே இல்லை</string>
+    <string name="edit">திருத்து</string>
+    <string name="edit_stays">கேமரா தந்த எச்சரிக்கை நீங்காது. தவறாகப் படித்ததா? நீக்கிவிட்டு மீண்டும் ஸ்கேன் செய்யுங்கள்.</string>
+    <string name="w_failed">இந்த பேட்ச் அரசுச் சோதனையில் தோல்வி. பட்டியல்: %1$s</string>
+    <string name="w_unsure">தோல்வியடைந்த பேட்ச் போலவே உள்ளது. மீண்டும் ஸ்கேன் செய்யுங்கள்</string>
+    <string name="w_banned">%1$s ஆணை இந்தக் கலவையைக் குறிப்பிடுகிறது</string>
+    <string name="w_child">%1$d வயதுக்குட்பட்ட குழந்தைக்கு அல்ல</string>
+    <string name="w_child_ask">இவற்றில் சில %1$d வயதுக்குட்பட்டோருக்கு அல்ல</string>
+    <string name="w_pair">%1$s உடன் எடுப்பதற்கு முன் கேளுங்கள்</string>
+    <string name="w_twice">%1$s இதிலும் உள்ளது: %2$s</string>
+    <plurals name="packs"><item quantity="one">%1$d பாக்கெட்</item><item quantity="other">%1$d பாக்கெட்டுகள்</item></plurals>
 </resources>

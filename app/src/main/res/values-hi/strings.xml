@@ -62,14 +62,10 @@
     <string name="doctor_card">डॉक्टर को दिखाएँ</string>
     <string name="for_doctor">डॉक्टर के लिए</string>
     <string name="from_pages">स्रोत: %1$s. इस पेज को अभी किसी डॉक्टर ने नहीं जाँचा है।</string>
-    <string name="mine_empty">पैक स्कैन करके यहाँ रखें। हर नई सूची में उसकी जाँच होगी।</string>
     <string name="mine_scan">पैक स्कैन करें</string>
     <string name="mine_checked">%1$s तक की सूचियों से जाँचा गया</string>
     <string name="mine_lost">सहेजी दवाएँ नहीं खुलीं। पैक दोबारा स्कैन करें।</string>
     <string name="mine_not_saved">बदलाव सहेजा नहीं गया। फिर कोशिश करें।</string>
-    <string name="twice">%1$s एक से ज़्यादा दवाओं में है</string>
-    <string name="twice_do">साथ लेने से पहले फ़ार्मासिस्ट से पूछें।</string>
-    <string name="near_kept">यह पैक दोबारा स्कैन करें</string>
     <string name="soon">एक्सपायरी पास है</string>
     <string name="remove">हटाएँ</string>
     <string name="remove_sure">हटाने के लिए फिर दबाएँ</string>
@@ -117,4 +113,37 @@
     <string name="pass_gap">बीच का एक महीना नहीं है। ऐप दोबारा इंस्टॉल करें</string>
     <string name="pass_bad">यह आधिकारिक सूची नहीं है। कुछ नहीं बदला</string>
     <string name="pass_again">फिर कोशिश करें</string>
+
+    <string name="one_pack">एक पैक</string>
+    <string name="whole_box">पूरा डिब्बा</string>
+    <string name="ready">हो गया</string>
+    <string name="round_next">मिल गया। अगला पैक दिखाएँ</string>
+    <string name="round_same">यह गिना जा चुका है। अगला दिखाएँ</string>
+    <string name="box_empty">अपनी दवाएँ एक-एक करके दिखाएँ। हर पैक अकेले और बाकी के साथ जाँचा जाता है।</string>
+    <string name="box_start">मेरी दवाएँ दिखाएँ</string>
+    <string name="box_more">और पैक जोड़ें</string>
+    <string name="child_ask">क्या घर में 5 साल से छोटा बच्चा है?</string>
+    <string name="child_yes">घर में 5 साल से छोटा बच्चा है। बदलें</string>
+    <string name="child_no">घर में 5 साल से छोटा बच्चा नहीं। बदलें</string>
+    <string name="yes">हाँ</string>
+    <string name="no">नहीं</string>
+    <string name="do_not">न लें</string>
+    <string name="ask_first">पहले पूछें</string>
+    <string name="nothing_found">कुछ नहीं मिला</string>
+    <string name="ask_do">डॉक्टर या फ़ार्मासिस्ट से पूछें। दवा अपने आप बंद न करें।</string>
+    <string name="nothing_limit">इन जाँचों में कुछ नहीं मिला। यह कोई सबूत नहीं है।</string>
+    <string name="no_name">नाम नहीं पढ़ा गया</string>
+    <string name="parts">इसमें क्या है</string>
+    <string name="parts_not_read">अंदर की दवा नहीं पढ़ी गई। सिर्फ़ बैच और एक्सपायरी जाँची गई।</string>
+    <string name="parts_unknown">हर नाम यहाँ नहीं है</string>
+    <string name="edit">बदलें</string>
+    <string name="edit_stays">कैमरे की चेतावनी बनी रहेगी। गलत पढ़ा? पैक हटाकर दोबारा स्कैन करें।</string>
+    <string name="w_failed">यह बैच सरकारी जाँच में फ़ेल हुआ। सूची: %1$s</string>
+    <string name="w_unsure">फ़ेल हुए बैच जैसा है। दोबारा स्कैन करें</string>
+    <string name="w_banned">आदेश %1$s में यह मिश्रण लिखा है</string>
+    <string name="w_child">%1$d साल से छोटे बच्चे के लिए नहीं</string>
+    <string name="w_child_ask">इनमें से कुछ %1$d साल से छोटे बच्चों के लिए नहीं</string>
+    <string name="w_pair">%1$s के साथ लेने से पहले पूछें</string>
+    <string name="w_twice">%1$s इसमें भी है: %2$s</string>
+    <plurals name="packs"><item quantity="one">%1$d पैक</item><item quantity="other">%1$d पैक</item></plurals>
 </resources>

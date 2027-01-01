@@ -6,7 +6,7 @@ import { bring } from '#platform'
 
 const root = new URL('../../', import.meta.url)
 const text = (p) => readFileSync(new URL(p, root), 'utf8'); const raw = (p) => new Int8Array(readFileSync(new URL(p, root)))
-for (const f of ['care.json', 'names.txt', 'weights.json']) bring(f, text(`brain/src/main/resources/${f}`))
+for (const f of ['care.json', 'names.txt', 'weights.json', 'medicines.txt', 'bans.json', 'dangers.json']) bring(f, text(`brain/src/main/resources/${f}`))
 bring('letters.txt', text('reader/src/main/resources/letters.txt'))
 const { Engine } = await import('#engine')
 ort.env.wasm.numThreads = 1

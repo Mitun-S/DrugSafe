@@ -67,14 +67,10 @@
     <string name="for_doctor">For the doctor</string>
     <string name="from_pages">From: %1$s. No doctor has checked this page yet.</string>
 
-    <string name="mine_empty">Scan a pack and keep it here. Each new list is then checked for it.</string>
     <string name="mine_scan">Scan a pack</string>
     <string name="mine_checked">Checked with the lists up to %1$s</string>
     <string name="mine_lost">The saved medicines could not be opened. Please scan the packs again.</string>
     <string name="mine_not_saved">The change was not saved. Please try again.</string>
-    <string name="twice">%1$s is in more than one medicine</string>
-    <string name="twice_do">Ask a pharmacist before taking them together.</string>
-    <string name="near_kept">Scan this pack again</string>
     <string name="soon">The expiry date is near</string>
     <string name="remove">Remove</string>
     <string name="remove_sure">Tap again to remove</string>
@@ -124,4 +120,37 @@
     <string name="pass_gap">A month between is missing. Install the app again</string>
     <string name="pass_bad">This is not an official list. Nothing was changed</string>
     <string name="pass_again">Try again</string>
+
+    <string name="one_pack">One pack</string>
+    <string name="whole_box">Whole box</string>
+    <string name="ready">Done</string>
+    <string name="round_next">Got it. Show the next pack</string>
+    <string name="round_same">Already counted. Show the next pack</string>
+    <string name="box_empty">Show your medicines one after another. Each pack is checked alone and with the others.</string>
+    <string name="box_start">Show my medicines</string>
+    <string name="box_more">Add packs</string>
+    <string name="child_ask">Is a child under 5 at home?</string>
+    <string name="child_yes">A child under 5 is at home. Change</string>
+    <string name="child_no">No child under 5 at home. Change</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="do_not">Do not take</string>
+    <string name="ask_first">Ask first</string>
+    <string name="nothing_found">Nothing found</string>
+    <string name="ask_do">Ask a doctor or pharmacist. Do not stop a medicine by yourself.</string>
+    <string name="nothing_limit">These checks found nothing. That is no proof.</string>
+    <string name="no_name">Name not read</string>
+    <string name="parts">What is in it</string>
+    <string name="parts_not_read">Ingredients not read. Only batch and expiry were checked.</string>
+    <string name="parts_unknown">Not every name is known here</string>
+    <string name="edit">Edit</string>
+    <string name="edit_stays">A warning from the camera stays. Read wrong? Remove the pack and scan it again.</string>
+    <string name="w_failed">This batch failed a government test. List of %1$s</string>
+    <string name="w_unsure">Almost the same as a failed batch. Scan it again</string>
+    <string name="w_banned">Order %1$s names this combination</string>
+    <string name="w_child">Not for a child under %1$d</string>
+    <string name="w_child_ask">Some of these are not for children under %1$d</string>
+    <string name="w_pair">Ask before taking it together with %1$s</string>
+    <string name="w_twice">%1$s is also in %2$s</string>
+    <plurals name="packs"><item quantity="one">%1$d pack</item><item quantity="other">%1$d packs</item></plurals>
 </resources>

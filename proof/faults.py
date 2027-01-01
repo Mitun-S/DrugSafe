@@ -54,6 +54,19 @@ FAULTS = {
     "passed-list-false-part": ("brain", BRAIN + "Relay.kt", "packet.takeIf { good }", "packet"),
     "photo-unsure-not-listed": ("brain", BRAIN + "Still.kt", "done.verdict.answer == Answer.NOT_LISTED || ", ""),
     "photo-scrap-is-a-batch": ("brain", BRAIN + "Still.kt", " || !scan.frames.labelled", ""),
+    "box-edit-takes-warning-away": ("brain", BRAIN + "Dangers.kt", "for (x in listOfNotNull(k, k.seen))", "for (x in listOf(k))"),
+    "box-order-with-one-missing": ("brain", BRAIN + "Dangers.kt", "fun fits(c: Contents): Boolean = c.whole && c.parts.map { it.name }.toSet() == names.toSet()", "fun fits(c: Contents): Boolean = c.whole && names.containsAll(c.parts.map { it.name })"),
+    "box-order-with-something-unknown": ("brain", BRAIN + "Dangers.kt", "fun fits(c: Contents): Boolean = c.whole && ", "fun fits(c: Contents): Boolean = "),
+    "box-order-any-strength": ("brain", BRAIN + "Dangers.kt", "(strengths.isEmpty() ||", "(true ||"),
+    "box-same-strip-is-a-danger": ("brain", BRAIN + "Dangers.kt", "if (!Shelf.sameProduct(a, b)) for", "for"),
+    "box-child-not-asked-is-no": ("brain", BRAIN + "Dangers.kt", "child != false", "child == true"),
+    "box-pair-one-way-only": ("brain", BRAIN + "Dangers.kt", "else if (p.a in y && x.containsAll(p.b))", "else if (false)"),
+    "box-camera-word-is-lost": ("brain", BRAIN + "Dangers.kt", "val said = k.said ?: return now", "val said = k.said ?: return now; if (true) return now"),
+    "box-letter-guessed-at-once": ("brain", BRAIN + "Contents.kt", "if (p.sure) 2 else 1", "2"),
+    "box-unknown-word-is-ignored": ("brain", BRAIN + "Contents.kt", "return out to (strange == 0 && out.isNotEmpty())", "return out to out.isNotEmpty()"),
+    "round-near-is-lost": ("brain", BRAIN + "Live.kt", "open?.let { open = null; left(it) }", "open = null"),
+    "round-counts-twice": ("brain", BRAIN + "Round.kt", "val at = all.indexOfFirst { Codes.fold(it.batch) == fold && (it.exp == exp || it.exp.isEmpty() || exp.isEmpty()) }", "val at = mine"),
+    "round-next-pack-not-noticed": ("brain", BRAIN + "Round.kt", "if (!gone(f, d)) {", "if (true) {"),
     "votes-by-luck": ("brain", BRAIN + "Scan.kt", "v[1].value * 2 > v[0].value", "v[1].value > v[0].value"),
 }
 
@@ -66,6 +79,7 @@ if __name__ == "__main__":
     only = "*PhotoTest" if name == "evidence-added-up" else "*"
     only = "*LiveTest" if name.startswith("live-") else only
     only = "*StockTest" if name.startswith("stock-") else "*RelayTest" if name.startswith("passed-") else "*LiveTest" if name.startswith("photo-") else only
+    only = "*BoxTest" if name.startswith("box-") else "*RoundTest" if name.startswith("round-") else only
     only = "*AttackTest" if name.endswith("list-is-taken") else only
     only = "*BrainTest" if module == "brain" and only == "*" else only
     path = ROOT / file

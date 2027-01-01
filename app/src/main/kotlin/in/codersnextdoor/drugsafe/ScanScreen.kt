@@ -14,6 +14,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -40,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -53,6 +55,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import drugsafe.brain.*
 import drugsafe.reader.Area
@@ -67,7 +70,11 @@ class Seen(val area: Area, val wide: Int, val tall: Int, val marks: List<Quad> =
 fun soon(f: java.util.concurrent.Future<List<String>>): List<String> = try { f.get(60, java.util.concurrent.TimeUnit.MILLISECONDS) } catch (e: Exception) { emptyList() }
 
 /** Feeds every camera picture to one live scan. An answer stays until the person goes on. */
-class Scanner(private val app: App, private val onShot: (drugsafe.reader.Picture) -> Unit, private val onNow: (Now, Seen) -> Unit) {
+class Scanner(private val app: App, private val onShot: (drugsafe.reader.Picture) -> Unit, private val onRound: (Now, Seen, List<Kept>, Boolean) -> Unit, private val onNow: (Now, Seen) -> Unit) {
+    /** Pack after pack for the whole box, instead of one answer. Each switch starts a new round. */
+    @Volatile var whole = false; private set
+    @Volatile private var round: Round? = null
+    fun switch(on: Boolean) { round = null; whole = on; if (on) fresh = true }
     private var live: Live? = null; private var with: Official? = null; private var code: java.util.concurrent.Future<List<String>>? = null; private var broken = 0; private var told: Step.Done? = null
     /** The person goes on to the next pack. */
     @Volatile private var fresh = false
@@ -80,15 +87,16 @@ class Scanner(private val app: App, private val onShot: (drugsafe.reader.Picture
     @Volatile private var shot = false
     fun shoot() { shot = true }
     /** Which part of the view the next picture shows. Asked on the camera's own thread, like [picture]. */
-    fun area() = if (shot) Area.ALL else live?.area ?: MIDDLE
+    fun area() = if (shot) Area.ALL else if (whole) round?.live?.area ?: MIDDLE else live?.area ?: MIDDLE
     /** The person went on, but the scan has not started again yet: what still comes in belongs to the pack before. */
     val waits get() = fresh || open
     /** False while an answer waits for the person. Asked on the camera's own thread. */
-    fun wants() = shot || waits || live?.rests != true || with !== app.official.get()
+    fun wants() = shot || whole || waits || live?.rests != true || with !== app.official.get()
 
     fun picture(p: drugsafe.reader.Picture) {
         if (shot) { shot = false; onShot(p); return }
         app.moment(App.PICTURE); val reader = app.reader.get(); val lists = app.official.get()
+        if (whole) { pack(p, reader, round ?: Round(lists.rows, MIDDLE, java.time.LocalDate.now().toString()).also { round = it }); return }
         val old = live; val l = old?.takeIf { with === lists } ?: Live(lists.rows, stay = true, middle = MIDDLE).also { live = it; with = lists } // a new list came from another phone: scan again with it
         if (old != null && old !== l) return // this picture was taken for the scan before
         if (fresh) { if (l.diary.pictures > 0 && told == null && !noted) app.note("no answer, ${l.diary}"); l.forget(); fresh = false; open = false; code = null; told = null; noted = false; return }
@@ -109,8 +117,23 @@ class Scanner(private val app: App, private val onShot: (drugsafe.reader.Picture
         if (l.calm) Thread.sleep(250) // all is known: the phone stays cool
     }
 
+    /** One picture of the round. The square code counts only for the picture it stands in, because the next picture can show another pack. */
+    private fun pack(p: drugsafe.reader.Picture, reader: drugsafe.reader.Reader, r: Round) {
+        val sight = look(p); val l = r.live; if (l.skips(sight)) return
+        try {
+            val job = if (code?.isDone != false) app.codes(p).also { code = it } else null
+            val at = l.area; val page = reader.read(p, LONGEST, Pick::cut, l.lines, l.side(p)); val now = r.add(page, sight, if (job == null) emptyList() else soon(job))
+            if (round === r) onRound(now, Seen(at, p.width, p.height, now.marks), r.soFar, r.again); broken = 0
+        } catch (e: Exception) { if (++broken > 5) throw e }
+        if (now(r)) Thread.sleep(80) // the pack is counted: the phone only waits for the next one
+    }
+    private fun now(r: Round) = r.live.calm
+
     private companion object { const val LONGEST = 2_500L }
 }
+
+/** The round for the whole box: how many packs by now, and whether the one in view was there before. */
+class Tour(val packs: Int, val again: Boolean)
 
 /** "Near match", and one missing fact would settle it. */
 val Step.Done.next get() = verdict.answer == Answer.NEAR && ask != null
@@ -133,8 +156,8 @@ private fun Field(name: Int, value: String, ink: Color, quiet: Color, modifier: 
 
 /** Everything on the scan screen except the camera itself, so that it can be drawn and checked without a phone. */
 @Composable
-fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: () -> Unit, onNext: () -> Unit, onTest: () -> Unit = {}, onPlace: (Place) -> Unit = {}, onTook: (() -> Unit)? = null, onKeep: (() -> Unit)? = null, onMore: () -> Unit = {}, onType: () -> Unit = {}, onPhoto: () -> Unit = {}, onShoot: () -> Unit = {}, zoom: Float = 1f, onZoom: () -> Unit = {}, still: Seen? = null, camera: @Composable () -> Unit) {
-    val done = now.done; val match = done?.verdict?.answer == Answer.MATCH; Bars(Night.paper, if (match) Ink.paper else Night.paper)
+fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: () -> Unit, onNext: () -> Unit, onTest: () -> Unit = {}, onPlace: (Place) -> Unit = {}, onTook: (() -> Unit)? = null, onKeep: (() -> Unit)? = null, onMore: () -> Unit = {}, onType: () -> Unit = {}, onPhoto: () -> Unit = {}, onShoot: () -> Unit = {}, zoom: Float = 1f, onZoom: () -> Unit = {}, still: Seen? = null, tour: Tour? = null, onMode: (Boolean) -> Unit = {}, onReady: () -> Unit = {}, camera: @Composable () -> Unit) {
+    val done = now.done.takeIf { tour == null }; val match = done?.verdict?.answer == Answer.MATCH; Bars(Night.paper, if (match) Ink.paper else Night.paper)
     BoxWithConstraints(Modifier.fillMaxSize().background(Night.paper)) {
         val most = maxHeight * .64f
         // The camera keeps its size and keeps running while an answer lies over it.
@@ -147,12 +170,20 @@ fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: 
                     Box(Modifier.size(48.dp).clip(CircleShape).toggleable(torch, role = Role.Switch) { onTorch() }.background(if (torch) Color.White else VEIL).semantics { contentDescription = light }, Alignment.Center) { Icon(painterResource(R.drawable.ic_flashlight_on), null, tint = if (torch) Day.text else Color.White) }
                 } }
                 if (done == null) Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Brush.verticalGradient(0f to Color.Transparent, .4f to Color(0xD90E1726), 1f to Color(0xF70E1726))).padding(20.dp, 12.dp, 20.dp, 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    val word = stringResource(R.string.zoom); Box(Modifier.align(Alignment.End).padding(bottom = 22.dp).size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onZoom).background(VEIL).semantics { contentDescription = word }, Alignment.Center) { Fixed(1.15f) { Text(if (zoom > 1f) "2x" else "1x", color = Color.White, style = Type.strong) } }
+                    Row(Modifier.fillMaxWidth().padding(bottom = 18.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                    Fixed(1.1f) { Row(Modifier.weight(1f, fill = false).clip(RoundedCornerShape(26.dp)).background(VEIL)) { for ((w, on) in listOf(R.string.one_pack to false, R.string.whole_box to true)) { val at = (tour != null) == on
+                        Text(stringResource(w), Modifier.clip(RoundedCornerShape(26.dp)).background(if (at) Color.White else Color.Transparent).selectable(at, role = Role.Tab) { if (!at) onMode(on) }.heightIn(min = 48.dp).wrapContentHeight().padding(16.dp, 6.dp), if (at) Day.text else Color.White, style = Type.small.copy(fontWeight = FontWeight(600))) } } }
+                    val word = stringResource(R.string.zoom); Box(Modifier.padding(start = 10.dp).size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onZoom).background(VEIL).semantics { contentDescription = word }, Alignment.Center) { Fixed(1.15f) { Text(if (zoom > 1f) "2x" else "1x", color = Color.White, style = Type.strong) } }
+                    }
                     val exp = if (now.exp.isEmpty()) "" else month(now.exp)
                     if (now.batch.isNotEmpty() || exp.isNotEmpty()) Fixed(1.3f) { Row(Modifier.padding(bottom = 10.dp).clip(RoundedCornerShape(26.dp)).background(Color.White).padding(20.dp, 9.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (now.batch.isNotEmpty()) Text(now.batch, Modifier.weight(1f, fill = false), Day.text, style = Type.lead); if (exp.isNotEmpty()) Text(exp, color = Day.quiet, style = Type.strong) } }
-                    Fixed(1.3f) { Text(if (now.choose) stringResource(R.string.choose_way) else if (now.ask != null) stringResource(askText(now.ask!!)) else if (now.hint != null) hintText(now.hint) else stringResource(if (now.batch.isEmpty() && exp.isEmpty()) R.string.hint_medicine else R.string.reading),
+                    Fixed(1.3f) { Text(if (tour != null && now.done != null) stringResource(if (tour.again) R.string.round_same else R.string.round_next) else if (now.choose) stringResource(R.string.choose_way) else if (now.ask != null) stringResource(askText(now.ask!!)) else if (now.hint != null) hintText(now.hint) else stringResource(if (now.batch.isEmpty() && exp.isEmpty()) R.string.hint_medicine else R.string.reading),
                         Modifier.semantics { liveRegion = LiveRegionMode.Polite }, Color.White, style = Type.lead, textAlign = TextAlign.Center) }
+                    if (tour != null) Fixed(1.3f) { Row(Modifier.fillMaxWidth().padding(top = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                        Text(pluralStringResource(R.plurals.packs, tour.packs, tour.packs), Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }, Color.White, style = Type.title.copy(fontSize = 28.sp, lineHeight = 32.sp))
+                        Button(onReady, Modifier.heightIn(min = 56.dp), tour.packs > 0, RoundedCornerShape(16.dp), ButtonDefaults.buttonColors(Color.White, Day.text, Color(0x40FFFFFF), Color(0xB3FFFFFF))) { Text(stringResource(R.string.ready), style = Type.strong) }
+                    } }
                     Fixed(1.15f) { Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.Top) {
                         Other(R.string.choose_photo, Modifier.weight(1f), onPhoto, now.choose) { Icon(painterResource(R.drawable.ic_image), null, Modifier.size(26.dp), it) }
                         Other(R.string.take_photo, Modifier.weight(1f), onShoot, now.choose) { c -> Canvas(Modifier.size(34.dp)) { drawCircle(c, style = Stroke(3.dp.toPx()), radius = size.minDimension / 2 - 2.dp.toPx()); drawCircle(c, size.minDimension / 2 - 7.dp.toPx()) } }
@@ -235,8 +266,8 @@ private fun DrawScope.glow(q: Quad, x: Float, y: Float, kx: Float, ky: Float) {
 }
 
 @Composable
-fun ScanScreen(app: App, scan: ScanState, onTest: () -> Unit, onPlace: (Place) -> Unit, onTook: () -> Unit, onKeep: () -> Unit, onType: () -> Unit, onPhoto: () -> Unit) {
-    val context = LocalContext.current; val touch = LocalHapticFeedback.current; val main = ContextCompat.getMainExecutor(context); val now = scan.now; val answer = now.done?.verdict?.answer
+fun ScanScreen(app: App, scan: ScanState, onTest: () -> Unit, onPlace: (Place) -> Unit, onTook: () -> Unit, onKeep: () -> Unit, onType: () -> Unit, onPhoto: () -> Unit, onReady: () -> Unit) {
+    val context = LocalContext.current; val touch = LocalHapticFeedback.current; val main = ContextCompat.getMainExecutor(context); val now = scan.now; val answer = now.done?.verdict?.answer.takeIf { !scan.whole }
     var may by remember { mutableStateOf(context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }
     var refused by remember { mutableStateOf(false) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { may = it; refused = !it }
@@ -247,14 +278,15 @@ fun ScanScreen(app: App, scan: ScanState, onTest: () -> Unit, onPlace: (Place) -
     LaunchedEffect(Unit) { while (!app.official.isDone) delay(50); listMonth = try { app.official.get().month } catch (e: Exception) { fault = "The list in this phone is damaged: ${e.cause}"; "" } }
     val code = now.done?.pack?.batches?.firstOrNull(); var felt by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(answer, code) { val key = "$answer $code"; if (answer != null && key != felt) touch.performHapticFeedback(HapticFeedbackType.Confirm); felt = key }
+    LaunchedEffect(scan.packs.size) { if (scan.packs.size > scan.felt) touch.performHapticFeedback(HapticFeedbackType.Confirm); scan.felt = scan.packs.size }
     LaunchedEffect(scan.seen) { delay(2500); scan.seen = null } // old marks do not stay
-    BackHandler(answer != null) { scan.next() }
+    BackHandler(answer != null) { scan.next() }; BackHandler(scan.whole) { scan.mode(false) }
 
     val f = fault
     if (f != null) Notice(stringResource(R.string.camera_stopped), f, null) {}
     else if (!may) Notice(stringResource(R.string.camera_title), stringResource(R.string.camera_why), stringResource(R.string.camera_allow), onPlace) {
         if (refused) context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) else ask.launch(Manifest.permission.CAMERA) }
-    else ScanView(listMonth, scan.seen, now, torch, { torch = !torch }, scan::next, onTest, onPlace, onTook, onKeep, scan::more, onType, onPhoto, scan.scanner::shoot, zoom, { zoom = if (zoom > 1f) 1f else 2f }, scan.still) { Camera(torch && answer != Answer.MATCH, Modifier.fillMaxSize(), { e -> main.execute { fault = e.toString() } }, area = scan.scanner::area, zoom = zoom, wants = scan.scanner::wants, onPicture = scan.scanner::picture) }
+    else ScanView(listMonth, scan.seen, now, torch, { torch = !torch }, scan::next, onTest, onPlace, onTook, onKeep, scan::more, onType, onPhoto, scan.scanner::shoot, zoom, { zoom = if (zoom > 1f) 1f else 2f }, scan.still, if (scan.whole) Tour(scan.packs.size, scan.again) else null, scan::mode, onReady) { Camera(torch && answer != Answer.MATCH, Modifier.fillMaxSize(), { e -> main.execute { fault = e.toString() } }, area = scan.scanner::area, zoom = zoom, wants = scan.scanner::wants, onPicture = scan.scanner::picture) }
 }
 
 /** Without the camera the lists and My medicines still work, so the way to them stays. */
