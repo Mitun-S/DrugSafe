@@ -2,7 +2,8 @@ package drugsafe.brain
 
 /** One line of a shop's stock file. */
 class Item(val name: String, val batch: String, val exp: String, val maker: String, val from: String, val quantity: String)
-class Found(val item: Item, val answer: Answer, val row: Row?)
+/** [over]: the expiry date has passed. [ban]: an order names this combination. */
+class Found(val item: Item, val answer: Answer, val row: Row?, val over: Boolean = false, val ban: Ban? = null)
 class BadStock(val why: Why) : Exception(why.name) { enum class Why { TOO_BIG, NOT_TEXT, NO_BATCH_COLUMN, EMPTY } }
 
 /** A shop's stock file against the lists, inside the phone. The file is only read: its text stays text, whatever it says. */
@@ -44,8 +45,8 @@ object Stock {
     }
 
     /** Listed lines first, then those to look at again. [tell] hears how many lines are done. */
-    fun check(items: List<Item>, rows: List<Row>, tell: (Int) -> Unit = {}): List<Found> = items.mapIndexed { i, it ->
-        if (i % 50 == 0) tell(i); val v = Rule.decide(Pack(listOf(it.batch), it.exp, "${it.name} ${it.maker}"), rows); Found(it, v.answer, v.best?.row) }
+    fun check(items: List<Item>, rows: List<Row>, today: String = "", tell: (Int) -> Unit = {}): List<Found> = items.mapIndexed { i, it ->
+        if (i % 50 == 0) tell(i); val v = Rule.decide(Pack(listOf(it.batch), it.exp, "${it.name} ${it.maker}"), rows); Found(it, v.answer, v.best?.row, today.isNotEmpty() && Shelf.over(it.exp, today), Ban.of(Composition.read(it.name))) }
 
     /** What goes back, for one supplier or for all: only facts of the list and of the shop's own file. A person reads it and sends it. */
     fun note(found: List<Found>): String = found.filter { it.answer == Answer.MATCH }.groupBy { it.item.from }.entries.sortedBy { it.key }.map { (from, all) ->

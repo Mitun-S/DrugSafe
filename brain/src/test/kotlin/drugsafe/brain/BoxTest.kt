@@ -67,6 +67,20 @@ class BoxTest {
         assertEquals(Todo.NO, box(pack("Telmisartan Tablets IP 40 mg").edit(batch = c.batch, exp = c.exp, name = "Coldrif Sresan")).single().todo, "an edit may add one")
     }
 
+    /** What is shown to a shop or a pharmacist: every line comes from the pack, the list or a rule. */
+    @Test fun `the cards say only what the pack and the list say`() {
+        val c = rows.first { it.batch == "SR-13" }; val k = pack("COLDRIF SYRUP ${c.product} ${c.maker}", c.batch, c.exp); val w = pack("Warfarin Sodium Tablets IP 5 mg"); val a = pack("Aspirin Tablets IP 75 mg")
+        val s = Note.shop(k, c); val known = setOf(k.batch, k.exp, c.batch, c.months.last(), c.product, c.maker, c.reason, c.lab, c.brand); assertTrue(s.all { it.second in known }, "$s"); assertTrue(s.any { it.first == "Failed for" && it.second == c.reason })
+        val t = Note.text(box(k, w, a), "2026-11"); for (x in listOf("SR-13", "Warfarin 5 mg", "warfarin + aspirin", "NHS, warfarin", c.reason, w.batch)) assertTrue(x in t, "$x is missing in:\n$t"); assertFalse(Regex("(?i)\\b(safe|genuine|good)\\b").containsMatchIn(t.replace(c.reason, "")), t)
+    }
+    @Test fun `a pack that came on the new list warns, and only that pack`() {
+        val new = rows.filter { r -> r.months.all { it == official.month } && r.exp > today && r.fold.length >= 6 && r.nameWords.isNotEmpty() && r.batch.any(Char::isDigit) && "," !in r.batch }; val before = rows.filter { r -> r.months.any { it < official.month } }; assertTrue(new.size >= 200, "${new.size}")
+        var silent = ArrayList<String>(); var early = 0
+        for (r in new) { val k = pack("${r.product} ${r.brand} ${r.maker}", r.batch, r.exp); val other = pack("Telmisartan Tablets IP 40 mg"); if (Box(rows).check(listOf(k, other), today).of(k).warnings.none { it.danger == Danger.FAILED }) silent += r.batch
+            if (Box(before).check(listOf(k, other), today).of(k).warnings.any { it.danger == Danger.FAILED }) early++ }
+        println("new list: ${new.size} packs, without a warning ${silent.size} $silent, already warned with the older lists $early"); assertTrue(silent.isEmpty(), "$silent")
+    }
+
     /** 50 made boxes, seed 42: three to eight clean packs and up to three planted dangers in each. Marks: no planted danger missed, at most one false warning in fifty packs. */
     @Test fun `fifty made boxes`() {
         val r = Random(42); val clean = ("Metformin:500 mg|Telmisartan:40 mg|Amlodipine:5 mg|Rosuvastatin:10 mg|Pantoprazole:40 mg|Levothyroxine:50 mcg|Azithromycin:500 mg|Montelukast:10 mg|Losartan:50 mg|Glimepiride:2 mg|Domperidone:10 mg|Ranitidine:150 mg|Cefixime:200 mg|Ofloxacin:200 mg|Albendazole:400 mg|Fluconazole:150 mg|" +

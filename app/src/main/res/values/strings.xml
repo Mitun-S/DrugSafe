@@ -153,4 +153,26 @@
     <string name="w_pair">Ask before taking it together with %1$s</string>
     <string name="w_twice">%1$s is also in %2$s</string>
     <plurals name="packs"><item quantity="one">%1$d pack</item><item quantity="other">%1$d packs</item></plurals>
+    <string name="bill">Photo of a bill</string>
+    <string name="bill_what">One photo adds every line that has a batch. You check the lines first.</string>
+    <string name="bill_made">Tried only with made bills, not with real ones.</string>
+    <string name="bill_none">No batch column was found. Lay the bill flat and come closer.</string>
+    <string name="bill_compare">Compare with the bill, then tick it</string>
+    <string name="bill_compare_all">Compare the lines with your bill.</string>
+    <string name="card">Card for the pharmacist</string>
+    <string name="shop_card">Show the shop</string>
+    <string name="share">Send</string>
+    <string name="throw_away">How to throw it away</string>
+    <string name="throw_1">Bring it to a drug take-back place, if there is one near you.</string>
+    <string name="throw_2">Ask a chemist where that is.</string>
+    <string name="throw_3">Keep it out of soil and water.</string>
+    <string name="throw_4">A few strong medicines are on a flush list. Ask the chemist about them.</string>
+    <string name="throw_from">CDSCO guide on disposal of medicines, page 9</string>
+    <string name="pass_open">Open a list file</string>
+    <string name="pass_send">Send my list as a file</string>
+    <string name="list_old">The list is %1$d months old. Get the newest one.</string>
+    <string name="expired_short">Expired</string>
+    <string name="ban_short">Named in an order</string>
+    <plurals name="bill_add"><item quantity="one">Add %1$d pack</item><item quantity="other">Add %1$d packs</item></plurals>
+    <plurals name="on_new"><item quantity="one">%1$d of your packs is on the new list of %2$s</item><item quantity="other">%1$d of your packs are on the new list of %2$s</item></plurals>
 </resources>

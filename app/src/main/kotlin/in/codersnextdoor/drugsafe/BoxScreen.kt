@@ -1,19 +1,22 @@
 package `in`.codersnextdoor.drugsafe
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -28,27 +31,28 @@ fun substance(name: String): String { val en = name.replaceFirstChar(Char::upper
 
 /** What people call the pack: the name they gave it, the name on the list, or what is in it. Nothing is guessed. */
 @Composable
-fun title(k: Kept, row: Listed? = null): String = k.name.ifEmpty { row?.let { it.brand.ifEmpty { null } } ?: k.contents.parts.filter { it.name in k.contents.names }.ifEmpty { k.contents.parts }.take(3).map { (substance(it.name) + " " + it.amount).trim() }.joinToString(", ").ifEmpty { row?.let(::short) ?: stringResource(R.string.no_name) } }
+fun title(k: Kept, row: Listed? = null): String = k.name.ifEmpty { row?.let { it.brand.ifEmpty { null } } ?: k.contents.parts.filter { it.name in k.contents.names }.ifEmpty { k.contents.parts }.take(3).map { (substance(it.name) + "\u00A0" + it.amount.replace(' ', '\u00A0')).trim('\u00A0') }.joinToString(", ").ifEmpty { row?.let(::short) ?: stringResource(R.string.no_name) } }
 
 /** The warning in words. */
 @Composable
-fun text(w: Warning): String = when (w.danger) {
+fun text(all: List<Warning>): String { val w = all[0]; val others = all.mapNotNull { it.other }.map { title(it) }.distinct().joinToString("; "); return when (w.danger) {
     Danger.FAILED -> stringResource(R.string.w_failed, month(w.row?.months?.last() ?: "")); Danger.UNSURE -> stringResource(R.string.w_unsure); Danger.EXPIRED -> stringResource(R.string.expired); Danger.SOON -> stringResource(R.string.soon)
     Danger.BANNED -> stringResource(R.string.w_banned, w.what.substringBefore(", ")); Danger.CHILD -> stringResource(if (w.strict) R.string.w_child else R.string.w_child_ask, w.age)
-    Danger.PAIR -> stringResource(R.string.w_pair, title(w.other!!)); Danger.TWICE -> stringResource(R.string.w_twice, substance(w.what), title(w.other!!)) }
+    Danger.PAIR -> stringResource(R.string.w_pair, others); Danger.TWICE -> stringResource(R.string.w_twice, substance(w.what), others) } }
 
 /** The whole box: what to do with each pack, the most urgent first. [all] is null while the list is being read. */
 @Composable
-fun BoxView(all: List<Checked>?, listMonth: String, trouble: Int?, child: Boolean?, onChild: (Boolean) -> Unit, onEdit: (Kept) -> Unit, onTook: (Listed) -> Unit, onRound: () -> Unit, onPlace: (Place) -> Unit) =
-    Page(stringResource(R.string.mine), null, { Places(Place.MINE, onPlace) }) {
+fun BoxView(all: List<Checked>?, listMonth: String, trouble: Int?, child: Boolean?, onChild: (Boolean) -> Unit, onEdit: (Kept) -> Unit, onTook: (Listed) -> Unit, onRound: () -> Unit, onBill: () -> Unit, onShop: (Kept, Listed) -> Unit, onCard: () -> Unit, onThrow: () -> Unit, onList: () -> Unit, onPlace: (Place) -> Unit) =
+    Page(stringResource(R.string.mine), null, { Places(Place.MINE, onPlace) }) { Fixed(1.5f) { Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         if (trouble != null) Text(stringResource(trouble), color = Ink.text, style = Type.strong)
-        if (all == null) return@Page
-        if (all.isEmpty()) {
+        if (all != null && all.isEmpty()) {
             Text(stringResource(R.string.box_empty), color = Ink.text, style = Type.body)
             Say(stringResource(R.string.box_start), Ink.action, Ink.onAction, onClick = onRound)
-            return@Page
-        }
+            Say(stringResource(R.string.bill), Ink.soft, Ink.text, onClick = onBill)
+        } else if (all != null) {
         Text(stringResource(R.string.mine_checked, month(listMonth)), color = Ink.quiet, style = Type.small)
+        val old = Shelf.months(listMonth, java.time.LocalDate.now().toString()); if (old >= 4) { Text(stringResource(R.string.list_old, old), color = Ink.text, style = Type.strong); Say(stringResource(R.string.pass_take), Ink.soft, Ink.text, onClick = onList) }
+        val new = all.count { c -> c.warnings.any { w -> w.danger == Danger.FAILED && w.row!!.months.all { it == listMonth } } }; if (new > 0) Text(pluralStringResource(R.plurals.on_new, new, new, month(listMonth)), color = Ink.text, style = Type.lead)
         if (child == null && all.any { c -> c.warnings.any { it.danger == Danger.CHILD } }) Column(Modifier.fillMaxWidth().background(Ink.soft, RoundedCornerShape(16.dp)).padding(18.dp, 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.child_ask), color = Ink.text, style = Type.lead)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Say(stringResource(R.string.yes), Ink.action, Ink.onAction, Modifier.weight(1f)) { onChild(true) }; Say(stringResource(R.string.no), Ink.paper, Ink.text, Modifier.weight(1f)) { onChild(false) } }
@@ -58,26 +62,34 @@ fun BoxView(all: List<Checked>?, listMonth: String, trouble: Int?, child: Boolea
                 Text(stringResource(when (todo) { Todo.NO -> R.string.do_not; Todo.ASK -> R.string.ask_first; Todo.NOTHING -> R.string.nothing_found }) + "  ${some.size}", Modifier.semantics { heading() }, Ink.text, style = Type.lead)
                 if (todo != Todo.NO) Text(stringResource(if (todo == Todo.ASK) R.string.ask_do else R.string.nothing_limit), color = Ink.text, style = Type.small)
             }
-            for (c in some) key(c.kept.batch, c.kept.added, c.kept.name) { One(c, { onEdit(c.kept) }, onTook) }
+            for (c in some) key(c.kept.batch, c.kept.added, c.kept.name) { One(c, { onEdit(c.kept) }, onTook, onShop, onThrow) }
         }
         Say(stringResource(R.string.box_more), Ink.action, Ink.onAction, onClick = onRound)
-        if (child != null) TextButton({ onChild(!child) }, Modifier.heightIn(min = 48.dp), contentPadding = PaddingValues(0.dp)) { Text(stringResource(if (child) R.string.child_yes else R.string.child_no), color = Ink.action, style = Type.strong) }
+        Say(stringResource(R.string.bill), Ink.soft, Ink.text, onClick = onBill)
+        if (all.any { it.todo != Todo.NOTHING }) Say(stringResource(R.string.card), Ink.soft, Ink.text, onClick = onCard)
+        if (child != null) Press(R.string.child_yes.takeIf { child } ?: R.string.child_no, Ink.action) { onChild(!child) }
         Draft(Ink.quiet)
-    }
+        }
+    } } }
 
 @Composable
-private fun One(c: Checked, onEdit: () -> Unit, onTook: (Listed) -> Unit) {
+fun Press(word: Int, ink: Color, onClick: () -> Unit) = Text(stringResource(word), Modifier.clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).widthIn(min = 64.dp).padding(end = 16.dp).wrapContentHeight(), ink, style = Type.strong)
+
+@Composable
+private fun One(c: Checked, onEdit: () -> Unit, onTook: (Listed) -> Unit, onShop: (Kept, Listed) -> Unit, onThrow: () -> Unit) {
     val k = c.kept; val (back, ink) = when (c.todo) { Todo.NO -> Ink.listed to Ink.onListed; Todo.ASK -> Ink.again to Ink.onAgain; Todo.NOTHING -> Ink.soft to Ink.text }
-    val row = c.warnings.firstOrNull { it.danger == Danger.FAILED }?.row; val name = title(k, row); val say = c.warnings.map { text(it) }
+    val row = c.warnings.firstOrNull { it.danger == Danger.FAILED }?.row; val name = title(k, row)
+    // A pack that nobody should take shows only why. The same warning about several other packs is one line.
+    val shown = c.warnings.filter { c.todo != Todo.NO || it.todo == Todo.NO || it.danger == Danger.BANNED }.groupBy { "${it.danger} ${it.what}" }.values.toList(); val say = shown.map { text(it) }
     val facts = stringResource(R.string.batch) + " " + k.batch + if (k.exp.isEmpty()) "" else ", " + stringResource(R.string.expiry).lowercase() + " " + month(k.exp)
     val group = stringResource(when (c.todo) { Todo.NO -> R.string.do_not; Todo.ASK -> R.string.ask_first; Todo.NOTHING -> R.string.nothing_found }); val unread = stringResource(R.string.parts_not_read)
     Column(Modifier.fillMaxWidth().background(back, RoundedCornerShape(18.dp)).padding(18.dp, 14.dp, 14.dp, 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Column(Modifier.weight(1f)) { Text(name, color = ink, style = Type.lead); Text(facts, color = ink, style = Type.small) }
-            Listen("$group. $name. $facts. ${say.joinToString(". ")}", ink, back) }
-        for ((i, w) in c.warnings.withIndex()) Column { Text(say[i], color = ink, style = Type.strong); if (w.danger != Danger.SOON) Text(w.source.name, color = ink, style = Type.small) }
+        Column { Text(name, color = ink, style = Type.lead); Text(facts, color = ink, style = Type.small) }
+        for ((i, w) in shown.map { it[0] }.withIndex()) Column { Text(say[i], color = ink, style = Type.strong); if (w.danger != Danger.SOON) Text(w.source.name, color = ink, style = Type.small) }
         if (k.contents.parts.isEmpty()) Text(unread, color = ink, style = Type.small)
         if (row != null) Say(stringResource(R.string.took_it), ink, back) { onTook(row) }
-        TextButton(onEdit, Modifier.heightIn(min = 48.dp), contentPadding = PaddingValues(0.dp)) { Text(stringResource(R.string.edit), color = ink, style = Type.strong) }
+        if (row != null) Press(R.string.shop_card, ink) { onShop(k, row) } else if (c.warnings.any { it.danger == Danger.EXPIRED }) Press(R.string.throw_away, ink, onThrow)
+        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) { Press(R.string.edit, ink, onEdit); Listen("$group. $name. $facts. ${say.joinToString(". ")}", ink, back) }
     }
 }
 

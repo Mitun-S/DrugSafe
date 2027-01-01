@@ -104,7 +104,7 @@ class ScreensTest {
     /** A made box with every kind of warning. Only the Coldrif row and the order are real. */
     private val full by lazy { home + listOf(kept("DOLORIN Each tablet contains Paracetamol IP 650 mg", "QZX90101", "2028-09"), kept("Each tablet contains Cetirizine HCl 5 mg Phenylephrine HCl 10 mg Paracetamol 325 mg", "QZX90102", "2028-09"),
         kept("Warfarin Sodium Tablets IP 5 mg", "QZX90103", "2028-09"), kept("Aspirin Tablets IP 75 mg", "QZX90104", "2028-09"), kept("Metformin Hydrochloride Tablets IP 500 mg", "QZX90105", "2027-01"), kept("TABLETS", "QZX90106", "2028-09")) }
-    @Composable private fun Mine(all: List<Kept>, child: Boolean? = null) = BoxView(remember { Box(official.rows) }.check(all, "2026-12-31", child), official.month, null, child, {}, {}, {}, {}, {})
+    @Composable private fun Mine(all: List<Kept>, child: Boolean? = null) = BoxView(remember { Box(official.rows) }.check(all, "2026-12-31", child), official.month, null, child, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, {}, {})
 
     @Test fun took() = page("a_took_poison") { TookView(coldrif, Taken.TODAY, {}, {}, {}, {}) }
     @Test fun tookGerms() = page("a_took_germs") { TookView(germs, null, {}, {}, {}, {}) }
@@ -129,6 +129,16 @@ class ScreensTest {
     @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun roundBig() = round("1_round_big", 12, again = true, big = 2f, done = none)
     @Test @Config(qualifiers = "ta-rIN-w320dp-h640dp-xhdpi") fun roundTamil() = round("1_ta_round_big", 12, again = true, big = 2f, done = none)
     @Test @Config(qualifiers = "hi-rIN-w360dp-h740dp-xhdpi") fun roundHindi() = round("1_hi_round", 1, hint = Hint.MEDICINE)
+    private val lines get() = listOf(BillLine(Kept("DOLORIN 650 TAB", "QZX90101", "2028-09", "", ""), true, true), BillLine(Kept("TELMAVIO 40", "KTX40917", "2027-11", "", ""), true, true), BillLine(Kept("COFTARA SYP 100ML", "BD-77", "", "", ""), false, false))
+    private fun bill(name: String, s: BillState, big: Float = 1f) = page(name, big = big) { BillView(s, {}, {}, {}, {}, {}, {}) }
+    @Test fun billStart() = bill("l_bill", BillState())
+    @Test fun billLines() = bill("l_bill_lines", BillState(lines = lines))
+    @Test @Config(qualifiers = "ta-rIN-w320dp-h640dp-xhdpi") fun billTamil() = bill("l_ta_bill_big", BillState(lines = lines), 2f)
+    @Test @Config(qualifiers = "hi-rIN-w360dp-h740dp-xhdpi") fun billHindi() = bill("l_hi_bill_none", BillState(trouble = R.string.bill_none))
+    @Test fun toShop() = page("m_shop_card") { NoteView(R.string.shop_card, Note.shop(home[0], coldrif).map { it.first to listOf(it.second) }, {}, {}) }
+    @Test fun toPharmacist() = page("m_pharmacist") { NoteView(R.string.card, Note.box(Box(official.rows).check(full, "2026-12-31")), {}, {}) }
+    @Test fun throwAway() = page("n_throw") { ThrowView {} }
+    @Test @Config(qualifiers = "ta-rIN-w320dp-h640dp-xhdpi") fun throwTamil() = page("n_ta_throw_big", big = 2f) { ThrowView {} }
     @Test fun keep() = page("d_keep") { KeepView(Kept("Paracetamol", "QZX90817", "2028-05", "", ""), {}, {}) }
     @Test fun recalls() = page("e_recalls") { RecallsView(official, search, "", {}, {}, {}, {}, {}) }
     @Test fun recallsFind() { check(search.find("SR-13").first().batch == "SR-13"); page("e_recalls_find") { RecallsView(official, search, "SR-13", {}, {}, {}, {}, {}) } }
@@ -147,13 +157,13 @@ class ScreensTest {
     @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun resultBig() = result("j_result_big_letters", none, 2f)
     @Test fun photoNone() = page("j_photo_none") { PhotoView(R.string.photo_none, {}, {}) }
     private val code by lazy { drawn(Relay.Sender(Relay.wrap(listOf(Sealed(official.month, "0".repeat(128), File(lists, "update-2026-11.json").readBytes())))).part(3)) }
-    @Test fun pass() = page("k_pass") { PassView(official.month, {}, {}, {}) }
+    @Test fun pass() = page("k_pass") { PassView(official.month, {}, {}, {}, {}, null, {}) }
     @Test fun show() = page("k_show") { ShowView(code, official.month, {}) }
     @Test fun showNight() = page("k_show_night", dark = true) { ShowView(code, official.month, {}) }
     @Test fun take() = page("k_take") { TakeView(Taking(31, 53), {}, {}, {}) { Image(code.asImageBitmap(), null, Modifier.fillMaxSize()) } }
     @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun takeBig() = page("k_take_big_letters", big = 2f) { TakeView(Taking(trouble = R.string.pass_gap), {}, {}, {}) {} }
     @Test @Config(qualifiers = "ta-rIN-w360dp-h740dp-xhdpi") fun takeTamil() = page("k_ta_done") { TakeView(Taking(month = official.month), {}, {}, {}) {} }
-    @Test @Config(qualifiers = "ta-rIN-w320dp-h640dp-xhdpi") fun passTamil() = page("k_ta_pass_big", big = 2f) { PassView(official.month, {}, {}, {}) }
+    @Test @Config(qualifiers = "ta-rIN-w320dp-h640dp-xhdpi") fun passTamil() = page("k_ta_pass_big", big = 2f) { PassView(official.month, {}, {}, {}, {}, null, {}) }
     @Test @Config(qualifiers = "hi-rIN-w360dp-h740dp-xhdpi") fun typeHindi() = page("j_hi_type") { TypeView(Typed(), {}, {}) }
 
     /** Every ink on every ground it is used on, day and night. */
@@ -163,7 +173,7 @@ class ScreensTest {
         assertTrue("$low", low.isEmpty()) }
 
     @Test fun shopEmpty() = page("i_shop") { ShopView(ShopState(), official.month, {}, {}, {}) }
-    @Test fun shop() { val f = Stock.check(Stock.read(File("../demo/shop_test.csv").readBytes()), official.rows).sortedBy { it.answer }; page("i_shop_done") { ShopView(ShopState(found = f), official.month, {}, {}, {}) } }
+    @Test fun shop() { val f = Stock.check(Stock.read(File("../demo/shop_test.csv").readBytes()), official.rows, "2026-12-31").sortedBy { it.answer }; page("i_shop_done") { ShopView(ShopState(found = f), official.month, {}, {}, {}) } }
     @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun shopBig() = page("i_shop_big_letters", big = 2f) { ShopView(ShopState(trouble = R.string.shop_column), official.month, {}, {}, {}) }
     @Test @Config(qualifiers = "ta-rIN-w360dp-h740dp-xhdpi") fun scanTamil() = draw("g_ta_scan", hint = Hint.TURN)
     @Test @Config(qualifiers = "ta-rIN-w360dp-h740dp-xhdpi") fun matchTamil() = draw("g_ta_match", done = match)

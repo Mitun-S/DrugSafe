@@ -34,7 +34,7 @@ class ScanState(app: App, main: Executor) {
 }
 
 /** What lies over the scan besides the camera: typing, a chosen photo and its answer, passing the list on. */
-private enum class Side { TYPE, PHOTO, PASS, SHOW, TAKE }
+private enum class Side { BILL, THROW, TYPE, PHOTO, PASS, SHOW, TAKE }
 
 /** Moves between the places. Everything that lies over a place closes with the back key, the newest first. */
 @Composable
@@ -62,30 +62,54 @@ fun Home(app: App, onTest: () -> Unit) {
     fun scanNow() { close(); scan.next(); place = Place.SCAN }
     fun hold(d: Step.Done, exp: String = d.pack.exp) { keep = Kept("", d.pack.batches.first(), exp, d.pack.text, today.toString(), d.pack.contents, d.verdict.answer, d.verdict.best?.row?.takeIf { d.verdict.answer != Answer.NOT_LISTED }?.id ?: "") }
 
+    /** A bill: read twice, shown, and only what the person chose goes into the box. */
+    var bill by remember { mutableStateOf(BillState()) }; var billEdit by remember { mutableStateOf<Int?>(null) }; var note by remember { mutableStateOf<Pair<Kept, Listed>?>(null) }; var cards by remember { mutableStateOf(false) }; var passed by remember { mutableStateOf<String?>(null) }
+    fun readBill(load: () -> drugsafe.reader.Picture?) { reading?.cancel(); bill = BillState(reading = true); side = Side.BILL; reading = work.launch {
+        val got = try { withContext(Dispatchers.Default) { load()?.let { p -> val r = app.reader.get(); val (a, b) = Bill.LOOKS.map { r.read(p, Bill.LIMIT, most = Bill.LINES, side = it) }; Bill.read(a, b) } } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { null }
+        if (side == Side.BILL) bill = if (got == null) BillState(trouble = R.string.photo_bad) else if (got.isEmpty()) BillState(trouble = R.string.bill_none) else BillState(lines = got.map { BillLine(Kept(it.name, it.batch, it.exp, "", today.toString()), it.sure, it.sure) }) } }
+    val billPick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) readBill { picture(context, uri) } }
+    val billShoot = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> val f = billFile(context); if (ok) readBill { try { picture(context, Uri.fromFile(f)) } finally { f.delete() } } else f.delete() }
+    val billAsk = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { may -> if (may) billShoot.launch(shared(context, billFile(context))) }
+    fun shoot() { if (context.checkSelfPermission(android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED) try { billShoot.launch(shared(context, billFile(context))) } catch (e: Exception) { billPick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } else billAsk.launch(android.Manifest.permission.CAMERA) }
+    fun share(text: String) { try { context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)) } catch (e: Exception) { } }
+    /** The list as a file, for phones that are far apart. The seal is checked in the same way as with the moving code. */
+    val listOpen = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) work.launch {
+        passed = try { val o = withContext(Dispatchers.IO) { app.take(bytes(context, uri)) }; lists = o; context.getString(R.string.pass_done, month(o.month)) } catch (e: BadStock) { context.getString(R.string.pass_bad) } catch (e: Exception) { context.getString(why(e)) } } }
+    fun send() { work.launch { try { val f = withContext(Dispatchers.IO) { val o = app.official.get(); java.io.File(java.io.File(context.cacheDir, "list").apply { mkdirs() }, "DrugSafe-${o.month}.list").also { it.writeBytes(Relay.wrap(app.store.pass(o))) } }
+        context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("application/octet-stream").putExtra(Intent.EXTRA_STREAM, shared(context, f)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null)) } catch (e: Exception) { passed = context.getString(R.string.mine_not_saved) } } }
+
     /** Shown as saved only when it is saved. */
     fun save(all: List<Kept>, then: () -> Unit = {}) { work.launch { try { withContext(Dispatchers.IO) { app.vault.write(all, child) }; mine = all; trouble = null; then() } catch (e: Exception) { trouble = R.string.mine_not_saved; place = Place.MINE; keep = null; edit = null } } }
     fun tour() { close(); scan.mode(true); place = Place.SCAN }
+    // A round that was left is not lost: what was counted by then goes into the box.
+    LaunchedEffect(place) { val old = mine; if (place != Place.SCAN && scan.whole && scan.packs.isNotEmpty() && old != null) save(Round.join(old, scan.packs)) }
     fun ready() { val old = mine; val new = scan.packs; if (old != null) save(Round.join(old, new)) { scan.mode(false); place = Place.MINE } }
     val call = { n: String -> try { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", n, null))) } catch (e: Exception) { } }
     val start = { r: Listed -> at = null; card = false; took = r }
 
-    val back: (() -> Unit)? = when { card -> { { card = false } }; took != null -> { { took = null } }; keep != null -> { { keep = null } }; edit != null -> { { edit = null } }; open != null -> { { open = null } }; result != null && side == Side.TYPE -> { { result = null } }; side == Side.SHOW || side == Side.TAKE -> { { side = Side.PASS } }; side != null -> { { close() } }; shop -> { { shop = false } }; place != Place.SCAN -> { { place = Place.SCAN } }; else -> null }
+    val back: (() -> Unit)? = when { note != null -> { { note = null } }; cards -> { { cards = false } }; billEdit != null -> { { billEdit = null } }; card -> { { card = false } }; took != null -> { { took = null } }; keep != null -> { { keep = null } }; edit != null -> { { edit = null } }; open != null -> { { open = null } }; result != null && side == Side.TYPE -> { { result = null } }; side == Side.SHOW || side == Side.TAKE -> { { side = Side.PASS } }; side != null -> { { close() } }; shop -> { { shop = false } }; place != Place.SCAN -> { { place = Place.SCAN } }; else -> null }
     val t = took; val k = keep; val e = edit; val o = open; val r = result; val listMonth = lists?.month ?: ""
     when {
         t != null && card -> CardView(t, taken(at, today)) { card = false }
         t != null -> TookView(t, at, { at = it }, call, { card = true }) { took = null }
+        note != null -> { val n = note!!; val l = Note.shop(n.first, n.second); NoteView(R.string.shop_card, l.map { it.first to listOf(it.second) }, { share(Note.text(l)) }) { note = null } }
+        cards -> NoteView(R.string.card, Note.box(checked.orEmpty()), { share(Note.text(checked.orEmpty(), listMonth)) }) { cards = false }
+        billEdit != null -> { val n = billEdit!!; val all = bill.lines.orEmpty(); EditView(all[n].kept, { new -> bill = BillState(lines = all.mapIndexed { i, l -> if (i == n) BillLine(Kept(new.name, new.batch, new.exp, "", new.added, new.contents), l.sure, true) else l }); billEdit = null }, { bill = BillState(lines = all.filterIndexed { i, _ -> i != n }); billEdit = null }) { billEdit = null } }
         k != null -> KeepView(k, { new -> val old = mine; if (old != null) save(old.filter { it.batch != new.batch || !it.name.equals(new.name, true) } + new) { keep = null; place = Place.MINE; close(); scan.next() } }) { keep = null }
         e != null -> EditView(e, { new -> save(mine.orEmpty().map { if (it === e) new else it }) { edit = null } }, { save(mine.orEmpty().filter { it !== e }) { edit = null } }) { edit = null }
         o != null -> RowView(o, { start(o) }) { open = null }
         r != null -> ResultView(r, listMonth, { r.verdict.best?.row?.let(start) }, { hold(r) }, ::scanNow) { if (side == Side.TYPE) result = null else close() }
         side == Side.TYPE -> TypeView(typing, { p -> lists?.let { l -> val v = Rule.decide(p, l.rows); result = Step.Done(v, p, null, 0, 0) } }) { close() }
         side == Side.PHOTO -> PhotoView(bad, pick) { close() }
-        side == Side.PASS -> PassView(listMonth, { side = Side.SHOW }, { side = Side.TAKE }) { close() }
+        side == Side.BILL -> BillView(bill, ::shoot, { billPick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, { n -> bill = BillState(lines = bill.lines.orEmpty().mapIndexed { i, l -> if (i == n) BillLine(l.kept, l.sure, !l.take) else l }) }, { billEdit = it },
+            { val old = mine; if (old != null) save(Round.join(old, bill.lines.orEmpty().filter { it.take }.map { it.kept })) { close(); place = Place.MINE } }) { close() }
+        side == Side.THROW -> ThrowView { close() }
+        side == Side.PASS -> PassView(listMonth, { side = Side.SHOW }, { side = Side.TAKE }, { listOpen.launch(arrayOf("*/*")) }, ::send, passed) { close() }
         side == Side.SHOW -> ShowScreen(app, listMonth) { side = Side.PASS }
         side == Side.TAKE -> TakeScreen(app, { lists = it }, ::scanNow) { side = Side.PASS }
         shop -> ShopScreen(lists) { shop = false }
-        place == Place.MINE -> BoxView(checked, listMonth, trouble, child, { c -> child = c; save(mine.orEmpty()) }, { edit = it }, start, ::tour) { place = it }
-        place == Place.RECALLS -> RecallsView(lists, search, typed, { typed = it }, { open = it }, { shop = true }, { side = Side.PASS }) { place = it }
+        place == Place.MINE -> BoxView(checked, listMonth, trouble, child, { c -> child = c; save(mine.orEmpty()) }, { edit = it }, start, ::tour, { bill = BillState(); side = Side.BILL }, { a, b -> note = a to b }, { cards = true }, { side = Side.THROW }, { passed = null; side = Side.PASS }) { place = it }
+        place == Place.RECALLS -> RecallsView(lists, search, typed, { typed = it }, { open = it }, { shop = true }, { passed = null; side = Side.PASS }) { place = it }
         else -> ScanScreen(app, scan, onTest, { place = it }, { scan.now.done?.verdict?.best?.row?.let(start) }, { scan.now.done?.let { d -> hold(d, scan.now.exp) } }, { side = Side.TYPE }, pick, ::ready)
     }
     BackHandler(back != null) { back?.invoke() } // last, so it goes before the scan's own back key

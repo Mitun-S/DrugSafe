@@ -34,7 +34,8 @@ class BillTest {
                 "Exp", "Expiry", "Exp.Dt" -> if (n % 4 == 0) "%s-%02d".format("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(' ')[mo - 1], ye % 100) else if (n % 4 == 1) "%02d/%d".format(mo, ye) else "%02d/%02d".format(mo, ye % 100); "Qty" -> "${1 + r.nextInt(30)}"; "HSN" -> "3004"; "Pack" -> "10S"; else -> price }, x, y); y += size + 22 }
         g.font = Font(font, Font.BOLD, size); g.drawString("Total", 1240, y + 30); g.drawString("${200 + r.nextInt(900)}.00", 1420, y + 30); g.drawString("Goods once sold will not be taken back", 90, y + 90); g.dispose()
         val soft = .04f + r.nextFloat() * .07f; val blur = ConvolveOp(Kernel(3, 3, FloatArray(9) { if (it == 4) 1 - 8 * soft else soft }), ConvolveOp.EDGE_NO_OP, null).filter(i, null); val px = blur.getRGB(0, 0, w, h, null, 0, w); val light = .75f + r.nextFloat() * .25f
-        for (j in px.indices) { val s = light * (1 - .18f * (j % w) / w); val e = r.nextGaussian() * 6; fun c(sh: Int) = ((px[j] shr sh and 255) * s + e).toInt().coerceIn(0, 255); px[j] = (c(16) shl 16) or (c(8) shl 8) or c(0) }
+        for (j in px.indices) { val s = light * (1 - .18f * (j % w) / w); val e = r.nextGaussian() * 6; fun c(sh: Int) = ((px[j] shr sh and 255) * s + e).toInt().coerceIn(0, 255)
+            px[j] = (c(16) shl 16) or (c(8) shl 8) or c(0) }
         if (n < 3) { File("build/bills").mkdirs(); blur.setRGB(0, 0, w, h, px, 0, w); ImageIO.write(blur, "jpg", File("build/bills/$n.jpg")) }
         return Picture(w, h, px) to want }
 

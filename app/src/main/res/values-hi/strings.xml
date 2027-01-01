@@ -146,4 +146,26 @@
     <string name="w_pair">%1$s के साथ लेने से पहले पूछें</string>
     <string name="w_twice">%1$s इसमें भी है: %2$s</string>
     <plurals name="packs"><item quantity="one">%1$d पैक</item><item quantity="other">%1$d पैक</item></plurals>
+    <string name="bill">बिल की फ़ोटो</string>
+    <string name="bill_what">एक फ़ोटो से बैच वाली हर लाइन जुड़ती है। पहले आप लाइनें जाँचते हैं।</string>
+    <string name="bill_made">सिर्फ़ बनाए हुए बिलों से जाँचा गया, असली से नहीं।</string>
+    <string name="bill_none">बैच का कॉलम नहीं मिला। बिल सीधा रखें और पास से लें।</string>
+    <string name="bill_compare">बिल से मिलाएँ, फिर चुनें</string>
+    <string name="bill_compare_all">लाइनों को अपने बिल से मिलाएँ।</string>
+    <string name="card">फ़ार्मासिस्ट के लिए कार्ड</string>
+    <string name="shop_card">दुकान को दिखाएँ</string>
+    <string name="share">भेजें</string>
+    <string name="throw_away">इसे कैसे फेंकें</string>
+    <string name="throw_1">पास में दवा वापसी केंद्र हो तो वहाँ दें।</string>
+    <string name="throw_2">वह कहाँ है, दवा दुकान पर पूछें।</string>
+    <string name="throw_3">मिट्टी और पानी में न डालें।</string>
+    <string name="throw_4">कुछ तेज़ दवाओं की अलग सूची है। उनके बारे में दुकान पर पूछें।</string>
+    <string name="throw_from">CDSCO दवा निपटान गाइड, पन्ना 9</string>
+    <string name="pass_open">सूची की फ़ाइल खोलें</string>
+    <string name="pass_send">मेरी सूची फ़ाइल में भेजें</string>
+    <string name="list_old">सूची %1$d महीने पुरानी है। नई सूची लें।</string>
+    <string name="expired_short">एक्सपायर</string>
+    <string name="ban_short">आदेश में है</string>
+    <plurals name="bill_add"><item quantity="one">%1$d पैक जोड़ें</item><item quantity="other">%1$d पैक जोड़ें</item></plurals>
+    <plurals name="on_new"><item quantity="one">आपका %1$d पैक %2$s की नई सूची में है</item><item quantity="other">आपके %1$d पैक %2$s की नई सूची में हैं</item></plurals>
 </resources>

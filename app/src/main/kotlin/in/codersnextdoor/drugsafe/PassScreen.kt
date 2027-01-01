@@ -33,9 +33,11 @@ import kotlinx.coroutines.withContext
 
 /** The newest list goes from this phone to another one, or comes from it, without internet. */
 @Composable
-fun PassView(listMonth: String, onShow: () -> Unit, onTake: () -> Unit, onBack: () -> Unit) = Page(stringResource(R.string.pass), onBack) {
+fun PassView(listMonth: String, onShow: () -> Unit, onTake: () -> Unit, onOpen: () -> Unit, onSend: () -> Unit, trouble: String?, onBack: () -> Unit) = Page(stringResource(R.string.pass), onBack) {
     Text(stringResource(R.string.pass_what), color = Ink.text, style = Type.body); Text(stringResource(R.string.pass_have, month(listMonth)), color = Ink.text, style = Type.lead)
     Say(stringResource(R.string.pass_show), Ink.action, Ink.onAction, onClick = onShow); Say(stringResource(R.string.pass_take), Ink.soft, Ink.text, onClick = onTake)
+    Say(stringResource(R.string.pass_open), Ink.soft, Ink.text, onClick = onOpen); Say(stringResource(R.string.pass_send), Ink.soft, Ink.text, onClick = onSend)
+    if (trouble != null) Text(trouble, Modifier.semantics { liveRegion = LiveRegionMode.Assertive }, Ink.text, style = Type.lead)
 }
 
 /** Dark squares on white, with the quiet edge that a camera needs, in every colour scheme. */
@@ -82,13 +84,16 @@ fun TakeScreen(app: App, onTaken: (Official) -> Unit, onScan: () -> Unit, onBack
     else TakeView(state, { state = Taking(); turn++ }, onScan, onBack) { key(turn) { Camera(false, Modifier.fillMaxSize(), { main.execute { state = Taking(trouble = R.string.camera_stopped) } }, { drugsafe.reader.Area.ALL }, onPicture = taker::picture) } }
 }
 
+/** Why a list was not taken. */
+fun why(e: Exception) = if (e is NotTaken) when (e.why) { NotTaken.Why.OLD -> R.string.pass_old; NotTaken.Why.GAP -> R.string.pass_gap; NotTaken.Why.BAD -> R.string.pass_bad } else R.string.mine_not_saved
+
 /** Reads the moving codes and hands the packet to the store, which checks the seal. */
 class Taker(private val app: App, private val say: (Taking, Official?) -> Unit) {
     private val to = Relay.Receiver(); private var over = false; private var last = -1
     fun picture(p: Picture) {
         if (over) return
         for (part in app.parts(p)) { val packet = to.add(part) ?: continue; over = true
-            try { val o = app.take(packet); say(Taking(month = o.month), o) } catch (e: NotTaken) { say(Taking(trouble = when (e.why) { NotTaken.Why.OLD -> R.string.pass_old; NotTaken.Why.GAP -> R.string.pass_gap; NotTaken.Why.BAD -> R.string.pass_bad }), null) }
+            try { val o = app.take(packet); say(Taking(month = o.month), o) } catch (e: NotTaken) { say(Taking(trouble = why(e)), null) }
             catch (e: java.io.IOException) { say(Taking(trouble = R.string.mine_not_saved), null) }
             return }
         if (to.got != last) { last = to.got; say(Taking(to.got, to.blocks), null) }

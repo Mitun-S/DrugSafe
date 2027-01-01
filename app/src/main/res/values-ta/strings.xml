@@ -114,8 +114,8 @@
     <string name="pass_bad">இது அதிகாரப் பட்டியல் அல்ல. எதுவும் மாறவில்லை</string>
     <string name="pass_again">மீண்டும் முயல்க</string>
 
-    <string name="one_pack">ஒரு பாக்கெட்</string>
-    <string name="whole_box">முழுப் பெட்டி</string>
+    <string name="one_pack">ஒன்று</string>
+    <string name="whole_box">எல்லாம்</string>
     <string name="ready">முடிந்தது</string>
     <string name="round_next">பதிவானது. அடுத்ததைக் காட்டுங்கள்</string>
     <string name="round_same">ஏற்கெனவே எண்ணப்பட்டது. அடுத்ததைக் காட்டுங்கள்</string>
@@ -145,5 +145,27 @@
     <string name="w_child_ask">இவற்றில் சில %1$d வயதுக்குட்பட்டோருக்கு அல்ல</string>
     <string name="w_pair">%1$s உடன் எடுப்பதற்கு முன் கேளுங்கள்</string>
     <string name="w_twice">%1$s இதிலும் உள்ளது: %2$s</string>
-    <plurals name="packs"><item quantity="one">%1$d பாக்கெட்</item><item quantity="other">%1$d பாக்கெட்டுகள்</item></plurals>
+    <plurals name="packs"><item quantity="one">%1$d பாக்கெட்</item><item quantity="other">%1$d பாக்கெட்</item></plurals>
+    <string name="bill">பில்லின் படம்</string>
+    <string name="bill_what">ஒரு படம் பேட்ச் உள்ள எல்லா வரிகளையும் சேர்க்கும். முதலில் நீங்கள் சரிபார்ப்பீர்கள்.</string>
+    <string name="bill_made">மாதிரி பில்களில் மட்டும் சோதிக்கப்பட்டது, உண்மையான பில்களில் அல்ல.</string>
+    <string name="bill_none">பேட்ச் நெடுவரிசை கிடைக்கவில்லை. பில்லை விரித்து அருகில் எடுங்கள்.</string>
+    <string name="bill_compare">பில்லுடன் ஒப்பிட்டுத் தேர்வு செய்யுங்கள்</string>
+    <string name="bill_compare_all">வரிகளை உங்கள் பில்லுடன் ஒப்பிடுங்கள்.</string>
+    <string name="card">மருந்தாளருக்கான அட்டை</string>
+    <string name="shop_card">கடையில் காட்டு</string>
+    <string name="share">அனுப்பு</string>
+    <string name="throw_away">எப்படி அப்புறப்படுத்துவது</string>
+    <string name="throw_1">அருகில் மருந்து திரும்பப் பெறும் இடம் இருந்தால் அங்கே கொடுங்கள்.</string>
+    <string name="throw_2">அது எங்கே என்று மருந்துக் கடையில் கேளுங்கள்.</string>
+    <string name="throw_3">மண்ணிலும் நீரிலும் போட வேண்டாம்.</string>
+    <string name="throw_4">சில வீரிய மருந்துகளுக்குத் தனிப் பட்டியல் உண்டு. மருந்தாளரிடம் கேளுங்கள்.</string>
+    <string name="throw_from">CDSCO மருந்து அப்புறப்படுத்தல் வழிகாட்டி, பக்கம் 9</string>
+    <string name="pass_open">பட்டியல் கோப்பைத் திற</string>
+    <string name="pass_send">என் பட்டியலைக் கோப்பாக அனுப்பு</string>
+    <string name="list_old">பட்டியல் %1$d மாதங்கள் பழையது. புதியதைப் பெறுங்கள்.</string>
+    <string name="expired_short">காலாவதியானவை</string>
+    <string name="ban_short">ஆணையில் உள்ளவை</string>
+    <plurals name="bill_add"><item quantity="one">%1$d பாக்கெட்டைச் சேர்</item><item quantity="other">%1$d பாக்கெட்டுகளைச் சேர்</item></plurals>
+    <plurals name="on_new"><item quantity="one">புதிய பட்டியலில் (%2$s) உங்கள் %1$d பாக்கெட் உள்ளது</item><item quantity="other">புதிய பட்டியலில் (%2$s) உங்கள் %1$d பாக்கெட்டுகள் உள்ளன</item></plurals>
 </resources>

@@ -180,11 +180,12 @@ fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: 
                         if (now.batch.isNotEmpty()) Text(now.batch, Modifier.weight(1f, fill = false), Day.text, style = Type.lead); if (exp.isNotEmpty()) Text(exp, color = Day.quiet, style = Type.strong) } }
                     Fixed(1.3f) { Text(if (tour != null && now.done != null) stringResource(if (tour.again) R.string.round_same else R.string.round_next) else if (now.choose) stringResource(R.string.choose_way) else if (now.ask != null) stringResource(askText(now.ask!!)) else if (now.hint != null) hintText(now.hint) else stringResource(if (now.batch.isEmpty() && exp.isEmpty()) R.string.hint_medicine else R.string.reading),
                         Modifier.semantics { liveRegion = LiveRegionMode.Polite }, Color.White, style = Type.lead, textAlign = TextAlign.Center) }
-                    if (tour != null) Fixed(1.3f) { Row(Modifier.fillMaxWidth().padding(top = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                    if (tour != null) Fixed(1.1f) { Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                         Text(pluralStringResource(R.plurals.packs, tour.packs, tour.packs), Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }, Color.White, style = Type.title.copy(fontSize = 28.sp, lineHeight = 32.sp))
                         Button(onReady, Modifier.heightIn(min = 56.dp), tour.packs > 0, RoundedCornerShape(16.dp), ButtonDefaults.buttonColors(Color.White, Day.text, Color(0x40FFFFFF), Color(0xB3FFFFFF))) { Text(stringResource(R.string.ready), style = Type.strong) }
                     } }
-                    Fixed(1.15f) { Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.Top) {
+                    // In a round nothing stands beside the counter, until a pack cannot be read.
+                    if (tour != null) { if (now.choose) Press(R.string.type_batch, Color.White, onType) } else Fixed(1.15f) { Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.Top) {
                         Other(R.string.choose_photo, Modifier.weight(1f), onPhoto, now.choose) { Icon(painterResource(R.drawable.ic_image), null, Modifier.size(26.dp), it) }
                         Other(R.string.take_photo, Modifier.weight(1f), onShoot, now.choose) { c -> Canvas(Modifier.size(34.dp)) { drawCircle(c, style = Stroke(3.dp.toPx()), radius = size.minDimension / 2 - 2.dp.toPx()); drawCircle(c, size.minDimension / 2 - 7.dp.toPx()) } }
                         Other(R.string.type_batch, Modifier.weight(1f), onType, now.choose) { Icon(painterResource(R.drawable.ic_keyboard), null, Modifier.size(26.dp), it) }
