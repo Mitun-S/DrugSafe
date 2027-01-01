@@ -1,284 +1,211 @@
-# DrugSafe v8: the last 28 hours, from a finished build to a proven product anyone can try
+# DrugSafe v9: a scan that is quick, calm and stays
 
-INCURSION 2027, Round 2, FH-2. Replaces v7. Written 31 December 2026, fitted again on **Friday, 1 January 2027, 19:50**.
+INCURSION 2027, Round 2, FH-2. Replaces v8. Written **Friday, 1 January 2027, 21:45**. Deadline unchanged: everything done **Saturday, 2 January, 22:10**.
 
 ## Context
 
-**What changed since yesterday.** The app on the laptop was closed before you could answer, so nothing of this plan was built on Friday. You confirmed: the deadline is 2 January, and all of it must be done by 22:10. About 16 working hours are left: tonight to 22:30, and Saturday from 08:00. All parts stay in. A complete version is ready at 13:30 on Saturday, so a late problem cannot cost us the round.
+You tested the app on your OPPO. It showed that the reading works and the live scan does not yet deserve to be shown.
 
-**Why a new plan.** Unstop and the organisers' site both show Round 2 ending on **2 January 2027, 23:59** (checked at 19:51 on 1 January). Judging starts on 3 January.
+| Your phone | Result | Mark |
+|---|---|---|
+| 20 test scans of the Coldrif pack | 20 of 20 Match, no "Not listed" | met |
+| Time of these scans | middle 1.1 s, slowest one in twenty 2.0 s | met (2 s and 3 s) |
+| Live scans of other packs, five answers | after 2.3, 3.1, 4.8, 11.1 and **28.4 s** | **missed** (3 s) |
+| First camera picture | 3.5 s | **missed** (1.5 s) |
+| Batch and expiry right on your own packs | not checked | open |
 
-**What judges get.** From 3 to 5 January they judge from links, without us in the room. The form asks for: title, **film link** (Google Drive, public), **GitHub link**, description, technology stack, key features, **live link**, README link. They score functionality, innovation, technical implementation, scalability, feasibility and impact. The best 50 teams go to Pune.
+The live clock starts when the memory is cleared, so these times also hold the time for picking up and aiming. But 43 pictures for one answer is a fault, not aiming.
 
-**Your answers, and what they change:**
+**What you asked for:** no white lines, a look like Google Lens, no rescanning by itself, quick and quiet checking in the background, clear choices for the person (take it or not, scan again, review, edit), a better architecture, nothing made up.
 
-| You said | So the plan does |
+**Order of this plan:** the scan first, then what the person can do, then proof and film. Everything in v8 that does not help this moves back or goes.
+
+## Why it sticks: found in the code
+
+| You see | Cause | Where |
+|---|---|---|
+| The answer disappears and it scans again | When a few pictures do not fit, for example because the phone is lowered, the answer is taken away and the memory cleared | `Live.hold()`, `Live.forget()` |
+| It is slow | Every picture is searched and read completely: 360 ms to find, 558 ms to read. The next picture starts from zero | `Reader.read()` |
+| It never finishes | "Not listed" needs the same code twice, letter for letter. One letter that flickers starts the wait again, without an end | `Scan.known()` |
+| Small print is missed | Only a fixed strip is read, 92% by 42% of the view, and there is no zoom | `Guide` in `Camera.kt` |
+| White lines | Drawn under every line of print, and four corners | `Marks()` in `ScanScreen.kt` |
+
+I do not know yet which of these cost the 28 seconds. Step A1 makes the app write that down.
+
+---
+
+## Stage A. The new scan. Tonight and Saturday to 10:30
+
+### The new architecture: four parts, each with one job
+
+```
+ camera --> 1 WATCH --> 2 READ --> 3 WEIGH --> 4 ANSWER --> the person decides
+            is print     only the    letter by   stays until
+            there,       batch and   letter,     you tap
+            sharp?       date lines  many pictures
+                ^______________________|
+                  quiet loop until it is sure
+```
+
+| Part | Does | Target per picture, your phone |
+|---|---|---|
+| **1 Watch** | Looks at the whole view: is print there, sharp, large enough? | whole view at most 400 ms |
+| **2 Read** | After the first full look it cuts out only the area of batch and expiry and reads that again. It looks at everything again only when that area is lost | near look at most **200 ms** (now 350 to 680) |
+| **3 Weigh** | Adds up the chance of each letter over all pictures. A flickering 8 or B is settled by several pictures instead of starting again | under 10 ms |
+| **4 Answer** | Shows the answer once, on a still picture of this pack, and keeps it | at once |
+
+These are targets, not results.
+
+### Steps
+
+| | Step | File | Done when |
+|---|---|---|---|
+| **A1** | **Scan diary.** Every scan writes why it waited: no print, blurred, no label, letter undecided, other pack. Only counts and times, no names or codes. You see it on the test page | `Live.kt`, `TestScreen.kt` | the next test explains every slow scan |
+| **A2** | **The answer stays.** After an answer nothing takes it away except a tap. The camera picture freezes | `Live.kt`, `ScanScreen.kt` | 0 of 200 answers disappear |
+| **A3** | **Quiet check.** For at most 2 s after the answer the loop goes on with the same pack. It may only make a warning stronger: Not listed to Near match, Near match to Match. Never weaker, never cleared. Then the camera rests and the phone stays cool | `Live.kt` | tests for each direction |
+| **A4** | **Near look.** Only the area of batch and expiry is found and read again | `Reading.kt`, `Reader.kt`, `Live.kt` | same answers as before on the 100 tuning packs, and faster |
+| **A5** | **Letter by letter.** Replaces "the same code twice". Still at least two pictures for "Not listed", each letter clear, and no listed code that fits almost as well | `Scan.kt` (`Frames`), using `ClosedList.fit` | tuning packs: 0 listed called "Not listed" |
+| **A6** | **Whole view, zoom, focus.** The whole camera view is read. When the letters are too small, the camera zooms in by itself, up to 2 times. A tap sets the focus | `Camera.kt` | small print on the emulator and on your phone |
+| **A7** | **An end, always.** After 3 s one clear instruction. After 8 s without a batch three choices: keep trying, take one photo, type it | `Live.kt`, `ScanScreen.kt` | no scan runs without an end |
+
+**Old safety stays:** a batch alone never gives Match; "Not listed" never comes from one unsure picture; if print and square code name different batches, the app says so.
+
+**Shops** can switch on "Pack after pack": there the next pack is noticed without a tap, as today. It is off for everyone else.
+
+### The look: like Google Lens (your choice)
+
+- The camera fills the screen. **No lines, no corners, no frame.** When the batch is read, a soft blue glow lies on it and the letters appear in a small pill beside it.
+- One quiet line of text below: "Show the batch number", "Reading", "Checking". A text stays at least 1.2 s, so nothing flickers.
+- Round button: takes one sharp picture when you want to force a result. Left of it a photo from the phone, right of it typing.
+- The answer slides up over the still picture in 250 ms, with one short vibration. People who switched off motion see no movement.
+
+**Marks for the scan, fixed in `proof/marks_v9.yaml` before the code:**
+
+| Mark | Value |
 |---|---|
-| Real strips from open sources, companies and their descriptions | Stage 2: real photos whose licence allows it, tested blind |
-| Live link: newcomers can do everything, with the film as their guide | Stage 3: a guided page that scans in the browser |
-| Only you | No doctor and no native speaker checks the texts. That limit stays written. Your part is about 6 hours, most of it the film |
-| Newest APK not tried | Your phone comes first. If the scan fails there, everything else waits |
+| From batch in view to answer, your phone | middle 1.5 s, slowest one in twenty 3 s |
+| First letters on the screen | 0.8 s |
+| Answers that disappear or change to a weaker one without a tap | 0 of 200 |
+| Scans without answer, instruction or choice after 8 s | 0 |
+| Listed called "Not listed"; others called "Match" | 0 and 0 |
 
-**Where we stand:**
-
-| Strong | Weak | Repaired in |
-|---|---|---|
-| Exam: 0 of 150 listed packs called "Not listed", 0 of 150 others called "Match" | All of them pictures drawn by a program | Stage 2 |
-| 600 of 600 test scans right on emulators | The newest app was never on a real phone | Tonight, Stage 1 |
-| Planted faults noticed: app 32 of 32, server 32 of 32 | First camera picture after 2.9 to 6.2 s, mark 1.5 s | 1.2 |
-| No internet permission, sealed lists | Batch and expiry in the first picture 92.7%, mark 95% | 2.5 |
-| Care page, doctor card, My medicines, list by QR | Server 15 to 853 ms with 200 users, mark 200 ms | Stage 4 |
-| README, slides, shot list done | **No live link, no film, no papers, and `main` still shows the old app** | Stages 3 and 6 |
-
-## The idea in one line
-
-**Anyone with a phone can check, without internet, if the government listed this batch as failed, and what to do now. A judge can try it in a browser, without installing anything.**
-
-New strong points: the page runs **the app's own code**, not a copy; **real photos of real packs** as a blind test; **every shot of the film can be repeated by the viewer**.
-
-## How the work runs
-
-Every sub-stage: **mark, build, break, fix, blind check**. New marks go into `proof/marks_v8.yaml` before the code. No old mark is lowered. Two equal runs close a sub-stage. A miss is shown as large as a success. Tests run side by side on GitHub, the laptop stays near 20%, no night runs.
+**Gate A, Saturday 10:30, your phone, 10 minutes:** 20 test scans, then ten packs from home. For each pack you compare batch and expiry with the print and tell me only right, wrong or stuck.
+**If the new scan is not better by 12:30:** the old reading stays, with A1, A2, A7 and the new look. These alone end the rescanning.
 
 ---
 
-## First, tonight (you: 15 minutes)
+## Stage B. What the person can do. Saturday 10:30 to 13:00
 
-1. **You:** install `DrugSafe.apk` and tap "List of November 2026" at the top of the scan screen. That opens the test page. Show it `data/film/1.jpg` on the laptop, press Start (20 scans), send me the text at the end.
-2. **You:** close the app fully, open it again, count the seconds until you see the camera. Three times.
-3. **You:** scan five packs from home. Tell me only "right", "wrong" or "it stuck", no names.
-4. **Me, meanwhile:** the v8 marks file, this plan as `docs/PLAN.md`, my notes, then 1.2 and 2.1.
+### After every answer
 
-**Mark (unchanged):** 0 of 20 "Not listed", at least 19 of 20 "Match", median 2 s, slowest one in twenty 3 s.
+| Answer | Take it or not | Buttons |
+|---|---|---|
+| **Match** | **Do not take it.** Keep the pack, show it to the shop | I already took it, Review, Scan again, Next pack |
+| **Near match** | **Do not take it until this is settled.** Names the one missing fact | Show the missing fact, Review, Next pack |
+| **Not listed** | **The app cannot say that it is good.** Short check before you take it: seal, expiry, name as prescribed, look and smell. If in doubt, ask a pharmacist | Review, Keep in My medicines, Scan again, Next pack |
+| **Expired**, with any answer | **Do not take it** | as above |
+| **Not readable** | No answer about this pack | Try again, Take a photo, Type it |
+
+The app never says "you can take it". That would be a guess, and it is against rule 2 of this project. Each line of the short check needs an official page as its source; a line without one does not go in.
+
+### New pages
+
+| | What | Built on |
+|---|---|---|
+| **B1 Review and edit** | The cut-out print, large. Below it the letters as tiles, doubtful ones marked. Tap a tile to choose another letter, change expiry or name, check again | `Letters()` in `Answer.kt`, `TypeView` |
+| | **Safety:** if the camera read a listed batch and somebody changes it, the warning stays on top: "The camera read SR-13. It is listed." An edit never turns a warning into "Not listed" | `Rule.decide` |
+| **B2 Show the shop** | One page or shared text: batch, list, month, reason. The person sends it | return note in `ShopScreen.kt` |
+| **B3 Last scans** | The last 20 on this phone, encrypted, can be deleted or switched off | `Vault`, `MineScreen.kt` |
+| **B4 Spoken hints** | Instructions read aloud too, can be switched off | `Listen()` |
+| **B5 All screens once more** | Every screen in three languages, normal and 200% letters, looked at one by one; anything unneeded goes | `CheckScreens.kt` |
+
+Already there and kept: already took it, emergency numbers, card for the doctor, My medicines, same ingredient twice, recalls and search, stock file, list by QR from phone to phone, three languages.
+
+**B6 The live page gets the same scan.** It runs the same `Live.kt`, so the repair arrives by itself. `Stage.svelte` loses its marks and gets the same buttons. Marks from v8 stay: same answer as the app on 100 of 100 packs, 0 requests after loading, 12 of 12 browser walks.
+
+**Gate B, Saturday 13:00:** you go through each answer and button once, 10 minutes, and say yes or no to the look.
 
 ---
 
-## Stage 1. The phone tells the truth. Tonight 20:00 to 22:00
-
-**1.1 Repair what your test shows.** First of all, whatever it is. Each fault becomes a test and a planted fault, then it is repaired, then the same failing case runs again. If the scan sticks, the test page shows where: camera, finding, reading or rule.
-
-**1.2 Open faster (mark: 1.5 s to the first camera picture).** Seen in the code: `App.onCreate` loads the lists and the reader while the camera opens, and the reader's trial run uses up to four threads. They compete for the same processor. The app also has no start-up profile, which tells Android what to translate beforehand. Both are suspects until measured.
-
-| Step | What | File |
-|---|---|---|
-| a | Log six moments: process, app, screen, camera asked, camera open, first picture | `App.kt`, `Camera.kt` |
-| b | Camera first: the reader's trial run waits for the first camera picture | `App.kt` |
-| c | Start-up profile, made on GitHub's emulator, packed into the APK | `app/build.gradle.kts`, `app.yml` |
-| d | Lists: measure seal and reading apart. The seal stays checked at every start | `Lists.kt` |
-
-Each step alone, five starts each. A step that gains nothing is taken out again. Emulator and phone are shown as two numbers.
-
-**1.3 Memory.** The curve goes up and down, and the part outside Java stays at 116 to 117 MB. A better measure beside the old one: the straight line through ten values over 200 scans rises by at most 10%. The old mark and its miss stay in the table.
-
-**1.4 Spoken hints (Saturday morning).** "Turn the pack to its batch number" can be read aloud, not only the answer. Helps people who see badly. Same three languages, no new texts.
-
-**1.5 Shelf round, for shops (Saturday morning).** Scan pack after pack; the app keeps the list of this round: listed, look again, not listed. At the end one return note. Built on `Live.kt`, `Stock.kt` and the note that exists. *First to give way.*
-
-**Gate 1, tonight 21:45, your phone, 10 minutes:** 20 scans on the test page, five packs in a row, three starts.
-
----
-
-## Stage 2. Real strips. Tonight from 20:00 beside Stage 1, and Saturday 08:00 to 11:00
-
-**2.1 Collect, licence first.** A photo is used only if its licence is written on its own page. Address, licence, author, date and fingerprint go into `data/real/SOURCES.csv`. The photos stay in `data/raw/real/`, out of Git, unless the licence allows showing them.
-
-| Source | What it could give | State now |
-|---|---|---|
-| WHO medical product alerts | Photos of falsified packs with batch and expiry | Licence differs by page. Checked one by one |
-| US FDA recall notices | Labels with lot and expiry | FDA's own content is generally public domain, photos from companies may not be. One by one |
-| UK and Australian medicine alerts | Pack photos | Licence not read yet |
-| Wikimedia Commons | Strips and boxes | Licence on every page. One Indian strip found earlier |
-| Zenodo, Mendeley Data, Hugging Face | Sets of strips | First search found **no** open Indian set with batch text. Searched again tonight |
-| Kaggle, Roboflow | One set each, Roboflow with 1,716 photos | I have found no licence for them. Without one **not used** |
-| ExpDate, 1,102 learning photos | Real printed dates | CC BY 4.0, already used |
-| Medicine companies and web shops | What is printed where on a label | **Their pictures are not copied.** I read them to draw better made packs, and note the pages |
-
-**My guess, not a promise:** 30 to 80 usable photos, most of them not Indian. With fewer than 20 there is no score; we say "too few" and show them as examples.
-
-**2.2 Label.** Batch, expiry, name and maker as printed. The AI assistant reads each photo twice, tonight and on Saturday morning. Where the two differ, you decide. The file says who labelled, and that this is weaker than two people.
-
-**2.3 Split before any result is seen.** By pack and source: one third to learn from, two thirds blind. Fixed by fingerprint, seed 42.
-
-**2.4 Test the whole chain.** Foreign packs are not on India's lists. So every photo is judged three times, each time with another test copy of the list:
-
-| The test copy holds | Right answer | Mark, blind part |
-|---|---|---|
-| this pack's own row | Match or Near match | found in 90%; **"Not listed": 0** |
-| a row one letter away | never Match | 0 |
-| nothing like it | never Match | 0 |
-
-Beside it: batch and expiry read whole, time, and the simple rivals (exact search, RapidFuzz) on the same photos. The test copies are never in the app and never sealed with the real key.
-
-**2.5 Learn.** Errors of the learning third are counted by cause: not found, wrong line, wrong letters, label paired with the wrong value. Only the largest cause is repaired, in `Fields.kt` or `Reader.kt`. New looks go into `proof/set_s.py`: embossed batch, print over foil dimples, print on the sealed edge, label in a box, round bottle, two languages. 100 new tuning packs are drawn with them. The network is not trained again: last time it did not help on real photos.
-
-**2.6 New exam, set T.** 300 packs with the new looks, from November rows that set S did not use. If too few are left, the set is smaller and says so. Drawn on Saturday morning, **opened once** after the last code change. Set S is not judged again.
-
-**Gate 2, Saturday 11:00:** list of sources with licences, error table, all old tests green, tuning packs not worse.
-
----
-
-## Stage 3. The live page. Tonight 20:30 to Saturday 14:00
-
-**What:** `mitun-s.github.io/DrugSafe` on GitHub Pages. No new account, no server, no cost. Online only after your yes.
-
-**3.1 The app's own code in the browser.** I counted all 19 logic files (my first count in chat, 13 of 18, was wrong):
-
-| Files | State | Work |
-|---|---|---|
-| `ClosedList`, `Compare`, `PackCode`, `Search`, `Shelf`, `Boxes` | no Java | none |
-| `Live`, `Scan`, `Still`, `Stock`, `Picture`, `Fields` | one small Java call each: clock, sorting, copying, number format | a few lines |
-| `Care`, `Codes`, `Rule` | only load a file the Java way | loader passed in |
-| `Lists` | seal check from a Java library | browser's own check, same test cases |
-| `Reader` | runs the networks with Java threads | split: arithmetic shared, running apart |
-| `Relay`, `Vault` | QR film, encrypted store | not in the page; it saves nothing |
-
-The new module `live/` compiles **the same files** to JavaScript. The two networks (2.3 and 1.8 MB) and the sealed lists (1.4 MB) are the app's own files. ONNX Runtime Web (MIT) runs the networks.
-
-**Marks:** same answer as the app on 100 of 100 tuning packs; sample pack answered within 5 s in Chrome on GitHub's computer; **0 requests** after loading; works with the network off once loaded; whole page at most 25 MB.
-**Known risk, speed:** ONNX Runtime Web uses several processor cores only in a special browser mode ("cross-origin isolated"), and GitHub Pages offers no setting for it. So it may be slower than the app. The page says so.
-
-**3.2 The guided tour,** for someone who has never heard of batch numbers. One step at a time, big "Next", progress on top. Each step has three lines: **Do this. You should see. In the film at 0:55.**
-
-| Step | The visitor | Learns |
-|---|---|---|
-| 1 | watches the film, or skips it | what it is about |
-| 2 | finds the batch on a drawn pack by tapping it | what a batch number is |
-| 3 | scans sample pack 1, or points the camera at an own medicine | Match |
-| 4 | scans the pack with one letter changed | it does not accuse |
-| 5 | scans an unlisted pack | "Not listed" does not mean safe |
-| 6 | taps "I already took it" | what to do, card for the doctor |
-| 7 | types a batch, searches the lists | works without a camera |
-| 8 | drops in the sample stock file of 1,000 lines | for shops |
-| 9 | sets a batch aside on the demo board | from list to empty shelf |
-| 10 | installs the app by QR code, with pictures for "Install unknown apps" | the real product |
-| 11 | reads results, misses and limits | why to trust the numbers |
-
-"Just let me scan" skips the tour. Every step has its own address, so film, README and slides can point to it.
-
-**3.3 Demo board in the page.** The same Svelte board (`cloud/board`), its data exported from `python -m cloud demo`. A line on top: "Demo without a server. The shops are made up." *Gives way second; step 9 then shows that part of the film.*
-
-**3.4 Look and use.** Same ink, red, amber, blue and Anek typeface as the app, no green. From 320 px wide to large screens. Keyboard, screen reader, text at 200%, reduced motion. English; Tamil and Hindi for scan and care, marked as drafts. **Your yes to pictures of steps 1, 3 and 6 on Saturday 09:30, before the rest is polished.**
-
-**3.5 Safety.** Camera pictures never leave the page. Strict content policy, no outside scripts, no counters, no cookies. Codes and file contents are shown as text only.
-
-**Test:** Playwright on GitHub walks all 11 steps, small and large screen, in Chromium, Firefox and WebKit, twice, with a made camera picture where the browser allows one. Lighthouse: access at least 95, speed at least 80.
-
-**Gate 3, Saturday 14:00:** every step green, and you walk through it on your phone and laptop.
-
----
-
-## Stage 4. The server under load. Saturday 11:00 to 12:00, while GitHub works
-
-**Seen in the logs:** on the older processor (EPYC 7763) all kinds of calls get slow together. So something shared is probably full, not one bad call.
-
-1. **Measure first.** The load program runs on the same computer as server and database. Its own processor use is logged. If it takes more than a quarter, that is written beside the number.
-2. **Find the dearest questions** with `pg_stat_statements` and `explain analyze`.
-3. **One repair at a time:** missing index, rows read again and again, the log step that wakes ten times a second even when nothing waits (`make_app.tie` in `cloud/app.py`). Three runs each, compared by processor.
-4. **Show the scale:** 50, 100, 200, 400 users as one curve, with the point where it ends.
-
-**Mark unchanged:** 95 of 100 answers within 200 ms and 0 errors with 200 users, on every processor GitHub gives. After one hour the curve is shown as it is.
-
----
-
-## Stage 5. Freeze, then proof. Saturday 14:30 to 16:30
-
-**Code freeze at 14:30.** The blind sets are opened after it. If one shows a danger, it is repaired, and the result says "repaired after the exam, not judged again".
+## Stage C. Proof, nothing made up. Saturday 08:00 to 16:30
 
 | | Work | Mark |
 |---|---|---|
-| **5.1 Set C** | You scan 60 packs from the screen with the final APK, once, 10 minutes | 60 recorded; 0 listed called "Not listed" |
-| **5.2 Real photos** | Blind part, once | table in 2.4 |
-| **5.3 Set T** | 300 new made packs, once, counted twice | same marks as set S |
-| **5.4 Attack day 2** | The page: hostile file, hostile code, changed list, script in a medicine name, page inside another page | nothing runs, nothing leaves |
-| **5.5 Planted faults** | All old ones, new ones for start, shelf round and page | every one noticed |
-| **5.6 Everything twice** | App, server, page, scans for holes and secrets | 0 answers changed |
-| **5.7 Android versions** | The same APK on emulators with Android 8, 11, 14 and the newest that runs | opens, scans, no crash |
+| **C1 Real photos** | From 08:00, while I build: about 30 candidates with a free licence on their own page. Source list with fingerprint, labels read twice, one third to learn, two thirds blind. The test is written (`RealTest.kt`) | fewer than 20 usable: shown as examples, **no score** |
+| **C2 New exam, set T** | Up to 300 new made packs of November that set S did not use. **Needed now**, because the scan changes and the old exam describes the old one | same as set S |
+| **C3 Set C** | You scan 60 packs from the screen once, with the final app | 0 listed called "Not listed" |
+| **C4 Planted faults** | All old ones, new ones for every step of A and B | every one noticed |
+| **C5 Attack** | Live page and edit page: hostile text, file, code, changed list, page inside a page | nothing runs, nothing leaves |
+| **C6 Everything twice** | App, page, server, security, Android 8, 11, 14 and the newest that runs | same numbers twice |
 
-`proof/run.py` writes all numbers into `results.json`, README, slides and page.
+**Rules against made-up results:** every number comes from `proof/results.json`, written by a program. Old exam numbers are marked "old scan" until set T is opened. Made packs, sample shops and emulator times are called that, next to the number. Missed marks stay in the table. Blind sets are opened once, after the code freeze at **15:00**.
+
+---
+
+## Stage D. Film and hand-in. Saturday 14:30 to 21:00
+
+- **Film, about 4:20**, now after the new scan, so the film shows the real app. Shot list and tour times are matched to it. Your real packs only if you want them seen.
+- **One paper, "Technical and Tests"**: data and licences, the four parts of the scan, the rule with one example, all marks met and missed, what is not proven.
+- **Form texts** ([docs/FORM.md](FORM.md)), slides and README with the new numbers.
+- **Tidy the repo:** old folders `web/`, `ledger/`, `server/`, `eval/` go from `v4`, after the answer file the tests still need has moved to `demo/`.
+- **Last check signed out:** every link, the APK from the release, the film without a login.
 
 ---
 
-## Stage 6. Film, papers, hand in
+## What goes, so that the scan gets its time
 
-**6.1 Safe version.** Tonight at 22:00, after your yes: `main` merged and a release with the APK that passed on your phone. The texts for the form are ready too. On Saturday at 13:30 a first cut of the film makes it complete. **Please check on the form tonight if a submission can be changed later.** If yes, we hand in at 13:30 already and replace it in the evening. If no, we hand in once, by 21:00.
+| Out of the plan | What you see instead |
+|---|---|
+| Server load hour | The missed mark (15 to 853 ms) stays in the table |
+| Real demo board in the page | The simple step 9 that is built |
+| Second, simple paper | The README and the page explain it |
+| Shelf round as its own page | The switch "Pack after pack" |
+| More ways to start faster | Four were tried, none clearly better. The miss stays in the table |
 
-**6.2 The film, 4:20.** The [shot list](docs/SHOT_LIST.md) stays, with two changes: the real photos in the results shot, and a new last shot: "Try it yourself, now, in your browser". **Film times and tour steps are matched.** English subtitles from the script. No pause over 2 s, never over 5:00. Your real packs only if you want them seen.
-
-**6.3 Texts for the form,** ready to paste: description, technology stack, key features. Every number from `results.json`.
-
-**6.4 Two papers,** like SwingTwin 1 and 4:
-
-| Paper | For | Inside |
-|---|---|---|
-| **Technical and Tests**, first | Technical judges | Data and licences, from picture to answer, the rule with one worked example, all marks met and missed, real photos, load curve, threats, what is not proven |
-| **Explained Simply** | Everyone | The Coldrif story, one scan in pictures, three answers, what to do, questions people ask |
-
-**6.5 Tidy the repo.** The answer file that `cloud/test_cloud.py` and `StockTest.kt` still read moves from `eval/` to `demo/`. Then `web/`, `ledger/`, `server/`, `eval/`, their workflows and root files, and the three pages about the old version go. Git's history keeps them. The project's `CLAUDE.md` gets the new checks.
-
-**6.6 Slides.** New numbers, real photos and live link go into the 8 slides. The form does not ask for them, the organisers' site does: they go into the release and the README.
-
-**6.7 Last check as a stranger.** Signed out: every link, the APK from the release on your phone, the film without a login, the README's steps in a fresh copy.
-
----
+**If time still runs short, in this order:** B3 last scans, B2 shop page, slides, tidying the repo.
+**Never goes:** A1, A2, A5, A7, the new look, Review and edit, your phone tests, the blind checks, the film, the honest table.
 
 ## The clock
 
 | When | I do | You do |
 |---|---|---|
-| **Fri 20:00** | Marks, plan, start-up log, collect photos | Phone test, 15 min. Look at the form, 5 min |
-| **Fri 20:30** | Repairs 1.1, 1.2; browser module begins | |
-| **Fri 21:45** | New APK | **Gate 1**, 10 min |
-| **Fri 22:00** | Form texts; merge and release after your yes | Yes or no. 22:30 stop |
-| **Sat 08:00** | Browser module, second photo reading, error table, spoken hints, shelf round | |
-| **Sat 09:30** | Pictures of the page | **Yes or no to the look**, 5 min. Doubtful photos, 20 min |
-| **Sat 10:00** | Tour and demo board; server hour from 11:00 | Film the app and the board, 2 h |
-| **Sat 12:30** | Everything from the morning on GitHub, twice | First cut of the film. **Complete version 13:30** |
-| **Sat 14:00** | Last repairs, **code freeze 14:30** | **Gate 3:** walk the tour, 15 min |
-| **Sat 14:30** | Blind sets, attack day 2 | Set C, 10 min. Film the page and the shelf round |
-| **Sat 16:30** | Numbers everywhere, both papers, slides, subtitles | Final edit, 2 h |
-| **Sat 19:00** | Final merge and release, page online, each after your yes | Upload the film |
-| **Sat 20:00** | Stranger check | **Final hand-in by 21:00** |
-| **22:10** | | **Last moment for any repair.** The form closes at 23:59 |
+| **Fri 21:50 to 22:30** | Marks v9, plan into the repo, A1 and A2. Then stop, no night run | |
+| **Sat 08:00** | A3 to A7, the look; photos C1 in between | |
+| **Sat 10:30** | New APK, then Stage B | **Gate A**, 10 min |
+| **Sat 12:30** | Live page; all on GitHub | |
+| **Sat 13:00** | Second APK, repairs | **Gate B**, 10 min |
+| **Sat 14:30** | Last repairs, **code freeze 15:00**, set T drawn | Film the app, 2 h |
+| **Sat 15:00** | Blind sets, attack, everything twice | Set C, 10 min; film the page |
+| **Sat 16:30** | Numbers, paper, slides, README, repo | Cut the film |
+| **Sat 19:00** | Merge, release, page online, **each after your yes** | Upload the film |
+| **Sat 20:00** | Check as a stranger | **Hand in by 21:00** |
+| **22:10** | | Last moment for any repair |
 
-**If time runs short, this goes, in this order:** shelf round, demo board, the simple paper, Tamil and Hindi on the page, the server hour, looks beyond the three commonest in 2.5, set T.
-**This never goes:** your phone test, real photos with clear licences, browser scan with steps 1 to 6, blind checks, the film, the honest table.
-
-| At | Question | If not |
-|---|---|---|
-| Fri 21:45 | Does the scan work on your phone? | Everything else waits. No release tonight |
-| Sat 10:30 | Does the browser give the same answers as the app? | The page becomes film, guide, sample packs with recorded answers (marked as recorded) and APK |
-| Sat 16:00 | Anything red? | Back to the last green state |
-
----
-
-## All measures in four groups
-
-| Group | Measured | On |
-|---|---|---|
-| **Right?** | Found at 1% false alerts, precision, recall, F1, PR-AUC, batch and expiry read whole, letters wrong | set T, set C, **real photos**, rivals beside it |
-| **Honest?** | "Look again" on unlisted packs, wrong Match on neighbours, who labelled, licences | same |
-| **Safe?** | **Listed called "Not listed"**, Match from a code alone, care lines without a source, requests from page or app | all sets, attack days |
-| **Every time?** | Seconds on your phone, start, 200 scans, four Android versions, three browsers, server curve, same answers twice | phone, emulators, GitHub |
+**The laptop:** Builds, tests and browsers run only on GitHub, one small command at a time here, and every finished step is pushed at once.
 
 ## Files
 
-- **Change:** `app/src/main/kotlin/in/codersnextdoor/drugsafe/` (`App`, `Camera`, `ScanScreen`, `Home`); `reader/.../Reader.kt`; the `brain/` files named in 3.1; `cloud/app.py`, `cloud/db.py`, `cloud/load.py`; `proof/set_s.py`, `proof/run.py`, `proof/faults.py`; workflows `app.yml`, `cloud.yml`, `security.yml`; `docs/`, `README.md`.
-- **New:** `proof/marks_v8.yaml`, `proof/real.py`, `data/real/SOURCES.csv`, `live/` (module, page, tests), `.github/workflows/live.yml`, `docs/papers/`, `demo/`.
-- **Reused:** `Live`, `Still`, `Stock`, `Search`, `Care` in the page; `cloud/board` and `cloud demo` for the demo board and the film; `proof/set_c.py`; `proof/emulator.sh`; `docs/SHOT_LIST.md`; the film packs in `data/film/`.
+- **Scan:** `brain/src/main/kotlin/drugsafe/brain/` `Live.kt` (rewritten), `Scan.kt`; `reader/src/main/kotlin/drugsafe/reader/` `Reading.kt`, `Reader.kt`
+- **App:** `ScanScreen.kt`, `Camera.kt`, `Home.kt`, `Answer.kt`, `TestScreen.kt`, new `ReviewScreen.kt`, texts in three languages
+- **Page:** `live/src/Page.kt`, `live/page/Stage.svelte`, `Answer.svelte`, `live/test/`
+- **Proof:** new `proof/marks_v9.yaml`; `proof/faults.py`, `proof/set_s.py`, `proof/run.py`; `LiveTest.kt`, `SetS.kt`, `RealTest.kt`
+- **Reused:** `ClosedList.fit`, `Compare.lines`, `Still`, `Stock`, `Vault`, `Care`, `proof/set_c.py`, `proof/emulator.sh`
 
-## Checking the whole
+## How it is checked
 
-1. GitHub green twice on the frozen commit: app, brain, reader, planted faults, server, page, security scans.
-2. Your phone in airplane mode: five packs in one take, one letter away, already took it, voice, three cold starts.
-3. The tour from step 1 to 11 on phone and laptop, signed out.
-4. Every number in film, slides, papers, page and form is in `results.json`.
-5. A fresh copy of the repo, following only the README.
+1. `LiveTest.kt`: pack leaves the view, phone is lowered, second pack appears, one letter flickers, no batch at all. Each was a fault you met or could meet.
+2. 100 tuning packs: same or better answers than now, then time per picture.
+3. Emulator on GitHub: 200 scans twice, and the whole path from answer to review, edit, scan again, next.
+4. Your phone in airplane mode: Gates A and B.
+5. Live page: 12 browser walks with the network off.
+6. Frozen version: everything twice, then the blind sets once.
 
 ## What your approval covers
 
-- **Yes to:** pushes to branch **`v4`** of **Mitun-S/DrugSafe** (public) as Mitun-S, project files only, each after the check for secrets and for your home packs. Downloading photos from the sources in 2.1 and the libraries named here. PostgreSQL in Docker on this laptop.
-- **Yes to removing the old version** (6.5) from `v4`, although two new parts still miss a mark: list reading 96.8% of 98%, and server load. The earlier approval did not cover that.
-- **Yes to updating the checks in the project's `CLAUDE.md`.** "Never break these" stays word for word.
-- **I ask again, one by one, before:** each merge into `main`, each release, switching on GitHub Pages. You film, upload and submit. I send no messages and create no accounts.
-- Your home packs, their names and batches never go to GitHub.
+- **Yes to:** pushes to branch **`v4`** of **Mitun-S/DrugSafe** (public) as Mitun-S, project files only, after the check for secrets and your home packs; downloading the real photos and their licences; removing the old folders from `v4`; updating the checks in the project's `CLAUDE.md` ("Never break these" stays word for word).
+- **I ask again, one by one, before:** the merge into `main`, each release, switching on GitHub Pages.
+- You film, upload and submit. I send no messages and create no accounts. Your home packs, their names and batches never go to GitHub.
 
+## What I cannot promise
+
+A win, or an app without any fault. That your phone reaches 1.5 s: the near look should help most, but only your phone shows it. That enough real photos are usable. No doctor and no native speaker has checked the care texts and the Tamil and Hindi, so they stay marked as drafts.

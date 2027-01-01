@@ -1,0 +1,18 @@
+# New marks for plan 9, fixed on 1 January 2027, before the code they judge.
+# The marks of plans 6, 7 and 8 stay. Where two name the same thing, the stricter mark counts. No mark is lowered after a result is seen.
+live_scan:                                         # the live scan, not the 20 scans of the test page
+  batch_in_view_to_answer_ms_median_max: 1500      # on a real phone; emulator numbers are shown beside it, never instead of it
+  batch_in_view_to_answer_ms_slowest_1_in_20_max: 3000
+  first_letters_on_the_screen_ms_max: 800
+  answers_gone_or_weaker_without_a_tap_of_200: 0
+  scans_after_8_s_without_answer_instruction_or_choice: 0
+  listed_called_not_listed: 0
+  others_called_match: 0
+near_look:                                         # only the area of batch and expiry is read again
+  one_picture_ms_median_max: 200                   # on a real phone
+  answers_on_the_100_tuning_packs: not worse than the full look
+review_and_edit:
+  a_warning_from_the_camera_lowered_by_an_edit: 0
+  match_from_a_batch_alone: 0
+short_check_before_taking:
+  lines_without_an_official_page: 0

@@ -55,26 +55,32 @@ class Seen(val boxes: List<Quad>, val wide: Int, val tall: Int, val marks: List<
 /** What the code finder has found by now. The answer never waits for it longer than a moment. */
 fun soon(f: java.util.concurrent.Future<List<String>>): List<String> = try { f.get(60, java.util.concurrent.TimeUnit.MILLISECONDS) } catch (e: Exception) { emptyList() }
 
-/** Feeds every camera picture to one live scan. It never stops by itself: what was read stays, and the next pack is noticed without a tap. */
+/** Feeds every camera picture to one live scan. An answer stays until the person goes on. */
 class Scanner(private val app: App, private val onFound: (Seen) -> Unit, private val onNow: (Now, Seen) -> Unit) {
     private var live: Live? = null; private var with: Official? = null; private var code: java.util.concurrent.Future<List<String>>? = null; private var broken = 0; private var told: Step.Done? = null
     /** The person goes on to the next pack. */
     @Volatile private var fresh = false
     fun next() { fresh = true }
+    /** The person wants to show the missing fact of a near match. */
+    @Volatile private var open = false
+    fun more() { open = true }
+    private var noted = false
 
     fun picture(p: drugsafe.reader.Picture) {
         app.moment(App.PICTURE); val reader = app.reader.get(); val lists = app.official.get()
-        val l = live?.takeIf { with === lists } ?: Live(lists.rows).also { live = it; with = lists } // a new list came from another phone: scan again with it
-        if (fresh) { l.forget(); fresh = false; code = null }
-        if (l.warned) return // the warning stays on the screen until the person goes on
+        val l = live?.takeIf { with === lists } ?: Live(lists.rows, stay = true).also { live = it; with = lists } // a new list came from another phone: scan again with it
+        if (fresh) { if (l.diary.pictures > 0 && told == null && !noted) app.note("no answer, ${l.diary}"); l.forget(); fresh = false; open = false; code = null; told = null; noted = false }
+        if (open) { open = false; val n = l.more(); told = null; onNow(n, Seen(emptyList(), p.width, p.height)) }
+        if (l.rests) return // the answer stays on the screen until the person goes on
         val sight = look(p)
         if (l.skips(sight)) return // a sharp picture comes in a moment
         try {
             val job = code ?: app.codes(p)
             val near = l.closer
             val page = reader.read(p, LONGEST, Pick::cut, if (l.calm) 10 else if (near) Live.LINES else 24, if (near) Live.SIDE else 640) { onFound(Seen(it, p.width, p.height)) }
-            app.moment("first reading"); val now = l.add(page, sight, soon(job)); code = if (job.isDone) null else job // one code job at a time, or they pile up on a slow phone
-            now.done?.let { if (it !== told && it.verdict.answer != told?.verdict?.answer) app.note("${it.verdict.answer} after ${it.ms} ms, ${it.frames} pictures, last one ${page.times.all} ms"); told = it }
+            app.moment("first reading"); if (fresh) return // the person went on while this picture was being read
+            val now = l.add(page, sight, soon(job)); code = if (job.isDone) null else job // one code job at a time, or they pile up on a slow phone
+            now.done?.let { if (it !== told && it.verdict.answer != told?.verdict?.answer) app.note("${it.verdict.answer}, ${l.diary.wait} ms after the batch came into view, last picture ${page.times.all} ms; ${l.diary}"); told = it }
             onNow(now, Seen(page.boxes, p.width, p.height, now.marks)); broken = 0
         } catch (e: Exception) { if (++broken > 5) throw e } // one bad picture does not end the scan
         if (l.calm) Thread.sleep(250) // all is known: the phone stays cool
@@ -101,7 +107,7 @@ private fun Field(name: Int, value: String, ink: Color, quiet: Color, modifier: 
 
 /** Everything on the scan screen except the camera itself, so that it can be drawn and checked without a phone. */
 @Composable
-fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: () -> Unit, onNext: () -> Unit, onTest: () -> Unit = {}, onPlace: (Place) -> Unit = {}, onTook: (() -> Unit)? = null, onKeep: (() -> Unit)? = null, onType: () -> Unit = {}, onPhoto: () -> Unit = {}, camera: @Composable () -> Unit) {
+fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: () -> Unit, onNext: () -> Unit, onTest: () -> Unit = {}, onPlace: (Place) -> Unit = {}, onTook: (() -> Unit)? = null, onKeep: (() -> Unit)? = null, onMore: () -> Unit = {}, onType: () -> Unit = {}, onPhoto: () -> Unit = {}, camera: @Composable () -> Unit) {
     val done = now.done; val match = done?.verdict?.answer == Answer.MATCH; Bars(Night.paper, if (match) Ink.paper else Night.paper)
     BoxWithConstraints(Modifier.fillMaxSize().background(Night.paper)) {
         val most = maxHeight * .64f
@@ -148,6 +154,12 @@ fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: 
                         if (none) Text(stringResource(R.string.not_listed_limit), color = ink, style = Type.small)
                         if (onKeep != null && none) Action(R.string.keep, Ink.text, Ink.paper, onKeep)
                     }
+                }
+                // The answer stays, so the way on is always in view.
+                Column(Modifier.fillMaxWidth().padding(24.dp, 4.dp, 24.dp, 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val fact = when (done.ask) { Ask.EXPIRY -> R.string.near_expiry; Ask.NAME -> R.string.near_name; Ask.MAKER -> R.string.near_maker; Ask.CLOSER -> R.string.near_do; null -> null }
+                    if (fact != null) Action(fact, Ink.text, Ink.paper, onMore)
+                    Action(R.string.scan_next, Ink.action, Ink.onAction, onNext)
                 }
                 Places(Place.SCAN, onPlace, Night)
             } }
@@ -207,7 +219,7 @@ fun ScanScreen(app: App, scan: ScanState, onTest: () -> Unit, onPlace: (Place) -
     if (f != null) Notice(stringResource(R.string.camera_stopped), f, null) {}
     else if (!may) Notice(stringResource(R.string.camera_title), stringResource(R.string.camera_why), stringResource(R.string.camera_allow), onPlace) {
         if (refused) context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) else ask.launch(Manifest.permission.CAMERA) }
-    else ScanView(listMonth, scan.seen, now, torch, { torch = !torch }, scan::next, onTest, onPlace, onTook, onKeep, onType, onPhoto) { Camera(torch && answer != Answer.MATCH, Modifier.fillMaxSize(), { e -> main.execute { fault = e.toString() } }, onPicture = scan.scanner::picture) }
+    else ScanView(listMonth, scan.seen, now, torch, { torch = !torch }, scan::next, onTest, onPlace, onTook, onKeep, scan::more, onType, onPhoto) { Camera(torch && answer != Answer.MATCH, Modifier.fillMaxSize(), { e -> main.execute { fault = e.toString() } }, onPicture = scan.scanner::picture) }
 }
 
 /** Without the camera the lists and My medicines still work, so the way to them stays. */

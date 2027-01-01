@@ -78,7 +78,7 @@ class PhoneTest(private val app: App, private val scans: Int = 20, private val s
             override fun add(element: String) = super.add(element).also { saved(app).writeText(joinToString("\n")) }
         }
         out += "DrugSafe ${app.packageManager.getPackageInfo(app.packageName, 0).versionName}, ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}, ${Runtime.getRuntime().availableProcessors()} cores"
-        out += "live scans: " + app.notes.joinToString("; ").ifEmpty { "none yet" }
+        out += "live scans: " + if (app.notes.isEmpty()) "none yet" else app.notes.joinToString("") { "\n- $it" }
         try {
             val t = System.nanoTime(); val main = app.reader.get(); app.official.get(); out += "waited for lists and reader ${(System.nanoTime() - t) / 1_000_000} ms"
             newest.clear(); newest.poll(3, TimeUnit.SECONDS)?.let { out += "picture ${it.width} x ${it.height}" } ?: run { out += "THE CAMERA SENT NO PICTURE" }

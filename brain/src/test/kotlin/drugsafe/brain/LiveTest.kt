@@ -8,7 +8,7 @@ import kotlin.test.*
 /** The live scan, used the way a hand moves: turning, shaking, taking away, holding the next pack in front of the camera. One picture takes 700 ms here. */
 class LiveTest {
     private val rows get() = official.rows
-    private inner class Hand(val step: Long = 700) { var t = 0L; val live = Live(rows, clock = { t }); val said = ArrayList<Now>()
+    private inner class Hand(val step: Long = 700, stay: Boolean = false) { var t = 0L; val live = Live(rows, stay = stay, clock = { t }); val said = ArrayList<Now>()
         fun show(p: Page, times: Int = 1, sight: Sight = clear): Now { repeat(times) { t += step; said += live.add(p, sight) }; return said.last() }
         fun nothing(ms: Long) { val end = t + ms; while (t < end) show(nobody) } }
     private fun Now.answer() = done?.verdict?.answer
@@ -107,6 +107,40 @@ class LiveTest {
     }
 
     @Test fun `one unsure picture never says not listed`() { val h = Hand(); assertNull(h.show(page("Batch No. QZX90817", p = .6f)).done); assertEquals("QZX90817", h.said.last().batch, "but the screen shows what was read"); assertEquals(Answer.NOT_LISTED, h.show(back).answer()) }
+
+    /** Found on a phone: the answer went away and the scan began again when the phone was lowered. */
+    @Test fun `the answer stays until the person goes on`() {
+        val h = Hand(stay = true); assertEquals(Answer.NOT_LISTED, h.show(back, 2).answer()); val a = h.said.last()
+        h.show(front, 5); h.show(listed, 10); h.show(page("ORBIDAL TABLETS", "Batch No. KTX40917", "EXP 11/2027"), 10); h.nothing(60_000)
+        assertSame(a, h.said.last()); assertTrue(h.live.rests); h.live.forget(); assertFalse(h.live.rests); assertEquals(Answer.MATCH, h.show(listed).answer())
+    }
+
+    @Test fun `after the answer a warning can only get stronger`() {
+        val n = Hand(stay = true); while (n.said.lastOrNull()?.done == null) n.show(page("COLDRIF SYRUP", "Batch No. SR-13")); assertEquals(Answer.NEAR, n.said.last().answer())
+        assertEquals(Answer.MATCH, n.show(listed).answer(), "the same pack, now with its expiry")
+        fun rank(x: Now) = listOf(Answer.NOT_LISTED, Answer.NEAR, Answer.MATCH).indexOf(x.answer()); val rnd = Random(42); var answers = 0
+        val some = listOf(front, back, date, nobody, listed, page("COLDRIF SYRUP", "Batch No. SR-13"), page("Batch No. SR-18", p = .6f), page("COLDRIF SYRUP", "Batch No. SR-73", "EXP 04/2027", p = .5f, or = '1'), page("ORBIDAL TABLETS", "Batch No. KTX40917", "EXP 11/2027"))
+        repeat(200) { val h = Hand(300, stay = true); var was = -1
+            repeat(40) { val now = rank(h.show(some[rnd.nextInt(some.size)])); assertTrue(now >= was, "$was to $now"); was = now }; if (was >= 0) answers++ }
+        assertTrue(answers > 150, "only $answers answers")
+    }
+
+    @Test fun `the missing fact can be shown, and the warning comes back without it`() {
+        val a = Hand(stay = true); while (a.said.lastOrNull()?.done == null) a.show(page("COLDRIF SYRUP", "Batch No. SR-13")); a.nothing(5000)
+        assertNull(a.live.more().done); assertFalse(a.live.rests); a.show(page("COLDRIF SYRUP", "EXP 04/2027"), 3); assertEquals(Answer.MATCH, a.said.last().answer(), "the batch is remembered")
+        val b = Hand(stay = true); while (b.said.lastOrNull()?.done == null) b.show(page("COLDRIF SYRUP", "Batch No. SR-13")); b.live.more(); b.show(page("KEEP UPRIGHT ALWAYS", "Marketed by Greenfield Lifesciences", "Kasauli Himachal"), 6); b.nothing(Live.GIVE_UP + 1000); assertEquals(Answer.NEAR, b.said.last().answer())
+        val m = Hand(stay = true); m.show(listed); assertEquals(Answer.MATCH, m.live.more().answer(), "a match is not opened again")
+    }
+
+    @Test fun `turning the pack over does not wipe out its batch`() {
+        val h = Hand(stay = true); h.show(page("SAMPLEX 500", "B.No. QZX90817", p = .6f)); assertNull(h.said.last().done)
+        h.show(page("KEEP UPRIGHT ALWAYS", "Marketed by Greenfield Lifesciences", "Kasauli Himachal"), 4); assertEquals("QZX90817", h.said.last().batch); assertEquals(Answer.NOT_LISTED, h.show(back).answer())
+    }
+
+    @Test fun `the diary tells why, and no code or name`() {
+        val h = Hand(stay = true); h.nothing(1400); h.show(front, 2); h.show(back, 2); val d = h.live.diary
+        assertEquals(listOf(6, 2, 2, 1), listOf(d.pictures, d.empty, d.unlabelled, d.undecided)); assertEquals(700, d.wait); assertFalse(Regex("QZX|SAMPLEX|90817").containsMatchIn("$d"), "$d")
+    }
 
     @Test fun `ten minutes without a stop`() {
         val rnd = Random(42); val h = Hand(300); val some = listOf(front, back, date, nobody, page("ORBIDAL TABLETS", "Batch No. KTX40917", "EXP 11/2027"), page("x", "88", "EXP", "B.No.", "MFG 13/2099"), page("COLDRIF SYRUP", "Batch No. SR-73", p = .5f, or = '1'))

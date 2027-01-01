@@ -24,6 +24,7 @@ class ScanState(app: App, main: Executor) {
     var now by mutableStateOf(Now()); var seen by mutableStateOf<Seen?>(null)
     val scanner = Scanner(app, { s -> main.execute { seen = Seen(s.boxes, s.wide, s.tall, seen?.marks ?: emptyList()) } }) { n, s -> main.execute { now = n; seen = s } }
     fun next() { now = Now(); seen = null; scanner.next() }
+    fun more() { now = Now(now.batch, now.exp); seen = null; scanner.more() }
 }
 
 /** What lies over the scan besides the camera: typing, a chosen photo and its answer, passing the list on. */
