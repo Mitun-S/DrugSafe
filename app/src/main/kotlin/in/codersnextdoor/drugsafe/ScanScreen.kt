@@ -107,7 +107,10 @@ enum class Place(val icon: Int, val word: Int) { SCAN(R.drawable.ic_barcode_scan
 
 @Composable
 fun hintText(h: Hint?) = stringResource(when (h) { Hint.LIGHT -> R.string.hint_light; Hint.GLARE -> R.string.hint_glare; Hint.STILL -> R.string.hint_still; Hint.CLOSER -> R.string.hint_closer; Hint.TURN -> R.string.hint_turn
-    Hint.FLAP -> R.string.hint_flap; Hint.AGAIN -> R.string.hint_again; Hint.CLASH -> R.string.hint_clash; else -> R.string.hint_batch })
+    Hint.FLAP -> R.string.hint_flap; Hint.AGAIN -> R.string.hint_again; Hint.CLASH -> R.string.hint_clash; Hint.MEDICINE -> R.string.hint_medicine; Hint.NAME -> R.string.near_name; else -> R.string.hint_batch })
+
+/** The words for the fact that is missing. */
+fun askText(a: Ask) = when (a) { Ask.EXPIRY -> R.string.near_expiry; Ask.NAME -> R.string.near_name; Ask.MAKER -> R.string.near_maker; Ask.CLOSER -> R.string.near_do }
 
 /** One fact that was read. The place for it is always there, so nothing jumps when it comes in. */
 @Composable
@@ -136,7 +139,7 @@ fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: 
             }
             Column(Modifier.fillMaxWidth()) {
                 Fixed(1.3f) { Column(Modifier.fillMaxWidth().padding(24.dp, 16.dp, 24.dp, 12.dp)) {
-                    Text(if (now.batch.isNotEmpty() && now.hint == null) stringResource(R.string.reading) else hintText(now.hint), Modifier.semantics { liveRegion = LiveRegionMode.Polite }.heightIn(min = 44.dp), Night.text, style = Type.lead)
+                    Text(if (now.ask != null) stringResource(askText(now.ask!!)) else if (now.batch.isNotEmpty() && now.hint == null) stringResource(R.string.reading) else hintText(now.hint), Modifier.semantics { liveRegion = LiveRegionMode.Polite }.heightIn(min = 44.dp), Night.text, style = Type.lead)
                     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         Field(R.string.batch, now.batch, Night.text, Night.quiet, Modifier.weight(1f)); Field(R.string.expiry, if (now.exp.isEmpty()) "" else month(now.exp), Night.text, Night.quiet, Modifier.weight(1f))
                     }
@@ -168,7 +171,7 @@ fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: 
                 }
                 // The answer stays, so the way on is always in view.
                 Column(Modifier.fillMaxWidth().padding(24.dp, 4.dp, 24.dp, 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val fact = when (done.ask) { Ask.EXPIRY -> R.string.near_expiry; Ask.NAME -> R.string.near_name; Ask.MAKER -> R.string.near_maker; Ask.CLOSER -> R.string.near_do; null -> null }
+                    val fact = done.ask?.let(::askText)
                     if (fact != null) Action(fact, Ink.text, Ink.paper, onMore)
                     Action(R.string.scan_next, Ink.action, Ink.onAction, onNext)
                 }

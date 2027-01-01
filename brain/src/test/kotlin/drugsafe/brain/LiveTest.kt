@@ -12,7 +12,7 @@ class LiveTest {
         fun show(p: Page, times: Int = 1, sight: Sight = clear): Now { repeat(times) { t += step; said += live.add(p, sight) }; return said.last() }
         fun nothing(ms: Long) { val end = t + ms; while (t < end) show(nobody) } }
     private fun Now.answer() = done?.verdict?.answer
-    private val front = page("SAMPLEX 500 TABLETS", "Keep out of reach of children", "Marketed by Bluehill Remedies"); private val back = page("SAMPLEX 500", "B.No. QZX90817", "MFG 05/2026")
+    private val front = page("SAMPLEX 500 TABLETS", "Keep out of reach of children", "Marketed by Bluehill Remedies"); private val back = page("SAMPLEX 500 TABLETS", "B.No. QZX90817", "MFG 05/2026")
     private val date = page("SAMPLEX 500", "EXP 05/2028"); private val listed = page("COLDRIF SYRUP", "Batch No. SR-13", "EXP 04/2027", "SRESAN PHARMACEUTICAL MANUFACTURER")
 
     @Test fun `what was read once is kept while the pack turns`() {
@@ -92,7 +92,7 @@ class LiveTest {
 
     /** The expiry of the pack before must not turn a listed batch into "not listed". */
     @Test fun `an expiry from the pack before never hides a listed one`() {
-        val h = Hand(); h.show(page("EXP 05/2030"), 2); h.show(page("Batch No. SR-13"), 6)
+        val h = Hand(); h.show(page("EXP 05/2030"), 2); h.show(page("COLDRIF SYRUP", "Batch No. SR-13"), 6)
         for (n in h.said) assertNotEquals(Answer.NOT_LISTED, n.answer()); assertEquals(Answer.NEAR, h.said.last().answer())
     }
 
@@ -124,6 +124,26 @@ class LiveTest {
         repeat(200) { val h = Hand(300, stay = true); var was = -1
             repeat(40) { val now = rank(h.show(some[rnd.nextInt(some.size)])); assertTrue(now >= was, "$was to $now"); was = now }; if (was >= 0) answers++ }
         assertTrue(answers > 150, "only $answers answers")
+    }
+
+    /** Found on a phone: "Near match" for any object. Each of these holds a code that is on the list, or one letter beside it. */
+    @Test fun `nothing is said about a thing that is no medicine`() {
+        val codes = listOf("SR-13", "SR-73", "GB08DA1990", "FO1TJ062") + rows.filter { it.batch.length >= 5 && it.batch.any(Char::isDigit) }.shuffled(Random(42)).take(200).map { it.batch }
+        for (c in codes) for (p in listOf(page("THE ART OF COOKING", c, "SECOND EDITION 1998"), page("ROAD WORKS AHEAD", "$c 24 KM"),
+            page("CRUNCHY BISCUITS", "Batch No. $c", "BEST BEFORE 05/2031", "NUTRITION per 100 g: Protein 7 g, Energy 480 kcal, Sodium 210 mg", "FSSAI LIC. NO. 10012011000123", "Glucose syrup"))) {
+            val h = Hand(stay = true); h.show(p, 20); assertNull(h.said.last().done, "$c ${p.lines.joinToString { it.text }}"); assertTrue(h.said.last().hint in setOf(Hint.MEDICINE, Hint.NAME), "$c ${h.said.last().hint}") }
+        val h = Hand(stay = true); h.show(page("Batch No. QZX90817"), 2); assertEquals(Hint.NAME, h.said.last().hint); assertEquals(Answer.NOT_LISTED, h.show(front, 2).let { h.show(back).answer() }, "its other side says what it is")
+    }
+
+    /** A near match is no answer as long as one fact would settle it. */
+    @Test fun `the missing fact is asked for before near match is said`() {
+        val h = Hand(stay = true); val p = page("COLDRIF SYRUP", "Batch No. SR-13"); h.show(p, 2); val a = h.said.last(); assertNull(a.done); assertEquals(Ask.EXPIRY, a.ask); assertEquals("SR-13", a.batch)
+        h.nothing(3000); assertEquals(Ask.EXPIRY, h.said.last().ask, "it is still asked for while the pack turns"); assertEquals(Answer.MATCH, h.show(page("COLDRIF SYRUP", "EXP 04/2027"), 2).answer())
+        val n = Hand(stay = true); n.show(p, 2); n.nothing(Live.GIVE_UP + 700); assertEquals(Answer.NEAR, n.said.last().answer(), "nobody showed it: then it is said"); val from = n.said.indexOfFirst { it.ask != null }; assertTrue(n.said.take(from).all { it.done == null })
+    }
+
+    @Test fun `after eight seconds without a batch there is a choice`() {
+        for (p in listOf(nobody, front, page("ROAD WORKS AHEAD"))) { val h = Hand(stay = true); h.show(p, 11); assertFalse(h.said.last().choose); h.show(p, 2); assertTrue(h.said.last().choose) }
     }
 
     @Test fun `the missing fact can be shown, and the warning comes back without it`() {

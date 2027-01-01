@@ -9,9 +9,7 @@ class Shelf(private val rows: List<Row>) {
     fun check(k: Kept): Verdict = Rule.decide(Pack(listOf(k.batch), k.exp, k.text), rows)
 
     /** Ingredients are the words that official product names use often, without words for form, salt and strength. Nothing here is typed from memory except the spellings. */
-    private val known: Set<String> by lazy {
-        rows.flatMap { r -> words(r.product).toSet() }.groupingBy { it }.eachCount().filter { (w, n) -> n >= 4 && w.length >= 6 && w !in PLAIN }.keys
-    }
+    private val known get() = Medicine.of(rows).known
     fun ingredients(text: String): Set<String> = words(text).filter { it in known }.toSet()
 
     /** Packs that hold the same ingredient: ingredient, and the packs. Two packs of one medicine under one name are no surprise and are left out. */
@@ -19,6 +17,7 @@ class Shelf(private val rows: List<Row>) {
         .filter { (_, ks) -> ks.map { words(it.name).toSet() }.toSet().size > 1 }.map { it.key to it.value }.sortedBy { it.first }
 
     companion object {
+        internal fun known(rows: List<Row>): Set<String> = rows.flatMap { r -> words(r.product).toSet() }.groupingBy { it }.eachCount().filter { (w, n) -> n >= 4 && w.length >= 6 && w !in PLAIN }.keys
         /** Over means: the month printed on the pack has passed. A medicine may be used until the end of that month. */
         fun over(exp: String, today: String) = exp.length == 7 && exp < today.take(7)
         private fun number(ym: String) = ym.substring(0, 4).toInt() * 12 + ym.substring(5, 7).toInt()
@@ -36,6 +35,6 @@ class Shelf(private val rows: List<Row>) {
             "dihydrochloride disinfectant disintegrating dissolving eldervit extract folate fungal glycol golden granule hexachloride hospital hydrochlori hydrogen jkmscl junior kwikpen lactic lipoic liposomal lipstick medoxomil mehandi methyl " +
             "monopropylen mounjaro multiple natural nebuliser ophthalmic opthalmic orally orotate pantothenate pebammyl peritoneal peroxide picolinate propionate propylene proxetil released ringer ringers rolled rosuvas sachet salicylate " +
             "sanitizer sencal shampoo spores stearate sterilized sublingual supply tables tabletsip tonzee urimax valerate veterinary vitamins wellmox ferric ferrous bacillus chromium selenium linseed aloevera benzene benzyl formaldehyde").split(' ').toSet()
-        private fun words(s: String) = s.lowercase().split(Regex("[^a-z]+")).filter { it.length > 2 }.map { SPELL[it] ?: it.replace(Regex("^sulf"), "sulph").replace(Regex("^ceph"), "cef") }
+        internal fun words(s: String) = s.lowercase().split(Regex("[^a-z]+")).filter { it.length > 2 }.map { SPELL[it] ?: it.replace(Regex("^sulf"), "sulph").replace(Regex("^ceph"), "cef") }
     }
 }

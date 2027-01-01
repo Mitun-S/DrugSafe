@@ -134,7 +134,7 @@ class BrainTest {
 
     /** On a real phone a listed pack was called "Not listed" in 4 of 20 scans: one unsure picture was enough. */
     @Test fun `one picture never says not listed`() {
-        val s = Scan(rows, clock = { 0 }); val p = page("Batch No. QZX90817", "EXP 05/2028", p = 0.6f)
+        val s = Scan(rows, clock = { 0 }); val p = page("SAMPLEX TABLETS", "Batch No. QZX90817", "EXP 05/2028", p = 0.6f)
         assertEquals("GOING", said(s.add(p, clear))); assertEquals("AGAIN", said(Scan(rows, clock = { 0 }).run { add(p, clear); end() })); assertEquals("NOT_LISTED", said(s.add(p, clear)))
     }
 

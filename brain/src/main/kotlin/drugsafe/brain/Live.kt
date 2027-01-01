@@ -6,7 +6,9 @@ import drugsafe.reader.Sight
 import drugsafe.reader.clockMs
 
 /** What the scanner knows about the pack in view at this moment. [marks] are the lines that hold the batch and the dates. */
-class Now(val batch: String = "", val exp: String = "", val done: Step.Done? = null, val hint: Hint? = null, val marks: List<Quad> = emptyList())
+class Now(val batch: String = "", val exp: String = "", val done: Step.Done? = null, val hint: Hint? = null, val marks: List<Quad> = emptyList(),
+          /** The one fact that is missing. It is asked for before "near match" is said. */ val ask: Ask? = null,
+          /** Nothing came of it for a while: offer a photo or typing. */ val choose: Boolean = false)
 
 /** Why a scan took as long as it did. Only counts and times: no batch, no name, so it can be sent to us. */
 class Diary(private val start: Long) {
@@ -31,11 +33,11 @@ class Diary(private val start: Long) {
  *  After [limitMs] without an answer there is one instruction, so nobody waits for nothing.
  *
  *  With [stay] the answer belongs to the person: only [forget] or [more] takes it away. For [QUIET] ms more pictures of the same pack are still weighed,
- *  and they can only make a warning stronger. Then the scan rests. Without [stay] the next pack is noticed by itself: for shops, pack after pack. */
+ *  and they can only make a warning stronger. Then the scan rests. A near match is not said before its missing fact was asked for. Without [stay] the next pack is noticed by itself: for shops, pack after pack. */
 class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, private val stay: Boolean = false, private val clock: () -> Long = ::clockMs) {
     private var scan = Scan(rows, clock = clock); private var now = Now()
     private var began = clock(); private var moved = began; private var printed = began; private var last = ""; private var held = 0; private var since = 0L; private var strange = 0; private var away = false; private var turn = ""; private var plain = false; private var rival = ""; private var named = false; private var pictures = 0
-    private var answered = 0L; private var asked: Ask? = null; private var askedAt = 0L
+    private var answered = 0L; private var asked: Ask? = null; private var nearAt = 0L
     var diary = Diary(began); private set
 
     /** Everything needed is known: the next pictures only have to notice another pack. */
@@ -54,9 +56,9 @@ class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, 
 
     /** The person wants to show the missing fact of a near match. What was read stays; without the fact the same answer comes back. */
     fun more(): Now { val d = now.done; if (d == null || warned) return now
-        asked = d.ask; askedAt = clock(); last = ""; held = 0; moved = askedAt; return Now(now.batch, now.exp).also { now = it } }
+        asked = d.ask; nearAt = clock(); last = ""; held = 0; moved = nearAt; return Now(now.batch, now.exp, ask = d.ask).also { now = it } }
 
-    private fun clear() { scan = Scan(rows, clock = clock); now = Now(); last = ""; held = 0; strange = 0; away = false; turn = ""; rival = ""; named = false; pictures = 0; asked = null; began = clock(); moved = began; printed = began }
+    private fun clear() { scan = Scan(rows, clock = clock); now = Now(); last = ""; held = 0; strange = 0; away = false; turn = ""; rival = ""; named = false; pictures = 0; asked = null; nearAt = 0; began = clock(); moved = began; printed = began }
 
     fun add(page: Page, sight: Sight, codes: List<String> = emptyList()): Now {
         closer = !closer && page.boxes.size > CROWD && !scan.frames.labelled && Pick.fields(page.lines).spots.isEmpty()
@@ -95,7 +97,7 @@ class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, 
 
     /** Something in view does not fit the pack in memory. "Not listed" must not stand beside another pack, so it goes at once and comes back
      *  when the pack does. A near match is a warning: it stays until the other pack is certain. */
-    private fun hold(): Now = Now(now.batch, now.exp, now.done?.takeIf { it.verdict.answer == Answer.NEAR }, now.hint).also { if (it.done == null) last = ""; now = it; diary.held++ }
+    private fun hold(): Now = Now(now.batch, now.exp, now.done?.takeIf { it.verdict.answer == Answer.NEAR }, now.hint, ask = now.ask).also { if (it.done == null) last = ""; now = it; diary.held++ }
 
     /** Quite another batch was read twice, and at least once beside its label. The label is often lost in one picture and there in the next. */
     private fun changed(f: Fields): Boolean {
@@ -130,22 +132,24 @@ class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, 
     }
 
     private fun show(marks: List<Quad>, t: Long): Now {
-        val fr = scan.frames; var done = now.done; var batch = ""
+        val fr = scan.frames; var done = now.done; var batch = ""; var ask: Ask? = null; var nameless = false
         if (fr.clash) return Now(now.batch, fr.exp, null, Hint.CLASH, marks).also { now = it }
         if (fr.hasBatch) {
             val pack = fr.pack(); val v = scan.decide(pack); if (fr.labelled) batch = pack.batches.firstOrNull() ?: ""
             val key = v.answer.name + v.best?.row?.id; if (key == last) held++ else { last = key; held = 1; since = t }
-            val say = when (v.answer) {
+            if (v.answer == Answer.NEAR && stay && done == null && scan.believed(v)) { ask = Scan.ask(v); if (nearAt == 0L) nearAt = t; if (ask != null) asked = ask }
+            val say = scan.believed(v).also { nameless = !it && fr.labelled } && when (v.answer) {
                 Answer.MATCH -> scan.clear(v) || held > 1
-                Answer.NEAR -> if (asked != null && Scan.ask(v) == asked) t - askedAt >= GIVE_UP else held > 1 && t - since >= 700 || t - began >= limitMs // the next picture often settles it
+                Answer.NEAR -> if (ask != null) t - nearAt >= GIVE_UP else held > 1 && t - since >= 700 || t - began >= limitMs // the next picture often settles it
                 Answer.NOT_LISTED -> scan.known(v, pack)
                 Answer.UNREAD -> false
             }
             if (say) { batch = v.best?.read?.takeIf { v.answer != Answer.NOT_LISTED } ?: batch; done = Step.Done(v, Pack(listOf(batch) + (pack.batches - batch), pack.exp, pack.text), Scan.ask(v), t - began, pictures); if (now.done == null) { answered = t; asked = null; diary.answered(t) } } else if (fr.labelled) diary.undecided++
         }
         if (batch != now.batch || fr.exp != now.exp) moved = t // something new was read: that is progress, no instruction needed
-        val hint = if (done != null) null else if (t - (if (batch.isEmpty()) began else maxOf(began, moved)) < limitMs) now.hint else if (batch.isNotEmpty()) (scan.problem?.takeIf { it in HELP } ?: Hint.STILL) else scan.problem ?: Hint.SHOW_BATCH
-        return Now(batch, fr.exp, done, hint, marks).also { now = it }
+        val wait = t - if (batch.isEmpty()) began else maxOf(began, moved)
+        val hint = if (done != null || ask != null) null else if (nameless && pictures > 1) Hint.NAME else if (wait < limitMs) now.hint.takeIf { it != Hint.NAME } else if (batch.isNotEmpty()) (scan.problem?.takeIf { it in HELP } ?: Hint.STILL) else scan.problem ?: Hint.SHOW_BATCH
+        return Now(batch, fr.exp, done, hint, marks, if (done == null) ask else null, done == null && ask == null && wait >= GIVE_UP).also { now = it }
     }
 
     companion object {

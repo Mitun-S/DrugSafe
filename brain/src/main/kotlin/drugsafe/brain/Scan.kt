@@ -6,7 +6,7 @@ import drugsafe.reader.clockMs
 import kotlin.math.ln
 
 /** What the person should do to help the camera. */
-enum class Hint { LIGHT, GLARE, STILL, CLOSER, SHOW_BATCH, TURN, FLAP, AGAIN, CLASH }
+enum class Hint { LIGHT, GLARE, STILL, CLOSER, SHOW_BATCH, TURN, FLAP, AGAIN, CLASH, /** No sign of a medicine. */ MEDICINE, /** A batch was read, but not yet what it is. */ NAME }
 
 /** The one fact that would settle a "near match". */
 enum class Ask { EXPIRY, NAME, MAKER, CLOSER }
@@ -57,15 +57,17 @@ class Frames {
     fun pack(): Pack {
         val codes = seen().flatMap { f -> f.spots.map { it.code } }.distinct().map { it to fits(it) }.sortedByDescending { it.second }
         val good = codes.filter { it.second >= codes[0].second + Rule.CLOSE }.take(6).map { it.first }
-        return Pack(good, agreed(all.map { it.exp }), words.joinToString(" "))
+        return Pack(good, agreed(all.map { it.exp }), text)
     }
+    /** All print that was read by now. */
+    val text get() = words.joinToString(" ")
     /** What was read of the expiry by now. */
     val exp get() = agreed(all.map { it.exp })
     /** The expiry was read beside the batch, or twice after it. Before that it could still come from the pack that was in view earlier. */
     val expSure: Boolean get() { val e = exp; val from = all.indexOfFirst { it.labelled }
         return e.isNotEmpty() && (all.any { it.labelled && it.exp == e } || (from >= 0 && all.drop(from).count { it.exp == e } >= 2)) }
     /** Words that tell one medicine from another. */
-    val telling get() = Names.telling(words.joinToString(" "))
+    val telling get() = Names.telling(text)
 
     /** How many pictures showed this very code beside its label. */
     fun sameCode(code: String) = all.sumOf { f -> (if (f.labelled && f.spots.any { Codes.fold(it.code) == Codes.fold(code) }) (if (f.byCode) 2 else 1) else 0).toInt() }
@@ -97,7 +99,7 @@ class Scan(private val rows: List<Row>, frames: Frames = Frames(), private val l
            private val clock: () -> Long = ::clockMs) {
     /** What was seen so far. The next scan of the same pack may go on from here. */
     var frames = frames; private set
-    private val began = clock(); private var last = ""; private var used = 0; private var trouble: Hint? = null
+    private val signs = Medicine.of(rows); private val began = clock(); private var last = ""; private var used = 0; private var trouble: Hint? = null
     val left get() = limitMs - (clock() - began)
     private val ms get() = clock() - began
     /** A blurred picture may be left out, but only in the first moments. */
@@ -110,7 +112,7 @@ class Scan(private val rows: List<Row>, frames: Frames = Frames(), private val l
             if (frames.clash) return Step.Tell(Hint.CLASH, ms)
             val pack = frames.pack(); val v = decide(pack)
             val now = v.answer.name + v.best?.row?.id
-            if (v.answer != Answer.NEAR && (clear(v) || (now == last && known(v, pack)))) return done(v, pack)
+            if (v.answer != Answer.NEAR && believed(v) && (clear(v) || (now == last && known(v, pack)))) return done(v, pack)
             last = now
         }
         return if (left <= 0 || used >= MOST) end() else Step.Going
@@ -125,11 +127,22 @@ class Scan(private val rows: List<Row>, frames: Frames = Frames(), private val l
         trouble = when { sight.dark -> Hint.LIGHT; sight.glare -> Hint.GLARE; page.boxes.size < 2 -> if (sight.blur) Hint.STILL else Hint.CLOSER; sight.blur -> Hint.STILL; else -> where(f.text) }
         return other
     }
-    internal val problem get() = trouble
+    /** Without a sign of a medicine the only help is: show a medicine. */
+    internal val problem get() = trouble?.takeIf { it == Hint.LIGHT || it == Hint.GLARE || it == Hint.STILL || it == Hint.FLAP || frames.labelled || sign } ?: if (sign) null else Hint.MEDICINE
+    /** The print shows a sign of a medicine. Once seen it stays true for this pack. */
+    internal val sign: Boolean get() = signs.sign(frames.text)
+
+    /** Something may be said only about a medicine, and only when its batch stands beside its label. Two things can stand in for that, because no other thing has them by chance:
+     *  the same code and expiry as in the list, or the same code and name. Without a label the code, the expiry and the name or maker must all agree. */
+    internal fun believed(v: Verdict): Boolean { val s = v.best
+        if (v.answer != Answer.NOT_LISTED && s != null && (s.code == Code.EXACT || s.code == Code.ALIKE)) {
+            if (frames.labelled && (s.name == Word.FOUND || s.exp == Date.SAME)) return true
+            if (s.exp == Date.SAME && (s.name == Word.FOUND || s.maker == Word.FOUND && Rule.size(s.row.fold) != "short")) return true }
+        return frames.labelled && sign }
 
     /** The time is over, or the camera sent nothing. */
     fun end(): Step {
-        if (!frames.hasBatch) return Step.Tell(trouble ?: Hint.CLOSER, ms)
+        if (!frames.hasBatch) return Step.Tell(problem ?: Hint.CLOSER, ms)
         val pack = frames.pack()
         return done(decide(pack), pack)
     }
@@ -155,7 +168,7 @@ class Scan(private val rows: List<Row>, frames: Frames = Frames(), private val l
         else -> Hint.SHOW_BATCH
     }
 
-    private fun done(v: Verdict, pack: Pack) = if (v.answer == Answer.UNREAD) Step.Tell(Hint.SHOW_BATCH, ms) else if (!known(v, pack)) Step.Tell(if (frames.labelled) Hint.AGAIN else trouble ?: Hint.SHOW_BATCH, ms) else Step.Done(v, pack, ask(v, points), ms, used)
+    private fun done(v: Verdict, pack: Pack) = if (v.answer == Answer.UNREAD) Step.Tell(Hint.SHOW_BATCH, ms) else if (!known(v, pack)) Step.Tell(if (frames.labelled) Hint.AGAIN else problem ?: Hint.SHOW_BATCH, ms) else if (!believed(v)) Step.Tell(if (frames.labelled) Hint.NAME else problem ?: Hint.SHOW_BATCH, ms) else Step.Done(v, pack, ask(v, points), ms, used)
 
     companion object {
         const val LIMIT = 3000L

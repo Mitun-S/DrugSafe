@@ -16,6 +16,7 @@
     <string name="hint_turn">Turn the pack to its batch number</string>
     <string name="hint_flap">Open the flap. The batch is there</string>
     <string name="hint_again">Hold still. Reading the batch again</string>
+    <string name="hint_medicine">Show a medicine pack</string>
     <string name="hint_clash">Code and print name different batches. Ask the shop</string>
 
     <string name="match">Match</string>

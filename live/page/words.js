@@ -9,7 +9,7 @@ export const tongues = { en: 'English', ta: 'தமிழ்', hi: 'हिन्
 export const word = (tongue, name, ...put) => (all[tongue][name] ?? all.en[name] ?? name).replace(/%(\d)\$[sd]/g, (_, n) => put[n - 1] ?? '')
 /** 2027-04 as April 2027. */
 export const month = (ym, tongue = 'en') => (/^\d{4}-\d\d$/.test(ym ?? '') ? new Intl.DateTimeFormat(`${tongue}-IN`, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${ym}-01T00:00:00Z`)) : (ym ?? ''))
-const hints = { LIGHT: 'hint_light', GLARE: 'hint_glare', STILL: 'hint_still', CLOSER: 'hint_closer', TURN: 'hint_turn', FLAP: 'hint_flap', AGAIN: 'hint_again', CLASH: 'hint_clash' }
+const hints = { LIGHT: 'hint_light', GLARE: 'hint_glare', STILL: 'hint_still', CLOSER: 'hint_closer', TURN: 'hint_turn', FLAP: 'hint_flap', AGAIN: 'hint_again', CLASH: 'hint_clash', MEDICINE: 'hint_medicine', NAME: 'near_name' }
 export const hint = (h) => hints[h] ?? 'hint_batch'
 const asks = { EXPIRY: 'near_expiry', NAME: 'near_name', MAKER: 'near_maker' }
 export const answer = { MATCH: 'match', NEAR: 'near', NOT_LISTED: 'not_listed' }
