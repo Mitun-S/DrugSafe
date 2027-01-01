@@ -51,7 +51,7 @@ fun ShopView(s: ShopState, month: String, onPick: () -> Unit, onShare: () -> Uni
                     Text(stringResource(if (f.answer == Answer.MATCH) R.string.match else R.string.near), color = ink, style = Type.lead)
                     Text(f.item.name, color = ink, style = Type.strong); Text("${stringResource(R.string.pack)}: ${f.item.batch}" + if (f.item.exp.isEmpty()) "" else ", ${month(f.item.exp)}", color = ink, style = Type.body)
                     f.row?.let { r -> Text("${stringResource(R.string.list)}: ${r.batch}" + if (r.exp.isEmpty()) "" else ", ${month(r.exp)}", color = ink, style = Type.body) }
-                    Text(stringResource(if (f.answer == Answer.MATCH) R.string.shop_aside else R.string.near_kept), color = ink, style = Type.strong)
+                    Text(stringResource(if (f.answer == Answer.MATCH) R.string.shop_aside else R.string.w_unsure), color = ink, style = Type.strong)
                 } }
             item { Say(stringResource(R.string.shop_pick), Ink.soft, Ink.text, onClick = onPick) }
         }
