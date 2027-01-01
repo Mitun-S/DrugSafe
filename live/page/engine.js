@@ -1,0 +1,26 @@
+// The page's side of the worker.
+const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })
+const waiting = new Map(); let last = 0; let onPart = () => {}
+worker.onmessage = ({ data: m }) => {
+  if (m.part) return onPart(m.part / m.parts)
+  const w = waiting.get(m.id)
+  if (m.seen) return w?.seen?.(m.seen)
+  waiting.delete(m.id); m.error ? w?.no(new Error(m.error)) : w?.yes(m.answer)
+}
+worker.onerror = (e) => { for (const w of waiting.values()) w.no(new Error(e.message || 'The reader stopped')); waiting.clear() }
+const ask = (name, all = [], seen, move = []) => new Promise((yes, no) => { const id = ++last; waiting.set(id, { yes, no, seen }); worker.postMessage({ id, ask: name, with: all }, move) })
+
+export const open = (part) => { onPart = part; return ask('open', [new URL('./', location.href).href]) }
+export const look = (image, seen) => ask('look', [image], seen, [image.data.buffer])
+export const photo = (image) => ask('photo', [image], undefined, [image.data.buffer])
+export const next = () => ask('next')
+export const typed = (batch, name, exp) => ask('typed', [batch, name, exp])
+export const find = (text) => ask('find', [text])
+export const stock = (file) => ask('stock', [file])
+export const care = (id, taken = '') => ask('care', [id, taken])
+
+/** Anything that can be drawn, as dots. Not larger than a camera picture of the app. */
+export function dots(from, w, h, most = 1280) {
+  const k = Math.min(1, most / Math.max(w, h)); const c = new OffscreenCanvas(Math.round(w * k), Math.round(h * k)); const x = c.getContext('2d', { willReadFrequently: true })
+  x.drawImage(from, 0, 0, c.width, c.height); return x.getImageData(0, 0, c.width, c.height)
+}

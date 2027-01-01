@@ -1,0 +1,24 @@
+@font-face { font-family: Anek; src: url('../../app/src/main/res/font/anek.ttf') format('truetype'); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap; }
+/* The app's own inks. Red only for a listed batch, amber only for "look again". There is no green. */
+:root { --ink: #0e1726; --quiet: #4a5568; --paper: #fff; --soft: #e8ecf2; --edge: #c3cad5; --action: #1f3fbf; --listed: #c4121a; --again: #f2a900; --night: #121a28; --night-soft: #243044; --night-ink: #f1f4f9; --night-quiet: #b4bdcb; }
+* { box-sizing: border-box; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.125rem/1.45 Anek, system-ui, sans-serif; }
+h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; padding: 0; }
+h1 { font-size: clamp(2rem, 1.3rem + 2.6vw, 3.4rem); line-height: 1.02; font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; text-wrap: balance; }
+h2 { font-size: 1.5rem; line-height: 1.2; font-weight: 700; }
+ul, ol { list-style: none; }
+a { color: var(--action); text-underline-offset: 0.18em; }
+button, input, select { font: inherit; color: inherit; }
+button, .button { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: 0.5rem 1.25rem; border: 0; border-radius: 1rem; background: var(--soft); color: var(--ink); font-weight: 600; text-decoration: none; cursor: pointer; text-align: center; }
+button:disabled { opacity: 0.55; cursor: default; }
+.go { background: var(--action); color: #fff; }
+.dark { background: var(--ink); color: #fff; }
+input, select { min-height: 3.25rem; width: 100%; padding: 0.4rem 0.9rem; border: 2px solid var(--edge); border-radius: 0.8rem; background: #fff; }
+label { display: grid; gap: 0.25rem; font-weight: 600; }
+:focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
+.stage :focus-visible { outline-color: #a9bcff; }
+.small { font-size: 1rem; line-height: 1.35; color: var(--quiet); }
+.row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

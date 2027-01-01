@@ -31,6 +31,23 @@
         "serve"
       ],
       "port": 8080
+    },
+    {
+      "name": "live",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "live",
+        "exec",
+        "--",
+        "vite",
+        "preview",
+        "live",
+        "--port",
+        "4180",
+        "--strictPort"
+      ],
+      "port": 4180
     }
   ]
 }

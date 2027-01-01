@@ -24,12 +24,19 @@ ASKS = ["medicine strip batch expiry", "tablet strip India", "medicine pack Indi
         "drug package lot number", "paracetamol blister", "ibuprofen pack", "antibiotic capsules box", "expired medicine", "medicine foil back side", "Arzneimittel Blister", "Tablettenpackung", "médicament boîte", "vaccine vial label lot", "eye drops bottle label", "amoxicillin", "omeprazole capsules blister", "cetirizine", "azithromycin tablets", "metformin tablets"]
 
 
+def web(url, wait):
+    """Opens only https addresses, never a file of this computer."""
+    if not url.startswith("https://"):
+        raise ValueError(f"not an https address: {url}")
+    return urllib.request.urlopen(urllib.request.Request(url, headers=WHO), timeout=wait)  # nosec B310: checked above
+
+
 def ask(**q):
     """One question at a time, with a pause. When the site says "too many", it is left alone for as long as it asks."""
     for _ in range(4):
         time.sleep(4)
         try:
-            with urllib.request.urlopen(urllib.request.Request(API + "?" + urllib.parse.urlencode(q | dict(format="json", formatversion=2, maxlag=5)), headers=WHO), timeout=20) as r:
+            with web(API + "?" + urllib.parse.urlencode(q | dict(format="json", formatversion=2, maxlag=5)), 20) as r:
                 return json.load(r)
         except urllib.error.HTTPError as e:
             if e.code != 429:
@@ -69,7 +76,7 @@ def get(table: Path, to: Path):
         f = to / r["name"]
         if not f.exists():
             time.sleep(1)
-            with urllib.request.urlopen(urllib.request.Request(r["file"], headers=WHO), timeout=60) as a:
+            with web(r["file"], 60) as a:
                 f.write_bytes(a.read())
         if hashlib.sha256(f.read_bytes()).hexdigest() != r["sha256"]:
             sys.exit(f"{r['name']} is not the file that was labelled")
