@@ -211,7 +211,7 @@ fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: 
                         if (now.exp.isNotEmpty()) Field(R.string.expiry, month(now.exp), ink, ink)
                         if (expired(now.exp)) Text(stringResource(R.string.expired), color = ink, style = Type.strong)
                         if (none) Text(stringResource(R.string.not_listed_limit), color = ink, style = Type.small)
-                        if (onKeep != null) Action(R.string.keep, Ink.text, Ink.paper, onKeep)
+                        if (onKeep != null) if (none) Action(R.string.keep, Ink.text, Ink.paper, onKeep) else Press(R.string.keep, ink, onKeep)
                     }
                 }
                 // The answer stays, so the way on is always in view.

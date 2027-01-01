@@ -31,7 +31,11 @@ fun substance(name: String): String { val en = name.replaceFirstChar(Char::upper
 
 /** What people call the pack: the name they gave it, the name on the list, or what is in it. Nothing is guessed. */
 @Composable
-fun title(k: Kept, row: Listed? = null): String = k.name.ifEmpty { row?.let(::short) ?: k.contents.parts.filter { it.name in k.contents.names }.ifEmpty { k.contents.parts }.take(3).map { (substance(it.name) + "\u00A0" + it.amount.replace(' ', '\u00A0')).trim('\u00A0') }.joinToString(", ").ifEmpty { stringResource(R.string.no_name) } }
+fun title(k: Kept, row: Listed? = null): String = k.name.ifEmpty { row?.let(::short) ?: inside(k).ifEmpty { stringResource(R.string.no_name) } }
+
+/** The ingredients with their strength, as they were read. */
+@Composable
+fun inside(k: Kept): String = k.contents.parts.filter { it.name in k.contents.names }.ifEmpty { k.contents.parts }.take(3).map { (substance(it.name) + "\u00A0" + it.amount.replace(' ', '\u00A0')).trim('\u00A0') }.joinToString(", ")
 
 /** The warning in words. */
 @Composable
@@ -79,18 +83,18 @@ fun Press(word: Int, ink: Color, onClick: () -> Unit) = Text(stringResource(word
 @Composable
 private fun One(c: Checked, onEdit: () -> Unit, onTook: (Listed) -> Unit, onShop: (Kept, Listed) -> Unit, onThrow: () -> Unit) {
     val k = c.kept; val (back, ink) = when (c.todo) { Todo.NO -> Ink.listed to Ink.onListed; Todo.ASK -> Ink.again to Ink.onAgain; Todo.NOTHING -> Ink.soft to Ink.text }
-    val row = c.warnings.firstOrNull { it.danger == Danger.FAILED }?.row; val name = title(k, row)
+    val row = c.warnings.firstOrNull { it.danger == Danger.FAILED }?.row; val name = title(k, row); val parts = inside(k).takeIf { it.isNotEmpty() && it != name }
     // A pack that nobody should take shows only why. The same warning about several other packs is one line.
     val shown = c.warnings.filter { c.todo != Todo.NO || it.todo == Todo.NO || it.danger == Danger.BANNED }.groupBy { "${it.danger} ${it.what}" }.values.toList(); val say = shown.map { text(it) }
     val facts = stringResource(R.string.batch) + " " + k.batch + if (k.exp.isEmpty()) "" else ", " + stringResource(R.string.expiry).lowercase() + " " + month(k.exp)
     val group = stringResource(when (c.todo) { Todo.NO -> R.string.do_not; Todo.ASK -> R.string.ask_first; Todo.NOTHING -> R.string.nothing_found }); val unread = stringResource(R.string.parts_not_read)
     Column(Modifier.fillMaxWidth().background(back, RoundedCornerShape(18.dp)).padding(18.dp, 14.dp, 14.dp, 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Column { Text(name, color = ink, style = Type.lead); Text(facts, color = ink, style = Type.small) }
+        Column { Text(name, color = ink, style = Type.lead); if (parts != null) Text(parts, color = ink, style = Type.body); Text(facts, color = ink, style = Type.small) }
         for ((i, w) in shown.map { it[0] }.withIndex()) Column { Text(say[i], color = ink, style = Type.strong); if (w.danger != Danger.SOON) Text(w.source.name, color = ink, style = Type.small) }
         if (k.contents.parts.isEmpty()) Text(unread, color = ink, style = Type.small)
         if (row != null) Say(stringResource(R.string.took_it), ink, back) { onTook(row) }
         if (row != null) Press(R.string.shop_card, ink) { onShop(k, row) } else if (c.warnings.any { it.danger == Danger.EXPIRED }) Press(R.string.throw_away, ink, onThrow)
-        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) { Press(R.string.edit, ink, onEdit); Listen("$group. $name. $facts. ${say.joinToString(". ")}", ink, back) }
+        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) { Press(R.string.edit, ink, onEdit); Listen("$group. $name. ${parts?.plus(". ") ?: ""}$facts. ${say.joinToString(". ")}", ink, back) }
     }
 }
 
