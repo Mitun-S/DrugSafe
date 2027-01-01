@@ -5,6 +5,7 @@
 """
 import json
 import re
+import statistics
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -30,7 +31,7 @@ def fetch(to):
                 f.parent.mkdir(parents=True, exist_ok=True)
                 if not f.exists():
                     f.write_text(j["conclusion"] + "\n" + gh("api", "--allow-escape-sequences", f"repos/{REPO}/actions/jobs/{j['id']}/logs"), encoding="utf8")
-            with ThreadPoolExecutor(8) as p:
+            with ThreadPoolExecutor(3) as p:
                 list(p.map(log, jobs))
 
 
@@ -71,6 +72,14 @@ def server(folder):
     last = faults[max(faults)] if faults else {}
     return dict(tests_passed_each_time=tests, planted_faults=len(last), planted_faults_noticed=sum(v == "NOTICED" for v in last.values()), load_runs=load,
                 load_worst_p95_ms=max(x["p95_ms"] for x in load), load_errors=sum(x["errors"] for x in load))
+
+
+def rise(curve):
+    """The straight line through the values at scan 20, 40 and so on: how much it rises from scan 0 to the last one."""
+    y = [int(x) for x in curve.split(";")[0].split()]
+    x = [20 * (i + 1) for i in range(len(y))]
+    slope, start = statistics.linear_regression(x, y)
+    return round(slope * x[-1] / start, 4)
 
 
 def phone(folder):
@@ -114,11 +123,12 @@ def main(folder):
     line += [f"| {names[w]} | {p(e[w]['match_share'])} | {p(e[w]['found_at_1_percent_false_alerts'])} | {e[w]['listed_called_not_listed']} | {e[w]['other_match'] + e[w]['neighbour_match']} | {e[w]['f1']} | {e[w]['pr_auc']} |" for w in names]
     em, load, t, d = r["phone"]["emulator"], r["server"]["load_runs"], r["matching"], r["real_dates"]
     first, p95, grew = [x for a in em for x in a["first_picture_ms"]], [x["p95_ms"] for x in load], [a["memory_mb_at_the_end"] / a["memory_mb_after_20"] - 1 for a in em]
-    again = t["camera rule, Splink points"]
+    again, lines = t["camera rule, Splink points"], [rise(a["memory_curve"]) for a in em if a["memory_curve"]]
     line += ["", "## Everything else", "", "| Mark | Result | |", "|---|---|---|",
              f"| Scans in a row on an emulator that end with the right answer: all | {', '.join(a['scans_that_end'].split(' SR')[0] for a in em)} | {met(all(a['scans_that_end'].startswith(str(a['scans']) + ' x MATCH') for a in em))} |",
              f"| Opening the app to the first camera picture: 1.5 s | {min(first) / 1000:.1f} to {max(first) / 1000:.1f} s, emulator | {met(max(first) <= 1500)} |",
-             f"| Memory grows by at most 10% over the scans | {", ".join(p(g) for g in grew)}, emulator; the last two after a repair, over 200 scans | {met(max(grew) <= .1)} |",
+             f"| Memory grows by at most 10% over the scans | {", ".join(p(g) for g in grew)}, emulator; the last {len(lines)} after a repair, over 200 scans | {met(max(grew) <= .1)} |",
+             f"| The same as a straight line through ten values, over 200 scans: at most 10% | {', '.join(p(x) for x in lines)}, emulator | {met(max(lines) <= .1)} |",
              f"| Faults planted on purpose that a test notices, app | {', '.join(str(x['noticed']) + ' of ' + str(x['planted']) for x in r['app_faults'].values())} | {met(all(x['noticed'] == x['planted'] for x in r['app_faults'].values()))} |",
              f"| Faults planted on purpose that a test notices, server | {r['server']['planted_faults_noticed']} of {r['server']['planted_faults']} | {met(r['server']['planted_faults_noticed'] == r['server']['planted_faults'])} |",
              f"| Server, 200 users at once, 95 of 100 answers within 200 ms | {min(p95):.0f} to {max(p95):.0f} ms over {len(p95)} runs, {r['server']['load_errors']} errors; slow on older processors | {met(max(p95) <= 200)} |",
