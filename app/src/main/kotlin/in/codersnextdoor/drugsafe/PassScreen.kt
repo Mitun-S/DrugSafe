@@ -79,7 +79,7 @@ fun TakeScreen(app: App, onTaken: (Official) -> Unit, onScan: () -> Unit, onBack
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { may = it }
     val taker = remember(turn) { Taker(app) { t, o -> main.execute { state = t; if (o != null) onTaken(o) } } }
     if (!may) Notice(stringResource(R.string.camera_title), stringResource(R.string.camera_why), stringResource(R.string.camera_allow)) { ask.launch(Manifest.permission.CAMERA) }
-    else TakeView(state, { state = Taking(); turn++ }, onScan, onBack) { key(turn) { Camera(false, Modifier.fillMaxSize(), { main.execute { state = Taking(trouble = R.string.camera_stopped) } }, Area.ALL, taker::picture) } }
+    else TakeView(state, { state = Taking(); turn++ }, onScan, onBack) { key(turn) { Camera(false, Modifier.fillMaxSize(), { main.execute { state = Taking(trouble = R.string.camera_stopped) } }, Area.ALL, onPicture = taker::picture) } }
 }
 
 /** Reads the moving codes and hands the packet to the store, which checks the seal. */
