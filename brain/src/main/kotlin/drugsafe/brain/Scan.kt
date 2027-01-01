@@ -135,9 +135,10 @@ class Scan(private val rows: List<Row>, frames: Frames = Frames(), private val l
     /** Something may be said only about a medicine, and only when its batch stands beside its label. Two things can stand in for that, because no other thing has them by chance:
      *  the same code and expiry as in the list, or the same code and name. Without a label the code, the expiry and the name or maker must all agree. */
     internal fun believed(v: Verdict): Boolean { val s = v.best
-        if (v.answer != Answer.NOT_LISTED && s != null && (s.code == Code.EXACT || s.code == Code.ALIKE)) {
-            if (frames.labelled && (s.name == Word.FOUND || s.exp == Date.SAME)) return true
-            if (s.exp == Date.SAME && (s.name == Word.FOUND || s.maker == Word.FOUND && Rule.size(s.row.fold) != "short")) return true }
+        if (v.answer != Answer.NOT_LISTED && s != null) {
+            if (frames.labelled && s.name == Word.FOUND) return true // the name of a listed medicine is a sign of a medicine, also when one letter of the batch is in doubt
+            val same = s.code == Code.EXACT || s.code == Code.ALIKE; if (frames.labelled && same && s.exp == Date.SAME) return true
+            if (same && s.exp == Date.SAME && (s.name == Word.FOUND || s.maker == Word.FOUND && Rule.size(s.row.fold) != "short")) return true }
         return frames.labelled && sign }
 
     /** The time is over, or the camera sent nothing. */

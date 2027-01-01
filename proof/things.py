@@ -27,7 +27,7 @@ PRODUCT_LEARN, PRODUCT_BLIND = 130, 190
 def web(url):
     if not url.startswith("https://"):
         raise ValueError(url)
-    with urllib.request.urlopen(url, timeout=120) as r:
+    with urllib.request.urlopen(url, timeout=120) as r:  # nosec B310 (only https, checked above)
         return r.read()
 
 

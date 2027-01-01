@@ -139,15 +139,17 @@ class BrainTest {
     }
 
     @Test fun `a code without its label never says not listed`() {
-        val s = Scan(rows, clock = { 0 }); var step: Step = Step.Going; repeat(5) { if (step is Step.Going) step = s.add(page("3081417", "QZX90817"), clear) }
+        val s = Scan(rows, clock = { 0 }); var step: Step = Step.Going; repeat(5) { if (step is Step.Going) step = s.add(page("SAMPLEX TABLETS", "3081417", "QZX90817"), clear) }
+        assertEquals(0, s.frames.sameCode("QZX90817"), "without its label it does not count")
         assertTrue(step is Step.Tell, said(step))
     }
 
     /** SR-73 or N-25 was read for SR-13. The syrup is on the list with the next letter: ask, do not say "Not listed". */
     @Test fun `one unsure letter beside a listed batch asks`() {
         for (r in rows.filter { it.batch.uppercase() == "SR-13" }) for (read in listOf("SR-73", "SR-18")) {
-            val s = Scan(rows, clock = { 0 }); val p = page("COLDRIF SYRUP", "Batch No. $read", "EXP 04/2027", p = 0.55f, or = if (read == "SR-73") '1' else '3'); s.add(p, clear)
+            val s = Scan(rows, clock = { 0 }); val p = page("COLDRIF SYRUP", "Dosage: as directed by the physician", "Batch No. $read", "EXP 04/2027", p = 0.55f, or = if (read == "SR-73") '1' else '3'); s.add(p, clear)
             assertNotEquals("NOT_LISTED", said(s.add(p, clear).let { if (it is Step.Going) s.end() else it }), "$read ${r.product}")
+            val bare = Scan(rows, clock = { 0 }); bare.add(page("COLDRIF SYRUP", "Batch No. $read", "EXP 04/2027", p = 0.55f, or = if (read == "SR-73") '1' else '3'), clear); assertEquals("NEAR", said(bare.end()), "the name is enough to ask, $read")
         }
     }
 

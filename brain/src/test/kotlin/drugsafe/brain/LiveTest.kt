@@ -50,7 +50,7 @@ class LiveTest {
     /** One chosen photo is looked at up to three times, but three looks are still one photo. */
     @Test fun `one unsure photo never says not listed`() {
         fun say(p: Page, ms: Long = 500): Step { var t = 0L; return Still.check(rows, clear, emptyList(), Still.LIMIT, { t }) { _, _, _ -> t += ms; p } }
-        assertEquals(Answer.NOT_LISTED, (say(back) as Step.Done).verdict.answer); assertEquals(Hint.AGAIN, (say(page("SAMPLEX 500", "B.No. QZX90817", "MFG 05/2026", p = .8f)) as Step.Tell).hint)
+        assertEquals(Answer.NOT_LISTED, (say(back) as Step.Done).verdict.answer); assertEquals(Hint.AGAIN, (say(page("SAMPLEX 500 TABLETS", "B.No. QZX90817", "MFG 05/2026", p = .8f)) as Step.Tell).hint)
         assertEquals(Answer.MATCH, (say(listed) as Step.Done).verdict.answer); assertTrue(say(front) is Step.Tell); for (scrap in listOf("SR13", "SR-13")) assertTrue(say(page("SAMPLEX GEL", scrap, p = .53f)) is Step.Tell, "a scrap without a label is no batch"); val slow = say(back, 9000); assertTrue(slow is Step.Tell, "one look is not two")
     }
 
