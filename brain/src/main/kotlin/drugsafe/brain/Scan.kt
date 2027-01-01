@@ -72,9 +72,9 @@ class Frames {
     fun everyLetter(code: String): Boolean { val s = all.filter { it.labelled }.flatMap { it.spots }.filter { it.code.length == code.length && it.to - it.from + 1 == code.length }
         return code.indices.all { i -> s.any { it.code[i] == code[i] && it.line.letters[it.from + i].p >= SURE } } }
 
-    /** This code can be the same one, misread: where it differs from the pictures before, one of the two letters was in doubt. */
+    /** This code can be the same one, misread: where it differs from the pictures before, one of the two pictures gives the other letter a real chance. */
     fun mayBe(c: Spot): Boolean { val s = all.filter { it.labelled }.flatMap { it.spots }.filter { it.code.length == c.code.length && it.to - it.from + 1 == c.code.length }
-        return c.to - c.from + 1 == c.code.length && s.isNotEmpty() && s.all { o -> c.code.indices.all { i -> c.code[i] == o.code[i] || c.line.letters[c.from + i].p < SURE || o.line.letters[o.from + i].p < SURE } } }
+        return c.to - c.from + 1 == c.code.length && s.isNotEmpty() && s.all { o -> c.code.indices.all { i -> c.code[i] == o.code[i] || ClosedList.instead(c, i, o.code[i]) >= CHANCE || ClosedList.instead(o, i, c.code[i]) >= CHANCE } } }
 
     /** All print that was read by now. */
     val text get() = words.joinToString(" ")
@@ -100,7 +100,7 @@ class Frames {
     fun sure(code: String) = all.any { f -> f.spots.any { it.code == code && it.sure >= SURE } }
 
     companion object {
-        const val SURE = 0.9f
+        const val SURE = 0.9f; private const val CHANCE = 0.1f
         internal fun far(a: String, b: String): Boolean { val x = Codes.fold(a); val y = Codes.fold(b); return x !in y && y !in x && Compare.lines(x, y).count { it.first != it.second } > maxOf(2, maxOf(x.length, y.length) / 2) }
 
         /** What most pictures read. If the second reading has more than half as many votes, nobody knows, and it counts as not read. */

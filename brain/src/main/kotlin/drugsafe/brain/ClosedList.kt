@@ -32,6 +32,10 @@ object ClosedList {
         return plus(before[seq.size - 1], before[seq.size - 2])
     }
 
+    /** The chance that this letter of the line is a [c] instead. */
+    fun instead(s: Spot, i: Int, c: Char): Float { val l = s.line.letters[s.from + i]; val p = listOfNotNull(place[c], place[c.lowercaseChar()])
+        return (l.from..l.to).maxOf { t -> p.maxOfOrNull { s.line.table[t * n + it] } ?: 0f } }
+
     /** 0: the listed code fits as well as the reader's own guess. -2.3: ten times worse. */
     fun fit(s: Spot, listed: String): Double {
         val l = s.line.letters

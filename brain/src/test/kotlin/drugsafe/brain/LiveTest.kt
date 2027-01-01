@@ -51,12 +51,12 @@ class LiveTest {
 
     /** Every picture misreads another letter. Together they know all of them. */
     @Test fun `letters that flicker are settled by all pictures together`() {
-        fun shaky(code: String, at: Int, wrong: Char) = page("SAMPLEX TABLETS", "B.No. " + code.replaceRange(at, at + 1, "$wrong"), "EXP 05/2028").also { p -> val n = drugsafe.reader.Reader.LETTERS.size; val i = 6 + at; val t = p.lines[1].table
+        fun shaky(code: String, at: Int, wrong: Char, last: String = "EXP 05/2028") = page("SAMPLEX TABLETS", "B.No. " + code.replaceRange(at, at + 1, "$wrong"), last).also { p -> val n = drugsafe.reader.Reader.LETTERS.size; val i = 6 + at; val t = p.lines[1].table
             t[i * 2 * n + drugsafe.reader.Reader.LETTERS.indexOf(wrong)] = .5f; t[i * 2 * n + drugsafe.reader.Reader.LETTERS.indexOf(code[at])] = .4f; p.lines[1].letters[i].p = .5f }
         val h = Hand(stay = true); val code = "QZX90817"; h.show(shaky(code, 4, '8')); h.show(shaky(code, 6, '7')); assertNull(h.said.last().done)
         val now = h.show(shaky(code, 2, 'Y')); assertEquals(Answer.NOT_LISTED, now.answer()); assertEquals(code, now.batch, "no picture read this code without a fault")
         val one = Hand(stay = true); repeat(6) { one.show(shaky(code, 4, '8')) }; assertEquals("QZX98817", one.said.last().batch, "the same fault in every picture is not repaired, and not hidden")
-        for (s in listOf("SR-13", "GB08DA1990")) { val w = Hand(stay = true); for (i in s.indices.filter { s[it].isDigit() }) w.show(shaky(s, i, '7')); assertNotEquals(Answer.NOT_LISTED, w.said.last().answer(), s) }
+        for (s in listOf("SR-13", "GB08DA1990")) { val w = Hand(stay = true); for (i in s.indices.filter { s[it].isDigit() }) w.show(shaky(s, i, '7', "KEEP DRY")); assertNotEquals(Answer.NOT_LISTED, w.said.last().answer(), s) }
     }
 
     /** Once the batch is found, only its place is read again. */
@@ -153,6 +153,7 @@ class LiveTest {
     @Test fun `nothing is said about a thing that is no medicine`() {
         val codes = listOf("SR-13", "SR-73", "GB08DA1990", "FO1TJ062") + rows.filter { it.batch.length >= 5 && it.batch.any(Char::isDigit) }.shuffled(Random(42)).take(200).map { it.batch }
         for (c in codes) for (p in listOf(page("THE ART OF COOKING", c, "SECOND EDITION 1998"), page("ROAD WORKS AHEAD", "$c 24 KM"),
+            page("SOFTGEL CAPSULES", "Each capsule contains refined fish oil and Vitamin E", "Suggested Use: take 1 capsule daily", "Batch No. $c", "EXP 10/2029"),
             page("CRUNCHY BISCUITS", "Batch No. $c", "BEST BEFORE 05/2031", "NUTRITION per 100 g: Protein 7 g, Energy 480 kcal, Sodium 210 mg", "FSSAI LIC. NO. 10012011000123", "Glucose syrup"))) {
             val h = Hand(stay = true); h.show(p, 20); assertNull(h.said.last().done, "$c ${p.lines.joinToString { it.text }}"); assertTrue(h.said.last().hint in setOf(Hint.MEDICINE, Hint.NAME), "$c ${h.said.last().hint}") }
         val h = Hand(stay = true); h.show(page("Batch No. QZX90817"), 2); assertEquals(Hint.NAME, h.said.last().hint); assertEquals(Answer.NOT_LISTED, h.show(front, 2).let { h.show(back).answer() }, "its other side says what it is")
