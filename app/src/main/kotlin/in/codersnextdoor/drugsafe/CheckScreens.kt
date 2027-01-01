@@ -47,16 +47,16 @@ fun TypeView(t: Typed, onCheck: (Pack) -> Unit, onBack: () -> Unit) {
 
 /** The answer about a typed pack or a chosen photo. No camera stands behind it, so it fills the screen. */
 @Composable
-fun ResultView(d: Step.Done, listMonth: String, onTook: () -> Unit, onKeep: () -> Unit, onScan: () -> Unit, onBack: () -> Unit) {
+fun ResultView(d: Step.Done, listMonth: String, onTook: () -> Unit, onKeep: () -> Unit, onShop: () -> Unit, onScan: () -> Unit, onBack: () -> Unit) {
     val v = d.verdict.answer; val (back, ink) = ground(v); Bars(back)
     Column(Modifier.fillMaxSize().background(Ink.paper).semantics { liveRegion = LiveRegionMode.Assertive }) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             Column(Modifier.fillMaxWidth().background(back).statusBarsPadding().padding(start = 24.dp, top = 4.dp)) { Back(ink, onBack) }
-            AnswerHead(d, listMonth, small = v != Answer.MATCH, told = if (v == Answer.NEAR) stringResource(R.string.compare_all) else null); AnswerFacts(d)
+            AnswerHead(d, listMonth, small = v != Answer.MATCH, told = if (v == Answer.NEAR) stringResource(R.string.compare_all) else null); AnswerFacts(d); if (v == Answer.MATCH) Box(Modifier.padding(horizontal = 24.dp)) { Press(R.string.shop_card, Ink.action, onShop) }
         }
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(24.dp, 8.dp, 24.dp, 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (v == Answer.MATCH) Action(R.string.took_it, Ink.text, Ink.paper, onTook)
-            if (v == Answer.NOT_LISTED) Action(R.string.keep, Ink.text, Ink.paper, onKeep)
+            if (v != Answer.MATCH) Action(R.string.keep, Ink.text, Ink.paper, onKeep)
             Action(R.string.mine_scan, Ink.action, Ink.onAction, onScan)
         }
     }

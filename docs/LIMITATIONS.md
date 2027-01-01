@@ -8,6 +8,12 @@
 - **Passing a list between two real phones** has only been tested by program, not by hand.
 - **No doctor has checked the care page.** Its lines come from WHO, NHS, AIIMS and Indian government pages. The app says so itself.
 - **Nobody has checked the Tamil and Hindi words.** They are marked as drafts.
+- **Warnings of the medicine box.** No doctor or pharmacist has checked them. Each one names its official page and the day we read it. A page can change after that day.
+- **Names of ingredients** come from Wikidata, which everybody can edit. A name that is not known is shown as "not read", and then the checks for ingredients stay silent for that pack.
+- **Bills.** The bill photo was tried only with bills drawn by a program. Nobody has given us a real one.
+- **One order cannot be found on a pack.** S.O. 3299(E) speaks of a flavoured syrup base, and no pack prints that in a form the app can compare.
+- **Banned combinations.** Courts have stopped some orders. So the app names the order and asks for a pharmacist. It does not say "illegal".
+- **The monthly reminder** comes from the phone's own clock. Some phones hold back reminders of apps that are seldom opened.
 - **No real shop, supplier or inspector** has used the board. The shops shown are made up.
 
 ## Marks we missed

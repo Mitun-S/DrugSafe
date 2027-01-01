@@ -64,6 +64,7 @@ fun Home(app: App, onTest: () -> Unit) {
 
     /** A bill: read twice, shown, and only what the person chose goes into the box. */
     var bill by remember { mutableStateOf(BillState()) }; var billEdit by remember { mutableStateOf<Int?>(null) }; var note by remember { mutableStateOf<Pair<Kept, Listed>?>(null) }; var cards by remember { mutableStateOf(false) }; var passed by remember { mutableStateOf<String?>(null) }
+    fun toShop(d: Step.Done) { d.verdict.best?.row?.let { r -> note = Kept("", d.pack.batches.first(), d.pack.exp, d.pack.text, today.toString()) to r } }
     fun readBill(load: () -> drugsafe.reader.Picture?) { reading?.cancel(); bill = BillState(reading = true); side = Side.BILL; reading = work.launch {
         val got = try { withContext(Dispatchers.Default) { load()?.let { p -> val r = app.reader.get(); val (a, b) = Bill.LOOKS.map { r.read(p, Bill.LIMIT, most = Bill.LINES, side = it) }; Bill.read(a, b) } } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { null }
         if (side == Side.BILL) bill = if (got == null) BillState(trouble = R.string.photo_bad) else if (got.isEmpty()) BillState(trouble = R.string.bill_none) else BillState(lines = got.map { BillLine(Kept(it.name, it.batch, it.exp, "", today.toString()), it.sure, it.sure) }) } }
@@ -103,7 +104,7 @@ fun Home(app: App, onTest: () -> Unit) {
         k != null -> KeepView(k, { new -> val old = mine; if (old != null) save(old.filter { it.batch != new.batch || !it.name.equals(new.name, true) } + new) { keep = null; place = Place.MINE; close(); scan.next() } }) { keep = null }
         e != null -> EditView(e, { new -> save(mine.orEmpty().map { if (it === e) new else it }) { edit = null } }, { save(mine.orEmpty().filter { it !== e }) { edit = null } }) { edit = null }
         o != null -> RowView(o, { start(o) }) { open = null }
-        r != null -> ResultView(r, listMonth, { r.verdict.best?.row?.let(start) }, { hold(r) }, ::scanNow) { if (side == Side.TYPE) result = null else close() }
+        r != null -> ResultView(r, listMonth, { r.verdict.best?.row?.let(start) }, { hold(r) }, { toShop(r) }, ::scanNow) { if (side == Side.TYPE) result = null else close() }
         side == Side.TYPE -> TypeView(typing, { p -> lists?.let { l -> val v = Rule.decide(p, l.rows); result = Step.Done(v, p, null, 0, 0) } }) { close() }
         side == Side.PHOTO -> PhotoView(bad, pick) { close() }
         side == Side.BILL -> BillView(bill, ::shoot, { billPick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, { n -> bill = BillState(lines = bill.lines.orEmpty().mapIndexed { i, l -> if (i == n) BillLine(l.kept, l.sure, !l.take) else l }) }, { billEdit = it },
@@ -115,7 +116,7 @@ fun Home(app: App, onTest: () -> Unit) {
         shop -> ShopScreen(lists) { shop = false }
         place == Place.MINE -> BoxView(checked, listMonth, trouble, child, { c -> child = c; save(mine.orEmpty()) }, { edit = it }, start, ::tour, { bill = BillState(); side = Side.BILL }, { a, b -> note = a to b }, { cards = true }, { side = Side.THROW }, { passed = null; side = Side.PASS }, remind, ::reminds) { place = it }
         place == Place.RECALLS -> RecallsView(lists, search, typed, { typed = it }, { open = it }, { shop = true }, { passed = null; side = Side.PASS }) { place = it }
-        else -> ScanScreen(app, scan, onTest, { place = it }, { scan.now.done?.verdict?.best?.row?.let(start) }, { scan.now.done?.let { d -> hold(d, scan.now.exp) } }, { side = Side.TYPE }, pick, ::ready)
+        else -> ScanScreen(app, scan, onTest, { place = it }, { scan.now.done?.verdict?.best?.row?.let(start) }, { scan.now.done?.let { d -> hold(d, scan.now.exp) } }, { scan.now.done?.let(::toShop) }, { side = Side.TYPE }, pick, ::ready)
     }
     BackHandler(back != null) { back?.invoke() } // last, so it goes before the scan's own back key
 }

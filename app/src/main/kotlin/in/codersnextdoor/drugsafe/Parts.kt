@@ -48,7 +48,7 @@ fun Back(ink: Color, onBack: () -> Unit) = Text(stringResource(R.string.back), M
 
 @Composable
 fun Say(word: String, back: Color, ink: Color, modifier: Modifier = Modifier, on: Boolean = true, onClick: () -> Unit) =
-    Button(onClick, modifier.fillMaxWidth().heightIn(min = 58.dp), on, RoundedCornerShape(16.dp), ButtonDefaults.buttonColors(back, ink, Ink.soft, Ink.quiet)) { Text(word, style = Type.strong, textAlign = TextAlign.Center) }
+    Button(onClick, modifier.fillMaxWidth().heightIn(min = 58.dp), on, RoundedCornerShape(16.dp), ButtonDefaults.buttonColors(back, ink, Ink.soft, Ink.quiet), contentPadding = PaddingValues(12.dp, 8.dp)) { Text(word, style = Type.strong, textAlign = TextAlign.Center) }
 
 @Composable
 fun Line() = HorizontalDivider(color = Ink.edge)

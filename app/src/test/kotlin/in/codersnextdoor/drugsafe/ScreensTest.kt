@@ -150,7 +150,7 @@ class ScreensTest {
     private val typed get() = Typed().apply { batch = "SR-13"; name = "Coldrif"; date = "04/2027" }
     @Test fun type() = page("j_type") { TypeView(typed, {}, {}) }
     @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun typeBig() = page("j_type_big_letters", big = 2f) { TypeView(Typed(), {}, {}) }
-    private fun result(name: String, d: Step.Done, big: Float = 1f) = page(name, big = big) { ResultView(d, official.month, {}, {}, {}, {}) }
+    private fun result(name: String, d: Step.Done, big: Float = 1f) = page(name, big = big) { ResultView(d, official.month, {}, {}, {}, {}, {}) }
     @Test fun resultMatch() = result("j_result_match", answer("SR-13", "2027-04", "Coldrif"))
     @Test fun resultNear() = result("j_result_near", answer("SR-13", "", ""))
     @Test fun resultNone() = result("j_result_none", none)

@@ -156,10 +156,10 @@ private fun Field(name: Int, value: String, ink: Color, quiet: Color, modifier: 
 
 /** Everything on the scan screen except the camera itself, so that it can be drawn and checked without a phone. */
 @Composable
-fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: () -> Unit, onNext: () -> Unit, onTest: () -> Unit = {}, onPlace: (Place) -> Unit = {}, onTook: (() -> Unit)? = null, onKeep: (() -> Unit)? = null, onMore: () -> Unit = {}, onType: () -> Unit = {}, onPhoto: () -> Unit = {}, onShoot: () -> Unit = {}, zoom: Float = 1f, onZoom: () -> Unit = {}, still: Seen? = null, tour: Tour? = null, onMode: (Boolean) -> Unit = {}, onReady: () -> Unit = {}, camera: @Composable () -> Unit) {
+fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: () -> Unit, onNext: () -> Unit, onTest: () -> Unit = {}, onPlace: (Place) -> Unit = {}, onTook: (() -> Unit)? = null, onKeep: (() -> Unit)? = null, onShop: () -> Unit = {}, onMore: () -> Unit = {}, onType: () -> Unit = {}, onPhoto: () -> Unit = {}, onShoot: () -> Unit = {}, zoom: Float = 1f, onZoom: () -> Unit = {}, still: Seen? = null, tour: Tour? = null, onMode: (Boolean) -> Unit = {}, onReady: () -> Unit = {}, camera: @Composable () -> Unit) {
     val done = now.done.takeIf { tour == null }; val match = done?.verdict?.answer == Answer.MATCH; Bars(Night.paper, if (match) Ink.paper else Night.paper)
     BoxWithConstraints(Modifier.fillMaxSize().background(Night.paper)) {
-        val most = maxHeight * .64f
+        val most = maxHeight * .78f
         // The camera keeps its size and keeps running while an answer lies over it.
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxWidth().weight(1f)) {
@@ -196,7 +196,7 @@ fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: 
         }
         if (match) Column(Modifier.fillMaxSize().background(Ink.paper).semantics { liveRegion = LiveRegionMode.Assertive }) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                AnswerHead(done!!, listMonth, Modifier.background(ground(Answer.MATCH).first).statusBarsPadding().padding(top = 26.dp)); AnswerFacts(done)
+                AnswerHead(done!!, listMonth, Modifier.background(ground(Answer.MATCH).first).statusBarsPadding().padding(top = 26.dp)); AnswerFacts(done); Box(Modifier.padding(horizontal = 24.dp)) { Press(R.string.shop_card, Ink.action, onShop) }
             }
             Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(24.dp, 8.dp, 24.dp, 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (onTook != null) Action(R.string.took_it, Ink.text, Ink.paper, onTook)
@@ -211,7 +211,7 @@ fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: 
                         if (now.exp.isNotEmpty()) Field(R.string.expiry, month(now.exp), ink, ink)
                         if (expired(now.exp)) Text(stringResource(R.string.expired), color = ink, style = Type.strong)
                         if (none) Text(stringResource(R.string.not_listed_limit), color = ink, style = Type.small)
-                        if (onKeep != null && none) Action(R.string.keep, Ink.text, Ink.paper, onKeep)
+                        if (onKeep != null) Action(R.string.keep, Ink.text, Ink.paper, onKeep)
                     }
                 }
                 // The answer stays, so the way on is always in view.
@@ -271,7 +271,7 @@ private fun DrawScope.glow(q: Quad, x: Float, y: Float, kx: Float, ky: Float) {
 }
 
 @Composable
-fun ScanScreen(app: App, scan: ScanState, onTest: () -> Unit, onPlace: (Place) -> Unit, onTook: () -> Unit, onKeep: () -> Unit, onType: () -> Unit, onPhoto: () -> Unit, onReady: () -> Unit) {
+fun ScanScreen(app: App, scan: ScanState, onTest: () -> Unit, onPlace: (Place) -> Unit, onTook: () -> Unit, onKeep: () -> Unit, onShop: () -> Unit, onType: () -> Unit, onPhoto: () -> Unit, onReady: () -> Unit) {
     val context = LocalContext.current; val touch = LocalHapticFeedback.current; val main = ContextCompat.getMainExecutor(context); val now = scan.now; val answer = now.done?.verdict?.answer.takeIf { !scan.whole }
     var may by remember { mutableStateOf(context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }
     var refused by remember { mutableStateOf(false) }
@@ -291,7 +291,7 @@ fun ScanScreen(app: App, scan: ScanState, onTest: () -> Unit, onPlace: (Place) -
     if (f != null) Notice(stringResource(R.string.camera_stopped), f, null) {}
     else if (!may) Notice(stringResource(R.string.camera_title), stringResource(R.string.camera_why), stringResource(R.string.camera_allow), onPlace) {
         if (refused) context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) else ask.launch(Manifest.permission.CAMERA) }
-    else ScanView(listMonth, scan.seen, now, torch, { torch = !torch }, scan::next, onTest, onPlace, onTook, onKeep, scan::more, onType, onPhoto, scan.scanner::shoot, zoom, { zoom = if (zoom > 1f) 1f else 2f }, scan.still, if (scan.whole) Tour(scan.packs.size, scan.again) else null, scan::mode, onReady) { Camera(torch && answer != Answer.MATCH, Modifier.fillMaxSize(), { e -> main.execute { fault = e.toString() } }, area = scan.scanner::area, zoom = zoom, onZoomed = { zoom = it }, wants = scan.scanner::wants, onPicture = scan.scanner::picture) }
+    else ScanView(listMonth, scan.seen, now, torch, { torch = !torch }, scan::next, onTest, onPlace, onTook, onKeep, onShop, scan::more, onType, onPhoto, scan.scanner::shoot, zoom, { zoom = if (zoom > 1f) 1f else 2f }, scan.still, if (scan.whole) Tour(scan.packs.size, scan.again) else null, scan::mode, onReady) { Camera(torch && answer != Answer.MATCH, Modifier.fillMaxSize(), { e -> main.execute { fault = e.toString() } }, area = scan.scanner::area, zoom = zoom, onZoomed = { zoom = it }, wants = scan.scanner::wants, onPicture = scan.scanner::picture) }
 }
 
 /** Without the camera the lists and My medicines still work, so the way to them stays. */

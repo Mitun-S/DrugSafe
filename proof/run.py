@@ -86,7 +86,7 @@ def phone(folder):
     runs, counts = [], {}
     for n, job, text in logs(folder, "app"):
         counts.setdefault(n, []).append(text.split("\n")[0])
-        if job.startswith("emulator"):
+        if job.startswith(("emulator (1", "emulator (2", "emulator (exam")):
             m, s = re.search(r"memory after 20 scans (\d+) MB, after (\d+) scans (\d+) MB", text), re.search(r"main: median (\d+) ms, slowest 1 in 20 (\d+) ms", text)
             runs.append(dict(run=n, job=job, scans_that_end=re.search(r"ends: (.+)", text)[1].strip(), median_ms=int(s[1]), slowest_1_in_20_ms=int(s[2]), memory_mb_after_20=int(m[1]), scans=int(m[2]), memory_mb_at_the_end=int(m[3]), memory_curve=(re.search(r"memory every 20 scans, MB: (.+)", text) or [0, ""])[1].strip(),
                              first_picture_ms=[int(x) for x in re.findall(r"Z first camera picture (\d+) ms", text)]))

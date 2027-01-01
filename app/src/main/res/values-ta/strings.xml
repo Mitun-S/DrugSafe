@@ -132,7 +132,7 @@
     <string name="nothing_found">எதுவும் கிடைக்கவில்லை</string>
     <string name="ask_do">மருத்துவர் அல்லது மருந்தாளரிடம் கேளுங்கள். நீங்களாக மருந்தை நிறுத்த வேண்டாம்.</string>
     <string name="nothing_limit">இந்தச் சோதனைகளில் எதுவும் கிடைக்கவில்லை. இது சான்று அல்ல.</string>
-    <string name="no_name">பெயர் படிக்கப்படவில்லை</string>
+    <string name="no_name">பெயர் தெரியவில்லை</string>
     <string name="parts">இதில் உள்ளவை</string>
     <string name="parts_not_read">உட்பொருள்கள் படிக்கப்படவில்லை. பேட்ச், காலாவதி மட்டும் சரிபார்க்கப்பட்டன.</string>
     <string name="parts_unknown">எல்லாப் பெயர்களும் இங்கே இல்லை</string>
