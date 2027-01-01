@@ -4,6 +4,7 @@ on:
   push:
     branches: [v4]
     paths: ["brain/src/main/**", "reader/src/main/**", brain/src/test/kotlin/drugsafe/brain/NearTest.kt, .github/workflows/near.yml, proof/near.py]
+  workflow_dispatch:
 permissions: { contents: read }
 concurrency: { group: "near-${{ github.ref }}", cancel-in-progress: true }
 jobs:
