@@ -10,7 +10,8 @@ class BoxTest {
     private fun read(s: String) = Composition.read(s)
     private fun show(c: Contents) = c.parts.joinToString("; ") { (it.name + " " + it.amount).trim() } + if (c.whole) " whole" else ""
     @Test fun `the card says when more may stand on the pack`() {
-        fun card(text: String) = Note.text(box(pack(text)), "2026-11"); assertTrue("More may stand on the pack" in card("Each tablet contains Cetirizine HCl 5 mg, Zorbexin 20 mg")); assertFalse("More may stand on the pack" in card("Each tablet contains Cetirizine HCl 5 mg Excipients")) }
+        fun card(text: String) = Note.text(box(pack(text)), "2026-11")
+        assertTrue("More may stand on the pack" in card("Each tablet contains Cetirizine HCl 5 mg, Zorbexin 20 mg")); assertFalse("More may stand on the pack" in card("Each tablet contains Cetirizine HCl 5 mg Excipients")) }
     @Test fun `what a person typed is kept as it is`() = assertEquals("paracetamol 500 mg; caffeine whole", show(Composition.read("contains Paracetamol 500 mg, Caffeine", typed = true)))
     private var nr = 0
     private fun pack(text: String, batch: String = "QZX9%04d".format(nr++), exp: String = "2028-09", said: Answer? = null, row: String = "") = Gathered().let { g -> g.add(text); Kept("", batch, exp, text, today, g.now(), said, row) }
