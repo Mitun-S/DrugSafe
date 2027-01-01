@@ -61,7 +61,8 @@ class LiveTest {
 
     /** Once the batch is found, only its place is read again. */
     @Test fun `the near look stays at the batch and lets go again`() {
-        fun sized(p: Page) = Page(p.lines, p.boxes, true, p.times, 1000, 1000); val h = Hand(stay = true); val p = sized(page("SAMPLEX 500 TABLETS", "B.No. QZX90817", p = .6f)); assertEquals(Look.MIDDLE, h.live.look)
+        fun sized(p: Page) = Page(p.lines, p.boxes, true, p.times, 1000, 1000)
+        val h = Hand(stay = true); val p = sized(page("SAMPLEX 500 TABLETS", "B.No. QZX90817", p = .6f)); assertEquals(Look.MIDDLE, h.live.look)
         h.show(p); assertEquals(Look.NEAR, h.live.look); val a = h.live.area; assertTrue(a.wide * a.tall <= .6f); val q = p.lines[1].quad
         assertTrue(a.left * 1000 <= q.x.min() && (a.left + a.wide) * 1000 >= q.x.max() && a.top * 1000 <= q.y.min() && (a.top + a.tall) * 1000 >= q.y.max(), "the batch is in it")
         h.show(nobody); assertEquals(Look.MIDDLE, h.live.look, "nothing there: back to the whole pack"); h.show(nobody); assertEquals(Look.WHOLE, h.live.look); assertEquals(1f, h.live.area.wide)

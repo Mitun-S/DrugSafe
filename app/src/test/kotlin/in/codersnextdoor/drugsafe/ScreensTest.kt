@@ -58,7 +58,9 @@ class ScreensTest {
     private val none by lazy { answer("KTX40917", "2028-05", "PARACETAMOL TABLETS IP 500 MG") }
 
     /** A batch and an expiry that were found in the middle of the view. */
-    private val lit by lazy { fun box(y: Float) = drugsafe.reader.Quad(floatArrayOf(250f, 620f, 620f, 250f), floatArrayOf(y, y + 8, y + 52, y + 44)); Seen(MIDDLE, 1000, 800, listOf(box(330f), box(400f))) }
+    private val lit by lazy {
+        fun box(y: Float) = drugsafe.reader.Quad(floatArrayOf(250f, 620f, 620f, 250f), floatArrayOf(y, y + 8, y + 52, y + 44))
+        Seen(MIDDLE, 1000, 800, listOf(box(330f), box(400f))) }
     @Composable private fun Pack() { val b = javaClass.getResourceAsStream("/pack.jpg")!!.use { BitmapFactory.decodeStream(it) }; Image(b.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
 
     @get:org.junit.Rule val screen = createComposeRule()
