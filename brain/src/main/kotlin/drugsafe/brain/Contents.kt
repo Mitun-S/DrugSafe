@@ -62,7 +62,8 @@ object Substance {
     private fun spelled(s: String) = s.lowercase().replace("-", "").split(Regex("[^a-z0-9]+")).filter { it.isNotEmpty() }.map(::spell).joinToString(" ")
     private val long by lazy { names.keys.maxOf { k -> k.count { it == ' ' } + 1 } }
     private val single by lazy { names.keys.filter { it.length >= 7 && ' ' !in it }.groupBy { it.length } }
-    fun known(name: String) = names.containsValue(name)
+    private val values by lazy { names.values.toSet() }
+    fun known(name: String) = name in values
 
     /** The name that starts at [at] in these words: how many words it takes, its name, and whether every letter was right. */
     internal fun at(words: List<String>, at: Int): Triple<Int, String, Boolean>? {
@@ -81,7 +82,7 @@ object Substance {
 /** Reads the composition: "Each film coated tablet contains: Paracetamol IP 500 mg, Ibuprofen IP 400 mg", or the name "Paracetamol and Ibuprofen Tablets IP". */
 object Composition {
     private val token = Regex("(\\d+(?:[.,]\\d+)?)\\s?(mcg|µg|mg|gm|g|iu|ml|%)(?![a-z])|[a-z][a-z0-9\\-]*|\\d+|[+&,/();:]")
-    private val end = Substance.run { "excipient excipients colour colours color colors dosage dose store storage warning caution schedule manufactured manufacturer mfd mfg marketed batch exp expiry keep protect directions indication indications price mrp lic not do".split(' ').toSet() }
+    private val end = Substance.run { "excipient excipients colour colours color colors dosage dose store storage warning caution schedule manufactured manufacturer mfd mfg marketed batch exp expiry keep protect directions indication price mrp lic not do".split(' ').toSet() }
     private val forms = listOf("injection" to "injection injections vial ampoule ampoules infusion", "eye" to "eye ophthalmic", "soap" to "soap", "spray" to "spray inhaler", "dispersible" to "dispersible",
         "liquid" to "syrup suspension linctus liquid solution elixir drops expectorant", "tablet" to "tablet tablets capsule capsules caplet caplets", "skin" to "cream ointment gel lotion").map { (k, v) -> k to v.split(' ').toSet() }
 

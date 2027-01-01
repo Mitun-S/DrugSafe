@@ -24,6 +24,8 @@ class Round(rows: List<Row>, middle: Area = Area.ALL, private val today: String 
         return live.add(f, page, sight, codes).also { n -> n.done?.let { put(it, n.exp, live.contents) } }
     }
 
+    /** The packs by now, with the one that still waits for a fact. */
+    val soFar: List<Kept> get() = all + listOfNotNull(live.open?.takeIf { o -> all.none { Codes.fold(it.batch) == Codes.fold(o.pack.batches.first()) } }?.let { Kept("", it.pack.batches.first(), it.pack.exp, it.pack.text, today, it.pack.contents, it.verdict.answer, it.verdict.best?.row?.id ?: "") })
     /** The person is ready. What still waits for a fact is kept as it is. */
     fun finish(): List<Kept> { live.forget(); mine = -1; return all.toList() }
 
@@ -50,5 +52,12 @@ class Round(rows: List<Row>, middle: Area = Area.ALL, private val today: String 
 
     private fun fuller(a: Contents?, b: Contents) = when { a == null -> b; a.whole != b.whole -> if (a.whole) a else b; a.parts.size != b.parts.size -> if (a.parts.size > b.parts.size) a else b; else -> if (a.parts.count { it.amount.isNotEmpty() } > b.parts.count { it.amount.isNotEmpty() }) a else b }
 
-    private companion object { const val BLANK = 400L }
+    companion object {
+        private const val BLANK = 400L
+        /** Puts the packs of a round into the box. A pack that is there already is renewed and keeps its name. One that a person has edited stays as it is. */
+        fun join(box: List<Kept>, round: List<Kept>): List<Kept> { val out = box.toMutableList()
+            for (n in round) { val at = out.indexOfFirst { o -> listOfNotNull(o, o.seen).any { Codes.fold(it.batch) == Codes.fold(n.batch) && (it.exp == n.exp || it.exp.isEmpty() || n.exp.isEmpty()) } }; val o = out.getOrNull(at)
+                if (o == null) out += n else if (o.seen == null) out[at] = Kept(o.name.ifEmpty { n.name }, n.batch, n.exp.ifEmpty { o.exp }, n.text, o.added, if (n.contents.parts.size >= o.contents.parts.size) n.contents else o.contents, listOfNotNull(o.said, n.said).minOrNull(), if (o.said != null && (n.said == null || o.said < n.said)) o.row else n.row) }
+            return out }
+    }
 }

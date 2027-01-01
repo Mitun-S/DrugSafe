@@ -15,7 +15,8 @@ object Shelf {
     /** Two strips of one medicine are no "same ingredient twice": the same ingredients in the same strength, and the print is mostly the same as well. */
     fun sameProduct(a: Kept, b: Kept): Boolean {
         if (Codes.fold(a.batch) == Codes.fold(b.batch) && a.exp == b.exp) return true
-        fun set(k: Kept) = k.contents.parts.map { it.name }.toSet(); fun own(k: Kept) = Names.telling(k.text.ifEmpty { k.name }).filter { w -> !Substance.known(w) && w !in PLAIN }
+        fun set(k: Kept) = k.contents.parts.map { it.name }.toSet()
+        fun own(k: Kept) = Names.telling(k.text.ifEmpty { k.name }).filter { w -> !Substance.known(w) && w !in PLAIN }
         if (set(a) != set(b)) return false
         if (a.contents.parts.any { p -> p.amount.isNotEmpty() && b.contents.parts.any { it.name == p.name && it.amount.isNotEmpty() && it.amount != p.amount } }) return false
         val x = own(a); val y = own(b); if (x.isEmpty() || y.isEmpty()) return a.name.isNotEmpty() && a.name.equals(b.name, true)
