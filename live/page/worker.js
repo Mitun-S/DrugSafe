@@ -34,7 +34,7 @@ async function open(base) {
   engine = new Engine(signed(manifest), (n) => files[n], run); step() // stops here if a seal is wrong
   const c = new OffscreenCanvas(640, 480).getContext('2d').getImageData(0, 0, 640, 480) // the first run is slow, so it is done before anyone waits
   await engine.photo(new Int8Array(c.data.buffer), 640, 480, [], 4000); step()
-  return { month: engine.month, size: engine.size, newest: engine.newest() }
+  return { month: engine.month, before: engine.monthBefore, size: engine.size, newest: engine.newest() }
 }
 const codes = async (image) => { try { return (await readBarcodes(image, { formats: ['QRCode', 'DataMatrix', 'Code128'], maxNumberOfSymbols: 4 })).map((c) => c.text).filter(Boolean) } catch { return [] } }
 
@@ -45,7 +45,16 @@ const can = {
   next: () => engine.next(),
   typed: (batch, name, exp) => engine.typed(batch, name, exp),
   find: (text) => engine.find(text),
-  stock: (file) => engine.stock(signed(new Uint8Array(file))),
+  stock: (file, today) => engine.stock(signed(new Uint8Array(file)), today),
+  start: (today, old) => engine.start(today, old),
+  ready: () => engine.ready(),
+  empty: () => engine.empty(),
+  drop: (id) => engine.drop(id),
+  box: (today, old, child) => engine.box(today, old, child),
+  card: (today) => engine.card(today),
+  forShop: (id) => engine.forShop(id),
+  bill: async (image) => engine.bill(new Int8Array(image.data.buffer), image.width, image.height),
+  keep: (chosen, today) => engine.keep(chosen, today),
   care: (id, taken) => engine.care(id, taken),
 }
 let line = Promise.resolve() // one question at a time

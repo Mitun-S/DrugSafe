@@ -16,7 +16,17 @@ export const photo = (image) => ask('photo', [image], undefined, [image.data.buf
 export const next = () => ask('next')
 export const typed = (batch, name, exp) => ask('typed', [batch, name, exp])
 export const find = (text) => ask('find', [text])
-export const stock = (file) => ask('stock', [file])
+export const stock = (file) => ask('stock', [file, today()])
+const today = () => new Date().toLocaleDateString('sv') // 2027-01-02, where the person is
+export const start = (old) => ask('start', [today(), old])
+export const ready = () => ask('ready')
+export const empty = () => ask('empty')
+export const drop = (id) => ask('drop', [id])
+export const box = (old, child) => ask('box', [today(), old, child])
+export const card = () => ask('card', [today()])
+export const forShop = (id) => ask('forShop', [id])
+export const bill = (image) => ask('bill', [image], undefined, [image.data.buffer])
+export const keep = (chosen) => ask('keep', [chosen, today()])
 export const care = (id, taken = '') => ask('care', [id, taken])
 
 /** Anything that can be drawn, as dots. Not larger than a camera picture of the app. */

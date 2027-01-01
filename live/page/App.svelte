@@ -1,10 +1,12 @@
 <script>
   import { onMount } from 'svelte'
-  import { find, open, stock } from './engine.js'
+  import { empty, find, open, stock } from './engine.js'
   import { code, film, samples, scanned, steps } from './tour.js'
-  import { month, tongues } from './words.js'
+  import { month, tongues, word } from './words.js'
   import Stage from './Stage.svelte'
   import Batch from './Batch.svelte'
+  import Bill from './Bill.svelte'
+  import Box from './Box.svelte'
   import Care from './Care.svelte'
   import Search from './Search.svelte'
   import Shop from './Shop.svelte'
@@ -12,6 +14,8 @@
   import Proof from './Proof.svelte'
 
   let at = $state(0), free = $state(false), tongue = $state('en'), loaded = $state(0), lists = $state.raw(null), broken = $state(''), last = $state.raw(null), checked = $state.raw(null), title = $state(), demo = $state.raw(null)
+  let full = $state(0), newest = $state(false), whole = $state(false) // the box on this page: how many packs, with which list, and whether the free scan is a round
+  async function clear() { await empty(); full = 0; newest = false }
   const step = $derived(steps[at])
   const scans = $derived(free || scanned.includes(step.id))
 
@@ -43,10 +47,12 @@
   <div class="text">
     <h1 bind:this={title} tabindex="-1">{free ? 'Scan a medicine pack' : step.title}</h1>
     {#if free}
+      <div class="row" role="group" aria-label="What to scan"><button class={{ dark: !whole }} aria-pressed={!whole} onclick={() => (whole = false)}>{word(tongue, 'one_pack')}</button><button class={{ dark: whole }} aria-pressed={whole} onclick={() => (whole = true)}>{word(tongue, 'whole_box')}</button></div>
       <p class="intro">Hold the side with the batch number in front of the camera, or choose a photo.</p>
     {:else if step.id === 'start'}
-      <p class="intro">Every month the Indian government names the medicine batches that failed its tests. Almost nobody can check a pack against those lists. This page can: it reads the pack and compares it, inside your browser.</p>
-      <p class="intro">Ten short steps show everything. You need no medicine and no knowledge of batch numbers.</p>
+      <p class="intro">Show your medicines to the camera once. DrugSafe finds what no eye can see: a batch that failed a government test, a combination that an order names, the same ingredient twice, two medicines that need a question first.</p>
+      <p class="intro">Every month a new official list comes out. Then the whole box is checked again.</p>
+      <p class="intro">Twelve short steps show everything. You need no medicine for it. All of it runs inside your browser.</p>
       {#if film}<p><a class="button" href={film} target="_blank" rel="noreferrer">Watch the film (4 minutes)</a></p>{/if}
     {:else}
       <dl class="guide">
@@ -65,7 +71,7 @@
   </div>
 
   <div class="thing">
-    {#if step.id === 'start' && !free}<img class="front" width="960" height="700" src={demo?.packs.match ?? null} alt="A cough syrup label with its batch number, SR-13" />
+    {#if step.id === 'start' && !free}<img class="front" width="1019" height="806" src={demo?.packs.match ?? null} alt="A cough syrup label with its batch number, SR-13" />
       <p class="small">Drawn label with a real failed batch: Coldrif syrup, SR-13. The World Health Organization warned about it in October 2025.</p>
     {:else if step.id === 'batch' && !free}<Batch />
     {:else if step.id === 'proof' && !free}<Proof />
@@ -77,6 +83,14 @@
       </ol><p class="small">Android 8 or newer. The app is not in the Play Store, that is why Android asks.</p></div>
     {:else if broken}<p class="wait" role="alert">The page could not load its reader ({broken}). Load the page again, or use a newer browser.</p>
     {:else if !lists}<div class="wait" role="status"><p>Loading the lists and the reader, once</p><progress max="1" value={loaded}></progress><p class="small">About 23 MB. After that the page works without internet.</p></div>
+    {:else if (free && whole) || step.id === 'round' || step.id === 'new-list'}
+      {#if !full}<Stage round old={!free} packs={free ? [] : demo.whole} upTo={free ? lists.month : lists.before} {tongue} done={(n) => (full = n)} />
+      {:else}
+        {#if step.id === 'new-list' && !free}<div class="lists"><p>{newest ? `The list of ${month(lists.month)} is in use.` : `The box was checked with the lists up to ${month(lists.before)}.`}</p><button class={{ go: !newest }} onclick={() => (newest = !newest)}>{newest ? `Back to ${month(lists.before)}` : `Take the list of ${month(lists.month)}`}</button></div>{/if}
+        {@const old = !free && !(step.id === 'new-list' && newest)}
+        <Box {old} upTo={old ? lists.before : lists.month} {tongue} more={clear} />
+      {/if}
+    {:else if step.id === 'bill' && !free}<Bill sample={demo.bill} {tongue} added={(n) => { full += n; location.hash = 'round' }} />
     {:else if scans}{#key free ? 'free' : step.id}<Stage pack={free ? '' : demo.packs[step.id]} upTo={lists.month} {tongue} done={(d) => { if (d.answer === 'MATCH') last = d.row }} took={() => (location.hash = 'taken')} />{/key}
     {:else if step.id === 'taken'}{#key last?.id}<Care row={last} {tongue} />{/key}
     {:else if step.id === 'search'}<Search {lists} {tongue} />
@@ -110,6 +124,7 @@
   .guide dd { font-size: 1.25rem; line-height: 1.35; }
   .guide div:first-child dd { font-weight: 600; }
   .move button { min-width: 7rem; }
+  .lists { display: grid; gap: 0.7rem; margin-bottom: 1.2rem; padding: 1.1rem; border-radius: 1rem; background: var(--soft); font-weight: 600; }
   .front { display: block; width: 100%; border-radius: 1.2rem; margin-bottom: 0.6rem; }
   .wait { display: grid; gap: 0.75rem; padding: 2rem; border-radius: 1.2rem; background: var(--soft); font-weight: 600; }
   progress { width: 100%; height: 0.8rem; accent-color: var(--action); }

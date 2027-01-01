@@ -11,7 +11,11 @@ import kotlinx.coroutines.promise
 private fun of(vararg all: Pair<String, Any?>): dynamic { val o = js("({})"); for ((k, v) in all) o[k] = v; return o }
 private fun row(r: Row) = of("id" to r.id, "batch" to r.batch, "product" to r.product, "brand" to r.brand, "maker" to r.maker, "mfg" to r.mfg, "exp" to r.exp, "reason" to r.reason, "group" to r.group, "kind" to r.kind, "month" to r.months.last(), "lab" to r.lab)
 private fun fact(f: Fact) = of("en" to f.en, "ta" to f.draft("ta"), "hi" to f.draft("hi"), "source" to Care.sources[f.source], "link" to Care.page(f.source))
-private fun box(q: Quad, x: Float = 0f, y: Float = 0f): Any = arrayOf(Array(4) { q.x[it] + x }, Array(4) { q.y[it] + y })
+private fun frame(q: Quad, x: Float = 0f, y: Float = 0f): Any = arrayOf(Array(4) { q.x[it] + x }, Array(4) { q.y[it] + y })
+private fun danger(w: Warning): Any = of("danger" to w.danger.name, "what" to w.what, "age" to w.age, "strict" to w.strict, "source" to w.source.name, "link" to w.source.url, "row" to w.row?.let(::row), "other" to w.other?.let { Note.name(it) },
+    "word" to of("en" to sub(w, "en"), "ta" to sub(w, "ta"), "hi" to sub(w, "hi")))
+private fun sub(w: Warning, lang: String) = if (w.danger == Danger.TWICE) Substance.word(w.what, lang) else w.what
+private fun pairs(all: List<Pair<String, List<String>>>) = all.map { arrayOf(it.first, it.second.toTypedArray()) }.toTypedArray()
 private fun said(v: Verdict, batch: String, exp: String, ask: Ask?) = of("answer" to v.answer.name, "batch" to batch, "exp" to exp, "ask" to ask?.name, "row" to v.best?.row?.let(::row))
 
 /** The app's own code behind the live page: the same lists, the same reading, the same rule. Only the camera and the screen are the page's own.
@@ -22,6 +26,13 @@ class Engine(manifest: ByteArray, file: (String) -> ByteArray, private val run: 
     private val search = Search(official.rows)
     private var live = Live(official.rows)
     private var stock = emptyList<Found>()
+    /** The medicine box of this page. It lives here and nowhere else, and is gone when the page is closed. */
+    private var kept = emptyList<Kept>()
+    private var round: Round? = null
+    private var lines = emptyList<Billed>()
+    /** The lists as they were one month ago. */
+    private val before by lazy { official.rows.filter { r -> r.months.any { it < official.month } } }
+    val monthBefore get() = before.maxOf { r -> r.months.filter { it < official.month }.max() }
     val month get() = official.month
     val size get() = official.rows.size
 
@@ -31,7 +42,7 @@ class Engine(manifest: ByteArray, file: (String) -> ByteArray, private val run: 
     private suspend fun read(p: Picture, limitMs: Long, most: Int, side: Int, x: Float = 0f, y: Float = 0f, seen: (Array<Any>) -> Unit = {}): Page {
         val t0 = clockMs(); val none = Page(emptyList(), emptyList(), false, Times(0, 0, 0)); val s = Reading.sheet(p, side) ?: return none
         val boxes = Reading.found(run("find", s.x, s.wide, s.tall).await(), s, p, Reading.INK, Reading.SURE, Reading.SPREAD, Reading.GAP); val t1 = clockMs()
-        seen(Array(boxes.size) { box(boxes[it], x, y) }); var whole = true
+        seen(Array(boxes.size) { frame(boxes[it], x, y) }); var whole = true
         val lines = Reading.lines(Reading.order(boxes, most), Pick::cut) { quads -> quads.map { q ->
             if (clockMs() - t0 > limitMs) { whole = false; null } else { val x = Reading.strip(p, q); Reading.decode(run("spell", x.x, x.wide, x.tall).await(), q) } } }
         return Reading.page(lines, boxes, whole, Times(t1 - t0, clockMs() - t1, clockMs() - t0), p)
@@ -39,16 +50,35 @@ class Engine(manifest: ByteArray, file: (String) -> ByteArray, private val run: 
 
     /** One camera picture into the scan that never ends. [seen] hears where print is before it is read. */
     fun look(dots: ByteArray, w: Int, h: Int, codes: Array<String>, seen: (Array<Any>) -> Unit): Promise<dynamic> = GlobalScope.promise {
-        val l = live; val p = picture(dots, w, h); val sight = look(p)
-        if (l.warned || l.skips(sight)) return@promise null
+        val r = round; val l = r?.live ?: live; val p = picture(dots, w, h); val sight = look(p)
+        if (r == null && l.warned || l.skips(sight)) return@promise null
         val part = l.area; val c = part.cut(p); val x = (part.left * p.width).toInt().toFloat(); val y = (part.top * p.height).toInt().toFloat()
         val page = read(c, 9_000, l.lines, l.side(c), x, y, seen)
-        if (l !== live) return@promise null // the person went on while this picture was being read
-        val n = l.add(page, sight, codes.toList()); val d = n.done
-        of("batch" to n.batch, "exp" to n.exp, "hint" to n.hint?.name, "marks" to Array(n.marks.size) { box(n.marks[it], x, y) }, "ms" to page.times.all.toInt(), "calm" to l.calm,
+        if (r !== round || r == null && l !== live) return@promise null // the person went on while this picture was being read
+        val n = r?.add(page, sight, codes.toList()) ?: l.add(page, sight, codes.toList()); val d = n.done
+        of("batch" to n.batch, "exp" to n.exp, "hint" to n.hint?.name, "marks" to Array(n.marks.size) { frame(n.marks[it], x, y) }, "ms" to page.times.all.toInt(), "calm" to l.calm, "packs" to (r?.soFar?.size ?: 0), "again" to (r?.again == true),
             "done" to d?.let { said(it.verdict, it.pack.batches.firstOrNull() ?: "", it.pack.exp, it.ask) })
     }
-    fun next() { live = Live(official.rows) }
+    fun next() { round = null; live = Live(official.rows) }
+
+    /** Pack after pack, without a button between them. */
+    fun start(today: String, old: Boolean) { round = Round(if (old) before else official.rows, today = today) }
+    /** The person is ready: what was shown goes into the box. */
+    fun ready(): Int { val n = round?.finish().orEmpty(); round = null; kept = Round.join(kept, n); return n.size }
+    fun empty() { kept = emptyList(); round = null }
+    fun drop(id: String) { kept = kept.filter { it.id != id } }
+    /** The whole box against every rule. [old]: with the lists of one month ago. [child]: a child under five lives here, "" is not answered yet. */
+    fun box(today: String, old: Boolean, child: String): Array<dynamic> = Box(if (old) before else official.rows).check(kept, today, child.ifEmpty { null }?.toBooleanStrict()).map { c -> val k = c.kept
+        of("id" to k.id, "todo" to c.todo.name, "name" to Note.name(k, c.warnings.firstOrNull { it.danger == Danger.FAILED }?.row), "batch" to k.batch, "exp" to k.exp, "warnings" to c.warnings.map(::danger).toTypedArray(),
+            "parts" to of(*listOf("en", "ta", "hi").map { l -> l to k.contents.parts.joinToString(", ") { "${Substance.word(it.name, l)} ${it.amount}".trim() } }.toTypedArray())) }.toTypedArray()
+    fun card(today: String): dynamic { val all = Box(official.rows).check(kept, today); return of("lines" to pairs(Note.box(all)), "text" to Note.text(all, official.month)) }
+    fun forShop(id: String): dynamic { val k = kept.first { it.id == id }; val r = Box(official.rows).check(listOf(k), "").first().warnings.firstOrNull { it.danger == Danger.FAILED }?.row ?: return null; val l = Note.shop(k, r); return of("lines" to pairs(l.map { it.first to listOf(it.second) }), "text" to Note.text(l)) }
+
+    /** One photo of a pharmacy bill, read twice. */
+    fun bill(dots: ByteArray, w: Int, h: Int): Promise<dynamic> = GlobalScope.promise { val p = picture(dots, w, h); val (a, b) = Bill.LOOKS.map { read(p, Bill.LIMIT, Bill.LINES, it) }; lines = Bill.read(a, b)
+        lines.map { of("name" to it.name, "batch" to it.batch, "exp" to it.exp, "sure" to it.sure) }.toTypedArray() }
+    /** Only the lines that a person has ticked. */
+    fun keep(chosen: Array<Int>, today: String): Int { kept = Round.join(kept, chosen.map { lines[it] }.map { Kept(it.name, it.batch, it.exp, "", today) }); return chosen.size }
 
     /** One photo, looked at up to three times. */
     fun photo(dots: ByteArray, w: Int, h: Int, codes: Array<String>, limitMs: Int): Promise<dynamic> = GlobalScope.promise {
@@ -63,8 +93,8 @@ class Engine(manifest: ByteArray, file: (String) -> ByteArray, private val run: 
     fun newest(): Array<dynamic> = search.month(official.month).map(::row).toTypedArray()
 
     /** A shop's file. Gives the listed lines and those to look at again, or why the file cannot be read. */
-    fun stock(file: ByteArray): dynamic = try {
-        val items = Stock.read(file); stock = Stock.check(items, official.rows); val telling = stock.filter { it.answer == Answer.MATCH || it.answer == Answer.NEAR }.sortedBy { it.answer }
+    fun stock(file: ByteArray, today: String): dynamic = try {
+        val items = Stock.read(file); stock = Stock.check(items, official.rows, today); val telling = stock.filter { it.answer == Answer.MATCH || it.answer == Answer.NEAR }.sortedBy { it.answer }
         of("lines" to items.size, "found" to telling.map { of("answer" to it.answer.name, "name" to it.item.name, "batch" to it.item.batch, "exp" to it.item.exp, "from" to it.item.from, "quantity" to it.item.quantity, "row" to it.row?.let(::row)) }.toTypedArray(), "note" to Stock.note(stock))
     } catch (e: BadStock) { of("why" to e.why.name) }
 
