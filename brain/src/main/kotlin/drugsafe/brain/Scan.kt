@@ -72,6 +72,10 @@ class Frames {
     fun everyLetter(code: String): Boolean { val s = all.filter { it.labelled }.flatMap { it.spots }.filter { it.code.length == code.length && it.to - it.from + 1 == code.length }
         return code.indices.all { i -> s.any { it.code[i] == code[i] && it.line.letters[it.from + i].p >= SURE } } }
 
+    /** This code can be the same one, misread: where it differs from the pictures before, one of the two letters was in doubt. */
+    fun mayBe(c: Spot): Boolean { val s = all.filter { it.labelled }.flatMap { it.spots }.filter { it.code.length == c.code.length && it.to - it.from + 1 == c.code.length }
+        return c.to - c.from + 1 == c.code.length && s.isNotEmpty() && s.all { o -> c.code.indices.all { i -> c.code[i] == o.code[i] || c.line.letters[c.from + i].p < SURE || o.line.letters[o.from + i].p < SURE } } }
+
     /** All print that was read by now. */
     val text get() = words.joinToString(" ")
     /** What was read of the expiry by now. */

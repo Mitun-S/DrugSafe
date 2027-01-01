@@ -148,7 +148,7 @@ class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, 
         val new = Codes.fold(c.code); val old = Codes.fold(now.batch)
         if (old.isEmpty() || new == old || new in old || old in new || Frames.far(new, old)) { turn = ""; return false }
         if (new == turn) return true
-        turn = new; plain = c.sure >= Frames.SURE || Codes.edits(new, old) > 1
+        turn = new; plain = c.sure >= Frames.SURE || Codes.edits(new, old) > 1 && !scan.frames.mayBe(c)
         return false
     }
 
