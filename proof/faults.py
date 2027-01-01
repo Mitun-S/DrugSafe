@@ -76,6 +76,7 @@ FAULTS = {
     "box-batch-is-an-ingredient": ("brain", BRAIN + "Contents.kt", ' || words[e] == "b" && words.getOrNull(e + 1) == "no"', ""),
     "box-new-list-not-used": ("brain", BRAIN + "Dangers.kt", "if (now.answer == Answer.MATCH || now.answer == said", "if (now.answer == said"),
     "card-without-the-reason": ("brain", BRAIN + "Note.kt", '"Failed for" to r.reason, ', ""),
+    "card-hides-that-more-may-be-in-it": ("brain", BRAIN + "Note.kt", "if (k.contents.whole) \"\" else", "if (true) \"\" else"),
     "card-without-the-page": ("brain", BRAIN + "Note.kt", ": ${it.url}", ""),
     "reminder-in-the-past": ("brain", BRAIN + "Shelf.kt", "< 25) 0 else 1", "< 32) 0 else 1"),
     "stock-expiry-not-checked": ("brain", BRAIN + "Stock.kt", "today.isNotEmpty() && Shelf.over(it.exp, today)", "false"),

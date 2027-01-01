@@ -141,6 +141,7 @@
     <string name="no_name">Name not read</string>
     <string name="parts">What is in it</string>
     <string name="parts_not_read">Ingredients not read. Only batch and expiry were checked.</string>
+    <string name="parts_maybe_more">More ingredients may stand on the pack.</string>
     <string name="parts_unknown">Not every name is known here</string>
     <string name="edit">Edit</string>
     <string name="edit_stays">A warning from the camera stays. Read wrong? Remove the pack and scan it again.</string>

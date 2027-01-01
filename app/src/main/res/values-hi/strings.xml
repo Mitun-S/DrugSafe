@@ -134,6 +134,7 @@
     <string name="no_name">नाम नहीं पढ़ा गया</string>
     <string name="parts">इसमें क्या है</string>
     <string name="parts_not_read">अंदर की दवा नहीं पढ़ी गई। सिर्फ़ बैच और एक्सपायरी जाँची गई।</string>
+    <string name="parts_maybe_more">पैक पर और भी दवाएँ लिखी हो सकती हैं।</string>
     <string name="parts_unknown">हर नाम यहाँ नहीं है</string>
     <string name="edit">बदलें</string>
     <string name="edit_stays">कैमरे की चेतावनी बनी रहेगी। गलत पढ़ा? पैक हटाकर दोबारा स्कैन करें।</string>

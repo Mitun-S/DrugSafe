@@ -134,6 +134,7 @@
     <string name="no_name">பெயர் தெரியவில்லை</string>
     <string name="parts">இதில் உள்ளவை</string>
     <string name="parts_not_read">உட்பொருள்கள் படிக்கப்படவில்லை. பேட்ச், காலாவதி மட்டும் சரிபார்க்கப்பட்டன.</string>
+    <string name="parts_maybe_more">பேக்கில் மேலும் உட்பொருள்கள் இருக்கலாம்.</string>
     <string name="parts_unknown">எல்லாப் பெயர்களும் இங்கே இல்லை</string>
     <string name="edit">திருத்து</string>
     <string name="edit_stays">கேமரா தந்த எச்சரிக்கை நீங்காது. தவறாகப் படித்ததா? நீக்கிவிட்டு மீண்டும் ஸ்கேன் செய்யுங்கள்.</string>

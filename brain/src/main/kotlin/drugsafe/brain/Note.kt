@@ -14,7 +14,7 @@ object Note {
 
     /** All packs of the box, because a pharmacist has to know all of them, and beside each what was found. */
     fun box(all: List<Checked>): List<Pair<String, List<String>>> = all.map { c -> val k = c.kept; name(k, c.warnings.firstOrNull { it.danger == Danger.FAILED }?.row) to
-        listOf("Batch ${k.batch}" + (if (k.exp.isEmpty()) "" else ", expiry ${day(k.exp)}"), if (k.contents.parts.isEmpty()) "Ingredients not read" else "Contains " + k.contents.parts.joinToString(", ") { "${it.name} ${it.amount}".trim() }) + c.warnings.map(::line) }
+        listOf("Batch ${k.batch}" + (if (k.exp.isEmpty()) "" else ", expiry ${day(k.exp)}"), if (k.contents.parts.isEmpty()) "Ingredients not read" else "Contains " + k.contents.parts.joinToString(", ") { "${it.name} ${it.amount}".trim() } + if (k.contents.whole) "" else ". More may stand on the pack") + c.warnings.map(::line) }
 
     /** Every page that a line comes from, once, with the day it was read. */
     fun sources(all: List<Checked>): List<String> = all.flatMap { it.warnings }.map { it.source }.distinctBy { it.url }.map { "${it.name}${if (it.read.isEmpty()) "" else ", read on ${it.read}"}: ${it.url}" }
