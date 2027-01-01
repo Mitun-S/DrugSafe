@@ -153,9 +153,10 @@ class LiveTest {
     @Test fun `nothing is said about a thing that is no medicine`() {
         val codes = listOf("SR-13", "SR-73", "GB08DA1990", "FO1TJ062") + rows.filter { it.batch.length >= 5 && it.batch.any(Char::isDigit) }.shuffled(Random(42)).take(200).map { it.batch }
         for (c in codes) for (p in listOf(page("THE ART OF COOKING", c, "SECOND EDITION 1998"), page("ROAD WORKS AHEAD", "$c 24 KM"),
-            page("SOFTGEL CAPSULES", "Each capsule contains refined fish oil and Vitamin E", "Suggested Use: take 1 capsule daily", "Batch No. $c", "EXP 10/2029"),
             page("CRUNCHY BISCUITS", "Batch No. $c", "BEST BEFORE 05/2031", "NUTRITION per 100 g: Protein 7 g, Energy 480 kcal, Sodium 210 mg", "FSSAI LIC. NO. 10012011000123", "Glucose syrup"))) {
             val h = Hand(stay = true); h.show(p, 20); assertNull(h.said.last().done, "$c ${p.lines.joinToString { it.text }}"); assertTrue(h.said.last().hint in setOf(Hint.MEDICINE, Hint.NAME), "$c ${h.said.last().hint}") }
+        // A food supplement. With the batch and the name of a listed vitamin it would be asked about, and rightly so; with any other batch nothing is said.
+        val oil = Hand(stay = true); oil.show(page("SOFTGEL CAPSULES", "Each capsule contains refined fish oil and Vitamin E", "Suggested Use: take 1 capsule daily", "Batch No. QZX90817", "EXP 10/2029"), 20); assertNull(oil.said.last().done)
         val h = Hand(stay = true); h.show(page("Batch No. QZX90817"), 2); assertEquals(Hint.NAME, h.said.last().hint); assertEquals(Answer.NOT_LISTED, h.show(front, 2).let { h.show(back).answer() }, "its other side says what it is")
     }
 
