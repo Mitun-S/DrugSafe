@@ -8,7 +8,7 @@
     <string name="type_batch">பேட்ச் எழுதுக</string>
     <string name="choose_photo">படம் தேர்வு</string>
     <string name="take_photo">படம் எடு</string>
-    <string name="choose_way">இன்னும் கிடைக்கவில்லை. படம் எடுங்கள் அல்லது பேட்ச் எழுதுங்கள்.</string>
+    <string name="choose_way">இன்னும் கிடைக்கவில்லை</string>
     <string name="zoom">பெரிதாக்கு</string>
     <string name="list_of">%1$s பட்டியல்</string>
     <string name="hint_batch">பேட்ச் எண்ணைக் காட்டுங்கள்</string>

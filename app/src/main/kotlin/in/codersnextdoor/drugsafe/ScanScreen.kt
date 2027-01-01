@@ -142,11 +142,12 @@ fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: 
             Box(Modifier.fillMaxWidth().weight(1f)) {
                 camera(); if (done == null) Glow(seen) else if (still != null && !match) Frozen(still)
                 if (!match) Fixed(1.3f) { Row(Modifier.fillMaxWidth().statusBarsPadding().padding(16.dp, 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.list_of, month(listMonth)), Modifier.weight(1f, fill = false).clip(RoundedCornerShape(24.dp)).clickable(onClick = onTest).background(VEIL).padding(16.dp, 13.dp), Color.White, style = Type.small)
+                    Text(stringResource(R.string.list_of, month(listMonth)), Modifier.weight(1f, fill = false).clip(RoundedCornerShape(24.dp)).clickable(onClick = onTest).background(VEIL).heightIn(min = 48.dp).wrapContentHeight().padding(16.dp, 8.dp), Color.White, style = Type.small)
                     Spacer(Modifier.width(8.dp)); Change(Color.White, VEIL); Spacer(Modifier.width(8.dp)); val light = stringResource(R.string.light)
                     Box(Modifier.size(48.dp).clip(CircleShape).toggleable(torch, role = Role.Switch) { onTorch() }.background(if (torch) Color.White else VEIL).semantics { contentDescription = light }, Alignment.Center) { Icon(painterResource(R.drawable.ic_flashlight_on), null, tint = if (torch) Day.text else Color.White) }
                 } }
-                if (done == null) Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Brush.verticalGradient(0f to Color.Transparent, .3f to Color(0x990E1726), 1f to Color(0xF20E1726))).padding(20.dp, 44.dp, 20.dp, 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (done == null) Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Brush.verticalGradient(0f to Color.Transparent, .4f to Color(0xD90E1726), 1f to Color(0xF70E1726))).padding(20.dp, 12.dp, 20.dp, 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    val word = stringResource(R.string.zoom); Box(Modifier.align(Alignment.End).padding(bottom = 22.dp).size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onZoom).background(VEIL).semantics { contentDescription = word }, Alignment.Center) { Fixed(1.15f) { Text(if (zoom > 1f) "2x" else "1x", color = Color.White, style = Type.strong) } }
                     val exp = if (now.exp.isEmpty()) "" else month(now.exp)
                     if (now.batch.isNotEmpty() || exp.isNotEmpty()) Fixed(1.3f) { Row(Modifier.padding(bottom = 10.dp).clip(RoundedCornerShape(26.dp)).background(Color.White).padding(20.dp, 9.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (now.batch.isNotEmpty()) Text(now.batch, Modifier.weight(1f, fill = false), Day.text, style = Type.lead); if (exp.isNotEmpty()) Text(exp, color = Day.quiet, style = Type.strong) } }
@@ -158,7 +159,6 @@ fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: 
                         Other(R.string.type_batch, Modifier.weight(1f), onType, now.choose) { Icon(painterResource(R.drawable.ic_keyboard), null, Modifier.size(26.dp), it) }
                     } }
                 }
-                if (done == null) { val word = stringResource(R.string.zoom); Box(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onZoom).background(VEIL).semantics { contentDescription = word }, Alignment.Center) { Fixed(1.15f) { Text(if (zoom > 1f) "2x" else "1x", color = Color.White, style = Type.strong) } } }
             }
             Places(Place.SCAN, onPlace, Night)
         }
@@ -211,9 +211,9 @@ fun Action(word: Int, back: Color, ink: Color, onClick: () -> Unit) = Button(onC
 fun Fixed(most: Float, content: @Composable () -> Unit) { val d = LocalDensity.current; CompositionLocalProvider(LocalDensity provides Density(d.density, minOf(d.fontScale, most)), content = content) }
 
 @Composable
-fun Places(at: Place, onPlace: (Place) -> Unit, inks: Inks = Ink) = Fixed(1.15f) { Row(Modifier.fillMaxWidth().background(inks.paper).navigationBarsPadding().padding(8.dp, 0.dp, 8.dp, 8.dp)) {
+fun Places(at: Place, onPlace: (Place) -> Unit, inks: Inks = Ink) = Fixed(1.05f) { Row(Modifier.fillMaxWidth().background(inks.paper).navigationBarsPadding().padding(4.dp, 0.dp, 4.dp, 8.dp)) {
     for (p in Place.entries) { val c = if (p == at) inks.text else inks.quiet
-        Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Tab) { onPlace(p) }.heightIn(min = 56.dp).padding(4.dp, 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Tab) { onPlace(p) }.heightIn(min = 56.dp).padding(1.dp, 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(painterResource(p.icon), null, tint = c); Text(stringResource(p.word), color = c, style = if (p == at) Type.small.copy(fontWeight = FontWeight(700)) else Type.small, textAlign = TextAlign.Center) }
     }
 } }

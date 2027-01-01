@@ -8,7 +8,7 @@
     <string name="type_batch">बैच नंबर लिखें</string>
     <string name="choose_photo">फ़ोटो चुनें</string>
     <string name="take_photo">फ़ोटो लें</string>
-    <string name="choose_way">अभी नहीं मिला। फ़ोटो लें या बैच नंबर लिखें।</string>
+    <string name="choose_way">अभी नहीं मिला</string>
     <string name="zoom">ज़ूम</string>
     <string name="list_of">%1$s की सूची</string>
     <string name="hint_batch">बैच नंबर दिखाएँ</string>
