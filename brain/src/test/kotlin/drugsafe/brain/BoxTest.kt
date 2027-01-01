@@ -31,7 +31,7 @@ class BoxTest {
             "Each tablet contains: Cetirizine Hydrochloride IP 5 mg, Paracetamol IP 325 mg, Phenylephrine Hydrochloride IP 5 mg B.No. XCW60219 MFD. 02/2026 EXP. 01/2029 M.R.P. Rs. 96.50 Manufactured by: Example" to "cetirizine 5 mg; paracetamol 325 mg; phenylephrine 5 mg whole",
             "Each capsule contains Omeprazole IP 20 mg Lot QK20417 Mkt. by Example Labs" to "omeprazole 20 mg whole",
             "Each tablet contains Paracetamol IP Zorbexin 20 mg Caffeine 30 mg" to "paracetamol; caffeine", // whose 20 mg is it
-            "Each tablet contains Paracetamol IP Caffeine IP 325 mg Cetirizine IP 30 mg 5 mg Excipients" to "paracetamol; caffeine; cetirizine whole", // a column that slipped by one row
+            "Each tablet contains Paracetamol IP Caffeine IP 325 mg Cetirizine IP 30 mg 5 mg Excipients" to "paracetamol; caffeine; cetirizine", // a column that slipped by one row
             "Xyzolam, Paracetamol and Caffeine Tablets" to "paracetamol; caffeine", "Vitamin D3 Capsules each softgel capsule contains Cholecalciferol IP 60000 IU" to "colecalciferol 60000 IU whole", "HAND SANITIZER 500 ml" to ""))
             assertEquals(said, show(read(print)).trim(), print)
     }
