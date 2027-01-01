@@ -1,0 +1,3130 @@
+# Names from Wikidata, licence CC0. Made by lists/medicines.py: English, Tamil, Hindi, item.
+abacavir	அபாகவிர்		Q304330
+abarelix			Q305555
+abatacept			Q2697833
+abciximab			Q307088
+abemaciclib			Q23901483
+abetimus			Q4667244
+abiraterone			Q321431
+absorbable gelatin sponge			Q4669882
+acadesine			Q4671562
+acamprosate		अकेम्प्रोसेट	Q337668
+acarbose			Q338005
+acebrophylline			
+acebutolol			Q418857
+aceclidine			Q2362603
+aceclofenac			Q481757
+acefylline piperazine			Q27251411
+acemetacin			Q2723146
+acenocoumarol			Q304088
+acepromazine		एसिप्रोमाजिन	Q425097
+acetazolamide		एसिटाज़ोलामाइड	Q413690
+acetic acid	அசிட்டிக் காடி	एसिटिक अम्ल	Q47512
+acetohexamide		एसेटोहेक्सामाइड	Q4673274
+acetohydroxamic acid	அசிட்டோ ஐதராக்சமிக் அமிலம்		Q481822
+acetophenazine			Q4673284
+acetoxolone			Q4673282
+acetrizoic acid			Q3604494
+acetylcarnitine			Q311992
+acetylcholine		एसिटलकोलिन	Q180623
+acetyldigitoxin	அசிட்டைல்டிச்சிடாக்சின்		Q4673299
+acetyldihydrocodeine			Q4673302
+acetylglycinamide chloral hydrate	அசிட்டைல்கிளைசினமைடு குளோரல் ஐதரேட்டு		Q4673309
+acetylleucine			Q72282660
+aciclovir		एसिक्लोभिर	Q147101
+acipimox			Q2342544
+acitretin			Q341500
+aclarubicin			Q4674302
+aclidinium bromide			Q27888207
+acriflavine	அக்ரிபிளாவீன்		Q225854
+acrivastine			Q342745
+actrapid			Q2034113
+adalimumab			Q348260
+adapalene			Q352348
+adefovir dipivoxil			Q28851735
+adenosine			Q190012
+adinazolam			Q4682904
+ado-trastuzumab emtansine			Q3997863
+adrafinil			Q366482
+adrenaline			
+adrenalone			Q2186476
+afamelanotide			Q410794
+afatinib			Q4688818
+afelimomab			Q3606143
+aflibercept			Q4689286
+agalsidase beta			Q20801779
+agomelatine		एगोमेलाटीन	Q395229
+ajmaline			Q385858
+alanyl glutamine			Q27144111
+alaproclate			Q4708345
+albendazol		एल्बेंडाजोल	Q411629
+albendazole			
+albiglutide			Q4712362
+albumin tannate			Q4712794
+alcaftadine			Q4712900
+alclofenac			Q965999
+alclometasone			Q4713192
+alcuronium chloride			Q411049
+aldesleukin			Q20801763
+aldosterone	அல்டோஸ்டீரோன்	एल्डोस्टोरॉन	Q184564
+alectinib			Q21099132
+alefacept			Q3609421
+alemtuzumab			Q420164
+alendronic acid			Q420057
+alfacalcidol		अल्फ़ाकैल्सिडॉल	Q155883
+alfaxalone			Q3611058
+alfentanil			Q176533
+alfuzosin			Q2736873
+algeldrate			Q4060653
+alginic acid			Q422092
+alglucerase			Q4724257
+alglucosidase alfa			Q2919537
+alirocumab			Q4726914
+aliskiren			Q414904
+alitretinoin			Q3611854
+alizapride			Q631829
+allobarbital			Q418905
+allopurinol			Q412486
+allylestrenol			Q531965
+almagate dihydrate	அல்மாகேட்டு		Q4733653
+almasilate	அல்மாசிலேட்டு		Q4733720
+alminoprofen			Q3612806
+almitrine			Q4733858
+almotriptan		अल्मोट्रिप्टन	Q409729
+alogliptin			Q4734170
+aloglutamol	அலோகுளுடாமோல்		Q4734171
+alosetron			Q416463
+aloxiprin	அலோக்சிபிரின்		Q27888708
+alprazolam	அல்ப்பிரசோலம்		Q319877
+alprenolol			Q201370
+alprostadil			Q579348
+alsactide			Q4735754
+alteplase			Q45769835
+althea root			Q96196338
+altretamine			Q415242
+alum	படிகாரம்	फिटकरी	Q190527
+aluminium acetoacetate	அலுமினியம் அசிட்டோவசிட்டேட்டு		Q26979
+aluminium acetotartrate	அலுமினியம் அசிட்டோடார்டரேட்டு		Q4737371
+aluminium chlorohydrate	அலுமினியம் குளோரோ ஐதரேட்டு		Q138227
+aluminium clofibrate			Q4737376
+aluminium glycinate			Q4737384
+aluminium nicotinate			Q4737395
+aluminium oxide	அலுமினியம் ஆக்சைடு	स्फटयातु जारेय	Q177342
+aluminium phosphate	அலுமினியம் பாசுபேட்டு		Q419503
+aluminum chloride	அலுமினியம் குளோரைடு	अल्युमिनियम क्लोराइड	Q314036
+aluminum hydroxide	அலுமினியம் ஐதராக்சைடு	अल्युमिनियम हाइड्रोक्साइड	Q407125
+alverine			Q4116162
+alvimopan			Q4738021
+amantadine			Q409761
+ambazone			Q414317
+ambenonium			Q4064027
+ambrisentan			Q410789
+ambroxol			Q221637
+ambuphylline			Q4741993
+amcinonide			Q4742041
+amdinocillin			Q13019044
+amdinocillin pivoxil			Q418086
+amezinium metilsulfate			Q470449
+amifampridine			Q411707
+amifostine			Q251698
+amikacin			Q408529
+amiloride			Q419995
+amineptine hydrochloride			Q419643
+amino acid	அமினோ அமிலம்	अमीनो अम्ल	Q8066
+aminoacridines			Q4746437
+aminocaproic acid			Q255968
+aminoglutethimide			Q241150
+aminohippuric acid			Q291271
+aminolevulinic acid			Q238474
+aminomethylbenzoic acid		अमिनोमेथिलबेंज़ोइक अम्ल	Q695442
+aminophenazone			Q416503
+aminophylline		एमाइनोफाइलिन	Q471763
+amiodarone		एमाइनोडेरोन	Q410061
+amisulpride			Q418785
+amitriptyline		एमिट्रिप्टिलीन	Q58397
+amlexanox			Q695611
+amlodipine	அம்லோடிபின்		Q411347
+ammoniatedmercuric chloride	பாதரச அமிடோகுளோரைடு		Q415897
+ammonium chloride	அம்மோனியம் குளோரைடு	नौसादर	Q188543
+ammonium ferric citrate	அமோனியம் பெரிக் சிட்ரேட்டு		Q473522
+amobarbital		एमोबार्बिटल	Q415850
+amodiaquine			Q239569
+amorolfine			Q123195
+amoxapine			Q58356
+amoxicillin	அமாக்சிசிலின்	एमॉक्सिसिलिन	Q201928
+amphotericin b		एम्फोटेरिसिन बी	Q412223
+ampicillin			Q244150
+amprenavir			Q422198
+amrubicin			Q4748723
+amsacrine			Q2784004
+anagrelide			Q408163
+anakinra			Q415411
+anastrozole		एनास्ट्रोज़ोल	Q419143
+ancestim			Q4752549
+ancrod			Q2846011
+andexanet alfa			Q7120529
+androstanolone			Q31686490
+anecortave			Q27287834
+anethol trithione			Q4761739
+angiotensin amide			Q4763296
+angiotensin ii			Q412999
+anidulafungin			Q4764531
+anileridine			Q742266
+aniracetam			Q417630
+anistreplase			Q4765471
+antazoline			Q771975
+anthralin		डाइथ्रेनॉल	Q419397
+antibody injection			Q91623919
+antimony pentasulfide	ஆண்டிமனி பென்டாசல்பைடு		Q420515
+antipyrine			Q415578
+antithrombin-iii			Q24775482
+antivenom		प्रतिविष	Q424427
+apalutamide			Q21098975
+apixaban			Q414462
+aplidin			Q4779975
+apomorphine	அபோமார்பின்	ऐपोमारफ़ीन	Q269111
+apraclonidine			Q4781812
+apremilast			Q2858961
+aprepitant			Q621834
+aprindine			Q263612
+aprobarbital			Q411940
+apronal			Q1095009
+aprotinin		एप्रोटिनिन	Q418625
+arbekacin			Q4784668
+arbutamine			Q4784959
+arginine glutamate			Q288119
+arginine hydrochloride			Q27277776
+arginine vasopressin	வாசோபிரெசின்		Q21124841
+aripiprazole			Q411188
+armodafinil			Q418913
+arsenic trioxide	ஆர்சனிக் மூவாக்சைடு	आर्सेनिक ट्राइऑक्साइड	Q7739
+arsthinol			Q2864430
+artemether			Q416199
+artemisinin		आर्टिमीसिनिन	Q426921
+artesunate			Q707939
+articaine			Q421297
+artificial tears			Q1703024
+asenapine			Q416545
+asfotase alfa			Q22075839
+asparaginase			Q105296036
+aspirin	ஆஸ்பிரின்	एस्पिरिन	Q18216
+aspirin aluminum	அலோக்சிபிரின்		Q1326389
+aspoxicillin			Q27114235
+astemizole			Q423437
+asunaprevir			Q4811881
+ataluren			Q753330
+atazanavir			Q423467
+atenolol			Q411325
+atezolizumab			Q20707748
+atomoxetine			Q417240
+atorvastatin		एटोरवास्टेटिन	Q668093
+atosiban			Q421322
+atovaquone			Q418179
+atracurium besylate			Q165660
+atropine			Q26272
+attapulgite			Q20817221
+auranofin			Q421230
+aurothioglucose			Q4072449
+aurotioprol			Q3629883
+autologous cultured chondrocytes			Q28852345
+avacincaptad pegol			Q121945069
+avanafil			Q2873270
+avatrombopag			Q27257213
+avelumab			Q21083261
+avibactam			
+axitinib			Q4830631
+azacitidine			Q416451
+azanidazole			Q523771
+azapetine			Q738815
+azapropazone			Q368222
+azatadine			Q599160
+azathioprine	அசாதயோபிரின்	एजाथियोप्राइन	Q18939
+azelaic acid		एजेलिक अम्ल	Q413504
+azelastine		एजेलास्टाइन	Q419820
+azidamfenicol	அசிடாம்ஃபெனிகால்		Q425029
+azidocillin			Q4832566
+azilsartan medoxomil			Q1087888
+azithromycin		एजिथ्रोमाइसिन	Q165399
+azlocillin			Q510154
+aztreonam		एज़ट्रियोनम	Q418546
+bacampicillin			Q2878140
+bacillus clausii			
+bacitracin a			Q424319
+baclofen			Q413717
+balsalazide			Q347337
+balugrastim			Q141608064
+bambuterol			Q3633651
+bamethan			Q4853482
+bamifylline			Q4853500
+bamipine			Q4853502
+barbexaclone			Q409549
+barbital		बार्बिटॉल	Q412409
+baricitinib			Q4860707
+barnidipine			Q925327
+basiliximab			Q418702
+batroxobin			Q993771
+bazedoxifene			Q4875166
+becaplermin			Q2313188
+beclamide			Q3637399
+beclomethasone dipropionate			Q421475
+bedaquiline			Q1257318
+befunolol			Q4880388
+begelomab			Q85125058
+belatacept			Q4881990
+belimumab			Q1996249
+belinostat			Q4882925
+belladonna alkaloids			Q67390182
+bemegride			Q792614
+bemiparin			Q971360
+benazepril			Q592802
+bencyclane			Q723117
+bendamustine			Q425745
+bendazac			Q862414
+bendroflumethiazide			Q1169164
+benfluorex			Q421695
+benfotiamine			Q409953
+benorilate			Q373243
+benoxaprofen			Q420082
+benperidol	பென்பெரிடால்		Q424412
+benproperine			Q818139
+benralizumab			Q3638304
+bentazepam			Q1421936
+bentiromide			Q793082
+benzalkonium chloride			Q72445001
+benzathine benzylpenicillin			Q868435
+benzatropine			Q415026
+benzbromarone			Q410435
+benzethonium			Q27166518
+benzethonium chloride		बेन्जेथोनियम क्लोराइड	Q425119
+benzilone			Q4890770
+benziodarone			Q4890775
+benznidazole			Q425300
+benzocaine		इथाइल 4-एमाइनोबेंजोएट	Q422745
+benzoctamine			Q4890786
+benzonatate			Q2070778
+benzoxonium chloride			Q716544
+benzoyl peroxide	பென்சாயில் பெராக்சைடு		Q411424
+benzydamine			Q793143
+benzyl alcohol	பென்சைல் ஆல்ககால்	बेन्जाइल अल्कोहल	Q52353
+benzyl benzoate		बेंजिलबेंजोएट	Q413755
+benzylpenicillin		बेंज़िलपेनिसिलिन	Q258450
+benzylthiouracil	பென்சைல்தயோயுராசில்	बेनज़िलथायोयूरेसिल	Q4890823
+bephenium			Q4890905
+bepridil			Q4890934
+beraprost			Q5977854
+beremagene geperpavec			Q119475442
+bergapten			Q414779
+besifloxacin			Q3638978
+betahistine			Q368995
+betaine			Q10860583
+betaine hydrochloride			Q27281552
+betamethasone			Q416132
+betaxolol			Q794162
+betazole			Q4897378
+bethanechol			Q419059
+bethanidine			Q794152
+betibeglogene autotemcel			Q24975367
+betulae cortex			Q95355413
+bevacizumab		बेवाकिज़ुमैब	Q413299
+bevantolol			Q1956953
+bevonium			Q4899696
+bexarotene			Q418192
+bezafibrate			Q577387
+bezitramide			Q794409
+bezlotoxumab			Q4900370
+biapenem			Q4902548
+bibenzonium bromide			Q4902992
+bibrocathol			Q681387
+bicalutamide			Q1988832
+bietaserpine			Q4904688
+bifemelane			Q4904728
+bifonazole			Q421162
+bilastine			Q2902977
+bilobalide			Q418459
+bimatoprost			Q2393348
+binimetinib			Q19903515
+bioallethrin			Q2102184
+biotin	பயோட்டின்	बायोटिन	Q181354
+biperiden			Q414914
+biphenamine			Q27263918
+bisacodyl			Q417874
+bismuth subcitrate			Q48838266
+bismuth subnitrate			Q27114265
+bisoprolol			Q412515
+bisoxatin			Q4918383
+bithionol			Q4918862
+bitolterol			Q4918914
+bivalirudin			Q4919218
+bleomycin			Q415571
+blinatumomab			Q410189
+blood plasma	குருதி நீர்மம்	प्लाविका	Q79749
+boceprevir			Q410551
+bopindolol			Q834660
+borax	வெண்காரம்	सुहागा	Q5319
+bornaprine			Q4946040
+bortezomib			Q419319
+bosentan			Q419769
+bosentan hydrate			Q27114267
+bosutinib			Q894611
+botulinum antitoxin			Q76527356
+brentuximab vedotin			Q422324
+bretylium		ब्रेटिलियम	Q420026
+brexpiprazole			Q2924764
+briakinumab			Q3644426
+brimonidine		ब्रिमोनिडाइन	Q577377
+brinase			Q4968176
+brinzolamide			Q411517
+brivaracetam			Q408099
+brivudine			Q904107
+brodalumab			Q4972934
+brodimoprim			Q4973047
+bromazepam			Q422435
+bromelain	புறோமிலெயின்		Q415756
+bromfenac			Q2487682
+bromhexine			Q239778
+bromisoval			Q420899
+bromochlorosalicylanilide	புரோமோகுளோரோசாலிசிலனிலைடு		Q4973727
+bromocriptine			Q413581
+bromodiphenhydramine			Q4926102
+bromopride			Q1958189
+bromperidol			Q4973749
+brompheniramine			Q2606497
+brotizolam			Q850074
+broxyquinoline			Q4976946
+bucetin			Q4982520
+bucillamine			Q4982752
+bucladesine		बुकलेडेसिन	Q4983616
+buclizine			Q4859329
+budesonide			Q422212
+budipine			Q28128
+bufexamac			Q412699
+buflomedil			Q417862
+buformin			Q715104
+bumadizone			Q851922
+bumetanide			Q275926
+bunaftine			Q851942
+bupivacaine			
+bupranolol			Q425838
+buprenorphine			Q407721
+bupropion		ब्यूप्रोपियोन	Q834280
+burosumab			Q28209068
+buserelin			Q414745
+buspirone		बसपुरोन	Q412194
+busulfan			Q348922
+butalamine			Q5002340
+butamirate			Q2360598
+butanilicaine			Q5002356
+butaperazine			Q5002359
+butenafine			Q850729
+butethal	பியூட்டோபார்பிட்டால்		Q3395266
+butoconazole			Q2928948
+butorphanol			Q1185089
+butriptyline			Q904524
+butylscopolamine bromide			Q419361
+cabazitaxel			Q412963
+cabergoline			Q423308
+cabozantinib			Q795057
+cadexomer iodine			Q3649449
+cadmium compound			Q22137013
+cadralazine			Q3649490
+cafedrine			Q5017121
+caffeine	காஃவீன்	कैफ़ीन	Q60235
+calamine			
+calcifediol		कैल्सीफेडिओल	Q139307
+calcipotriol			Q155683
+calcitriol	கால்சிடிரையால்	१,२५-डाईहाईड्रॉक्सीकॉलेकैल्सिफेरॉल	Q139195
+calcium acetate	கால்சியம் அசிட்டேட்டு		Q409251
+calcium alginate			Q2034064
+calcium carbonate	கால்சியம் கார்பனேட்	कैल्सियम कार्बोनेट	Q23767
+calcium chloride	கல்சியம் குளோரைட்டு	कैल्सियम क्लोराइड	Q208451
+calcium citrate			Q420280
+calcium compounds			Q12548019
+calcium cyanamide	கால்சியம் சயனமைடு	कैल्सियम सायनामाइड	Q367994
+calcium dl-lactate	கால்சியம் லாக்டேட்டு		Q419693
+calcium dobesilate			Q5018825
+calcium glubionate			Q5018828
+calcium gluceptate			Q5018826
+calcium gluconate	கால்சியம் குளுக்கோனேட்டு		Q413739
+calcium hexamine thiocyanate			Q5018829
+calcium lactate gluconate			Q414151
+calcium levulinate			Q27155578
+calcium pangamate			Q5018836
+calcium pantothenate			Q27261387
+calcium silicate	கால்சியம் சிலிகேட்டு		Q416365
+camazepam			Q3651150
+camostat			Q5026909
+camphor	கற்பூரம்		Q181559
+camylofin			Q4725854
+canagliflozin		कैनाग्लिफ़्लोज़िन	Q5030940
+canakinumab			Q3655009
+candesartan			Q415970
+candicidin			Q61653285
+cangrelor			Q3655338
+cannabidiol		कैनाबिडियोल	Q422917
+canrenone			Q5033475
+capecitabine			Q420207
+caplacizumab			Q5036030
+capreomycin			Q415909
+capromab			Q3798313
+capsaicin			Q273169
+captodiame			Q2937681
+captopril		कैप्टोप्रिल	Q421119
+carbachol			Q419401
+carbamazepin			Q410412
+carbamide			Q56440222
+carbaspirin calcium			Q2203957
+carbazochrome			Q1104521
+carbenicillin		कार्बेनिसिलिन	Q1050019
+carbenicillin indanyl sodium		कार्बेनिसिलिन इंडानिल सोडियम	Q3658672
+carbenoxolone			Q752861
+carbetocin			Q5037853
+carbimazole			Q414013
+carbinoxamine			Q3728177
+carbon dioxide	காபனீரொக்சைட்டு	कार्बन डाईऑक्साइड	Q1997
+carboplatin			Q415588
+carboprost			Q5038067
+carboquone			Q5038065
+carbromal	கார்புரோமால்		Q382185
+carbutamide			Q5038107
+carbuterol			Q5038111
+carfilzomib			Q15366934
+carglumic acid			Q822884
+cariprazine			Q2938837
+carisbamate			Q76393597
+carisoprodol			Q416905
+carmofur			Q5043732
+carmustine			Q415869
+carnitine	கார்னிதின்		Q243309
+caroverine			Q5045575
+carteolol			Q546434
+carumonam	கேருமோனம்		Q5047478
+carvedilol			Q412534
+cascara			Q76937206
+casopitant			Q5049003
+caspofungin			Q420875
+castor oil	விளக்கெண்ணெய்	अरण्डी का तेल	Q337492
+catridecacog			Q16858452
+catumaxomab			Q408155
+cediranib			Q5057052
+cefaclor			Q415167
+cefadroxil			Q2319020
+cefamandole			Q2601530
+cefapirin			Q549803
+cefatrizine			Q3009981
+cefazedone			Q5057222
+cefazolin			Q415739
+cefbuperazone			Q5057221
+cefcapene			Q5057225
+cefdinir			Q1453445
+cefditoren			Q3664175
+cefepime			Q2552927
+cefetamet			Q1083757
+cefixime		सेफीक्सीम टैबलेट	Q163901
+cefmenoxime			Q4921166
+cefmetazole			Q5057238
+cefminox			Q5057239
+cefodizime			Q5057292
+cefonicid			Q5057286
+cefoperazone			Q2325775
+ceforanide			Q5057287
+cefotaxime		सेफोटैक्सिम	Q417968
+cefotetan			Q2602246
+cefotiam			Q3009984
+cefoxitin			Q2353907
+cefozopran			Q5057291
+cefpiramide			Q4921174
+cefpirome			Q2943814
+cefpodoxime		सेफ़पोडोक्साइम	Q415173
+cefprozil			Q3231623
+cefroxadine			Q5057294
+cefsulodin			Q2943815
+ceftaroline fosamil			Q409712
+ceftazidime			Q808845
+cefteram			Q5057298
+ceftezole			Q5057295
+ceftibuten			Q419521
+ceftizoxime			Q1082945
+ceftobiprole medocaril sodium			Q27284724
+ceftriaxone		सैफ्ट्रिएक्सोन	Q421713
+cefuroxime			Q413728
+celecoxib			Q408801
+celiprolol			Q420586
+cenegermin			Q30315101
+cephacetrile			Q4919176
+cephalexin		सेफालेक्सिन	Q411417
+cephaloridine			Q5063323
+cephalothin			Q2736126
+cephradine			Q2734674
+ceratonia		सेराटोनिया	Q159376
+ceritinib			Q21011233
+cerivastatin			Q423439
+cerliponase alfa			Q33626059
+certolizumab pegol			Q412909
+ceruletide			Q5065299
+cervarix			Q2575335
+cetiedil			Q5065661
+cetirizine		सेटिरिज़िन	Q423075
+cetrimide		सेट्रिमाइड	Q12458398
+cetrimonium			Q5065700
+cetrorelix		सेट्रोरेलिक्स	Q5065704
+cetuximab			Q420296
+cetylpyridinium			Q27115152
+cevimeline			Q3665683
+chenodiol			Q419028
+chiniofon			Q27272118
+chlophedianol			Q2964078
+chloral hydrate		क्लोराल हाइड्रेट	Q412340
+chlorambucil		क्लोराम्ब्यूसिल	Q415939
+chloramine t			Q420695
+chloramphenicol		क्लोरामफेनिकोल	Q274515
+chlorbenzoxamine			Q5102917
+chlorcyclizine			Q2393323
+chlordantoin			Q5134854
+chlordiazepoxide			Q178566
+chlorhexadol			Q5102911
+chlorhexidine		क्लोरहेक्सिडिन ग्लूकोनेट	Q15646788
+chlormadinone acetate			Q5102980
+chlormezanone			Q5102983
+chlormidazole	குளோர்மிடசோல்		Q5102982
+chlorobutanol	குளோரோபியூட்டனால்		Q1047468
+chloroethane	குளோரோஈதேன்	इथाइल क्लोराइड	Q409133
+chloroform	குளோரோஃபார்ம்	क्लोरोफॉर्म	Q172275
+chloroprocaine			Q2964133
+chloropyramine			Q729863
+chloroquine	குளோரோகுயின்	क्लोरोक्वीन	Q422438
+chlorothiazide		क्लोरोथायाजाइड	Q2603363
+chlorotrianisene			Q5103213
+chloroxylenol	குளோரோசைலினால்	क्लोरोजाइलिनॉल	Q426460
+chlorphenesin			Q5103226
+chlorpheniramine			Q420133
+chlorphenoxamine			Q5103225
+chlorproethazine			Q610084
+chlorpromazine			Q407972
+chlorpropamide			Q1075324
+chlorquinaldol			Q1645622
+chlortetracycline			Q417948
+chlorthalidone		क्लोरथैलिडोन	Q425289
+chlorzoxazone			Q3294630
+cholecalciferol		कॉलेकैल्सिफेरॉल	Q139347
+cholecystokinin			Q60315441
+cholic acid			Q287415
+choline fenofibrate			Q27259379
+choline salicylate			Q4499058
+cholinesterase			Q415635
+chondroitin sulfate			Q408014
+chorionic gonadotropin	மனிதக்கரு வெளியுறை கருவகவூக்கி		Q407172
+chromonar			Q5037872
+chymopapain			Q5118581
+chymotrypsin			Q383836
+ciclesonide			Q5119448
+cicletanine			Q5119443
+ciclonicate			Q507326
+ciclopirox			Q419468
+cidofovir			Q423445
+cidoxepin			Q416791
+cifenline			Q867171
+cilansetron			Q5119931
+cilazapril			Q867350
+cilnidipine			Q731525
+cilostazol		सिलोस्टेजोल	Q258591
+cimetidine			Q409492
+cimetropium bromide			Q963406
+cinacalcet			Q193978
+cinchophen			Q5120196
+cinepazet			Q5120862
+cinepazide			Q5120864
+cinitapride	சினிடாபிரைடு		Q5121012
+cinnarizine			Q775073
+cinolazepam			Q667184
+cinoxacin			Q1639588
+ciprofibrate			Q3496452
+ciprofloxacin			Q256602
+cisapride			Q425295
+cisplatin		सिसप्लेटिन	Q412415
+citalopram			Q409672
+citicoline			Q28529682
+citiolone			Q15408416
+citric acid	சிட்ரிக் அமிலம்	सिट्रिक अम्ल	Q159683
+cladribine			Q414030
+clarithromycin			Q118551
+clavulanate			
+clavulanic acid			
+clebopride			Q5131021
+clefamide			Q5131075
+clemastine		क्लेमास्टिन	Q418145
+clenbuterol			Q223412
+clevidipine			Q5132338
+clevudine			Q1100864
+clindamycin	கிளின்டாமைசின்		Q422273
+clioquinol			Q5134338
+clobazam			Q412164
+clobenzorex			Q5134761
+clobetasol			Q4224007
+clobetasone			Q5134764
+clobutinol			Q415654
+clocortolone			Q5134843
+clodronic acid			Q2341200
+clofarabine			Q5134875
+clofazimine			Q418611
+clofenamide			Q5134876
+clofezone			Q5134879
+clofibrate			Q2701912
+clofibride			Q4117086
+clofoctol			Q3680895
+clomethiazole			Q417178
+clometocillin			Q5134930
+clomifene			Q418730
+clomipramine		क्लोमिप्रामिन	Q58713
+clomocycline			Q4925524
+clonazepam			Q407988
+clonidine			Q412221
+clopenthixol			Q413000
+cloperastine			Q2055825
+clopidogrel			Q410237
+cloprednol			Q3680915
+cloranolol			Q4859862
+clorazepic acid			Q418850
+clorexolone			Q5135140
+cloricromen			Q5135145
+cloridarol			Q5135141
+clorindione			Q2358705
+clotiapine			Q3661095
+clotiazepam			Q2263999
+clotrimazole		क्लोट्रिमाज़ोल	Q413546
+cloxacillin			Q422219
+cloxazolam			Q4385221
+clozapine		क्लोज़ापीन	Q221361
+co-amilofruse			Q5137423
+co-codamol			Q4357608
+cobamamide			Q239593
+cobicistat			Q5138908
+cobimetinib			Q15708292
+cocaine	கோக்கைன்	कोकेन	Q41576
+codeine		कोडीन	Q174723
+colesevelam			Q899036
+colestilan			Q4117076
+colestipol			Q3294635
+colestyramine			Q418006
+colextran			Q4116987
+colfosceril palmitate			Q5144764
+colistimethate sodium			Q25452548
+colistin			Q418946
+collagenase clostridium histolyticum			Q5145911
+colloidal gold			Q900961
+conestat alfa			Q1124727
+conivaptan			Q5161126
+conjugated estrogens			Q4118295
+copanlisib			Q19903876
+copper iud		कॉपर आईयूडी	Q16274676
+copper usnate			Q5168808
+corbevax			Q106350062
+corifollitropin alfa			Q28852241
+coronavac			Q97154233
+corticorelin ovine triflutate			Q5173287
+corticotropin	அட்ரினோ கார்டிகோடிராபிக் ஹார்மோன்		Q185690
+cortisol	கார்ட்டிசால்		Q190875
+cortisone			Q423185
+cortivazol			Q2421270
+cosyntropin		कोसिन्ट्रोपिन	Q560542
+cotrimoxazole			
+creatinolfosfate			Q6598844
+creosote			Q909808
+cridanimod			Q27293702
+crilanomer			Q5185138
+crisaborole			Q21098894
+crizotinib			Q5186964
+crofelemer			Q5187464
+cromoglicic acid			Q416427
+crystal violet			Q420705
+cupric sulfate	மயில் துத்தம்	नीला थोथा	Q107184
+cyamemazine			Q3008033
+cyanocobalamin			Q252251
+cyclandelate			Q1147309
+cyclizine			Q867308
+cyclobarbital	சைக்ளோபார்பிடால்		Q416966
+cyclobendazole			Q383730
+cyclobenzaprine			Q5198674
+cyclobutyrol	வளையபியூட்டைரால்		Q601419
+cyclofenil			Q513583
+cyclopentamine			Q15408414
+cyclopenthiazide	வளையபென்தயசைடு		Q3676519
+cyclophosphamide			Q408524
+cycloserine			Q418508
+cyclosporine			Q367700
+cyclothiazide			Q5199066
+cyfluthrin			Q61641151
+cymarin			Q5199357
+cypermethrin		साइपरमेथ्रिन	Q412024
+cyproheptadine			Q417884
+cyproterone			Q7381206
+cysteamine			Q617563
+cytarabine			Q180983
+cytisine			Q417343
+d-glucosamine			Q327506
+d-methamphetamine		मेथम्फेटामाइन	Q191924
+d-penicillamine			Q421239
+d-sorbitol		सॉर्बिटॉल	Q245280
+dabigatran etexilate			Q20078502
+dabrafenib			Q3011604
+dacarbazine			Q416975
+daclatasvir			Q5207712
+daclizumab			Q412920
+dacomitinib			Q17130597
+dactinomycin			Q186127
+dalbavancin			Q5210237
+dalbavancin hydrochloride			Q28856123
+dalfampridine	4-அமினோபிரிடின்		Q372539
+dalteparin			Q1851701
+danaparoid			Q906271
+danazol			Q419652
+danthron			Q5221244
+dantrolene			Q421274
+dapagliflozin			Q409898
+dapiprazole			Q901963
+dapivirine			Q27097831
+dapoxetine			Q424965
+dapsone			Q422226
+daratumumab			Q5222113
+darbepoetin alfa			Q2178381
+darifenacin			Q166476
+darolutamide			Q25091391
+darunavir			Q3765251
+dasabuvir			Q19462214
+dasatinib			Q419940
+daunorubicin		डौनोरुबिसिन	Q411659
+deanol			Q241049
+debrisoquin			Q3704421
+decamethoxin hydrochloride			Q4156948
+decitabine			Q1181878
+deferasirox			Q5251502
+deferiprone		डेफेरिप्रोन	Q749664
+deferoxamine			Q419618
+defibrotide			Q3704725
+deflazacort			Q779118
+degarelix			Q1182795
+dehydroemetine			Q5252386
+delafloxacin			Q5253067
+delamanid			Q15408413
+delandistrogene moxeparvovec			Q120434975
+delapril			Q1164067
+delavirdine			Q370244
+deltamethrin			Q422257
+demecarium			Q81984383
+demeclocycline			Q2736402
+demecolcine			Q903666
+demegestone			Q5255131
+demoxytocin			Q5256388
+denileukin diftitox			Q1187179
+denosumab			Q408283
+deoxycholic acid			Q425680
+deoxycorticosterone			Q948846
+deoxyribonuclease			Q420690
+depemokimab			Q137654791
+deprenyl			Q402633
+deptropine			Q5260984
+dequalinium			Q81984379
+dequalinium chloride			Q5261117
+dermatan sulfate			Q2335618
+desaspidin			Q904668
+deserpidine			Q5263885
+desfesoterodine			Q27294711
+desflurane			Q419383
+desipramine			Q423288
+desirudin			Q28852444
+deslanoside			Q5264583
+desloratadine			Q418060
+desmopressin	டெஸ்மோப்பிரஸ்ஸின்		Q241006
+desogestrel			Q415304
+desogestrel and ethinylestradiol			Q84593115
+desonide			Q904011
+desoximetasone			Q385370
+desvenlafaxine			Q2419445
+dexamethasone		डेक्सामेथाजोन	Q422252
+dexbrompheniramine		डेक्सब्रोमफेनिरामीन	Q5268318
+dexchlorpheniramine			Q937085
+dexetimide			Q904647
+dexfenfluramine			Q3025599
+dexibuprofen			Q420051
+dexketoprofen			Q425440
+dexlansoprazole			Q5268339
+dexmedetomidine			Q412133
+dexmethylphenidate	டெக்ஸ்மெதில்ஃபெனிடேட்	डेक्समिथाइलफेनिडेट	Q1207210
+dexpanthenol			Q47495755
+dexrazoxane			Q524995
+dextranomer			Q640763
+dextroamphetamine			Q1706418
+dextromethorphan			Q407781
+dextromoramide			Q408446
+dextropropoxyphene			Q2268608
+dextrothyroxine	டெக்சுட்ரோதைராக்சின்		Q5268499
+dezocine			Q1109018
+diacerein			Q413178
+diamthazole			Q5277172
+diastase			Q609677
+diatrizoic acid			Q411511
+diazepam	டயசெபம்	डायजे़पाम	Q210402
+diazoxide			Q420009
+dibekacin			Q3706873
+dibenzepin			Q412107
+dibotermin alfa			Q28852431
+dibromotyrosine			Q3706879
+dibrompropamidine			Q5272294
+dibucaine			Q417603
+dibunate			Q1969733
+dibutyl phthalate	இருபியூட்டைல் தாலேட்டு		Q415612
+dibutyl succinate			Q27155847
+dichloralphenazone			Q5272471
+dichlorobenzyl alcohol	2,4-இருகுளோரோபென்சைல் ஆல்ககால்		Q209202
+dichlorophen		डाइक्लोरोफेन	Q377552
+dichlorphenamide			Q3706987
+diclofenac	டைக்ளோஃபீனாக்		Q244408
+dicloxacillin			Q2313471
+dicumarol			Q420886
+dicyclomine			Q2662662
+didanosine			Q422606
+didecyldimonium chloride			Q418930
+dienogest			Q139160
+diethyl ether	டை எத்தில் ஈதர்	डाइइथाइल इथर	Q202218
+diethylcarbamazine			Q409267
+diethylpropion			Q2356505
+diethylstilbestrol			Q423989
+diethyltoluamide		डाइएथिलटोल्युआमाइड	Q408389
+difemerine			Q5275247
+difenoxin			Q5275251
+difenpiramide			Q5275253
+difetarsone			Q5275254
+diflorasone			Q5275451
+diflucortolone			Q5275453
+diflunisal			Q2602750
+difluprednate			Q736113
+digitoxin			Q423890
+digoxin			Q422222
+dihexyverine			Q5276403
+dihydralazine		डाइहाइड्रालेज़ीन	Q408370
+dihydroartemisinin			Q5276420
+dihydrocodeine			Q377270
+dihydroergocristine			Q5276428
+dihydroergotamine			Q421336
+dihydrostreptomycin			Q3707637
+dihydrotachysterol			Q155685
+dihydrotestosterone			Q411054
+dihydroxyaluminum sodium carbonate			Q27269528
+diiodo-l-tyrosine	ஈரயோடோடைரோசின்		Q410521
+diiodohydroxypropane	ஈரயோடோ ஐதராக்சிபுரொப்பேன்	डाइआयोडोहाइड्रॉक्सीप्रोपेन	Q1811187
+diisopromine			Q5276477
+dilazep			Q5276700
+diloxanide furoate			Q799564
+diltiazem		डिल्टियाज़ेम	Q422229
+dimefline			Q5277233
+dimemorfan			Q5277240
+dimercaprol			Q413968
+dimetacrine			Q5277302
+dimethindene			Q426070
+dimethisoquin			Q1478199
+dimethoxanate		डाइमेथॉक्सानेट	Q5277306
+dimethyl carbate	இருமெத்தில் கார்பேட்டு		Q5277313
+dimethyl fumarate			Q418123
+dimethyl phthalate	டைமெத்தில் தாலேட்டு		Q423551
+dimethyl sulfoxide		डाइमिथाइल सल्फोऑक्साइड	Q407927
+dimethylaminopropionylphenothiazine			Q5277331
+dimetofrine			Q5277352
+dinutuximab			Q21011236
+diodone			Q5279100
+diosmectite			Q4162027
+diosmin			Q2607865
+diphemanil			Q27165329
+diphenadione			Q419386
+diphenhydramine			Q413486
+diphenoxylate			Q416431
+diphenylpyraline			Q411150
+diphtheria antitoxin			Q15893399
+dipivefrin			Q905952
+dipyridamole			Q419374
+dipyrocetyl	டைபைரோசீட்டைல்		Q5280140
+dirithromycin			Q1989071
+disopyramide			Q425120
+distigmine bromide		डिस्टिग्माइन ब्रोमाइड	Q3277473
+disulfiram		डाइसल्फीरम	Q409665
+ditazole			Q754622
+divinyl ether			Q4821798
+dixanthogen			Q5284770
+dixyrazine			Q2759774
+dl-amphetamine		एम्फिटामाइन	Q179452
+dl-lactic acid	லாக்டிக் அமிலம்	लैक्टिक अम्ल	Q161249
+dl-lysine	லைசின்	लाइसिन	Q178430
+dl-magnesium lactate	மக்னீசியம் லாக்டேட்டு		Q594836
+dl-ofloxacin			Q411447
+dl-panthenol			Q196473
+dobutamine			Q422782
+docetaxel			Q420436
+docosanol			Q3033497
+docusate sodium			Q2815334
+dofetilide			Q3712521
+dolasetron			Q1829318
+dolutegravir			Q937224
+domiodol			Q3713378
+domiphen			Q27098012
+domperidone	டோம்பரிடோன்	डोम्परिडोन	Q424238
+donepezil		डीपेज़िल	Q415081
+dopamine		डोपामाइन	Q170304
+dopexamine			Q5297311
+doravirine			Q6885419
+doripenem			Q411552
+dorzolamide			Q415401
+dothiepin			Q598713
+doxacurium chloride			Q5303681
+doxapram			Q737743
+doxazosin			Q419939
+doxefazepam			Q3714813
+doxercalciferol			Q5303688
+doxofylline			Q425887
+doxorubicin	தாக்சோரூபிசின்		Q18936
+doxycycline			Q422442
+doxylamine			Q423390
+drisapersen			Q5307793
+dronedarone			Q408637
+droperidol			Q174259
+dropropizine			Q910111
+drospirenone			Q419646
+drospirenone and ethinylestradiol			Q84593109
+drotaverine			Q831929
+drotrecogin alfa			Q412888
+droxicam			Q5308701
+droxidopa			Q907853
+droxypropine			Q5308700
+dulaglutide			Q21011228
+duloxetine			Q411932
+dupilumab			Q5315925
+durvalumab			Q19904005
+dutasteride			Q424760
+dyclonine			Q425386
+dydrogesterone			Q4161380
+dyphylline			Q1073333
+dysprosium	டிசிப்ரோசியம்	डिसप्रोसियम	Q1843
+ebastine			Q2327739
+eberconazole			Q27156976
+ecallantide			Q1280166
+echothiophate			Q4352952
+econazole		इकोनाज़ोल	Q417141
+eculizumab			Q421617
+edaravone			Q335099
+edetate sodium			Q27284152
+edoxaban			Q21011234
+edoxudine			Q987691
+edrecolomab			Q749244
+efalizumab			Q418270
+efaproxiral			Q5347186
+efavirenz			Q422645
+efinaconazole		इफ़िनाकोनाज़ोल	Q21011225
+eflornithine			Q424751
+efloxate			Q962269
+elcatonin			Q3721188
+eletriptan			Q415032
+eliglustat			Q21011224
+elosulfase alfa			Q21011232
+elotuzumab			Q3723645
+eltrombopag			Q411588
+eluxadoline			Q20539232
+elvitegravir			Q2740966
+emapalumab			Q28209889
+emedastine			Q5370305
+emepronium bromide			Q5370378
+emetine			Q3050386
+emicizumab			Q27155409
+empagliflozin			Q5373824
+empegfilgrastim			Q85057778
+emtricitabine			Q422604
+emylcamate			Q378997
+enalapril			Q422185
+enasidenib			Q27077182
+encainide			Q514534
+encorafenib			Q15409405
+endralazine			Q5376588
+enflurane			Q416740
+enfuvirtide		एनफ़ुविर्टाइड	Q423327
+enibomal			Q906241
+enisamium iodide			Q4064289
+enoxacin			Q1639616
+enoxaparin sodium			Q416516
+enoximone			Q5379471
+enoxolone			Q5948038
+enprostil			Q5379483
+enrofloxacin			
+entacapone			Q416444
+entecavir			Q418586
+enzalutamide			Q1996756
+epacadostat			Q27077199
+epanolol			Q4859855
+eperisone			Q426401
+ephedrine			Q219626
+epicillin			Q5382578
+epimestrol			Q5383041
+epinastine			Q632405
+epinephrine	எபிநெப்ரின்	एड्रेनालाईन	Q132621
+epirubicin			Q425122
+eplerenone			Q423804
+eplontersen			Q123663227
+epoetin beta			Q5383795
+epoetin theta			Q28852443
+epomediol			Q5383801
+eprazinone			Q389207
+eprosartan			Q784717
+eprozinol			Q5383939
+eptifibatide			Q2295855
+eptotermin alfa			Q28852415
+eravacycline			Q15410941
+erdosteine			Q3731252
+erenumab			Q28209017
+ergocalciferol		एर्गोकैल्सिफेरॉल	Q139200
+ergoloid mesylate			Q4161323
+ergometrine			Q424508
+ergot alkaloids			Q12748271
+ergotamine			Q419186
+eribulin		एरिब्युलिन	Q408717
+erlotinib			Q418369
+ertapenem			Q553220
+ertugliflozin			Q27077223
+erythrityl tetranitrate			Q417174
+erythromycin a			Q213511
+esatenolol			Q24255323
+escitalopram			Q423757
+esketamine			Q2365493
+eslicarbazepine			Q27077226
+esmolol			Q418139
+esomeprazole			Q553223
+estazolam			Q3045264
+estramustine			Q412939
+estriol			Q409721
+estrone		एस्ट्रोन	Q414986
+eszopiclone			Q413184
+etafenone			Q5402380
+etamiphyllin			Q5402412
+etanautine			Q27272011
+etanercept			Q415343
+etelcalcetide			Q21098973
+eteplirsen			Q5402585
+ethacizine			Q15408408
+ethacridine lactate		इथाक्रिडिन लैक्टेट	Q426220
+ethacrynic acid			Q418571
+ethadione			Q5402835
+ethallobarbital			Q5402855
+ethambutol			Q412318
+ethamivan			Q5402414
+ethamsylate			Q2000876
+ethanol	எத்தனால்	इथेनॉल	Q153
+ethanolamine oleate			Q6901567
+ethchlorvynol			Q3085140
+ethenzamide			Q553324
+ethinylestradiol			Q415563
+ethiodized oil			Q4205889
+ethionamide			Q414767
+ethisterone		एथिस्टेरोन	Q5403717
+ethosuximide		एथोसक्सिमाइड	Q421567
+ethotoin			Q4533122
+ethulose			Q5404436
+ethyl biscoumacetate			Q426269
+ethyl loflazepate		एथिल लोफ़्लाज़ेपेट	Q5404460
+ethylestrenol		एथिलेस्ट्रेनॉल	Q764283
+ethylmorphine			Q554881
+ethynodiol diacetate			Q5405160
+etidocaine			Q304782
+etidronic acid			Q2758338
+etifoxine			Q3592452
+etilefrine		एटिलेफ़्रीन	Q417873
+etiracetam			Q417227
+etizolam			Q409966
+etodolac			Q2465218
+etofamide			Q5404754
+etofenamate			Q414378
+etofibrate			Q4116990
+etofylline			
+etofylline nicotinate			Q15408405
+etoglucid			Q548286
+etohexadiol			Q992192
+etomidate			Q418445
+etonogestrel			Q3733839
+etoperidone			Q5404839
+etoposide			Q418817
+etoricoxib			Q631202
+etozoline			Q5404861
+etravirine			Q414762
+etretinate			Q554297
+etybenzatropine			Q3592644
+eucalyptol			Q161572
+euflavine			Q5406838
+everolimus			Q421052
+evogliptin			Q25103700
+evolocumab			Q15623825
+exagamglogene autotemcel			Q107400400
+exemestane			Q418819
+exenatide			Q417762
+ezetimibe			Q417997
+ezogabine			Q2146170
+fabomotizole			Q2090655
+faldaprevir		फैल्डाप्रेवियर	Q15408404
+famciclovir		फैमसाइक्लोवीर	Q420186
+famotidine			Q411159
+faropenem			Q1397045
+fasudil			Q5437132
+favipiravir		फेविपिराविर	Q16934561
+fazadinium bromide			Q5439136
+febarbamate			Q5439707
+febuxostat			Q417296
+fedrilate			Q5441137
+felbamate			Q421301
+felbinac			Q3742067
+felodipine			Q420644
+fenbendazole			Q908013
+fenbufen			Q2304195
+fencamfamin			Q3742409
+fendiline			Q999767
+fenethylline			Q27887794
+fenfluramine			Q418928
+fenofibrate			Q419724
+fenoldopam			Q2357007
+fenoprofen	பெனோப்ரோபென்		Q2555245
+fenoterol			Q420188
+fenoverine			Q3742487
+fenoxazoline			Q5443567
+fenozolone	பெனோசோலோன்		Q2784534
+fenpiprane			Q5443568
+fenpiverinium			Q5443572
+fenquizone			Q3742488
+fenspiride			Q518027
+fentanyl		फेंटेनील	Q407541
+fentiazac			Q3742491
+fenticonazole			Q3068413
+fentonium bromide	பெண்டோனியம் புரோமைடு		Q5443648
+fenyramidol			Q5443698
+feprazone			Q999936
+ferric maltol			Q27283748
+ferrous ascorbate			Q27276404
+ferrous aspartate			Q27295012
+ferrous chloride			Q407867
+ferrous glycine sulfate			Q27261422
+ferrous succinate			Q27269230
+ferrous tartrate	பெரசு டார்ட்டரேட்டு		Q18207095
+ferumoxsil			Q84955192
+fesoterodine			Q4482372
+fexapotide			Q27272699
+fexinidazole			Q5446115
+fexofenadine			Q415122
+fibrinolysin			Q2619971
+fidaxomicin			Q5446672
+filgrastim			Q3151081
+fimasartan			Q8563179
+finasteride		फ़िनास्टेराइड	Q424167
+fingolimod			Q425137
+fipexide			Q3745928
+flavoxate			Q848264
+flecainide			Q421381
+fleroxacin			Q3746573
+flibanserin			Q415996
+floctafenine			Q5459971
+flomoxef			Q5459999
+floretyrosine			Q141718386
+flosequinan			Q592947
+floxuridine			Q5462356
+fluanisone			Q5462605
+flubendazole			Q241992
+fluclorolone			Q27247536
+flucloxacillin			Q1994556
+fluconazole			Q411478
+fludarabine phosphate			Q185916
+fludiazepam			Q3486981
+fludrocortisone			Q2697578
+flufenamic acid			Q416341
+fluindione			Q3074488
+flumazenil		फ्लुमाज़ेनिल	Q421920
+flumedroxone			Q8564075
+flumequine			Q3074500
+flumetasone			Q4383636
+flunarizine			Q416237
+flunisolide			Q3746835
+flunitrazepam			Q62947
+flunoxaprofen			Q3746837
+fluocinolone acetonide			Q924467
+fluocinonide			Q5462791
+fluocortin			Q5462792
+fluocortolone			Q5462793
+fluorescein		फ्लोरेस्सिन	Q410922
+fluorometholone			Q607349
+fluorouracil		फ्लूरोरासिल	Q238512
+fluoxetine		फ्लोजेटिन	Q422244
+fluoxymesterone			Q410663
+flupentixol			Q420350
+fluperolone			Q27288511
+fluphenazine			Q58376
+flupirtine		फ़्लुपिर्टिन	Q415403
+fluprednidene			Q33150707
+flurandrenolide			Q5462632
+flurazepam			Q418998
+flurbiprofen			Q419890
+flurithromycin			Q5462893
+fluspirilene			Q408300
+flutamide			Q418669
+fluticasone			Q1002165
+fluticasone furoate			Q2166700
+flutrimazole			Q5462984
+fluvastatin			Q417942
+fluvoxamine			Q409236
+folic acid	இலைக்காடி	फोलिक एसिड	Q127060
+follitropin alpha			Q20817286
+follitropin beta			Q78151521
+fomepizole			Q416410
+fomivirsen sodium			Q1435627
+fonazine mesylate			Q5277354
+fondaparinux			Q27077698
+formestane			Q3077501
+formocortal			Q5470216
+formoterol		फार्मोटेरॉल	Q637247
+fosamprenavir			Q1385311
+foscarnet			Q420387
+fosfomycin			Q183554
+fosinopril			Q425293
+fosphenytoin			Q5473363
+fostamatinib			Q5473550
+fotemustine			Q1439555
+framycetin			Q4492348
+frovatriptan			Q410195
+fulvestrant			Q5508491
+fumagillin			Q120199
+fumaric acid	ஃபியூமரிக் அமிலம்	फ्यूमारिक अम्ल	Q139857
+furagin			Q27225240
+furazolidone			Q2467555
+furosemide			Q388801
+fusafungine			Q222424
+fusidic acid			Q259930
+gabapentin		गैबापेंटिन	Q410352
+gadobenate dimeglumine			Q21080030
+gadobutrol			Q2570844
+gadodiamide hydrate			Q2031078
+gadofosveset trisodium hydrate	கடோஃபோவெசெட்டு		Q5516411
+gadopentetate dimeglumine		गॉडोपेंटेटिक अम्ल	Q413793
+gadoteric acid			Q1490905
+gadoteridol			Q5516429
+gadoversetamide	கடோவெர்சட்டமைடு		Q5516432
+gadoxetic acid	கடோசெட்டிக் அமிலம்		Q15322710
+galactose	காலக்டோசு		Q66589593
+galactosidase alpha			Q288705
+galantamine			Q412690
+galcanezumab			Q25326707
+gallamine triethiodide			Q3094785
+gallopamil			Q412127
+galsulfase			Q17400905
+gam-covid-vac	காம்-கோவிட்-தடுப்பூசி	स्पूतनिक वी	Q98270627
+gamolenic acid	காமா-லினோலெனிக் அமிலம்	गामा लिनोलेनिक अम्ल	Q415885
+ganciclovir			Q417640
+ganirelix			Q5521314
+gardasil			Q2643555
+garenoxacin			Q3758306
+gatifloxacin			Q2365016
+gedocarnil			Q5529721
+gefapixant			Q94572860
+gefarnate			Q5530013
+gefitinib			Q417824
+gemcitabine			Q414143
+gemeprost			Q2760221
+gemfibrozil			Q384295
+gemifloxacin			Q1639595
+gemigliptin			Q5530612
+gemtuzumab ozogamicin			Q412685
+gentamicin		जेंटामाइसिन	Q422482
+gepirone			Q2650256
+gestodene and ethinylestradiol			Q84589377
+gestonorone			Q5553699
+gestrinone			Q3761406
+gitoformate			Q5565139
+glafenine		ग्लाफ़ेनिन	Q5566483
+glasdegib			Q27077810
+glatiramer acetate			Q418274
+glibornuride			Q3772225
+gliclazide		ग्लिक्लाज़ाइड	Q290001
+glimepiride			Q106029845
+glipizide			Q3108899
+gliquidone			Q5569924
+glisoxepide			Q5569932
+glucagon	குளூக்கொகான்	ग्लूकागॉन	Q170617
+glucarpidase			Q5572303
+glucose	குளுக்கோசு	ग्लूकोज़	Q37525
+glutamic acid hydrochloride			Q27283300
+glutathione		ग्लूटाथायोन	Q116907
+glutethimide			Q414236
+glyburide		ग्लाइबराइड	Q420626
+glycerol	கிளிசரால்	ग्लीसरीन	Q132501
+glycerol phenylbutyrate			Q15322709
+glyceryl trinitrate			
+glycine	கிளைசின்	ग्लाइसिन	Q620730
+glycobiarsol	கிளைகோபியார்சால்		Q5572598
+glycopyrrolate			Q411917
+glycyrrhizin			Q418705
+glymidine			Q5572813
+gold monosodium thiomalate			Q408295
+golimumab			Q413879
+gonadorelin			Q20817116
+goserelin		गोसेरेलिन	Q1992653
+gramicidin d			Q418980
+granisetron			Q596708
+grepafloxacin			Q414846
+griseofulvin			Q416096
+guacetisal			Q1028455
+guaiazulene		ग्वाएज़ुलीन	Q3026266
+guaifenesin			Q420682
+guaiphenesin			
+guanazodine			Q5613575
+guanethidine			Q420673
+guanfacine			Q5613599
+guanoclor	குவானோக்ளோர்		Q5613775
+guanoxabenz			Q12745351
+guanoxan			Q3778223
+guar gum			Q422071
+gum karaya			Q421167
+guselkumab			Q15708315
+gusperimus			Q10910504
+hachimycin			Q5637062
+halazepam			Q5641126
+halcinonide			Q425991
+halobetasol propionate			Q20817068
+halofantrine			Q947595
+halometasone			Q10910139
+haloperidol			Q251347
+haloprogin			Q5643439
+halothane		हैलोथेन	Q32921
+hematin			Q27116723
+hematogen			Q1963961
+hepatyrix			Q5731795
+heptabarbital			Q410829
+heptaminol			Q417921
+heroin		हेरोइन द्रुग्	Q60168
+hetacillin			Q5746710
+hexachlorophene			Q425362
+hexafluronium bromide			Q5748740
+hexamidine			Q250360
+hexapropymate			Q1036070
+hexetidine			Q419749
+hexobarbital			Q421183
+hexobendine			Q12745373
+hexocyclium			Q5749037
+hexoprenaline			Q4134964
+hidrosmin			Q5752914
+histaglobulin			Q4138997
+histamine dihydrochloride			Q5772985
+histamine phosphate			Q20817118
+histapyrrodine			Q3698382
+histrelin			Q5871149
+hizentra			Q57266522
+homatropine			Q1038115
+homoharringtonine			Q7089373
+human fibrinogen			Q22075876
+human serum albumin	மனித ஆல்புமின்		Q11721976
+hyaluronan sodium			Q3143635
+hydralazine			Q419987
+hydrochloric acid	ஐதரோகுளோரிக் காடி	हाइड्रोक्लोरिक अम्ल	Q2409
+hydrochlorothiazide		हाइड्रोक्लोरोथायाजाइड	Q423930
+hydrocodone			Q411441
+hydrocortisone aceponate			Q15409432
+hydrocortisone buteprate			Q5954736
+hydrocortisone butyrate			Q5954738
+hydroflumethiazide			Q3791957
+hydrogen peroxide	ஐதரசன் பேரொட்சைடு	हाइड्रोजन परऑक्साइड	Q171877
+hydrogen peroxide solution			Q64878155
+hydromorphone			Q303646
+hydroquinidine			Q27106893
+hydroquinine			Q5276450
+hydroquinone		हाइड्रोक्विनोन	Q419164
+hydrotalcite			Q9003473
+hydroxocobalamin			Q73972
+hydroxycarbamide		हैड्रोक्सीयुरिया	Q212272
+hydroxychloroquine	ஐதராக்சிகுளோரோகுயின்	हाइड्रॉक्सीक्लोरोक्वीन	Q421094
+hydroxyethyl starch			Q415775
+hydroxyzine			Q421937
+hymecromone			Q904431
+hyoscyamine			Q413762
+hypericum perforatum			Q158289
+hypromellose			Q423846
+ibacitabine			Q5983577
+ibalizumab			Q3791531
+ibandronic acid			Q166825
+ibopamine			Q5984366
+ibritumomab			Q635415
+ibrutinib			Q5984881
+ibudilast			Q261167
+ibuprofen	ஐப்யூபுரூஃபன்		Q186969
+ibuproxam			Q3791611
+ibutilide			Q3791612
+icatibant			Q902379
+ichtasol			Q95357516
+iclaprim			Q907480
+icotinib			Q16868421
+idanpramine			Q5987692
+idarubicin			Q1063862
+idarucizumab			Q17630273
+idebenone			Q4197874
+idelalisib			Q5908266
+idoxuridine			Q409765
+idrocilamide			Q682532
+idursulfase			Q415801
+ifenprodil		इफ़ेनप्रोडिल	Q5991156
+ifosfamide			Q418560
+iloperidone			Q4199443
+iloprost			Q20817139
+imatinib			Q177094
+imetelstat			Q21083935
+imidapril			Q1041804
+imidazole salicylate			Q27259796
+imiglucerase			Q2620206
+imipramine			Q58396
+imipraminoxide		इमिप्रैमिनऑक्साइड	Q15409428
+imiquimod		इमिक्विमोड	Q423417
+imolamine		इमोलैमाइन	Q940529
+inamrinone			Q422724
+inclisiran			Q48969359
+indacaterol			Q425654
+indanazoline			Q27282563
+indapamide			Q1078392
+indigotindisulfonate sodium			Q410120
+indinavir			Q425490
+indobufen			Q3798322
+indocyanine green			Q905662
+indomethacin	இன்டோமெதாசின்		Q409231
+indoprofen			Q3798358
+indoramin			Q408963
+infanrix hexa			Q104186841
+infliximab			Q415264
+influvac			Q4202214
+ingenol mebutate			Q426386
+inosine			Q422564
+inosine pranobex			Q3130053
+inositol		इनोसिटॉल	Q407997
+inositol niacinate			Q6036641
+inotuzumab ozogamicin			Q3799041
+insulin aspart			Q2754775
+insulin degludec			Q16252338
+insulin detemir			Q410965
+insulin glargine		इंसुलिन ग्लार्जिन	Q417317
+insulin glulisine			Q6042242
+insulin lispro			Q3492616
+interferon	தீநுண்ம எதிர்ப்பி	इंटरफेरॉन	Q188269
+interferon alfa			Q6046441
+intravenous sodium bicarbonate			Q17147112
+intravenous sugar solution			Q3489648
+invert sugar			Q412082
+iobenzamic acid			Q6062189
+iobitridol			Q6062197
+iocarmic acid			Q3604531
+iocetamic acid			Q6062203
+iodamide			Q3801333
+iodinolum			Q4205884
+iodipamide			Q4682934
+iodixanol			Q2419291
+iodoform	அயோடோபாரம்	आयडोफार्म	Q412393
+iodoquinol			Q5276473
+iodoxamic acid			Q6062332
+ioglicic acid			Q6062355
+ioglycamic acid			Q6062359
+iohexol			Q410683
+iomeprol			Q6062808
+iopamidol			Q424788
+iopanoic acid			Q1672108
+iopentol			Q6063892
+iopromide			Q4202805
+iopydol			Q6063905
+iothalamic acid			Q6064129
+iotrolan			Q6064149
+iotroxic acid			Q3183847
+ioversol			Q6064187
+ioxaglic acid			Q6064817
+ioxilan			Q6064819
+ioxitalamic acid			Q3604532
+ipecacuanha			Q17044588
+ipidacrine			Q15409425
+ipilimumab			Q2459042
+ipodate calcium			Q27260819
+ipodate sodium			Q15409424
+ipragliflozin			Q17193526
+ipratropium bromide		इप्राट्रोपियम ब्रोमाइड	Q424294
+iprazochrome			Q6065428
+ipriflavone		इप्रीफ़्लेवोन	Q1097778
+iprindole			Q904673
+iproclozide			Q6065438
+iproniazid			Q421368
+irbesartan			Q947266
+irinotecan		इरिनोटेकन	Q412197
+iron oxide nanoparticle			Q6073014
+iron sucrose			Q27888379
+isavuconazole			Q6079042
+isepamicin			Q554818
+isoaminile			Q6085251
+isobromindione			Q15264815
+isocarboxazid			Q409595
+isoconazole			Q262210
+isoetarine			Q6085646
+isoflurane		आइसोफ्लुरेन	Q413918
+isoflurophate			Q384993
+isometheptene			Q1098951
+isoniazid			Q423169
+isoprenaline			Q415550
+isopropamide			Q3803303
+isopropyl alcohol	ஐசோபுரோப்பைல் ஆல்ககால்	आइसोप्रोपेनॉल	Q16392
+isosorbide dinitrate			Q179748
+isosorbide mononitrate			Q423401
+isothipendyl			Q928054
+isotretinoin			Q287029
+isoxsuprine			Q1117888
+isradipine			Q414873
+itopride			Q4409774
+itraconazole		इट्राकोनाजोल	Q411229
+itramin tosylate			Q6094884
+ivabradine			Q425729
+ivacaftor		इवाकाफ़्टर	Q6095693
+ivermectin		आईवरमेक्टिन	Q415178
+ixabepilone			Q11711607
+ixazomib			Q20948663
+ixekizumab			Q13574436
+josamycin			Q423369
+kallidinogenase			Q85716360
+kanamycin			Q421951
+kanamycin b			Q3637540
+kaolin			Q908663
+kebuzone			Q1105900
+ketamine		केटामाइन	Q243547
+ketanserin			Q415997
+ketazolam			Q2397253
+keto-d-fructose	புருக்டோசு	कीटो-डी-फ्रुक्टोज	Q122043
+ketobemidone			Q2471714
+ketoconazole			Q407883
+ketoprofen	கீற்றோப்ரோபென்		Q409192
+ketorolac			Q2014797
+ketotifen		केटोटिफ़ेन	Q2458673
+l-carbocysteine			Q423408
+l-glutamine	குளூட்டமின்	ग्लूटामाइन	Q181619
+l-methionine			Q22124685
+l-scopolamine			Q337188
+l-thyroxine	லியோ தைராக்ஸின்		Q773449
+labetalol			Q958087
+lacidipine	லேசிடிபைன்		Q1163827
+lacosamide			Q420077
+lactitol			Q415020
+lactobacillus		लैक्टोबैसिलस	Q1061596
+lactulose			
+lafutidine		लाफ़्यूटिडिन	Q582556
+laktulosa sandoz			Q97479031
+lamivudine		लैमिवूडिन	Q422631
+lamotrigine			Q410346
+lanadelumab			Q25326708
+lanatoside c			Q6482953
+landiolol			Q6484656
+lanreotide			Q1707877
+lansoprazole			Q254296
+lanthanum carbonate	இலந்தனம் கார்பனேட்டு	लैन्थेनम कार्बोनेट	Q421317
+lapatinib			Q420323
+laquinimod			Q3487584
+laronidase			Q20801774
+lascufloxacin			Q27261317
+lasofoxifene			Q644675
+latamoxef			Q3827439
+latanoprost			Q634959
+latanoprost acid			Q27078867
+lavender oil	லாவெண்டர் எண்ணெய்		Q900534
+leflunomide			Q248550
+lenalidomide			Q425681
+lenograstim			Q6523037
+lentinan			Q419019
+lenvatinib			Q6523413
+lepirudin			Q3271949
+lercanidipine			Q410492
+lesinurad			Q21820633
+letermovir			Q15409407
+letosteine			Q660090
+letrozole			Q194974
+leucovorin calcium			Q27077063
+leuprolide			Q907160
+levamisole		लेवामिसोल	Q417097
+levetiracetam			
+levobunolol		लेवोबुनोलॉल	Q408556
+levobupivacaine			Q3272027
+levocabastine			Q2240116
+levocetirizine			Q421091
+levodopa			Q300989
+levodropropizine			Q408131
+levofloxacin	லெவொஃப்லோக்சசின்	लिवोफ़्लॉक्सासिन	Q424193
+levoleucovorin calcium			Q11349901
+levoleucovorin disodium			Q27262865
+levomepromazine			Q417204
+levomethadone			Q6535776
+levomethadyl acetate			Q411799
+levonorgestrel			Q416950
+levosalbutamol			
+levosimendan			Q162541
+levosulpiride			Q1452256
+levothyroxine sodium		लेवोथायरॉक्सिन सोडियम	Q27107208
+lidocaine			Q216935
+lidoflazine			Q6543740
+lifitegrast			Q23044263
+linaclotide			Q3832559
+linagliptin			Q909745
+lincomycin			Q423428
+lindane	லின்டேன்		Q282003
+linezolid			Q411377
+linopirdine			Q6554730
+linsidomine			Q1130256
+liothyronine sodium			Q930170
+lipegfilgrastim			Q22668726
+liquid paraffin			Q6557471
+liraglutide			Q2526479
+lisdexamfetamine		लिस्डेक्सैम्फेटामाइन	Q6558704
+lisinopril			Q412208
+lisuride			Q424446
+lithium			Q152763
+lithium succinate			Q81988374
+lixisenatide		लिक्सिसेनाटाइड	Q6659956
+lobeglitazone			Q18350076
+lodoxamide			Q6666510
+lofepramine		लोफ़ेप्रमाइन	Q368941
+lofexidine			Q3836403
+lomefloxacin			Q203618
+lomitapide			Q1268941
+lomustine			Q415378
+lonazolac			Q6669652
+lonidamine			Q3836670
+loperamide			Q423751
+loperamide oxide			Q27284849
+loprazolam			Q411806
+loracarbef			Q979521
+lorajmine			Q6678756
+loratadine		लोराटेडिन	Q424049
+lorazepam			Q408265
+lorcainide			Q6678811
+lorcaserin			Q340139
+lorlatinib			Q27285820
+lormetazepam			Q186257
+lornoxicam		लॉर्नॉक्सिकैम	Q2734874
+losartan			Q410074
+loteprednol etabonate			Q3837481
+lovastatin			Q417740
+loxapine			Q58614
+lubiprostone			Q6695342
+luliconazole			Q15624030
+lumasiran			Q100692768
+lumiracoxib			Q413744
+lurasidone			Q416992
+lusutrombopag			Q27265116
+lutropin alfa			Q208360
+lycopene			
+lymecycline			Q897051
+lynestrenol			Q2071071
+lypressin			Q27107266
+lysozyme	லைசோசைம்		Q21114915
+lysozyme family	லைசோசைம்		Q24779410
+macimorelin			Q15624037
+macitentan			Q6724151
+mafenide			Q3843044
+magaldrate			Q419991
+magnesium aspartate			Q6731379
+magnesium carbonate	மக்னீசியம் கார்பனேட்டு	मैग्निसियम कार्बोनेट	Q407931
+magnesium chloride	மெக்னீசயம் குளோரைடு	मैग्नीसियम क्लोराइड	Q265414
+magnesium citrate			Q45044
+magnesium gluconate			Q6731392
+magnesium hydroxide		मैग्नीशियम हाईड्रॉक्साइड	Q407548
+magnesium levulinate			Q6731395
+magnesium orotate	மக்னீசியம் ஓரோடேட்டு		Q9053193
+magnesium oxide	மக்னீசியம் ஆக்சைடு	मैग्निसियम ऑक्साइड	Q214769
+magnesium peroxide			Q419379
+magnesium phosphate	மக்னீசியம் பாசுபேட்டு	मैग्निसियम फास्फेट	Q723683
+magnesium pidolate			Q27291565
+magnesium silicate			Q17374115
+magnesium sulfate	மக்னீசியம் சல்பேட்டு	मैग्निसियम सल्फेट	Q288266
+malathion		मेलेथियोन	Q423005
+mandelic acid			Q412293
+mangafodipir			Q423624
+manidipine			Q921133
+mannosulfan			Q6750946
+maprotiline			Q418361
+maraviroc			Q421369
+maribavir			Q6762512
+masitinib			Q1907109
+masoprocol			Q6783851
+mazindol			Q255680
+mebendazole			Q422194
+mebeverine			Q418167
+mebhydrolin			Q1994982
+mebutamate			Q6804368
+mebutizide			Q6804380
+mecamylamine		मेकामिलामीन	Q3332124
+mecasermin			Q6804390
+mecasermin rinfabate			Q6804391
+mechlorethamine			Q418011
+meclizine			Q386441
+meclocycline			Q6804827
+meclofenamic acid			Q2823284
+meclofenoxate			Q421147
+medazepam			Q572796
+medical air			Q84810530
+medifoxamine			Q544834
+medrogestone			Q6807285
+medroxyprogesterone			Q416667
+medrysone			Q6807292
+mefenamic acid	மெஃபெனமிக் காடி		Q284321
+mefenorex			Q10579342
+mefloquine			Q736270
+mefruside			Q6807947
+megestrol			Q410513
+megestrol acetate			Q6808975
+meglumine antimoniate			Q2757969
+meglutol			Q524670
+meladrazine			Q6810940
+melagatran			Q27084209
+melarsoprol			Q419753
+melatonin	மெலட்டோனின்	मेलाटोनिन	Q180912
+meldonium			Q4289752
+melevodopa			Q10967792
+melitracen			Q411251
+meloxicam	மெலொக்சிகாம்	मेलोक्सकैम	Q414028
+melperone		मेलपेरोन	Q415972
+melphalan			Q2298283
+memantine			Q412189
+menadione			Q192471
+menotropin			Q416821
+menthol			
+meparfynol			Q412090
+mepartricin			Q194535
+mepenzolate			Q6817797
+mephenesin			Q3333250
+mephenoxalone			Q719694
+mephentermine			Q6817800
+mephenytoin		मेफ़ेनीटोइन	Q1175385
+mephobarbital			Q411697
+mepindolol			Q2760233
+mepivacaine			Q416760
+mepixanox			Q6817820
+mepolizumab			Q3306175
+meprednisone			Q6817833
+meprobamate			Q418351
+meprotixol			Q11777407
+meptazinol			Q410618
+mequinol		मेक्विनॉल	Q2862455
+mequitazine			Q3333256
+merbromin			Q419070
+mercaptopurine			Q418529
+mercuric chloride			Q143200
+mercury compound			Q5780264
+meropenem			Q421670
+mersalyl	மெர்சலைல்		Q424871
+mesalazine			Q412479
+mesna			Q424997
+mesoridazine			Q6821618
+mesterolone			Q4291328
+mesulfen			Q99434197
+metabutethamine			Q1176265
+metahexamide			Q6553356
+metamizole sodium		मेटामिजोल	Q422761
+metampicillin			Q6584200
+metaproterenol			Q416473
+metaraminol			Q409981
+metergoline		मेटरगोलिन	Q6823517
+metformin	மெட்பார்மின்		Q19484
+methacycline			Q2365033
+methadone	மெத்தடோன்		Q179996
+methallenestril			Q10843651
+methandrostenolone			Q417194
+methantheline			Q6823610
+methapyrilene			Q59854145
+methaqualone		मेथाक्वालोन	Q423912
+metharbital			Q1176294
+methazolamide			Q1149099
+methdilazine			Q6665709
+methenamine	எக்சாமெத்திலீன்டெட்ரமீன்	हेक्साएमाइन	Q71969
+methenolone			Q905078
+methicillin			Q409262
+methimazole			Q419663
+methiodal sodium	மெத்தியோடல்		Q6823643
+methixene			Q1176336
+methocarbamol			Q411456
+methohexital			Q851813
+methoserpidine			Q3333696
+methotrexate	மீத்தோடிரெக்சேட்டு		Q422232
+methoxamine			Q685119
+methoxsalen			Q408570
+methoxyflurane			Q411594
+methoxyphenamine			Q6823901
+methsuximide			Q906414
+methyclothiazide		मेथिक्लोथियाज़ाइड	Q6823919
+methyl aminolevulinate			Q619603
+methyl cellulose			Q416312
+methylatropine			Q1176323
+methylcobalamin			Q250442
+methyldopa			Q412621
+methylene blue		मिथाइलिन ब्लू	Q422134
+methylergonovine			Q424477
+methylfolate			
+methylmethionine chloride			Q27107348
+methylnaltrexone bromide			Q59904170
+methylphenidate		मिथाइलफेनिडेट	Q422112
+methylprednisolone		मेथिलप्रेडनिसोलोन	Q417222
+methylprednisolone aceponate			Q6824052
+methyltestosterone			Q421768
+methylthiouracil	மெத்தில் தயோயுராசில்		Q6824062
+methyprylon			Q409558
+methysergide			Q424442
+meticrane			Q6824077
+metildigoxin			Q550017
+metipranolol	மெட்டிபிரானோலோல்		Q6593346
+metirosine			Q6824116
+metisazone			Q4562049
+metizoline			Q6824158
+metoclopramide			Q421095
+metocurine			Q6824186
+metolazone			Q1169561
+metopimazine			Q194682
+metoprolol		मेटाप्रोलोल	Q409468
+metreleptin			Q17143468
+metrifonate			Q422991
+metrizamide			Q6824399
+metrizoic acid			Q6824400
+metronidazole	மெட்ரோனிடசோல்	मेट्रोनिडाजोल	Q169569
+metyrapone			Q821641
+mexiletine			Q420377
+mezlocillin			Q3307752
+mianserin			Q416701
+mibefradil			Q6827783
+micafungin			Q6827850
+miconazole			
+micronomicin			Q6839784
+midazolam			Q423071
+midecamycin			Q2636110
+midecamycin acetate			Q3858659
+midodrine			Q415051
+midostaurin			Q6842945
+mifamurtide			Q411175
+mifepristone		मिफ़ेप्रिस्टोन	Q411240
+migalastat			Q161613
+miglitol			Q772735
+miglustat			Q425911
+milnacipran			Q421058
+milrinone		मिलरिनोन	Q847399
+miltefosine		मिल्टेफ़ोसिन	Q411787
+minaprine			Q6863173
+minocycline			Q415336
+minoxidil			Q424165
+mipomersen parent acid			Q3315722
+mirabegron			Q3702534
+mirtazapine			Q421930
+misoprostol			Q416025
+mitiglinide			Q266321
+mitobronitol			Q3859447
+mitoguazone			Q6881893
+mitomycins			Q417625
+mitotane			Q417465
+mitoxantrone			Q239426
+mivacurium			Q413877
+mizolastine			Q417830
+moclobemide			Q421934
+modafinil			Q410441
+moexipril			Q2291605
+mofebutazone			Q6890329
+mogamulizumab			Q6890447
+molgramostim			Q6896158
+molindone			Q593166
+molsidomine			Q408132
+mometasone			Q28208887
+mometasone furoate			Q1044248
+monobenzone		मोनोबेंज़ोन	Q2768526
+monoxerutin			Q6902068
+montelukast			Q417767
+moperone			Q6908807
+morclofone			Q6909555
+moricizine			Q904071
+morinamide			Q1179238
+morniflumate			Q6912761
+moroctocog alfa			Q6913198
+moroxydine			Q781304
+morphine	மார்ஃபீன்	मॉरफीन	Q81225
+morpholine salicylate			Q27278763
+mosapramine			Q6144116
+motavizumab			Q6917147
+motretinide			Q904009
+moxaverine			Q425881
+moxestrol			Q10858994
+moxifloxacin		मॉक्सिफ्लाक्सासिन	Q424940
+moxisylyte			Q646045
+moxonidine			Q419944
+mupirocin			Q413578
+muromonab			Q416494
+muzolimine			Q3868794
+mycophenolic acid			Q420553
+myristalkonium			Q27280476
+myristyl sulfate			Q20817018
+n-acetyl-l-cysteine		एन-एसिटाइल-एल-सिस्टीन	Q375613
+n-ethylamphetamine			Q5404591
+n-pentyl nitrite	பெண்டைல் நைட்ரைட்டு	एमाइल नाइट्राइट	Q412350
+nabilone			Q419079
+nabumetone			Q425207
+nadifloxacin			Q426605
+nadolol		नाडोलोल	Q424952
+nadroparin			Q20817257
+nafarelin			Q3869873
+nafcillin			Q1638852
+nafronyl			Q425867
+naftazone			Q10335363
+naftifine	நாப்டிஃபைன்		Q413586
+nalbuphine			Q277979
+naldemedine			Q6960846
+nalfurafine			Q6960874
+nalidixic acid		नैलिडिक्सिक अम्ल	Q281082
+nalmefene			Q4353252
+nalorphine			Q2622916
+naloxegol			Q15708351
+naloxone			Q282902
+naltrexone			Q409587
+nandrolone			Q421709
+naphazoline			Q415433
+naproxcinod			Q3335996
+naproxen	நப்ரொக்சென்		Q1215575
+naratriptan			Q421315
+natalizumab			Q386119
+natamycin			Q248466
+nateglinide			Q2254797
+nebacumab			Q6984546
+nebivolol			Q418130
+necitumumab			Q6985503
+nedocromil			Q416706
+nefazodone			Q416632
+nefopam			Q599052
+nelarabine			Q1216264
+nelfinavir			Q423366
+nemonoxacin			Q15425793
+neocitrullamon			Q27268499
+neomycin		नियोमाइसिन	Q423098
+neostigmine			Q410546
+nepafenac			Q684379
+nepinalone			Q6687842
+neratinib			Q6995920
+nesiritide			Q6997373
+netarsudil			Q27292390
+netilmicin			Q2553496
+nevirapine			Q263713
+niacinamide		निकोटिनामाइड	Q192423
+nialamide	நியலமைடு		Q2359711
+niaprazine			Q631457
+nicardipine		निकार्डिपिन	Q729213
+nicergoline			Q2623398
+niceritrol			Q824174
+niclosamide			Q418523
+nicofetamide			Q3876099
+nicofuranose			Q3295509
+nicomorphine			Q7030497
+nicorandil			Q862989
+nicotine	நிக்காட்டீன்	निकोटीन	Q12144
+nicotine replacement therapy			Q1189783
+nicotinic acid	நிகோடினிக் அமிலம்	निकोटिनिक एसिड	Q134658
+nicotinyl alcohol			Q411732
+nicotinyl methylamide			Q744041
+nifedipine			Q39111
+nifenazone			Q646567
+niflumic acid		निफ्लुमिक अम्ल	Q304285
+nifuratel			Q3876717
+nifuroxazide			Q822929
+nifurtimox			Q411582
+nifurtoinol			Q1217936
+nifurzide			Q15409365
+nikethamide			Q902548
+nilotinib		निलोटिनिब	Q412327
+nilutamide			Q3877030
+nilvadipine			Q7037489
+nimesulide		निमेसुलाइड	Q20994
+nimodipine			Q421429
+nimorazole			Q7037737
+nimustine			Q907623
+nintedanib			Q15149723
+niperotidine			Q7039435
+niraparib			Q25326660
+niridazole			Q7039974
+nisoldipine			Q3342150
+nitazoxanide			Q2943789
+nitisinone			Q3877355
+nitrazepam			Q410078
+nitrendipine		नाइट्रेंडिपिन	Q416584
+nitric oxide	நைட்ரிக் ஆக்சைடு	भूयाति एकजारेय	Q207843
+nitrofurantoin			Q422669
+nitrofurazone			Q425502
+nitroglycerin		नाइट्रोग्लिसरीन	Q162867
+nitroprusside			Q420031
+nitrous oxide	நைட்ரசு ஆக்சைடு	द्विभूयाति जारेय	Q905750
+nitroxoline			Q304570
+nivolumab			Q7041828
+nizatidine			Q1188290
+nizofenone			Q15409362
+nomegestrol			Q1722024
+nomifensine			Q409948
+noradrenaline			
+nordazepam			Q3180288
+norephedrine			Q59627745
+norepinephrine	நார்எபிநெப்ரின்	नोरएड्रिनालिन	Q186242
+norethandrolone			Q7050955
+norethisterone			Q421352
+norfenefrine			Q12746348
+norfloxacin		नॉरफ़्लोक्सासिन	Q417897
+norgestrel and estrogen			Q84768876
+norgestrienone			Q7051184
+normethadone			Q1218578
+normethandrone			Q6824007
+norpseudoephedrine			Q423797
+nortriptyline			Q61387
+noscapine			Q415619
+noxytiolin	நோக்சிடியோலின்		Q7067325
+nusinersen			Q25105466
+nylidrin		निलिड्रिन	Q851507
+nystatin			Q251005
+obeticholic acid			Q15708271
+obidoxime chloride		ओबिडॉक्सिम क्लोराइड	Q416595
+obiltoxaximab			Q20707498
+obinutuzumab			Q389496
+oblimersen sodium			Q7075165
+ocrelizumab			Q2013780
+ocriplasmin			Q2212643
+octenidine			Q27285931
+octinoxate			Q739648
+octopamine			Q424979
+octreotide			Q419935
+ofatumumab			Q410656
+ofloxacin			
+olaflur			Q263284
+olanzapine			Q201872
+olaparib			Q7083106
+olaratumab			Q7083108
+oleandomycin			Q1076248
+olmesartan			Q421156
+olmutinib			Q27088175
+olodaterol			Q7088466
+olopatadine			Q3267092
+olsalazine			Q347621
+omadacycline			Q15426992
+omalizumab			Q415392
+omeprazole			Q422210
+omidenepag			Q27295172
+omoconazole			Q3882290
+ondansetron			Q410011
+opicapone			Q27088208
+opipramol		ओपिप्रामोल	Q416562
+opium	அபினி	अफीम	Q46452
+oprelvekin			Q7098691
+orgotein			Q3885767
+oritavancin			Q7102878
+orlistat			Q424163
+ormeloxifene			Q7103387
+ornidazole			Q2358146
+ornipressin			Q3038432
+ornithine oxoglurate			Q7103624
+orphenadrine			Q3292273
+orthoboric acid	போரிக் அமிலம்	टांकिकाम्ल	Q187045
+oseltamivir			Q211509
+osimertinib			Q21506464
+ospemifene			Q7107372
+otilonium bromide			Q920900
+ouabain			Q285911
+oxabolone cipionate			Q7115043
+oxaceprol			Q408948
+oxacillin			Q418725
+oxaflozane			Q7115050
+oxaliplatin			Q422327
+oxametacin		ऑक्सामेटैसिन	Q3887768
+oxamniquine			Q682497
+oxandrolone			Q420859
+oxantel			Q1227207
+oxaprozin			Q1749609
+oxatomide			Q2071515
+oxazepam			Q412299
+oxcarbazepine			Q176301
+oxedrine			Q421351
+oxeladin			Q4332778
+oxetacaine			
+oxethazaine			Q2412605
+oxetorone			Q3359164
+oxfendazole			
+oxiconazole			Q3359058
+oxidized cellulose	ஆக்சிசனேற்ற செல்லுலோசு		Q7115645
+oxiracetam			Q415099
+oxitropium bromide			Q7115675
+oxolamine			Q576684
+oxolinic acid	ஆக்சோலினிக் அமிலம்	ऑक्सोलिनिक अम्ल	Q287840
+oxomemazine			Q3359071
+oxprenolol			Q425963
+oxtriphylline			Q5104342
+oxybuprocaine			Q1530958
+oxybutynin			Q1060922
+oxycinchophen			Q1227218
+oxyclozanide			
+oxycodone			Q407535
+oxyfedrine			Q7115929
+oxymetazoline			Q417813
+oxymetholone			Q420864
+oxypertine			Q7116102
+oxyphenbutazone			Q4116192
+oxyphencyclimine			Q1227228
+oxyphenisatin			Q7116108
+oxyphenonium			Q81976605
+oxyquinoline			Q270162
+oxytetracycline			Q411646
+oxytocin	ஆக்சிடாசின்	ऑक्सीटॉसिन	Q169960
+ozanimod			Q21098986
+ozenoxacin			Q17125399
+paclitaxel		पेस्लिटेक्सेल	Q423762
+paclitaxel poliglumex			Q72499389
+padeliporfin			Q27277134
+palbociclib			Q15269707
+palifermin			Q7127523
+paliperidone			Q423292
+palivizumab			Q412765
+pamidronic acid			Q627499
+pancreatin			Q426846
+pandemrix			Q1353540
+panitumumab			Q417775
+panobinostat			Q7131441
+pantethine			Q228762
+pantoprazole			Q286846
+papaveretum			Q4334652
+papaverine			Q410374
+papazole			Q4344611
+paracetamol	பாராசித்தமோல்	पेरासिटामोल	Q57055
+paraldehyde			Q424342
+paramethadione			Q3895202
+paramethasone			Q7135218
+paraoxon			Q416108
+parecoxib			Q347941
+pargyline			Q781329
+paricalcitol			Q155746
+parnaparin			Q3896308
+paromomycin			Q415625
+paroxetine		पैरोक्सेटीन	Q408471
+pasireotide			Q3896970
+patiromer			Q21284261
+patisiran			Q40441442
+pazopanib		पज़ोपैनिब	Q7157043
+pazufloxacin			Q3898423
+pecilocin			Q1231814
+pectin	பெக்டின்		Q188154
+pefloxacin			Q2601859
+pegaptanib			Q409935
+pegaspargase			Q7160547
+pegfilgrastim			Q1592932
+peginesatide			Q3662569
+pegloticase			Q7160794
+pegteograstim			Q84770357
+pegvisomant			Q409697
+pembrolizumab			Q13896859
+pemetrexed			Q415220
+pemoline			Q419008
+penamecillin			Q7162195
+penbutolol			Q944244
+penciclovir			Q420364
+penfluridol			Q2149707
+penicillin g potassium			Q27089370
+penicillin g procaine			Q3435660
+penicillin v			Q422215
+penicillin v benzathine			Q4890751
+penimepicycline			Q4924638
+pentaerythritol tetranitrate	பென்டாஎரித்ரிட்டோல் டெட்ராநைட்ரேட்		Q189334
+pentagastrin			Q423586
+pentamidine isethionate			Q26841221
+pentamycin			Q7165030
+pentazocine			Q415793
+pentetrazol			Q412391
+penthienate			Q15409352
+pentifylline			Q7165191
+pentobarbital			Q409632
+pentosan polysulfate sodium			Q72500089
+pentostatin			Q425470
+pentoxifylline			Q416331
+pentoxyverine			Q174786
+pepsin			Q95992717
+peramivir			Q412734
+perampanel			Q868658
+perazine			Q392481
+perflubron			Q2190150
+perfluoropentane	பெர்பிளெனாபென்ட்		Q7168152
+perftoran			Q4359344
+pergolide		पर्गोलाइड	Q415752
+perhexiline			Q1232737
+periciazine			Q2622907
+perindopril			Q277785
+permethrin		परमेथ्रिन	Q411635
+perphenazine			Q423520
+pertuzumab			Q1998021
+peruvoside			Q7171218
+pethidine	பெத்திடின்		Q55434
+phanquone			Q7180497
+phenacemide			Q3742404
+phenacetin		फेनासेटिन	Q419175
+phenazocine			Q7181332
+phenazopyridine			Q3114549
+phenelzine		फ़ेनेलज़ीन	Q1747559
+pheneturide			Q7181340
+phenformin			Q753100
+phenglutarimide		फ़ेंग्लुटारिमाइड	Q999780
+phenibut			Q419559
+phenindamine			Q6583284
+phenindione			Q1640947
+pheniramine			Q656259
+phenobarbital		फेनाबार्बिटॉल	Q407241
+phenol	பீனால்	फिनोल	Q130336
+phenolphthalein		फेनॉफ्थलीन	Q187921
+phenolsulfonphthalein		फेनॉल रेड	Q418719
+phenoperidine			Q7181394
+phenothrin			Q999813
+phenoxybenzamine			Q419824
+phenprobamate			Q7181402
+phenprocoumon			Q267896
+phensuximide			Q999805
+phentermine			Q418157
+phentolamine			Q420360
+phenyl salicylate	பீனைல் சாலிசிலேட்டு		Q421259
+phenylbutazone			Q421342
+phenylephrine			Q421910
+phenylmercuric borate	பீனைல்மெர்க்குரிக் போரேட்டு		Q27895276
+phenylmercuric nitrate	பீனைல் பாதரசநைட்ரேட்டு		Q1861514
+phenytoin			Q410400
+phloroglucinol		फ्लोरोग्लुसिनॉल	Q899008
+pholcodine			Q3124290
+phosphocreatine			Q1984607
+phosphonoacetic acid		फ़ॉस्फ़ोनोएसीटिक अम्ल	Q27093778
+phthalylsulfathiazole			Q4493189
+physostigmine			Q410595
+phytonadione			Q186093
+picloxydine			Q7190966
+picotamide			Q1235921
+pidotimod			Q3902720
+piketoprofen			Q27256513
+pilocarpine			Q411461
+pimavanserin			Q7194603
+pimecrolimus			Q417489
+pimethixene			Q6676377
+pimozide		पिमोज़ाइड	Q144085
+pinacidil			Q821869
+pinaverium			Q1236146
+pinazepam		पिनाज़ेपाम	Q7194856
+pindolol			Q418101
+pioglitazone			Q417765
+pipamperone			Q415118
+pipazethate			Q7197205
+pipecuronium bromide			Q4363210
+pipemidic acid			Q754986
+pipenzolate			Q2096435
+piperacillin			Q423787
+piperazine		पिप्राजिन	Q409292
+piperidione	பைப்பெரிடையோன்		Q7197355
+piperidolate			Q7197354
+pipobroman		पिपोब्रोमैन	Q15366704
+pipotiazine			Q567927
+pipradrol			Q2084598
+piprozolin			Q7197510
+piracetam			Q410069
+pirbuterol			Q1236526
+pirenzepine			Q419550
+piretanide			Q3905617
+pirfenidone			Q2060696
+piribedil			Q413976
+pirisudanol			Q7198015
+piritramide			Q416439
+piromidic acid			Q745206
+piroxicam	பிரொக்சிகாம்	पिरॉक्सिकैम	Q408676
+pirprofen			Q3905662
+pitavastatin			Q412677
+pitolisant			Q426044
+pivagabine			Q7199622
+pivampicillin			Q3122143
+pixantrone			Q7199690
+pizotyline			Q413784
+plecanatide			Q28559278
+pleconaril			Q770293
+plerixafor			Q905835
+plicamycin			Q3906700
+podofilox			Q421193
+poldine			Q7209234
+policosanol			Q419772
+policresulen			Q906883
+polidocanol			Q377036
+poly iclc			Q7226111
+polycarbophil calcium			Q7226181
+polydimethylsiloxane		डाइमेथिकोन	Q411955
+polyestradiol phosphate			Q7226308
+polyethylene glycol			Q410083
+polygala senega			Q3395566
+polyhexanide			Q408205
+polymyxin b			Q1088175
+polynoxylin			Q4370001
+polyplatillen			Q96122824
+polystyrene sulfonate			Q3395465
+polysulfated glycosaminoglycan			Q33093419
+polythiazide			Q7227099
+polyvinylpolypyrrolidone			Q3003746
+pomalidomide			Q7227206
+ponatinib			Q198728
+porfimer sodium			Q7230068
+posaconazole			Q906453
+potassium acetate	பொட்டாசியம் அசிட்டேட்டு		Q409199
+potassium canrenoate			Q3655600
+potassium chloride	பொட்டாசியம் குளோரைடு	पोटेशियम क्लोराइड	Q184630
+potassium dl-lactate	பொட்டாசியம் லாக்டேட்டு		Q411342
+potassium gluconate	பொட்டாசியம் குளுக்கோனேட்டு		Q1122870
+potassium hydrogen carbonate	பொட்டாசியம் பைகார்பனேட்	पोटासियम बाइकार्बोनेट	Q410529
+potassium hydrogen tartrate	பொட்டாசியம் பைடார்டரேட்டு		Q18745
+potassium iodide		पोटासियम आयोडाइड	Q121874
+potassium perchlorate		पोटासियम परक्लोरेट	Q422434
+potassium permanganate	பொற்றாசியம் பரமங்கனேற்று	पोटैशियम परमैंगनेट	Q190865
+potassium polysulfide			Q84772391
+potassium salicylate	பொட்டாசியம் சாலிசிலேட்டு		Q7234718
+povidone iodine			
+povidone-iodine			Q241516
+practolol			Q7237376
+prajmaline			Q7238143
+pralatrexate			Q637059
+pralidoxime			Q2735334
+pramipexole			Q421304
+pramiracetam			Q415746
+pramlintide			Q2062094
+pramoxine			Q1240076
+pranlukast			Q7238392
+pranoprofen			Q7238394
+prasterone			Q55630367
+prasterone enantate			Q27255695
+prasugrel			Q416232
+pravastatin			Q1240093
+prazepam			Q2149443
+praziquantel			Q424145
+prazosin			Q425296
+prednicarbate			Q4376623
+prednimustine			Q7239694
+prednisolone			Q11426176
+prednisone		प्रेडनिसोन	Q424972
+prednylidene			Q7239696
+pregabalin			Q412174
+prenalterol			Q7240518
+prenoxdiazine			Q750288
+prenylamine			Q7240579
+preotact			Q7240593
+prethcamide			Q3911267
+pridinol			Q827515
+prifinium bromide			Q2109656
+prilocaine			Q413598
+primaquine		प्राइमाक्वीन	Q419834
+primidone			Q420383
+pristinamycin			Q423412
+privigen			Q29006371
+probenecid			Q900898
+probucol			Q10354103
+procainamide			Q417597
+procaine		प्रोकेन	Q423741
+procarbazine			Q418656
+procaterol			Q7247120
+prochlorperazine			Q2359690
+procyclidine			Q268997
+profenamine			Q7247908
+progabide			Q426524
+progesterone	புரோஜெஸ்டிரோன்	प्रोजेस्टेरोन	Q26963
+proglumetacin			Q2208070
+proglumide			Q7248362
+proguanil			Q420607
+prolintane			Q1653730
+promazine			Q419822
+promegestone			Q7249694
+promestriene			Q7249713
+promethazine			Q422970
+promethazine hydroxyethyl			Q6676872
+propacetamol			Q907888
+propafenone			Q662511
+propamidine			Q1240692
+propanidid			Q409719
+propanthelinium			Q3275451
+proparacaine			Q600867
+propatyl nitrate			Q7250097
+propenidazole			Q7250158
+propentofylline			Q2888695
+propicillin			Q7250320
+propiomazine			Q7250328
+propiverine			Q904321
+propofol			Q422740
+propranolol	புரோப்ரானோலோல்	प्रोप्रानोलोल	Q423364
+propyl alcohol	1-புரோப்பனால்		Q14985
+propyliodone	புரோப்பைல் அயோடோன்		Q7250472
+propylthiouracil			Q377342
+propyphenazone		प्रोपीफ़ेनाज़ोन	Q425111
+proquazone			Q7250480
+proscillaridin			Q7250550
+prostacyclin			Q412050
+protamine			Q5449573
+protein hydrolysates			Q76603507
+prothipendyl			Q903551
+protiofate			Q7251822
+protionamide	புரோதயோனமைடு		Q866657
+protriptyline		प्रोट्रिप्टिलीन	Q408432
+proxazole			Q7252832
+proxibarbal			Q906452
+proxyphylline			Q7252904
+prucalopride			Q68484
+prulifloxacin			Q3924793
+prussian blue			Q421894
+pseudoephedrine			Q263958
+psyllium		ईसबगोल	Q430675
+pyrantel			Q426897
+pyrazinamide		पायराज़िनामाइड	Q417571
+pyridostigmine			Q419472
+pyridoxal phosphate			Q418957
+pyridoxine		पाइरिडोक्सिन	Q423746
+pyrilamine		पाइरिलएमाइन	Q3800087
+pyrimethamine		पाइरिमिथामाइन	Q421072
+pyrithione zinc			Q204602
+pyrithyldione			Q408959
+pyritinol			Q416361
+pyrrolnitrin			Q371817
+quassia			Q1947702
+quazepam			Q3927403
+quetiapine			Q408535
+quifenadine			Q4497981
+quinacrine			Q417208
+quinagolide			Q4860568
+quinapril			Q596022
+quinbolone			Q7272085
+quinethazone	குயினெத்தசோன்		Q7272222
+quingestanol			Q7272227
+quinidine			Q412496
+quinine		कुनैन	Q189522
+quinupramine		क्विनुप्रामिन	Q7272541
+rabeprazole	ரபிப்ரசோல்		Q3515
+rac-benidipine			Q113514917
+rac-miconazole			Q75163056
+rac-salbutamol		सल्बुटामोल	Q410358
+rac-tilidine			Q45024802
+rac-warfarin	வார்ஃபரின்	वारफारिन	Q113368879
+racecadotril			Q416677
+raloxifene			Q425223
+raltegravir			Q421552
+raltitrexed			Q15304877
+ramelteon			Q417689
+ramipril			Q412666
+ramucirumab			Q7290345
+ranibizumab			Q414270
+ranimustine			Q7293058
+ranitidine			Q423037
+ranitidine bismuth citrate			Q3930120
+ranolazine			Q907104
+rasagiline			Q420685
+rasburicase			Q3088229
+raxibacumab			Q7297093
+rebamipide			Q7301602
+red blood cell	செங்குருதியணு	लाल रक्त कोशिका	Q37187
+regadenoson			Q7307897
+regorafenib			Q3891664
+regular insulin			Q2893248
+remdesivir	ரெம்டிசிவியர்	रेमडेसिविर	Q28209496
+remifentanil			Q417902
+remikiren			Q417432
+remimazolam			Q7311799
+remoxipride			Q1169059
+repaglinide			Q2195995
+reproterol			Q1292703
+rescinnamine			Q409978
+reserpine			Q407841
+reslizumab			Q7315650
+resorcin		रेसोर्सिनॉल	Q408865
+respreeza			Q29006428
+retapamulin			Q7316645
+reteplase			Q3933703
+retinol			Q424976
+reviparin sodium			Q7318417
+ribavirin			Q421862
+ribociclib			Q27088552
+riboflavin	ரிபோஃபிளாவின்	रिबोफ्लेविन	Q130365
+ribostamycin			Q3934263
+ridaforolimus			Q2151796
+rifabutin			Q1135705
+rifampicin			Q422652
+rifamycin			Q388565
+rifapentine			Q3935297
+rifaximin		रिफ़ैक्सिमिन	Q416073
+rilmenidine			Q967973
+rilonacept			Q7334300
+rilpivirine			Q421547
+riluzole			Q415744
+rimantadine			Q42171
+rimazolium			Q7334399
+rimexolone			Q7334443
+rimiterol			Q7334473
+rimonabant			Q412529
+riociguat			Q2154494
+risedronic acid			Q408724
+risperidone		रिसपेरीडोन	Q412443
+ritiometan			Q7336743
+ritlecitinib			Q120487896
+ritodrine			Q5577596
+ritonavir			Q422618
+rituximab		रीटूक्सीमैब	Q412323
+rivaroxaban			Q420262
+rivastigmine			Q411887
+rizatriptan			Q212171
+rociletinib			Q28208946
+rociverine			Q3939643
+rocuronium			Q185331
+rofecoxib			Q411412
+roflumilast			Q693482
+rokitamycin			Q3940221
+rolapitant			Q76415423
+rolitetracycline			Q3940320
+romidepsin			Q7363205
+romiplostim			Q1235195
+romosozumab			Q7363297
+ronifibrate			Q2071034
+ropinirol			Q420590
+ropivacaine			Q279504
+roquinimex			Q964482
+rosiglitazone			Q424771
+rosoxacin			Q754690
+rosuvastatin			Q415159
+roxadustat			Q27088611
+roxatidine acetate			Q20077596
+roxithromycin			Q424037
+rucaparib			Q7376558
+rufinamide			Q408565
+rufloxacin			Q3942356
+rupatadine			Q423450
+rutin			Q407857
+rutoside			
+ruxolitinib			Q7383611
+s-adenosylmethionine			Q27135598
+saccharomyces boulardii			Q135368
+sacrosidase			Q7397389
+safinamide			Q2211523
+salbutamol			
+salicylamide			Q2496906
+salicylic acid		सैलिसिलिक अम्ल	Q193572
+salmeterol			Q424333
+salmon calcitonin			Q20801721
+salsalate			Q1320691
+sapropterin			Q419808
+saquinavir			Q422654
+sarecycline			Q25104592
+sargramostim			Q3950557
+sarilumab			Q7424081
+saruplase			Q7424731
+satraplatin			Q2226212
+saxagliptin			Q3121121
+sebelipase alfa			Q21789862
+secnidazole			Q4413249
+secobarbital			Q414788
+secretin	செக்கிரெடின்		Q422301
+secukinumab			Q7444755
+selenium compounds	செலீனியம் சேர்மங்கள்		Q67457558
+selenium disulfide	செலீனியம் இருசல்பைடு		Q419375
+selexipag			Q15424759
+semaglutide			Q27261089
+semustine			Q1230937
+senna glycoside			Q502327
+sequifenadine			Q4418107
+seratrodast			Q7452735
+serelaxin			Q7453086
+sermorelin			Q7455005
+serratiopeptidase			
+sertaconazole			Q3479994
+sertindole			Q418050
+sertraline		सर्ट्रालाइन	Q407617
+sevelamer			Q904153
+sevoflurane			Q419394
+sibutramine			Q424151
+sildenafil			Q191521
+silibinin a			Q425702
+silodosin			Q411770
+siltuximab			Q3960572
+silver compound			Q74832966
+silver nitrate	வெள்ளி நைட்ரேட்டு	सिल्भर नाइट्रेट	Q207442
+silver sulfadiazine			Q420984
+silymarin			Q60970556
+simeprevir			Q7517689
+simethicone			
+simfibrate			Q4117078
+simvastatin			Q670131
+sincalide			Q7521885
+sinecatechins			Q20817162
+sipuleucel-t			Q424057
+sirolimus			Q32089
+sirukumab			Q7530673
+sisomicin			Q3962119
+sitafloxacin			Q3962322
+sitagliptin			Q419832
+sitaxentan			Q905664
+snake antivenom			Q7547113
+sobrerol			Q3963210
+sodium acetate	சோடியம் அசிட்டேட்		Q339940
+sodium apolate			Q7553298
+sodium aurothiosulfate	சோடியம் ஆரோதயோசல்பேட்டு		Q7553299
+sodium benzoate		सोडियम बेंज़ोएट	Q423971
+sodium bicarbonate	சமையல் சோடா	सोडियम बाईकार्बोनेट	Q179731
+sodium calcium edetate	சோடியம் கால்சியம் எடிடேட்டு		Q9189390
+sodium cellulose phosphate			Q7553300
+sodium chloride	சோடியம் குளோரைடு	सोडियम क्लोराइड	Q2314
+sodium chlorite			Q411294
+sodium fluoride	சோடியம் புளோரைடு	सोडियम फ्लोराइड	Q407520
+sodium folinate			Q27155238
+sodium hypochlorite			Q407204
+sodium lauryl sulfate		सोडियम लॉरेल सल्फ़ेट	Q422241
+sodium monofluorophosphate		सोडियम मोनोफ्लोरोफोस्फेट	Q3498849
+sodium myristyl sulfate			Q27255739
+sodium nitrite		सोडियम नाइट्राइट	Q339975
+sodium oxybate			Q7553347
+sodium perborate	சோடியம் பெர்போரேட்டு	सोडियम परबोरेट	Q415507
+sodium phenylbutyrate			Q7553358
+sodium phosphates		सोडियम फोस्फेट	Q3249706
+sodium picosulfate			Q410265
+sodium propionate	சோடியம் புரோப்பனோயேட்டு		Q420130
+sodium salicylate	சோடியம் சாலிசிலேட்டு		Q414547
+sodium selenate			Q419488
+sodium selenite	சோடியம் செலீனைட்டு		Q414626
+sodium stibogluconate			Q2757844
+sodium sulfate	சோடியம் சல்பேட்டு	सोडियम सल्फेट	Q211737
+sodium thiosulfate	சோடியம் தயோசல்பேட்டு		Q339866
+sodium zirconium cyclosilicate			Q17091153
+sofosbuvir			Q2502747
+solifenacin succinate			Q374826
+solithromycin			Q7558263
+somatorelin			Q7559299
+somatostatin			Q22075835
+somatrem			Q7559307
+somatropin recombinant			Q19709937
+sonidegib			Q22075856
+sorafenib			Q421136
+sotalol			Q413591
+spaglumic acid			Q20817261
+sparfloxacin			Q976559
+sparteine			Q419552
+spectinomycin			Q416154
+spiramycin			Q422265
+spirapril			Q835757
+spironolactone			Q422188
+stanozolol			Q417219
+stavudine			Q423984
+stepronin			Q7611141
+stibophen anhydrous			Q7616156
+stiripentol			Q412182
+streptoduocin			Q7623366
+streptokinase			Q416485
+streptomycin			Q192717
+strontium ranelate			Q419215
+styramate			Q1300243
+succinimide	சக்சினிமைடு		Q419430
+succinylcholine			Q424378
+succinylsulfathiazole			Q3976577
+sucralfate			Q420394
+sucroferric oxyhydroxide			Q18386075
+sufentanil		सुफेंटानिल	Q417915
+sugammadex sodium			Q420857
+sulbactam			Q423393
+sulbenicillin			Q3976817
+sulbentine			Q2364327
+sulbutiamine			Q2581447
+sulconazole			Q2392530
+sulfacetamide			Q2022983
+sulfadiazine			Q2555060
+sulfadicramide			Q7636173
+sulfadimethoxine			Q4921678
+sulfaguanidine			Q414886
+sulfalene			Q6577302
+sulfamazone			Q7636175
+sulfamerazine			Q415196
+sulfamethazine			Q3976823
+sulfamethizole		सल्फामेथिज़ोल	Q3976824
+sulfamethoxazole			Q415843
+sulfamethoxypyridazine			Q7636177
+sulfametomidine			Q6577319
+sulfamoxole			Q6577297
+sulfanilamide		सल्फानिलामाइड	Q423423
+sulfaperin			Q6577298
+sulfaphenazole			Q6577293
+sulfapyridine			Q3976827
+sulfasalazine		सल्फासैलाज़ीन	Q420035
+sulfathiazole			Q408427
+sulfathiourea			Q6577324
+sulfatolamide			Q7636191
+sulfinpyrazone			Q3790542
+sulfisomidine			Q6577315
+sulfisoxazole		सल्फ़िसॉक्साज़ोल	Q372598
+sulfobromophthalein			Q27132840
+sulfoxone sodium			Q4713785
+sulfur			Q84587774
+sulfur compound			Q72073013
+sulfur hexafluoride		सल्फर हेक्साफ्लोराइड	Q279055
+sulglicotide			Q7636239
+sulindac			Q963093
+sulodexide			Q7636496
+sulphamethoxazole			
+sulphamethoxydiazine			Q15410181
+sulpiride			Q422418
+sulprostone			Q410556
+sultamicillin			Q617686
+sulthiame			Q2364943
+sultopride			Q4445779
+sumatriptan		सुमैट्रिप्टेन	Q416978
+sunitinib			Q417542
+suprofen			Q3978097
+susoctocog alfa			Q84976438
+suvorexant			Q7650517
+suxibuzone			Q7650623
+syrup of ipecac			Q2755412
+tacalcitol			Q155682
+tacrine			Q421076
+tacrolimus			Q411648
+tadalafil			Q424156
+tafamidis			Q519447
+tafluprost			Q2139543
+talampicillin			Q3980350
+talastine			Q6578658
+talazoparib			Q25100990
+talbutal			Q409942
+taliglucerase alfa			Q7679506
+talimogene laherparepvec			Q7679524
+talinolol			Q7679533
+tamoxifen			Q412178
+tamsulosin			Q418480
+tapentadol			Q414463
+tasimelteon		टैसिमेल्टियोन	Q7687250
+tasonermin			Q28852342
+tasosartan			Q1317131
+taurolidine			Q3981568
+tavaborole			Q21011226
+tazarotene			Q3981685
+tazobactam			Q423376
+tebipenem pivoxil			Q1623593
+teclozan			Q7692717
+tedisamil			Q3982536
+tedizolid			Q7825683
+teduglutide			Q7694156
+tegafur			Q413370
+tegaserod			Q44944
+teicoplanin			Q2731762
+telaprevir			Q408557
+telavancin			Q7695658
+telbivudine			Q413621
+telithromycin			Q2736135
+telmisartan	டெல்மிசார்டன்		Q733186
+telotristat			Q27256725
+temafloxacin			Q3983082
+temazepam			Q414796
+temgicoluril			Q4286560
+temocapril			Q7698194
+temocillin			Q3983108
+temoporfin			Q7698204
+temozolomide			Q425088
+tempalgin			Q4454517
+temsirolimus			Q7699074
+tenecteplase			Q1644947
+teneligliptin			
+tenidap			Q7699849
+teniposide			Q417555
+tenitramine			Q3983461
+tenofovir			Q155954
+tenofovir alafenamide			Q22075912
+tenonitrozole			Q7700556
+tenoxicam			Q45050
+terazosin		टेराज़ोसिन	Q280786
+terbinafine			Q415259
+terbutaline			Q424340
+terconazole			Q7701687
+terfenadine			Q417909
+terguride			Q7702355
+teriflunomide			Q3077133
+teriparatide			Q411781
+terizidone			Q1318344
+terlipressin			Q324147
+terodiline			Q7702989
+tertatolol			Q7705238
+tesamorelin			Q7705415
+testosterone	இசுடெசுத்தோசத்தெரோன்	टेस्टोस्टेरॉन	Q1318776
+testosterone undecanoate			Q15410178
+tetrabenazine			Q413050
+tetracaine			Q419608
+tetracycline	டெட்ராசைக்ளின்	टेट्रासाइक्लिन	Q193045
+tetraferric tricitrate decahydrate			Q22075864
+tetragalacturonic acid hydroxymethylester			Q7706352
+tetrahydrocannabinol			Q190067
+tetrahydrozoline			Q425109
+tetramethrin		टेट्रामेथ्रिन	Q3234577
+tetrazepam			Q421104
+thalidomide	தாலிடோமைடு	थैलियोडोमाइड	Q203174
+thebacon			Q2787672
+thenalidine			Q6578796
+theobromine			Q206844
+theodrenaline			Q7782198
+theophylline			Q407308
+thiabendazole			Q424986
+thiamine			
+thiamphenicol			Q425015
+thiazinamium		थियाज़िनामियम	Q7783885
+thiethylperazine			Q372725
+thioacetazone			Q7784646
+thiocarlide			Q7784652
+thiocolchicoside			Q1165293
+thioctic acid			Q312229
+thiomersal			Q411046
+thiopental			Q55186498
+thiopropazate			Q7784690
+thioproperazine			Q2622839
+thioridazine			Q58375
+thiotepa			Q416507
+thiothixene			Q2608288
+thiram		थीरम	Q416572
+thonzylamine	தோன்சைலமீன்		Q617226
+thymopentin			Q7799637
+thyrotropin alfa			Q20816877
+tiadenol			Q7800043
+tiagabine		टियागैबिन	Q907219
+tianeptine			Q424260
+tiapride			Q416414
+tiaprofenic acid			Q419926
+tiazofurin			Q7800305
+tiazotic acid			Q27294487
+tibezonium iodide			Q7800429
+tibolone			Q413805
+ticagrelor			Q420542
+ticarcillin			Q2601832
+ticlatone			Q7800731
+ticlopidine			Q420571
+ticrynafen			Q7801054
+tidiacic arginine			Q72443698
+tigecycline			Q420595
+tilactase			Q84937963
+tilbroquinol			Q7802069
+tildrakizumab			Q15708331
+tilorone			Q2028068
+tiludronic acid			Q2823312
+timepidium bromide			Q7806492
+tinidazole		टिनिडाजोल	Q1321320
+tinzaparin			Q20817252
+tioclomarol			Q82856727
+tioconazole			Q260326
+tiopronin			Q414456
+tiotropium			Q424316
+tioxolone			Q7808755
+tipepidine			Q7808816
+tipranavir			Q423404
+tiracizine			Q6586877
+tiratricol			Q7809151
+tirilazad			Q7809222
+tirofiban			Q415366
+tiropramide			Q7809264
+tirzepatide			Q108324770
+tisopurine			Q7809617
+tivozanib			Q7810457
+tixocortol			Q7810486
+tizanidine			Q423538
+tobramycin			Q1758380
+tocainide			Q757058
+tocilizumab			Q425154
+tocofersolan			Q172409
+tofacitinib			Q3530324
+tofisopam			Q945537
+tolazamide			Q7814101
+tolazoline			Q413772
+tolbutamide			Q414275
+tolcapone			Q413840
+tolciclate			Q2253370
+tolfenamic acid			Q59412
+tolmetin			Q3992411
+tolnaftate			Q415238
+tolonidine			Q6590380
+toloxatone			Q3530618
+tolperisone			Q369648
+tolpropamine			Q7814615
+tolrestat			Q7814620
+tolterodine			Q424312
+tolvaptan			Q426132
+topiramate			Q221174
+topotecan			Q419953
+torasemide			Q419948
+toremifene			Q3993743
+tositumomab			Q3995913
+tosufloxacin			Q3995932
+trabectedin		ट्रैबेक्टेडिन	Q2637746
+tramadol			Q407592
+tramazoline			Q412102
+trametinib			Q7833138
+trandolapril			Q929420
+tranexamic acid			Q418666
+tranylcypromine			Q420885
+trapidil			Q2449982
+trastuzumab			Q412616
+travoprost			Q2193376
+trazodone		ट्राज़ोडोन	Q411457
+treosulfan			Q7838652
+trepibutone		ट्रेपिबुटोन	Q7838676
+treprostinil			Q3495231
+tretinoin			Q29417
+tretoquinol			Q7838878
+triamcinolone			Q1074056
+triamterene			Q221520
+triaziquone			Q1323947
+triazolam			Q412143
+tribenoside		ट्राइबेनोसाइड	Q533119
+trichlormethiazide			Q2072745
+trichloroethene			Q407936
+tricholine citrate			
+triclabendazole		ट्राइक्लाबेंडाजोल	Q419739
+triclofos			Q15305564
+triclosan	டிரைக்குளோசான்	ट्राइक्लोसेन	Q408646
+tridihexethyl			Q7841414
+triethylenetetramine			Q418386
+trifarotene			Q27236856
+trifluoperazine			Q1752915
+trifluperidol			Q4463264
+triflupromazine			Q510494
+trifluridine			Q2359590
+triflusal			Q1758668
+trihexyphenidyl			Q2991856
+trilostane			Q907313
+trimazosin			Q1324057
+trimebutine			Q2569888
+trimeprazine			Q2623251
+trimetazidine		ट्राइमेटाज़िडीन	Q674703
+trimethadione			Q827916
+trimethaphan camsylate			Q27108485
+trimethobenzamide			Q7842199
+trimethoprim			Q422665
+trimethyldiphenylpropylamine			Q7842210
+trimetrexate		ट्राइमेट्रेक्सेट	Q126677485
+trimipramine			Q423498
+trioxsalen			Q854263
+tripelennamine			Q415203
+tripotassium citrate	பொட்டாசியம் சிட்ரேட்டு		Q419921
+triprolidine			Q417654
+triptorelin			Q1992452
+trisodium phosphate			Q409501
+tritoqualine			Q3539707
+trofosfamide			Q10384947
+troglitazone			Q7844989
+trolamine			Q424314
+troleandomycin			Q1087499
+trolnitrate			Q7845303
+tromantadine			Q4463719
+tropatepine			Q3540344
+tropicamide			Q29310
+tropisetron			Q29428
+trospium			Q513396
+trovafloxacin			Q544393
+troxerutin			Q961081
+troxipide			Q4381806
+trulicity			Q29006606
+trypsin			Q127450
+tryptophan	டிரிப்டோபான்		Q181003
+tuberculin		ट्युबरक्युलिन	Q29505
+tubocurarine			Q421268
+tulobuterol			Q909353
+tyloxapol			Q7860340
+tymazoline			Q9363588
+tyropanic acid	டைரோபனோயிக் அமிலம்		Q6587055
+tyrothricin			Q419421
+ubidecarenone		कोएन्जाइम क्यू-१०	Q321285
+udenafil			Q4815980
+ulipristal			Q27264992
+ulipristal acetate			Q975059
+umeclidinium bromide			Q15624035
+umifenovir			Q27271599
+undecylenic acid			Q420346
+unfractionated heparin		हेपरिन	Q190016
+unoprostone			Q4859684
+uracil mustard			Q15211075
+urapidil			Q418922
+urea	யூரியா	यूरिया	Q48318
+uricase			Q24770933
+uridine triacetate			Q22075857
+urofollitropin			Q4006490
+ursodeoxycholic acid			
+ursodiol	அர்ஸோடியாக்ஸிகோலிக் அமிலம்		Q241374
+ustekinumab			Q420305
+valacyclovir			Q418594
+valbenazine			Q27089118
+valdecoxib			Q347613
+valethamate			Q27276155
+valganciclovir			Q423384
+valproate			
+valproic acid			Q240642
+valpromide			Q847560
+valrubicin			Q7912593
+valsartan			Q155472
+vancomycin			Q424027
+vandetanib		वैंडेटानिब	Q7914515
+vapreotide			Q4008670
+vardenafil			Q424161
+varenicline			Q411330
+vecuronium			Q421224
+vedolizumab			Q7918002
+velaglucerase alfa			Q3492447
+velmanase alfa			Q98651803
+vemurafenib			Q423111
+venetoclax			Q23671272
+venlafaxine		भेनलाफेक्सिन	Q898407
+veralipride			Q3564216
+verapamil			Q410291
+verbenone			Q6535827
+vernakalant			Q665725
+verteporfin			Q782318
+vestronidase alfa			Q48970976
+vidarabine			Q415107
+vigabatrin			Q421663
+vilazodone			Q408588
+vildagliptin			Q421042
+viloxazine			Q907148
+viminol			Q4012999
+vinbarbital			Q409579
+vinblastine			Q282629
+vinburnine			Q2526386
+vincamine			Q416225
+vincristine	வின்க்கிரிசுட்டீன்		Q408977
+vindesine			Q416660
+vinflunine			Q2195393
+vinorelbine			Q420532
+vinpocetine			Q420288
+vintafolide			Q7932801
+vinylbital	வினைல்பிட்டால்		Q410157
+vismodegib			Q2070286
+visnadine			Q15410171
+vitamin c	உயிர்ச்சத்து சி	विटामिन सी	Q199678
+vitamin e	உயிர்ச்சத்து ஈ	विटामिन ई	Q141180
+voclosporin			Q7939256
+voglibose			Q7939403
+vorapaxar			Q7941753
+voriconazole			Q412236
+vorinostat			Q905901
+vorozole			Q7941876
+vortioxetine			Q3563148
+vosaroxin			Q18395775
+vzv immune globulin			Q7907692
+warfarin			
+xaliproden			Q12745720
+xamoterol			Q4021708
+xantinol nicotinate			Q5814478
+xibornol			Q4021823
+ximelagatran			Q3570984
+xipamide			Q600951
+xylometazoline			Q31030
+yohimbine			Q412226
+zafirlukast			Q928378
+zalcitabine			Q2344582
+zaleplon			Q145052
+zanamivir			Q146075
+ziconotide			Q198473
+zidovudine			Q198504
+zimelidine			Q203483
+zinc acetate	துத்தநாக அசிட்டேட்டு		Q204639
+zinc chloride	துத்தநாக குளோரைடு	जिंक क्लोराइड	Q204714
+zinc gluconate			Q3822815
+zinc sulfate	வெண் துத்தம்	जिंक सल्फेट	Q204954
+zipeprol			Q4024559
+ziprasidone		ज़िप्रासिडोन	Q205517
+zofenopril			Q218284
+zoledronic acid			Q218507
+zolimidine			Q8073565
+zolmitriptan			Q218820
+zolpidem			Q218842
+zomepirac			Q4024685
+zonisamide			Q219957
+zopiclone			Q220426
+zorubicin			Q8074531
+zotepine			Q226905
+zucapsaicin			Q8074969
+zuclopenthixol			Q228143

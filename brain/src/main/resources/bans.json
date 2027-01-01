@@ -1,0 +1,2047 @@
+{
+"source": {
+"name": "Gazette orders of the Ministry of Health, listed by CDSCO",
+"url": "https://cdsco.gov.in/opencms/opencms/en/Notifications/Gazette-Notifications/"
+},
+"bans": [
+{
+"order": "S.O. 2394(E)",
+"date": "2023-06-02",
+"text": "Nimesulide+ Paracetamol dispersible tablets",
+"parts": [
+"Nimesulide",
+"Paracetamol"
+],
+"form": "dispersible"
+},
+{
+"order": "S.O. 2395(E)",
+"date": "2023-06-02",
+"text": "Amoxicillin+ Bromhexine",
+"parts": [
+"Amoxicillin",
+"Bromhexine"
+]
+},
+{
+"order": "S.O. 2396(E)",
+"date": "2023-06-02",
+"text": "Pholcodine+ Promethazine",
+"parts": [
+"Pholcodine",
+"Promethazine"
+]
+},
+{
+"order": "S.O. 2397(E)",
+"date": "2023-06-02",
+"text": "Chlorpheniramine maleate + Dextromethorphan + Guaiphenesin + Ammonium Chloride + Menthol",
+"parts": [
+"Chlorpheniramine maleate",
+"Dextromethorphan",
+"Guaiphenesin",
+"Ammonium Chloride",
+"Menthol"
+]
+},
+{
+"order": "S.O. 2398(E)",
+"date": "2023-06-02",
+"text": "Chlopheniramine Maleate + Codeine Syrup",
+"parts": [
+"Chlopheniramine Maleate",
+"Codeine"
+],
+"form": "liquid"
+},
+{
+"order": "S.O. 2399(E)",
+"date": "2023-06-02",
+"text": "Ammomium Chloride + Bromhexine + Dextromethorphan",
+"parts": [
+"Ammomium Chloride",
+"Bromhexine",
+"Dextromethorphan"
+]
+},
+{
+"order": "S.O. 2400(E)",
+"date": "2023-06-02",
+"text": "Bromhexine + Dextromethorphan + Ammonium Chloride + Mentho",
+"parts": [
+"Bromhexine",
+"Dextromethorphan",
+"Ammonium Chloride",
+"Mentho"
+]
+},
+{
+"order": "S.O. 2401(E)",
+"date": "2023-06-02",
+"text": "Dextromethorphan + Chlorpheniramine + Guaiphenesin + Ammonium Chloride",
+"parts": [
+"Dextromethorphan",
+"Chlorpheniramine",
+"Guaiphenesin",
+"Ammonium Chloride"
+]
+},
+{
+"order": "S.O. 2402(E)",
+"date": "2023-06-02",
+"text": "Paracetamol + Bromhexine + Phenylephrine + Chlorpheniramine + Guaiphenesin",
+"parts": [
+"Paracetamol",
+"Bromhexine",
+"Phenylephrine",
+"Chlorpheniramine",
+"Guaiphenesin"
+]
+},
+{
+"order": "S.O. 2403(E)",
+"date": "2023-06-02",
+"text": "Salbutamol + Bromhexine",
+"parts": [
+"Salbutamol",
+"Bromhexine"
+]
+},
+{
+"order": "S.O. 2404(E)",
+"date": "2023-06-02",
+"text": "Chlorpheniramine + Codeine Phosphate + Menthol Syrup",
+"parts": [
+"Chlorpheniramine",
+"Codeine Phosphate",
+"Menthol"
+],
+"form": "liquid"
+},
+{
+"order": "S.O. 2405(E)",
+"date": "2023-06-02",
+"text": "Phenytoin + Phenobarbitone sodium",
+"parts": [
+"Phenytoin",
+"Phenobarbitone sodium"
+]
+},
+{
+"order": "S.O. 2406(E)",
+"date": "2023-06-02",
+"text": "Ammonium Chloride + Sodium Citrate + Chlorpheniramine Maleate + Menthol (100mg + 40mg + 2.5mg + 0.9mg) , (125mg + 55mg + 4mg + 1mg) , (110mg + 46mg + 3mg + 0.9mg) & (130mg + 55mg + 3mg + 0.5mg) per 5ml syrup",
+"parts": [
+"Ammonium Chloride",
+"Sodium Citrate",
+"Chlorpheniramine Maleate",
+"Menthol"
+],
+"form": "liquid",
+"strengths": [
+[
+100.0,
+40.0,
+2.5,
+0.9
+],
+[
+125.0,
+55.0,
+4.0,
+1.0
+],
+[
+110.0,
+46.0,
+3.0,
+0.9
+],
+[
+130.0,
+55.0,
+3.0,
+0.5
+]
+]
+},
+{
+"order": "S.O. 2407(E)",
+"date": "2023-06-02",
+"text": "Salbutamol + Hydroxyethyltheophylline (Etofylline) + Bromhexine",
+"parts": [
+"Salbutamol",
+"Etofylline",
+"Bromhexine"
+]
+},
+{
+"order": "S.O. 3285(E)",
+"date": "2024-08-02",
+"text": "Amylase + Protease + Glucoamylase + Pectinase + Alpha Galactosidase + Lactase + Beta-Gluconase + Cellulase + Lipase + Bromelain + Xylanase + Hemicellulase + Malt diastase + Invertase + Papain",
+"parts": [
+"Amylase",
+"Protease",
+"Glucoamylase",
+"Pectinase",
+"Alpha Galactosidase",
+"Lactase",
+"Beta-Gluconase",
+"Cellulase",
+"Lipase",
+"Bromelain",
+"Xylanase",
+"Hemicellulase",
+"Malt diastase",
+"Invertase",
+"Papain"
+]
+},
+{
+"order": "S.O. 3286(E)",
+"date": "2024-08-02",
+"text": "Antimony Potassium Tartrate + Dried Ferrous Sulphate",
+"parts": [
+"Antimony Potassium Tartrate",
+"Dried Ferrous Sulphate"
+]
+},
+{
+"order": "S.O. 3287(E)",
+"date": "2024-08-02",
+"text": "Benfotiamine + Silymarin + L-Ornithine L-aspartate + Sodium Selenite + Folic acid + Pyridoxine hydrochloride",
+"parts": [
+"Benfotiamine",
+"Silymarin",
+"L-Ornithine L-aspartate",
+"Sodium Selenite",
+"Folic acid",
+"Pyridoxine hydrochloride"
+]
+},
+{
+"order": "S.O. 3288(E)",
+"date": "2024-08-02",
+"text": "Bismuth Ammonium Citrate + Papain",
+"parts": [
+"Bismuth Ammonium Citrate",
+"Papain"
+]
+},
+{
+"order": "S.O. 3289(E)",
+"date": "2024-08-02",
+"text": "Cyproheptadine HCl + Thiamine HCl + Riboflavine + Pyridoxine HCl + Niacinamide",
+"parts": [
+"Cyproheptadine HCl",
+"Thiamine HCl",
+"Riboflavine",
+"Pyridoxine HCl",
+"Niacinamide"
+]
+},
+{
+"order": "S.O. 3290(E)",
+"date": "2024-08-02",
+"text": "Cyproheptadine Hydrochloride + Tricholine Citrate + Thiamine Hydrochloride + Riboflavine + Pyridoxine Hydrochloride",
+"parts": [
+"Cyproheptadine Hydrochloride",
+"Tricholine Citrate",
+"Thiamine Hydrochloride",
+"Riboflavine",
+"Pyridoxine Hydrochloride"
+]
+},
+{
+"order": "S.O. 3291(E)",
+"date": "2024-08-02",
+"text": "Rabeprazole Sodium (As enteric coated tablet) + Clidinium Bromide + Dicyclomine HCl + Chlordiazepoxide",
+"parts": [
+"Rabeprazole Sodium",
+"Clidinium Bromide",
+"Dicyclomine HCl",
+"Chlordiazepoxide"
+]
+},
+{
+"order": "S.O. 3292(E)",
+"date": "2024-08-02",
+"text": "Fungal Diastase + Papain + Nux vomica Tincture + Cardamom Tincture + Casein Hydrolysed + Alcohol",
+"parts": [
+"Fungal Diastase",
+"Papain",
+"Nux vomica Tincture",
+"Cardamom Tincture",
+"Casein Hydrolysed",
+"Alcohol"
+]
+},
+{
+"order": "S.O. 3293(E)",
+"date": "2024-08-02",
+"text": "Mefenamic Acid + Paracetamol Injection",
+"parts": [
+"Mefenamic Acid",
+"Paracetamol"
+],
+"form": "injection"
+},
+{
+"order": "S.O. 3294(E)",
+"date": "2024-08-02",
+"text": "Omeprazole Magnesium + Dicyclomine HCl",
+"parts": [
+"Omeprazole Magnesium",
+"Dicyclomine HCl"
+]
+},
+{
+"order": "S.O. 3295(E)",
+"date": "2024-08-02",
+"text": "S-adenosyl methionine + Metadoxine + Ursodeoxycholicacid BP + L-Methylfolate Calcium eq. to L- Methylfolate + Choline bitartratee + Silymarin + L-ornithine Laspartate + Inositol + Taurine",
+"parts": [
+"S-adenosyl methionine",
+"Metadoxine",
+"Ursodeoxycholicacid",
+"L-Methylfolate Calcium",
+"Choline bitartratee",
+"Silymarin",
+"L-ornithine Laspartate",
+"Inositol",
+"Taurine"
+]
+},
+{
+"order": "S.O. 3296(E)",
+"date": "2024-08-02",
+"text": "Silymarin + Thiamine Mononitrate + Riboflavin + Pyridoxine HCl + Niacinamide + Calcium pantothenate + Vitamin B12",
+"parts": [
+"Silymarin",
+"Thiamine Mononitrate",
+"Riboflavin",
+"Pyridoxine HCl",
+"Niacinamide",
+"Calcium pantothenate",
+"Vitamin B12"
+]
+},
+{
+"order": "S.O. 3297(E)",
+"date": "2024-08-02",
+"text": "Silymarin + Pyridoxine HCl + Cyanocobalamin + Niacinamide + Folic Acid",
+"parts": [
+"Silymarin",
+"Pyridoxine HCl",
+"Cyanocobalamin",
+"Niacinamide",
+"Folic Acid"
+]
+},
+{
+"order": "S.O. 3298(E)",
+"date": "2024-08-02",
+"text": "Silymarin + Vitamin B6 + Vitamin B12 + Niacinamide + Folic acid + Tricholine Citrate",
+"parts": [
+"Silymarin",
+"Vitamin B6",
+"Vitamin B12",
+"Niacinamide",
+"Folic acid",
+"Tricholine Citrate"
+]
+},
+{
+"order": "S.O. 3299(E)",
+"date": "2024-08-02",
+"text": "Sodium Citrate + Citric Acid Monohydrate Flavored with Cardamom Oil, Caraway Oil, Cinnamon Oil, Clove Oil, Ginger Oil + Alcohol",
+"parts": [
+"Sodium Citrate",
+"Citric Acid Monohydrate Flavored with Cardamom Oil, Caraway Oil, Cinnamon Oil, Clove Oil, Ginger Oil",
+"Alcohol"
+]
+},
+{
+"order": "S.O. 3300(E)",
+"date": "2024-08-02",
+"text": "Sucralfate + Acelofenac",
+"parts": [
+"Sucralfate",
+"Acelofenac"
+]
+},
+{
+"order": "S.O. 3301(E)",
+"date": "2024-08-02",
+"text": "Sucralfate + Domperidone + Dimethicone",
+"parts": [
+"Sucralfate",
+"Domperidone",
+"Dimethicone"
+]
+},
+{
+"order": "S.O. 3302(E)",
+"date": "2024-08-02",
+"text": "Sucralfate + Domperidone",
+"parts": [
+"Sucralfate",
+"Domperidone"
+]
+},
+{
+"order": "S.O. 3303(E)",
+"date": "2024-08-02",
+"text": "Tincture Ipecacuanha + Tincture Urgenia + Camphorated Opium Tincture + Aromatic Spirit of Ammonia + Chloroform + Alcohol",
+"parts": [
+"Tincture Ipecacuanha",
+"Tincture Urgenia",
+"Camphorated Opium Tincture",
+"Aromatic Spirit of Ammonia",
+"Chloroform",
+"Alcohol"
+]
+},
+{
+"order": "S.O. 3304(E)",
+"date": "2024-08-02",
+"text": "Ursodeoxycholic Acid + Metformin HCl",
+"parts": [
+"Ursodeoxycholic Acid",
+"Metformin HCl"
+]
+},
+{
+"order": "S.O. 3305(E)",
+"date": "2024-08-02",
+"text": "Weak Ginger tincture + Aromatic Spirit of Ammonia + Peppermint Spirit + Chloroform + Sodium Bicarbonate + Compound Cardamom + Alcohol",
+"parts": [
+"Weak Ginger tincture",
+"Aromatic Spirit of Ammonia",
+"Peppermint Spirit",
+"Chloroform",
+"Sodium Bicarbonate",
+"Compound Cardamom",
+"Alcohol"
+]
+},
+{
+"order": "S.O. 3306(E)",
+"date": "2024-08-02",
+"text": "Sucralfate + Pantoprazole Sodium + Zinc Gluconate + Light Magnesium Carbonate",
+"parts": [
+"Sucralfate",
+"Pantoprazole Sodium",
+"Zinc Gluconate",
+"Light Magnesium Carbonate"
+]
+},
+{
+"order": "S.O. 3307(E)",
+"date": "2024-08-02",
+"text": "Aloe + Vitamin E Soap",
+"parts": [
+"Aloe",
+"Vitamin E"
+],
+"form": "soap"
+},
+{
+"order": "S.O. 3308(E)",
+"date": "2024-08-02",
+"text": "Povidone Iodine+ Metronidazole + Aloe",
+"parts": [
+"Povidone Iodine",
+"Metronidazole",
+"Aloe"
+]
+},
+{
+"order": "S.O. 3309(E)",
+"date": "2024-08-02",
+"text": "Azelaic acid + Tea Tree Oil + Salicylic acid + Allantoin + Zinc oxide + Aloe vera + Jojoba oil + Vitamin E + Soap noodles",
+"parts": [
+"Azelaic acid",
+"Tea Tree Oil",
+"Salicylic acid",
+"Allantoin",
+"Zinc oxide",
+"Aloe vera",
+"Jojoba oil",
+"Vitamin E"
+],
+"form": "soap"
+},
+{
+"order": "S.O. 3310(E)",
+"date": "2024-08-02",
+"text": "Azithromycin + Adapalene",
+"parts": [
+"Azithromycin",
+"Adapalene"
+]
+},
+{
+"order": "S.O. 3311(E)",
+"date": "2024-08-02",
+"text": "Calamine + Aloes + Allantoin",
+"parts": [
+"Calamine",
+"Aloes",
+"Allantoin"
+]
+},
+{
+"order": "S.O. 3312(E)",
+"date": "2024-08-02",
+"text": "Calamine + Diphenhydramine Hydrochloride + Aloe + Glycerine + Camphor",
+"parts": [
+"Calamine",
+"Diphenhydramine Hydrochloride",
+"Aloe",
+"Glycerine",
+"Camphor"
+]
+},
+{
+"order": "S.O. 3313(E)",
+"date": "2024-08-02",
+"text": "Chlorphenesin + Zinc oxide + Starch",
+"parts": [
+"Chlorphenesin",
+"Zinc oxide",
+"Starch"
+]
+},
+{
+"order": "S.O. 3314(E)",
+"date": "2024-08-02",
+"text": "Clindamycin Phosphate + Zinc acetate",
+"parts": [
+"Clindamycin Phosphate",
+"Zinc acetate"
+]
+},
+{
+"order": "S.O. 3315(E)",
+"date": "2024-08-02",
+"text": "Gamma Benzene Hexachloride + Benzocaine",
+"parts": [
+"Gamma Benzene Hexachloride",
+"Benzocaine"
+]
+},
+{
+"order": "S.O. 3316(E)",
+"date": "2024-08-02",
+"text": "Glucosamine hydrochloride + Diacerein + Menthol + Camphor + Capsaicin",
+"parts": [
+"Glucosamine hydrochloride",
+"Diacerein",
+"Menthol",
+"Camphor",
+"Capsaicin"
+]
+},
+{
+"order": "S.O. 3317(E)",
+"date": "2024-08-02",
+"text": "Hydroxyquinone 2.0%w/w + Octyl Methoxycinnamate 5.0% w/w + Oxybenzone 30 % w/w",
+"parts": [
+"Hydroxyquinone",
+"Octyl Methoxycinnamate",
+"Oxybenzone"
+],
+"strengths": [
+[
+2.0,
+5.0,
+30.0
+]
+]
+},
+{
+"order": "S.O. 3318(E)",
+"date": "2024-08-02",
+"text": "Ketoconazole +Zinc Pyrithione +D-Panthenol +Tea Tree Oil +Aloes",
+"parts": [
+"Ketoconazole",
+"Zinc Pyrithione",
+"D-Panthenol",
+"Tea Tree Oil",
+"Aloes"
+]
+},
+{
+"order": "S.O. 3319(E)",
+"date": "2024-08-02",
+"text": "Ketoconazole +Aloe vera+ Vitamin A Acetate",
+"parts": [
+"Ketoconazole",
+"Aloe vera",
+"Vitamin A Acetate"
+]
+},
+{
+"order": "S.O. 3320(E)",
+"date": "2024-08-02",
+"text": "Ketoconazole +Aloes + ZPTO",
+"parts": [
+"Ketoconazole",
+"Aloes",
+"ZPTO"
+]
+},
+{
+"order": "S.O. 3321(E)",
+"date": "2024-08-02",
+"text": "Kojic Acid +Arbutin +Octinoxate +Vitamin E + Mulberry",
+"parts": [
+"Kojic Acid",
+"Arbutin",
+"Octinoxate",
+"Vitamin E",
+"Mulberry"
+]
+},
+{
+"order": "S.O. 3322(E)",
+"date": "2024-08-02",
+"text": "Lornoxicam +capsaicin +menthol+ camphor",
+"parts": [
+"Lornoxicam",
+"capsaicin",
+"menthol",
+"camphor"
+]
+},
+{
+"order": "S.O. 3323(E)",
+"date": "2024-08-02",
+"text": "Lornoxicam + Thiocolchicoside +Oleum Lini +Menthol + Methyl salicylate",
+"parts": [
+"Lornoxicam",
+"Thiocolchicoside",
+"Oleum Lini",
+"Menthol",
+"Methyl salicylate"
+]
+},
+{
+"order": "S.O. 3324(E)",
+"date": "2024-08-02",
+"text": "Menthol + Aloe vera Topical Spray",
+"parts": [
+"Menthol",
+"Aloe vera"
+],
+"form": "spray"
+},
+{
+"order": "S.O. 3325(E)",
+"date": "2024-08-02",
+"text": "Menthol +Lignocaine HCl +Aloe vera gel +Clotrimazole +Diphenhydramine",
+"parts": [
+"Menthol",
+"Lignocaine HCl",
+"Aloe vera gel",
+"Clotrimazole",
+"Diphenhydramine"
+]
+},
+{
+"order": "S.O. 3326(E)",
+"date": "2024-08-02",
+"text": "Miconazole nitrate + Gentamicin + Fluocinolone Acetonide +Zinc Sulphate",
+"parts": [
+"Miconazole nitrate",
+"Gentamicin",
+"Fluocinolone Acetonide",
+"Zinc Sulphate"
+]
+},
+{
+"order": "S.O. 3327(E)",
+"date": "2024-08-02",
+"text": "Miconazole +Tinidazole",
+"parts": [
+"Miconazole",
+"Tinidazole"
+]
+},
+{
+"order": "S.O. 3328(E)",
+"date": "2024-08-02",
+"text": "Minoxidil +Aminexil+ Alcohol",
+"parts": [
+"Minoxidil",
+"Aminexil",
+"Alcohol"
+]
+},
+{
+"order": "S.O. 3329(E)",
+"date": "2024-08-02",
+"text": "Minoxidil +Azelaic acid + saw palmetto",
+"parts": [
+"Minoxidil",
+"Azelaic acid",
+"saw palmetto"
+]
+},
+{
+"order": "S.O. 3330(E)",
+"date": "2024-08-02",
+"text": "Minoxidil +Aminexil",
+"parts": [
+"Minoxidil",
+"Aminexil"
+]
+},
+{
+"order": "S.O. 3331(E)",
+"date": "2024-08-02",
+"text": "Pine Bark extract+ Kojic acid +Sodium Ascorbyl Phosphate",
+"parts": [
+"Pine Bark extract",
+"Kojic acid",
+"Sodium Ascorbyl Phosphate"
+]
+},
+{
+"order": "S.O. 3332(E)",
+"date": "2024-08-02",
+"text": "Povidone Iodine +Tinidazole +Zinc sulphate",
+"parts": [
+"Povidone Iodine",
+"Tinidazole",
+"Zinc sulphate"
+]
+},
+{
+"order": "S.O. 3333(E)",
+"date": "2024-08-02",
+"text": "Povidone Iodine + Ornidazole + Dexpanthenol",
+"parts": [
+"Povidone Iodine",
+"Ornidazole",
+"Dexpanthenol"
+]
+},
+{
+"order": "S.O. 3334(E)",
+"date": "2024-08-02",
+"text": "Salicyclic acid +Aloe vera+ Allantoin +D-Panthenol",
+"parts": [
+"Salicyclic acid",
+"Aloe vera",
+"Allantoin",
+"D-Panthenol"
+]
+},
+{
+"order": "S.O. 3335(E)",
+"date": "2024-08-02",
+"text": "Silver sulphadiazine +Chlorhexidine Gluconate solution +Allantoin + Aloe vera gel +Vitamin E acetate",
+"parts": [
+"Silver sulphadiazine",
+"Chlorhexidine Gluconate solution",
+"Allantoin",
+"Aloe vera gel",
+"Vitamin E acetate"
+]
+},
+{
+"order": "S.O. 3336(E)",
+"date": "2024-08-02",
+"text": "Sodium salicylate + Zinc gluconate + Pyridoxine HCl",
+"parts": [
+"Sodium salicylate",
+"Zinc gluconate",
+"Pyridoxine HCl"
+]
+},
+{
+"order": "S.O. 3337(E)",
+"date": "2024-08-02",
+"text": "Tetracycline + Colistin Sulphate",
+"parts": [
+"Tetracycline",
+"Colistin Sulphate"
+]
+},
+{
+"order": "S.O. 3338(E)",
+"date": "2024-08-02",
+"text": "Clomiphene +Ubidecarenone",
+"parts": [
+"Clomiphene",
+"Ubidecarenone"
+]
+},
+{
+"order": "S.O. 3339(E)",
+"date": "2024-08-02",
+"text": "Combikit of Clomiphene Citrate + Estradiol Valerate",
+"parts": [
+"Clomiphene Citrate",
+"Estradiol Valerate"
+]
+},
+{
+"order": "S.O. 3340(E)",
+"date": "2024-08-02",
+"text": "Flavoxate HCl +Ofloxacin",
+"parts": [
+"Flavoxate HCl",
+"Ofloxacin"
+]
+},
+{
+"order": "S.O. 3341(E)",
+"date": "2024-08-02",
+"text": "Clomiphene Citrate +N-Acetylcysteine",
+"parts": [
+"Clomiphene Citrate",
+"N-Acetylcysteine"
+]
+},
+{
+"order": "S.O. 3342(E)",
+"date": "2024-08-02",
+"text": "Primerose Oil +Cod liver oil",
+"parts": [
+"Primerose Oil",
+"Cod liver oil"
+]
+},
+{
+"order": "S.O. 3343(E)",
+"date": "2024-08-02",
+"text": "Sildenafil Citrate +Papaverine +L-Arginine",
+"parts": [
+"Sildenafil Citrate",
+"Papaverine",
+"L-Arginine"
+]
+},
+{
+"order": "S.O. 3344(E)",
+"date": "2024-08-02",
+"text": "Tranexamic acid +Mefenamic acid + Vitamin K1",
+"parts": [
+"Tranexamic acid",
+"Mefenamic acid",
+"Vitamin K1"
+]
+},
+{
+"order": "S.O. 3345(E)",
+"date": "2024-08-02",
+"text": "Divalproex Sodium +Oxcarbazepine",
+"parts": [
+"Divalproex Sodium",
+"Oxcarbazepine"
+]
+},
+{
+"order": "S.O. 3346(E)",
+"date": "2024-08-02",
+"text": "Divalproex Sodium + Levetiracitam",
+"parts": [
+"Divalproex Sodium",
+"Levetiracitam"
+]
+},
+{
+"order": "S.O. 3347(E)",
+"date": "2024-08-02",
+"text": "Ergotamine tartrate +Caffeine + Paracetamol +Prochlorperazine maleate",
+"parts": [
+"Ergotamine tartrate",
+"Caffeine",
+"Paracetamol",
+"Prochlorperazine maleate"
+]
+},
+{
+"order": "S.O. 3348(E)",
+"date": "2024-08-02",
+"text": "Piracetam + Ginkgo biloba extracts + Vinpocetin",
+"parts": [
+"Piracetam",
+"Ginkgo biloba extracts",
+"Vinpocetin"
+]
+},
+{
+"order": "S.O. 3349(E)",
+"date": "2024-08-02",
+"text": "Ginkgo biloba + methylcobalamin",
+"parts": [
+"Ginkgo biloba",
+"methylcobalamin"
+]
+},
+{
+"order": "S.O. 3350(E)",
+"date": "2024-08-02",
+"text": "Ginkgo biloba + methylcobalamin + Alpha lipoic acid +Pyridoxine HCl",
+"parts": [
+"Ginkgo biloba",
+"methylcobalamin",
+"Alpha lipoic acid",
+"Pyridoxine HCl"
+]
+},
+{
+"order": "S.O. 3351(E)",
+"date": "2024-08-02",
+"text": "Ginseng Extract +Dried extract of Ginkgo Biloba",
+"parts": [
+"Ginseng Extract",
+"Dried extract of Ginkgo Biloba"
+]
+},
+{
+"order": "S.O. 3352(E)",
+"date": "2024-08-02",
+"text": "Meclizine HCl+ Paracetamol + Caffeine",
+"parts": [
+"Meclizine HCl",
+"Paracetamol",
+"Caffeine"
+]
+},
+{
+"order": "S.O. 3353(E)",
+"date": "2024-08-02",
+"text": "Nicergoline + Vinpocetine",
+"parts": [
+"Nicergoline",
+"Vinpocetine"
+]
+},
+{
+"order": "S.O. 3354(E)",
+"date": "2024-08-02",
+"text": "Gamma Linolenic Acid + Methylcobalamin",
+"parts": [
+"Gamma Linolenic Acid",
+"Methylcobalamin"
+]
+},
+{
+"order": "S.O. 3355(E)",
+"date": "2024-08-02",
+"text": "Beclomethasone Dipropionate + Neomycin Sulphate + Clotrimazole + Lignocaine HCl",
+"parts": [
+"Beclomethasone Dipropionate",
+"Neomycin Sulphate",
+"Clotrimazole",
+"Lignocaine HCl"
+]
+},
+{
+"order": "S.O. 3356(E)",
+"date": "2024-08-02",
+"text": "Boric acid+ Phenylephrine HCl + Naphazoline Nitrate + Menthol + Camphor",
+"parts": [
+"Boric acid",
+"Phenylephrine HCl",
+"Naphazoline Nitrate",
+"Menthol",
+"Camphor"
+]
+},
+{
+"order": "S.O. 3357(E)",
+"date": "2024-08-02",
+"text": "Naphazoline HCl + Chlorpheniramine Maleate + Zinc Sulphate + Hydroxy Propyl Methyl Cellulose",
+"parts": [
+"Naphazoline HCl",
+"Chlorpheniramine Maleate",
+"Zinc Sulphate",
+"Hydroxy Propyl Methyl Cellulose"
+]
+},
+{
+"order": "S.O. 3358(E)",
+"date": "2024-08-02",
+"text": "Chlorpheniramine Maleate + Naphazoline HCl + Zinc Sulphate + Sodium Chloride + Hydroxy Propyl Methyl Cellulose",
+"parts": [
+"Chlorpheniramine Maleate",
+"Naphazoline HCl",
+"Zinc Sulphate",
+"Sodium Chloride",
+"Hydroxy Propyl Methyl Cellulose"
+]
+},
+{
+"order": "S.O. 3359(E)",
+"date": "2024-08-02",
+"text": "Chlorpheniramine Maleate + Naphazoline HCl + Hydroxy Propyl Methyl Cellulose",
+"parts": [
+"Chlorpheniramine Maleate",
+"Naphazoline HCl",
+"Hydroxy Propyl Methyl Cellulose"
+]
+},
+{
+"order": "S.O. 3360(E)",
+"date": "2024-08-02",
+"text": "Chlorpheniramine Maleate + Sodium Chloride + Boric Acid + Tetrahydrozoline HCl",
+"parts": [
+"Chlorpheniramine Maleate",
+"Sodium Chloride",
+"Boric Acid",
+"Tetrahydrozoline HCl"
+]
+},
+{
+"order": "S.O. 3361(E)",
+"date": "2024-08-02",
+"text": "Chlorpheniramine Maleate + Phenylephrine HCl + Antipyrine",
+"parts": [
+"Chlorpheniramine Maleate",
+"Phenylephrine HCl",
+"Antipyrine"
+]
+},
+{
+"order": "S.O. 3362(E)",
+"date": "2024-08-02",
+"text": "Ketorolac Tromethamine + Chlorpheniramine Maleate + Phenylephrine HCl + Hydroxy Propyl Methyl Cellulose",
+"parts": [
+"Ketorolac Tromethamine",
+"Chlorpheniramine Maleate",
+"Phenylephrine HCl",
+"Hydroxy Propyl Methyl Cellulose"
+]
+},
+{
+"order": "S.O. 3363(E)",
+"date": "2024-08-02",
+"text": "Ketorolac Tromethamine + Flurometholone",
+"parts": [
+"Ketorolac Tromethamine",
+"Flurometholone"
+]
+},
+{
+"order": "S.O. 3364(E)",
+"date": "2024-08-02",
+"text": "Naphazoline HCl + Zinc Sulphate + Boric Acid + Sodium Chloride+ Chlorpheniramine Maleate",
+"parts": [
+"Naphazoline HCl",
+"Zinc Sulphate",
+"Boric Acid",
+"Sodium Chloride",
+"Chlorpheniramine Maleate"
+]
+},
+{
+"order": "S.O. 3365(E)",
+"date": "2024-08-02",
+"text": "Naphazoline HCl + Hydroxy Propyl Methyl Cellulose + Boric Acid + Borax + Menthol + Camphor",
+"parts": [
+"Naphazoline HCl",
+"Hydroxy Propyl Methyl Cellulose",
+"Boric Acid",
+"Borax",
+"Menthol",
+"Camphor"
+]
+},
+{
+"order": "S.O. 3366(E)",
+"date": "2024-08-02",
+"text": "Naphazoline HCl + Hydroxy Propyl Methyl Cellulose + Chlorpheniramine Maleate +Boric Acid + Sodium Chloride + Zinc Sulphate",
+"parts": [
+"Naphazoline HCl",
+"Hydroxy Propyl Methyl Cellulose",
+"Chlorpheniramine Maleate",
+"Boric Acid",
+"Sodium Chloride",
+"Zinc Sulphate"
+]
+},
+{
+"order": "S.O. 3367(E)",
+"date": "2024-08-02",
+"text": "Naphazoline HCl + Hydroxy Propyl Methyl Cellulose + Chlorpheniramine Maleate +Boric Acid",
+"parts": [
+"Naphazoline HCl",
+"Hydroxy Propyl Methyl Cellulose",
+"Chlorpheniramine Maleate",
+"Boric Acid"
+]
+},
+{
+"order": "S.O. 3368(E)",
+"date": "2024-08-02",
+"text": "Naphazoline HCl + Chlorpheniramine Maleate + Methyl Cellulose",
+"parts": [
+"Naphazoline HCl",
+"Chlorpheniramine Maleate",
+"Methyl Cellulose"
+]
+},
+{
+"order": "S.O. 3369(E)",
+"date": "2024-08-02",
+"text": "Naphazoline HCl + Hydroxy Methyl Cellulose + Boric Acid + Menthol + Camphor",
+"parts": [
+"Naphazoline HCl",
+"Hydroxy Methyl Cellulose",
+"Boric Acid",
+"Menthol",
+"Camphor"
+]
+},
+{
+"order": "S.O. 3370(E)",
+"date": "2024-08-02",
+"text": "Naphazoline HCl + Boric Acid+Menthol+Camphor +Methyl Cellulose + Chlorpheniramine Maleate + Zinc Sulphate + Sodium Chloride",
+"parts": [
+"Naphazoline HCl",
+"Boric Acid",
+"Menthol",
+"Camphor",
+"Methyl Cellulose",
+"Chlorpheniramine Maleate",
+"Zinc Sulphate",
+"Sodium Chloride"
+]
+},
+{
+"order": "S.O. 3371(E)",
+"date": "2024-08-02",
+"text": "Naphazoline HCl + Phenylephrine HCl+ HPMC + Chlorpheniramine Maleate + Menthol+ Camphor",
+"parts": [
+"Naphazoline HCl",
+"Phenylephrine HCl",
+"HPMC",
+"Chlorpheniramine Maleate",
+"Menthol",
+"Camphor"
+]
+},
+{
+"order": "S.O. 3372(E)",
+"date": "2024-08-02",
+"text": "Naphazoline HCl + Hydroxy Propyl Methyl Cellulose + Chlorpheniramine Maleate + Boric Acid + Sodium Chloride + Zinc Sulphate + Menthol + Camphor",
+"parts": [
+"Naphazoline HCl",
+"Hydroxy Propyl Methyl Cellulose",
+"Chlorpheniramine Maleate",
+"Boric Acid",
+"Sodium Chloride",
+"Zinc Sulphate",
+"Menthol",
+"Camphor"
+]
+},
+{
+"order": "S.O. 3373(E)",
+"date": "2024-08-02",
+"text": "Naphazoline HCl + Hydroxy Propyl Methyl Cellulose + Chlorpheniramine Maleate + Boric Acid +Zinc Sulphate",
+"parts": [
+"Naphazoline HCl",
+"Hydroxy Propyl Methyl Cellulose",
+"Chlorpheniramine Maleate",
+"Boric Acid",
+"Zinc Sulphate"
+]
+},
+{
+"order": "S.O. 3374(E)",
+"date": "2024-08-02",
+"text": "Naphazoline HCl + Azelastine HCl+ Sodium Carboxy Methyl Cellulose + Menthol + Camphor + Stabilized Oxychlorocomplex",
+"parts": [
+"Naphazoline HCl",
+"Azelastine HCl",
+"Sodium Carboxy Methyl Cellulose",
+"Menthol",
+"Camphor",
+"Stabilized Oxychlorocomplex"
+]
+},
+{
+"order": "S.O. 3375(E)",
+"date": "2024-08-02",
+"text": "Naphazoline HCl + Sodium Carboxy Methyl Cellulose + Menthol + Camphor + Stabilized Oxychloro complex",
+"parts": [
+"Naphazoline HCl",
+"Sodium Carboxy Methyl Cellulose",
+"Menthol",
+"Camphor",
+"Stabilized Oxychloro complex"
+]
+},
+{
+"order": "S.O. 3376(E)",
+"date": "2024-08-02",
+"text": "Naphazoline Nitrate + Chlorpheniramine Maleate + Phenylephrine HCl + Hydroxy Methyl Cellulose + Boric Acid+ Menthol+ Camphor",
+"parts": [
+"Naphazoline Nitrate",
+"Chlorpheniramine Maleate",
+"Phenylephrine HCl",
+"Hydroxy Methyl Cellulose",
+"Boric Acid",
+"Menthol",
+"Camphor"
+]
+},
+{
+"order": "S.O. 3377(E)",
+"date": "2024-08-02",
+"text": "Naphazoline Nitrate + Chlorpheniramine Maleate + Zinc Sulphate + Boric Acid + Sodium Chloride",
+"parts": [
+"Naphazoline Nitrate",
+"Chlorpheniramine Maleate",
+"Zinc Sulphate",
+"Boric Acid",
+"Sodium Chloride"
+]
+},
+{
+"order": "S.O. 3378(E)",
+"date": "2024-08-02",
+"text": "Norfloxacin + Tinidazole (with Betacyclodextrin) Eye ointment",
+"parts": [
+"Norfloxacin",
+"Tinidazole"
+],
+"form": "eye"
+},
+{
+"order": "S.O. 3379(E)",
+"date": "2024-08-02",
+"text": "Ofloxacin + Beclomethasone Dipropionate + Lignocaine HCl",
+"parts": [
+"Ofloxacin",
+"Beclomethasone Dipropionate",
+"Lignocaine HCl"
+]
+},
+{
+"order": "S.O. 3380(E)",
+"date": "2024-08-02",
+"text": "Naphazoline HCl + Chlorpheniramine Maleate + Phenylephrine HCl + Menthol + Camphor",
+"parts": [
+"Naphazoline HCl",
+"Chlorpheniramine Maleate",
+"Phenylephrine HCl",
+"Menthol",
+"Camphor"
+]
+},
+{
+"order": "S.O. 3381(E)",
+"date": "2024-08-02",
+"text": "Phenylephrine HCl + Naphazoline HCl +Menthol+ Camphor + Hydroxy Propyl Methyl Cellulose",
+"parts": [
+"Phenylephrine HCl",
+"Naphazoline HCl",
+"Menthol",
+"Camphor",
+"Hydroxy Propyl Methyl Cellulose"
+]
+},
+{
+"order": "S.O. 3382(E)",
+"date": "2024-08-02",
+"text": "Phenylephrine HCl + Naphazoline HCl + Menthol + Camphor",
+"parts": [
+"Phenylephrine HCl",
+"Naphazoline HCl",
+"Menthol",
+"Camphor"
+]
+},
+{
+"order": "S.O. 3383(E)",
+"date": "2024-08-02",
+"text": "Sulphacetamide Sodium + Zinc Sulphate + Chlorpheniramine Maleate + Boric acid + Sodium Chloride",
+"parts": [
+"Sulphacetamide Sodium",
+"Zinc Sulphate",
+"Chlorpheniramine Maleate",
+"Boric acid",
+"Sodium Chloride"
+]
+},
+{
+"order": "S.O. 3384(E)",
+"date": "2024-08-02",
+"text": "Zinc Sulphate + Boric acid + Naphazoline HCl + Sodium Chloride + Phenyl Ethyl Alcohol",
+"parts": [
+"Zinc Sulphate",
+"Boric acid",
+"Naphazoline HCl",
+"Sodium Chloride",
+"Phenyl Ethyl Alcohol"
+]
+},
+{
+"order": "S.O. 3385(E)",
+"date": "2024-08-02",
+"text": "Cetirizine HCl + Paracetamol + Phenylephrine HCl",
+"parts": [
+"Cetirizine HCl",
+"Paracetamol",
+"Phenylephrine HCl"
+]
+},
+{
+"order": "S.O. 3386(E)",
+"date": "2024-08-02",
+"text": "Cetirizine HCl + Phenylephrine HCl",
+"parts": [
+"Cetirizine HCl",
+"Phenylephrine HCl"
+]
+},
+{
+"order": "S.O. 3387(E)",
+"date": "2024-08-02",
+"text": "Levocetirizine + Phenylephrine HCl",
+"parts": [
+"Levocetirizine",
+"Phenylephrine HCl"
+]
+},
+{
+"order": "S.O. 3388(E)",
+"date": "2024-08-02",
+"text": "Levocetirizine + Phenylephrine HCl + Paracetamol",
+"parts": [
+"Levocetirizine",
+"Phenylephrine HCl",
+"Paracetamol"
+]
+},
+{
+"order": "S.O. 3389(E)",
+"date": "2024-08-02",
+"text": "Phenylephrine HCl + Paracetamol + Levocetirizine HCl + Menthol",
+"parts": [
+"Phenylephrine HCl",
+"Paracetamol",
+"Levocetirizine HCl",
+"Menthol"
+]
+},
+{
+"order": "S.O. 3390(E)",
+"date": "2024-08-02",
+"text": "Levocetirizine HCl + Ambroxol HCl + Paracetamol",
+"parts": [
+"Levocetirizine HCl",
+"Ambroxol HCl",
+"Paracetamol"
+]
+},
+{
+"order": "S.O. 3391(E)",
+"date": "2024-08-02",
+"text": "Levocetirizine HCl + Ambroxol HCl + Phenylephrine HCl",
+"parts": [
+"Levocetirizine HCl",
+"Ambroxol HCl",
+"Phenylephrine HCl"
+]
+},
+{
+"order": "S.O. 3392(E)",
+"date": "2024-08-02",
+"text": "Diethylcarbamazine Citrate + Chlorpheniramine maleate",
+"parts": [
+"Diethylcarbamazine Citrate",
+"Chlorpheniramine maleate"
+]
+},
+{
+"order": "S.O. 3393(E)",
+"date": "2024-08-02",
+"text": "Diethylcarbamazine Citrate + Levocetirizine HCl",
+"parts": [
+"Diethylcarbamazine Citrate",
+"Levocetirizine HCl"
+]
+},
+{
+"order": "S.O. 3394(E)",
+"date": "2024-08-02",
+"text": "Ambroxol HCl + Phenylephrine HCl + Guaiphenesin",
+"parts": [
+"Ambroxol HCl",
+"Phenylephrine HCl",
+"Guaiphenesin"
+]
+},
+{
+"order": "S.O. 3395(E)",
+"date": "2024-08-02",
+"text": "Bromhexine HCl + Phenylephrine HCl",
+"parts": [
+"Bromhexine HCl",
+"Phenylephrine HCl"
+]
+},
+{
+"order": "S.O. 3396(E)",
+"date": "2024-08-02",
+"text": "Etofylline + Theophylline anhydrous eq. to Theophylline hydrate + Ambroxol HCl",
+"parts": [
+"Etofylline",
+"Theophylline anhydrous",
+"Ambroxol HCl"
+]
+},
+{
+"order": "S.O. 3397(E)",
+"date": "2024-08-02",
+"text": "Etofylline + Theophylline anhydrous eq. to Theophylline hydrate+ Montelukast",
+"parts": [
+"Etofylline",
+"Theophylline anhydrous",
+"Montelukast"
+]
+},
+{
+"order": "S.O. 3398(E)",
+"date": "2024-08-02",
+"text": "Ambroxol HCl + Terbutaline Sulphate + Ammonium Chloride + Guaiphenesin + Menthol",
+"parts": [
+"Ambroxol HCl",
+"Terbutaline Sulphate",
+"Ammonium Chloride",
+"Guaiphenesin",
+"Menthol"
+]
+},
+{
+"order": "S.O. 3399(E)",
+"date": "2024-08-02",
+"text": "Ambroxol HCl + Salbutamol Sulphate + Ammonium Chloride + Guaiphenesin + Menthol",
+"parts": [
+"Ambroxol HCl",
+"Salbutamol Sulphate",
+"Ammonium Chloride",
+"Guaiphenesin",
+"Menthol"
+]
+},
+{
+"order": "S.O. 3400(E)",
+"date": "2024-08-02",
+"text": "Cetirizine HCl + Terbutaline Sulphate + Ambroxol HCl + Guaiphenesin",
+"parts": [
+"Cetirizine HCl",
+"Terbutaline Sulphate",
+"Ambroxol HCl",
+"Guaiphenesin"
+]
+},
+{
+"order": "S.O. 3401(E)",
+"date": "2024-08-02",
+"text": "Dextromethorphan Hydrobromide + Chlorpheniramine Maleate + Ammonium Chloride + Sodium Citrate + Menthol",
+"parts": [
+"Dextromethorphan Hydrobromide",
+"Chlorpheniramine Maleate",
+"Ammonium Chloride",
+"Sodium Citrate",
+"Menthol"
+]
+},
+{
+"order": "S.O. 3402(E)",
+"date": "2024-08-02",
+"text": "Salbutamol Sulphate + Bromhexine HCl + Guaiphenesin + Ammonium Chloride + Menthol",
+"parts": [
+"Salbutamol Sulphate",
+"Bromhexine HCl",
+"Guaiphenesin",
+"Ammonium Chloride",
+"Menthol"
+]
+},
+{
+"order": "S.O. 3403(E)",
+"date": "2024-08-02",
+"text": "Terbutaline Sulphate + Bromhexine HCl + Chlorpheniramine Maleate",
+"parts": [
+"Terbutaline Sulphate",
+"Bromhexine HCl",
+"Chlorpheniramine Maleate"
+]
+},
+{
+"order": "S.O. 3404(E)",
+"date": "2024-08-02",
+"text": "Chlorpheniramine Maleate + P.G Sulphonate + Ammonium Chloride + Sodium Citrate + Menthol",
+"parts": [
+"Chlorpheniramine Maleate",
+"P.G Sulphonate",
+"Ammonium Chloride",
+"Sodium Citrate",
+"Menthol"
+]
+},
+{
+"order": "S.O. 3405(E)",
+"date": "2024-08-02",
+"text": "Aminophylline + Ammonium Chloride + Sodium Citrate",
+"parts": [
+"Aminophylline",
+"Ammonium Chloride",
+"Sodium Citrate"
+]
+},
+{
+"order": "S.O. 3406(E)",
+"date": "2024-08-02",
+"text": "Paracetamol + Chlorpheniramine Maleate + Phenyl Propanolamine",
+"parts": [
+"Paracetamol",
+"Chlorpheniramine Maleate",
+"Phenyl Propanolamine"
+]
+},
+{
+"order": "S.O. 3407(E)",
+"date": "2024-08-02",
+"text": "Trithioparamethoxyphenyl Propene + Chlorpheniramine Maleate",
+"parts": [
+"Trithioparamethoxyphenyl Propene",
+"Chlorpheniramine Maleate"
+]
+},
+{
+"order": "S.O. 3408(E)",
+"date": "2024-08-02",
+"text": "Aceclofenac 50mg + Paracetamol 125mg oral liquid",
+"parts": [
+"Aceclofenac",
+"Paracetamol"
+],
+"form": "liquid",
+"strengths": [
+[
+50.0,
+125.0
+]
+]
+},
+{
+"order": "S.O. 3409(E)",
+"date": "2024-08-02",
+"text": "Aceclofenac 50mg + Paracetamol 125mg tablet",
+"parts": [
+"Aceclofenac",
+"Paracetamol"
+],
+"form": "tablet",
+"strengths": [
+[
+50.0,
+125.0
+]
+]
+},
+{
+"order": "S.O. 3410(E)",
+"date": "2024-08-02",
+"text": "Adenosine triphosphate diphosphate + Magnesium Orotate",
+"parts": [
+"Adenosine triphosphate diphosphate",
+"Magnesium Orotate"
+]
+},
+{
+"order": "S.O. 3411(E)",
+"date": "2024-08-02",
+"text": "Amoxicillin Trihydrate + Dicloxacillin Sodium + Lactobacillus",
+"parts": [
+"Amoxicillin Trihydrate",
+"Dicloxacillin Sodium",
+"Lactobacillus"
+]
+},
+{
+"order": "S.O. 3412(E)",
+"date": "2024-08-02",
+"text": "Camylofin Dihydrochloride 25 mg + Paracetamol 300mg",
+"parts": [
+"Camylofin Dihydrochloride",
+"Paracetamol"
+],
+"strengths": [
+[
+25.0,
+300.0
+]
+]
+},
+{
+"order": "S.O. 3413(E)",
+"date": "2024-08-02",
+"text": "Cefixime+ Acetyl Cysteine",
+"parts": [
+"Cefixime",
+"Acetyl Cysteine"
+]
+},
+{
+"order": "S.O. 3414(E)",
+"date": "2024-08-02",
+"text": "Cephalexin Monohydrate + Serratiopeptidase",
+"parts": [
+"Cephalexin Monohydrate",
+"Serratiopeptidase"
+]
+},
+{
+"order": "S.O. 3415(E)",
+"date": "2024-08-02",
+"text": "Cetyl Myristoleate + glucosamine Sulphate Potassium +Methyl Sulfonyl methane",
+"parts": [
+"Cetyl Myristoleate",
+"glucosamine Sulphate Potassium",
+"Methyl Sulfonyl methane"
+]
+},
+{
+"order": "S.O. 3416(E)",
+"date": "2024-08-02",
+"text": "Diacerin IP + Glucosamine Sulphate Potassium Chloride USP + MSM (Methylsulphonyl Methane) + Cetyl Myristoleate",
+"parts": [
+"Diacerin",
+"Glucosamine Sulphate Potassium Chloride",
+"MSM",
+"Cetyl Myristoleate"
+]
+},
+{
+"order": "S.O. 3417(E)",
+"date": "2024-08-02",
+"text": "Paracetamol+ Diclofenac Potassium + Caffeine Anhydrous",
+"parts": [
+"Paracetamol",
+"Diclofenac Potassium",
+"Caffeine Anhydrous"
+]
+},
+{
+"order": "S.O. 3418(E)",
+"date": "2024-08-02",
+"text": "Diclofenac sodium + Thiocolchicoside Injection",
+"parts": [
+"Diclofenac sodium",
+"Thiocolchicoside"
+],
+"form": "injection"
+},
+{
+"order": "S.O. 3419(E)",
+"date": "2024-08-02",
+"text": "Doxycycline + Ornidazole + Bromelain + Lactobacillus Rhamnosus + Lactobacillus Reuteri RC",
+"parts": [
+"Doxycycline",
+"Ornidazole",
+"Bromelain",
+"Lactobacillus Rhamnosus",
+"Lactobacillus Reuteri RC"
+]
+},
+{
+"order": "S.O. 3420(E)",
+"date": "2024-08-02",
+"text": "Doxycycline HCl + Betacyclodextrin + Serratiopeptidase",
+"parts": [
+"Doxycycline HCl",
+"Betacyclodextrin",
+"Serratiopeptidase"
+]
+},
+{
+"order": "S.O. 3421(E)",
+"date": "2024-08-02",
+"text": "Erythromycin stearate eq.to Erythromycin + Lactic acid Bacillus",
+"parts": [
+"Erythromycin stearate",
+"Lactic acid Bacillus"
+]
+},
+{
+"order": "S.O. 3422(E)",
+"date": "2024-08-02",
+"text": "Etodolac + Paracetamol +Serratiopeptidase",
+"parts": [
+"Etodolac",
+"Paracetamol",
+"Serratiopeptidase"
+]
+},
+{
+"order": "S.O. 3423(E)",
+"date": "2024-08-02",
+"text": "Flupirtine Maleate 400 mg + Paracetamol 325 mg tablet",
+"parts": [
+"Flupirtine Maleate",
+"Paracetamol"
+],
+"form": "tablet",
+"strengths": [
+[
+400.0,
+325.0
+]
+]
+},
+{
+"order": "S.O. 3424(E)",
+"date": "2024-08-02",
+"text": "Glucosamine sulphate potassium chloride 410 mg + Chondroitin Sulphate 100 mg",
+"parts": [
+"Glucosamine sulphate potassium chloride",
+"Chondroitin Sulphate"
+],
+"strengths": [
+[
+410.0,
+100.0
+]
+]
+},
+{
+"order": "S.O. 3425(E)",
+"date": "2024-08-02",
+"text": "Glucosamine sulphate potassium chloride+ Methyl Sulphonyl Methane (MSM) + Sodium Borate + Copper Sulphate pentahydrate+ Manganese Sulphate + Vitamin D3",
+"parts": [
+"Glucosamine sulphate potassium chloride",
+"Methyl Sulphonyl Methane",
+"Sodium Borate",
+"Copper Sulphate pentahydrate",
+"Manganese Sulphate",
+"Vitamin D3"
+]
+},
+{
+"order": "S.O. 3426(E)",
+"date": "2024-08-02",
+"text": "Glucosamine Sulphate + Sodium chloride+ Manganese +Boron + Zinc + Copper",
+"parts": [
+"Glucosamine Sulphate",
+"Sodium chloride",
+"Manganese",
+"Boron",
+"Zinc",
+"Copper"
+]
+},
+{
+"order": "S.O. 3427(E)",
+"date": "2024-08-02",
+"text": "Glucosamine sulphate + Chondroitin sulphate + Methylsulfonylmethane +Vitamin D3 + Vitamin E + Vitamin C + Selenium +Elemental Zinc +Elemental Manganese + Elemental Chromium + Elemental Copper +Elemental Boron",
+"parts": [
+"Glucosamine sulphate",
+"Chondroitin sulphate",
+"Methylsulfonylmethane",
+"Vitamin D3",
+"Vitamin E",
+"Vitamin C",
+"Selenium",
+"Elemental Zinc",
+"Elemental Manganese",
+"Elemental Chromium",
+"Elemental Copper",
+"Elemental Boron"
+]
+},
+{
+"order": "S.O. 3428(E)",
+"date": "2024-08-02",
+"text": "Glucosamine sulphate + Methyl sufonyl methane + manganese sulphate +Vit E acetate +calcium Carbonate",
+"parts": [
+"Glucosamine sulphate",
+"Methyl sufonyl methane",
+"manganese sulphate",
+"Vit E acetate",
+"calcium Carbonate"
+]
+},
+{
+"order": "S.O. 3429(E)",
+"date": "2024-08-02",
+"text": "Glucosamine Sulphate + Vitamin E acetate + Calcium Pantothenate + Vitamin D3",
+"parts": [
+"Glucosamine Sulphate",
+"Vitamin E acetate",
+"Calcium Pantothenate",
+"Vitamin D3"
+]
+},
+{
+"order": "S.O. 3430(E)",
+"date": "2024-08-02",
+"text": "Glucosamine Sulphate Potassium chloride + Calcium Carbonate from an organic source (oyster shell) eq. to elemental calcium + Vitamin D3",
+"parts": [
+"Glucosamine Sulphate Potassium chloride",
+"Calcium Carbonate",
+"Vitamin D3"
+]
+},
+{
+"order": "S.O. 3431(E)",
+"date": "2024-08-02",
+"text": "Cetyl Myristoleate + Glucosamine Sulphate Potassium chloride + Methyl sulfonyl methane",
+"parts": [
+"Cetyl Myristoleate",
+"Glucosamine Sulphate Potassium chloride",
+"Methyl sulfonyl methane"
+]
+},
+{
+"order": "S.O. 3433(E)",
+"date": "2024-08-02",
+"text": "Glucosamine Sulphate Potassium chloride + Calcium carbonate + Methyl sulfonyl methane +Vit D3",
+"parts": [
+"Glucosamine Sulphate Potassium chloride",
+"Calcium carbonate",
+"Methyl sulfonyl methane",
+"Vit D3"
+]
+},
+{
+"order": "S.O. 3435(E)",
+"date": "2024-08-02",
+"text": "Methocarbamol + Diclofenac Sodium Injection",
+"parts": [
+"Methocarbamol",
+"Diclofenac Sodium"
+],
+"form": "injection"
+},
+{
+"order": "S.O. 3436(E)",
+"date": "2024-08-02",
+"text": "Paracetamol + Pentazocin",
+"parts": [
+"Paracetamol",
+"Pentazocin"
+]
+},
+{
+"order": "S.O. 3437(E)",
+"date": "2024-08-02",
+"text": "Sucralfate +Domperidone+ Simethicone",
+"parts": [
+"Sucralfate",
+"Domperidone",
+"Simethicone"
+]
+},
+{
+"order": "S.O. 3438(E)",
+"date": "2024-08-02",
+"text": "Sulfaquinoxaline +Diaveridine HCl+ Vitamin K",
+"parts": [
+"Sulfaquinoxaline",
+"Diaveridine HCl",
+"Vitamin K"
+]
+},
+{
+"order": "S.O. 3439(E)",
+"date": "2024-08-02",
+"text": "Tramadol HCl +Dicyclomine HCl + Domperidone",
+"parts": [
+"Tramadol HCl",
+"Dicyclomine HCl",
+"Domperidone"
+]
+},
+{
+"order": "S.O. 3440(E)",
+"date": "2024-08-02",
+"text": "Tramadol HCl +Paracetamol +Caffeine +Taurine",
+"parts": [
+"Tramadol HCl",
+"Paracetamol",
+"Caffeine",
+"Taurine"
+]
+},
+{
+"order": "S.O. 3284(E)",
+"date": "2024-08-12",
+"text": "S(+) Etodolac + Paracetamol",
+"parts": [
+"S Etodolac",
+"Paracetamol"
+]
+},
+{
+"order": "S.O. 3068(E)",
+"date": "2026-06-11",
+"text": "Acetyl Salicylic acid + Ethoheptazine",
+"parts": [
+"Acetyl Salicylic acid",
+"Ethoheptazine"
+]
+},
+{
+"order": "S.O. 3069(E)",
+"date": "2026-06-11",
+"text": "Aloe vera + Jojoba oil + Wheat germ oil + Tea tree oil",
+"parts": [
+"Aloe vera",
+"Jojoba oil",
+"Wheat germ oil",
+"Tea tree oil"
+]
+},
+{
+"order": "S.O. 3070(E)",
+"date": "2026-06-11",
+"text": "Amoxicillin + Serratiopeptidase+ Lactobacillus Sporogenes",
+"parts": [
+"Amoxicillin",
+"Serratiopeptidase",
+"Lactobacillus Sporogenes"
+]
+},
+{
+"order": "S.O. 3071(E)",
+"date": "2026-06-11",
+"text": "Dicyclomine + Paracetamol + Clidinium Bromide + Chlordiazepoxide",
+"parts": [
+"Dicyclomine",
+"Paracetamol",
+"Clidinium Bromide",
+"Chlordiazepoxide"
+]
+},
+{
+"order": "S.O. 3072(E)",
+"date": "2026-06-11",
+"text": "Amoxicillin + Serratiopeptidase",
+"parts": [
+"Amoxicillin",
+"Serratiopeptidase"
+]
+},
+{
+"order": "S.O. 3073(E)",
+"date": "2026-06-11",
+"text": "Aloe Extract + Allantoin + Alphatocopherol Acetate + D-Penthenol + Vitamin A",
+"parts": [
+"Aloe Extract",
+"Allantoin",
+"Alphatocopherol Acetate",
+"D-Penthenol",
+"Vitamin A"
+]
+},
+{
+"order": "S.O. 3074(E)",
+"date": "2026-06-11",
+"text": "Aloe Extract + Vitamin E + Dimethicone + Glycerine",
+"parts": [
+"Aloe Extract",
+"Vitamin E",
+"Dimethicone",
+"Glycerine"
+]
+},
+{
+"order": "S.O. 3075(E)",
+"date": "2026-06-11",
+"text": "Aloe Vera + Jojoba Oil + Vitamin E",
+"parts": [
+"Aloe Vera",
+"Jojoba Oil",
+"Vitamin E"
+]
+},
+{
+"order": "S.O. 3076(E)",
+"date": "2026-06-11",
+"text": "Aloe vera + Orange oil",
+"parts": [
+"Aloe vera",
+"Orange oil"
+]
+},
+{
+"order": "S.O. 3077(E)",
+"date": "2026-06-11",
+"text": "Aloe vera + Vitamin E + Herbal",
+"parts": [
+"Aloe vera",
+"Vitamin E",
+"Herbal"
+]
+},
+{
+"order": "S.O. 3078(E)",
+"date": "2026-06-11",
+"text": "Dicyclomine + Paracetamol + Clidinium Bromide",
+"parts": [
+"Dicyclomine",
+"Paracetamol",
+"Clidinium Bromide"
+]
+},
+{
+"order": "S.O. 3079(E)",
+"date": "2026-06-11",
+"text": "Paracetamol + Lignocaine",
+"parts": [
+"Paracetamol",
+"Lignocaine"
+]
+},
+{
+"order": "S.O. 3080(E)",
+"date": "2026-06-11",
+"text": "Gliclazide + Chromium Picolinate",
+"parts": [
+"Gliclazide",
+"Chromium Picolinate"
+]
+},
+{
+"order": "S.O. 3081(E)",
+"date": "2026-06-11",
+"text": "Amoxicillin + Cloxacillin + Lactic acid bacillus + Serratiopeptidase",
+"parts": [
+"Amoxicillin",
+"Cloxacillin",
+"Lactic acid bacillus",
+"Serratiopeptidase"
+]
+},
+{
+"order": "S.O. 3082(E)",
+"date": "2026-06-11",
+"text": "Cefadroxyl + Probenecid",
+"parts": [
+"Cefadroxyl",
+"Probenecid"
+]
+},
+{
+"order": "S.O. 3083(E)",
+"date": "2026-06-11",
+"text": "Cefuroxime + Serratiopeptidase",
+"parts": [
+"Cefuroxime",
+"Serratiopeptidase"
+]
+}
+]
+}

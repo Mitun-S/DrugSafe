@@ -19,6 +19,8 @@ jobs:
           - { part: brain, only: "*AttackTest" }
           - { part: brain, only: "*LiveTest" }
           - { part: brain, only: "*ShelfTest" }
+          - { part: brain, only: "*BoxTest" }
+          - { part: brain, only: "*RoundTest" }
           - { part: brain, only: "*KeepTest" }
           - { part: brain, only: "*CareTest" }
           - { part: brain, only: "*StockTest" }

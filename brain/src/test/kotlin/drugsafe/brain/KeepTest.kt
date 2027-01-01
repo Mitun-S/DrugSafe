@@ -26,6 +26,10 @@ class KeepTest {
     @Test fun `what is kept comes back, and the file shows nothing`() {
         val f = File(dir, "mine"); assertTrue(Vault(f) { key }.read().isEmpty()); Vault(f) { key }.write(two); Vault(f) { key }.write(two)
         val v = Vault(f) { key }; assertEquals(two.map { it.name + it.batch + it.exp + it.text }, v.read().map { it.name + it.batch + it.exp + it.text }); assertFalse(v.lost)
+        val full = Kept("A", "B1", "2027-01", "PRINT", "2026-12-31", Contents(listOf(Part("paracetamol", "500 mg"), Part("caffeine")), true, "tablet"), Answer.NEAR, "row7").edit(batch = "B2", exp = "")
+        Vault(f) { key }.write(listOf(full), false); val w = Vault(f) { key }; val k = w.read().single(); assertEquals(false, w.child)
+        assertEquals("B2 B1 2027-01 NEAR row7", "${k.batch} ${k.seen!!.batch} ${k.seen!!.exp} ${k.said} ${k.row}"); assertEquals("paracetamol 500 mg, caffeine , true tablet", k.contents.parts.joinToString(", ") { "${it.name} ${it.amount}" } + ", ${k.contents.whole} ${k.contents.form}")
+        Vault(f) { key }.write(two)
         val raw = f.readBytes().toString(Charsets.ISO_8859_1); for (w in listOf("Samplex", "SAMPLEX", "QZX90817", "batch")) assertFalse(w in raw, w)
         val once = f.readBytes(); Vault(f) { key }.write(two); assertFalse(once.contentEquals(f.readBytes()), "the same number must never be used twice")
     }

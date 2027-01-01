@@ -1,0 +1,89 @@
+package drugsafe.brain
+
+import java.io.File
+import kotlin.random.Random
+import kotlin.test.*
+
+/** What is in a medicine, and what a whole box of them says. Every pack here is made up, except the listed rows and the orders. */
+class BoxTest {
+    private val rows by lazy { official.rows }; private val today = "2027-01-02"
+    private fun read(s: String) = Composition.read(s)
+    private fun show(c: Contents) = c.parts.joinToString("; ") { (it.name + " " + it.amount).trim() } + if (c.whole) " whole" else ""
+    private var nr = 0
+    private fun pack(text: String, batch: String = "QZX9%04d".format(nr++), exp: String = "2028-09", said: Answer? = null, row: String = "") = Gathered().let { g -> g.add(text); Kept("", batch, exp, text, today, g.now(), said, row) }
+    private fun box(vararg k: Kept, child: Boolean? = false) = Box(rows).check(k.toList(), today, child)
+    private fun List<Checked>.of(k: Kept) = first { it.kept === k }
+    private fun Checked.dangers() = warnings.map { it.danger }
+
+    @Test fun `ingredients and strength from the composition`() {
+        for ((print, said) in listOf(
+            "Each film coated tablet contains: Paracetamol IP 500 mg, Ibuprofen IP 400 mg Excipients q.s. Colour: Titanium Dioxide" to "paracetamol 500 mg; ibuprofen 400 mg whole",
+            "DOLO 650 Paracetamol Tablets IP 650 mg" to "paracetamol 650 mg whole",
+            "Each uncoated tablet contains Acetaminophen I.P. 325mg Tramadol Hydrochloride I.P. 37.5mg" to "paracetamol 325 mg; tramadol 37.5 mg whole",
+            "Amoxycillin and Potassium Clavulanate Tablets IP 625 mg Each film coated tablet contains: Amoxycillin Trihydrate IP eq. to Amoxycillin 500 mg Potassium Clavulanate Diluted IP eq. to Clavulanic Acid 125 mg" to "amoxicillin 500 mg; clavulanate 125 mg",
+            "Each 5 ml contains: Chlorpheniramine Maleate IP 2 mg Phenylephrine Hydrochloride IP 5 mg Syrup" to "chlorpheniramine 2 mg; phenylephrine 5 mg whole",
+            "COLDRIF Syrup (Paracetamol, Phenylephrine Hydrochloride, Chlorpheniramine Maleate Syrup)" to "paracetamol; phenylephrine; chlorpheniramine whole",
+            "Each tablet contains Cetirizine HCl 5 mg, Zorbexin 20 mg, Phenylephrine HCl 10 mg" to "cetirizine 5 mg; phenylephrine 10 mg",
+            "Xyzolam, Paracetamol and Caffeine Tablets" to "paracetamol; caffeine", "Vitamin D3 Capsules each softgel capsule contains Cholecalciferol IP 60000 IU" to "colecalciferol 60000 IU whole", "HAND SANITIZER 500 ml" to ""))
+            assertEquals(said, show(read(print)).trim(), print)
+    }
+    @Test fun `a misread letter is repaired only when one name is near, and only after two pictures`() {
+        val g = Gathered(); g.add("Telmisartxn Tablets IP 40 mg"); assertEquals("", show(g.now())); g.add("Telmisartxn Tablets IP 40 mg"); assertEquals("telmisartan 40 mg", g.now().parts.single().let { "${it.name} ${it.amount}" })
+        val h = Gathered(); repeat(3) { h.add("Each tablet contains Glimepiride 2 mg") }; h.add("Each tablet contains Glimepiride 7 mg"); assertEquals("2 mg", h.now().parts.single().amount)
+    }
+    @Test fun `every ingredient of a rule is a name the reader knows`() { for (n in Box.ruled + Ban.all.flatMap { it.names }) assertTrue(Substance.known(n), n) }
+    @Test fun `every rule has an official page`() { val official = listOf("https://www.nhs.uk/", "https://www.fda.gov/", "https://cdsco.gov.in/", "https://cdscoonline.gov.in/"); for (s in Box.sources) assertTrue(official.any { s.url.startsWith(it) }, s.url) }
+    @Test fun `names in Tamil and Hindi, and nothing where there is none`() { assertTrue(Substance.word("paracetamol", "ta")!!.all { it in '\u0B80'..'\u0BFF' }); assertTrue(Substance.word("paracetamol", "hi")!!.all { it in '\u0900'..'\u097F' }); assertNull(Substance.word("paracetamol", "en")); assertNull(Substance.word("sildenafil", "ta")) }
+
+    /** The text of each order as a pack would print it. */
+    private fun print(b: Ban, leave: Int = -1, more: String = "") = (if ("injection" in b.text.lowercase()) "Injection. " else if (Regex("syrup|oral liquid").containsMatchIn(b.text.lowercase())) "Syrup. " else if ("dispersible" in b.text.lowercase()) "Dispersible tablets. " else if ("eye ointment" in b.text.lowercase()) "Eye ointment. " else if ("soap" in b.text.lowercase()) "Soap. " else if ("spray" in b.text.lowercase()) "Spray. " else if ("tablet" in b.text.lowercase()) "Tablets. " else "") +
+        "Contains: " + b.raw.withIndex().filter { it.index != leave }.joinToString(", ") { (i, r) -> r + (b.amount(i)?.let { " $it mg" } ?: "") } + more
+    @Test fun `each order is found on a pack that holds the same, and not when one ingredient is missing or more`() {
+        for (b in Ban.all) { assertNotNull(Ban.of(read(print(b))), "${b.order} ${b.text} -> ${show(read(print(b)))}")
+            if (b.names.toSet().size == b.names.size) for (i in b.names.indices) Ban.of(read(print(b, leave = i)))?.let { assertEquals(b.names.toSet() - b.names[i], it.names.toSet(), "${b.order} without ${b.names[i]}") }
+            Ban.of(read(print(b, more = ", Telmisartan 40 mg")))?.let { fail("${b.order} with telmisartan") }; Ban.of(read(print(b, more = ", Zorbexin 40 mg")))?.let { fail("${b.order} with something unknown") } }
+        val a = { n: Int, p: Int -> Ban.of(read("Each tablet contains Aceclofenac IP $n mg Paracetamol IP $p mg")) }; assertNotNull(a(50, 125)); assertNull(a(100, 325), "only the strengths of the order")
+        assertNull(Ban.of(read("Each tablet contains Mefenamic Acid IP 250 mg Paracetamol IP 325 mg")), "the order is about the injection")
+    }
+    @Test fun `the six dangers`() {
+        val c = rows.first { it.batch == "SR-13" }; val failed = pack("COLDRIF SYRUP ${c.product} ${c.maker}", c.batch, c.exp); val old = pack("Telmisartan Tablets IP 40 mg", exp = "2026-12"); val dolo = pack("DOLO 650 Paracetamol Tablets IP 650 mg MICRO LABS")
+        val cold = pack("WIKORYL Each tablet contains Paracetamol 325 mg Chlorpheniramine Maleate 2 mg Phenylephrine HCl 10 mg ALEMBIC"); val ban = pack("Each tablet contains Cetirizine HCl 5 mg Phenylephrine HCl 10 mg Paracetamol 325 mg"); val warf = pack("Warfarin Sodium Tablets IP 5 mg"); val asp = pack("Aspirin Tablets IP 75 mg"); val clean = pack("Metformin Hydrochloride Tablets IP 500 mg")
+        val r = box(failed, old, dolo, cold, ban, warf, asp, clean)
+        assertEquals(Todo.NO, r.of(failed).todo); assertEquals(Danger.FAILED, r.of(failed).dangers()[0]); assertEquals(listOf(Danger.EXPIRED), r.of(old).dangers()); assertTrue(Danger.TWICE in r.of(dolo).dangers()); assertEquals(Danger.BANNED, r.of(ban).dangers()[0])
+        assertEquals(listOf(Danger.PAIR), r.of(warf).dangers()); assertEquals("warfarin + aspirin", r.of(asp).warnings.single().what); assertTrue(r.of(clean).warnings.isEmpty()); assertEquals(Todo.NOTHING, r.of(clean).todo)
+        assertEquals(r.map { it.todo }.sorted(), r.map { it.todo }, "the most urgent first"); assertEquals(4, box(cold, child = true).single().warnings.single { it.danger == Danger.CHILD }.age); assertEquals(Danger.CHILD, box(cold, child = null).single().dangers()[0]); assertTrue(box(cold).single().warnings.isEmpty())
+    }
+    @Test fun `two strips of one medicine are no danger, two brands with one ingredient are`() {
+        val a = pack("CALPOL 500 Paracetamol Tablets IP 500 mg GLAXO SMITHKLINE NASHIK"); val b = pack("CALPOL 500 Paracetamol Tablets IP 500 mg GLAXO SMITHKLINE NASHIK"); val c = pack("PACIMOL Paracetamol Tablets IP 500 mg IPCA LABORATORIES MUMBAI")
+        assertTrue(box(a, b).all { it.warnings.isEmpty() }); assertTrue(box(a, c).all { it.dangers() == listOf(Danger.TWICE) })
+    }
+    @Test fun `an edit never takes a warning away`() {
+        val c = rows.first { it.batch == "SR-13" }; val failed = pack("COLDRIF SYRUP ${c.product} ${c.maker}", c.batch, c.exp); val old = pack("Telmisartan Tablets IP 40 mg", exp = "2026-11"); val warf = pack("Warfarin Sodium Tablets IP 5 mg"); val asp = pack("Aspirin Tablets IP 75 mg")
+        val near = pack("SOME TABLETS", "SR-73", "", Answer.NEAR, c.id); assertEquals(listOf(Danger.UNSURE), box(near).single().dangers())
+        val gone = Contents(listOf(Part("metformin")), true)
+        for ((k, d) in listOf(failed to Danger.FAILED, old to Danger.EXPIRED, near to Danger.UNSURE)) assertTrue(d in box(k.edit("X", "QQQ12345", "2029-01", gone).edit(batch = "ZZZ99999")).single().dangers(), "$d")
+        val w = warf.edit(contents = gone); val r = box(w, asp); assertEquals(listOf(Danger.PAIR), r.of(w).dangers()); assertEquals(listOf(Danger.PAIR), r.of(asp).dangers())
+        assertEquals(Todo.NO, box(pack("Telmisartan Tablets IP 40 mg").edit(batch = c.batch, exp = c.exp, name = "Coldrif Sresan")).single().todo, "an edit may add one")
+    }
+
+    /** 50 made boxes, seed 42: three to eight clean packs and up to three planted dangers in each. Marks: no planted danger missed, at most one false warning in fifty packs. */
+    @Test fun `fifty made boxes`() {
+        val r = Random(42); val clean = ("Metformin:500 mg|Telmisartan:40 mg|Amlodipine:5 mg|Rosuvastatin:10 mg|Pantoprazole:40 mg|Levothyroxine:50 mcg|Azithromycin:500 mg|Montelukast:10 mg|Losartan:50 mg|Glimepiride:2 mg|Domperidone:10 mg|Ranitidine:150 mg|Cefixime:200 mg|Ofloxacin:200 mg|Albendazole:400 mg|Fluconazole:150 mg|" +
+            "Loratadine:10 mg|Gabapentin:300 mg|Vildagliptin:50 mg|Acyclovir:400 mg").split('|').map { it.split(':') }
+        val made = listOf("Arvion Remedies Solan", "Kestrel Lifecare Baddi", "Northwind Pharma Indore", "Bluepine Healthcare Surat", "Tamarind Biotech Hosur"); val listed = rows.filter { it.exp > "2027-02" && it.fold.length >= 6 && it.nameWords.isNotEmpty() && it.batch.any(Char::isDigit) }
+        var missed = 0; var planted = 0; var extra = 0; var packs = 0; val say = ArrayList<String>()
+        repeat(50) { n -> val all = ArrayList<Kept>(); val want = HashMap<Kept, MutableSet<Danger>>(); fun add(text: String, batch: String = "QZX9%04d".format(nr++), exp: String = "20${r.nextInt(28, 31)}-0${r.nextInt(1, 10)}", vararg d: Danger) { val k = pack(text, batch, exp); all += k; want[k] = d.toMutableSet() }
+            fun tab(name: String, mg: String) = "${name.uppercase()} $mg Each film coated tablet contains: $name IP $mg Excipients q.s. Mfd. by: ${made.random(r)}"
+            for ((name, mg) in clean.shuffled(r).take(r.nextInt(3, 9))) add(tab(name, mg))
+            for (what in (0..5).shuffled(r).take(r.nextInt(0, 4))) when (what) {
+                0 -> { val x = listed.random(r); add("${x.product} ${x.brand} Mfd. by: ${x.maker}", x.batch, x.exp, Danger.FAILED) }
+                1 -> add(tab("Famotidine", "20 mg"), exp = "2026-${r.nextInt(10, 13)}", d = arrayOf(Danger.EXPIRED))
+                2 -> { add("DOLORIN ${tab("Nimesulide", "100 mg")} blue pack", d = arrayOf(Danger.TWICE)); add("PAINEX Each tablet contains Nimesulide IP 100 mg Serratiopeptidase 15 mg Mfd. by: Zenwell Jammu", d = arrayOf(Danger.TWICE)) }
+                3 -> add("Each tablet contains: Diethylcarbamazine Citrate IP 250 mg, Chlorpheniramine Maleate IP 5 mg", d = arrayOf(Danger.BANNED))
+                4 -> add("Each 5 ml of syrup contains: Dextromethorphan Hydrobromide IP 10 mg, Guaiphenesin IP 50 mg", d = arrayOf(Danger.CHILD))
+                else -> { add(tab("Clopidogrel", "75 mg"), d = arrayOf(Danger.PAIR)); add("Each enteric coated capsule contains Omeprazole IP 20 mg", d = arrayOf(Danger.PAIR)) } }
+            packs += all.size
+            for (c in Box(rows).check(all, today, true)) { val got = c.warnings.map { it.danger }.filter { it != Danger.SOON }.toSet(); val w = want.getValue(c.kept); planted += w.size; (w - got).let { missed += it.size; if (it.isNotEmpty()) say += "box $n missed $it: ${c.kept.text}" }; (got - w).let { extra += it.size; if (it.isNotEmpty()) say += "box $n too much $it: ${c.kept.batch} ${c.kept.text}" } } }
+        println("boxes 50, packs $packs, planted $planted, missed $missed, false warnings $extra"); say.forEach(::println); assertEquals(0, missed, "$say"); assertTrue(extra * 50 <= packs, "$say")
+    }
+}

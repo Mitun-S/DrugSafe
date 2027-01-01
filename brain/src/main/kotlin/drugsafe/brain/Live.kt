@@ -45,7 +45,14 @@ class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, 
     private var began = clock(); private var moved = began; private var printed = began; private var last = ""; private var held = 0; private var since = 0L; private var strange = 0; private var away = false; private var turn = ""; private var plain = false; private var rival = ""; private var named = false; private var pictures = 0
     private var answered = 0L; private var asked: Ask? = null; private var nearAt = 0L
     var diary = Diary(began); private set
+    /** A near match that still waits for its missing fact. When the pack goes away before that, [left] hears of it, so that no warning is lost on the way. */
+    var open: Step.Done? = null; private set
+    var left: (Step.Done) -> Unit = {}
+    /** The ingredients of the pack in view, as far as they were read. */
+    val contents get() = scan.frames.contents
+    internal fun note(f: Fields) = scan.frames.note(f.text)
 
+    internal val done get() = now.done
     /** Everything needed is known: the next pictures only have to notice another pack. */
     val calm get() = now.done != null && now.exp.isNotEmpty() && now.done?.ask == null
     /** How to take the next picture. Every second one without a batch is read finer or wider, so that nobody has to aim. */
@@ -74,9 +81,10 @@ class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, 
     fun more(): Now { val d = now.done; if (d == null || warned) return now
         asked = d.ask; nearAt = clock(); last = ""; held = 0; moved = nearAt; return Now(now.batch, now.exp, ask = d.ask).also { now = it } }
 
-    private fun clear() { scan = Scan(rows, clock = clock); now = Now(); last = ""; held = 0; strange = 0; away = false; turn = ""; rival = ""; named = false; pictures = 0; asked = null; nearAt = 0; look = Look.MIDDLE; area = middle; nears = 0; began = clock(); moved = began; printed = began }
+    private fun clear() { open?.let { open = null; left(it) }; scan = Scan(rows, clock = clock); now = Now(); last = ""; held = 0; strange = 0; away = false; turn = ""; rival = ""; named = false; pictures = 0; asked = null; nearAt = 0; look = Look.MIDDLE; area = middle; nears = 0; began = clock(); moved = began; printed = began }
 
-    fun add(page: Page, sight: Sight, codes: List<String> = emptyList()): Now { val f = Pick.fields(page.lines); return see(f, page, sight, codes).also { plan(f, page) } }
+    fun add(page: Page, sight: Sight, codes: List<String> = emptyList()): Now = add(Pick.fields(page.lines), page, sight, codes)
+    internal fun add(f: Fields, page: Page, sight: Sight, codes: List<String>): Now { return see(f, page, sight, codes).also { plan(f, page) } }
 
     /** Once the batch is found, only its place is read again: that is faster and finer. After two such looks the whole pack is looked at once more, and also whenever something else is missing. */
     private fun plan(f: Fields, page: Page) {
@@ -123,7 +131,7 @@ class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, 
         val fuller = v.answer == d.verdict.answer && v.best?.row?.id == d.verdict.best?.row?.id && d.pack.exp.isEmpty() && fr.exp.isNotEmpty()
         if (!stronger && !fuller) return now
         val batch = v.best?.read?.takeIf { v.answer != Answer.NOT_LISTED } ?: d.pack.batches.first()
-        return Now(batch, fr.exp, Step.Done(v, Pack(listOf(batch) + (pack.batches - batch), pack.exp, pack.text), Scan.ask(v), d.ms, pictures), null, now.marks).also { now = it }
+        return Now(batch, fr.exp, Step.Done(v, Pack(listOf(batch) + (pack.batches - batch), pack.exp, pack.text, pack.read), Scan.ask(v), d.ms, pictures), null, now.marks).also { now = it }
     }
 
     /** Something in view does not fit the pack in memory. "Not listed" must not stand beside another pack, so it goes at once and comes back
@@ -175,7 +183,9 @@ class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, 
                 Answer.NOT_LISTED -> scan.known(v, pack)
                 Answer.UNREAD -> false
             }
-            if (say) { batch = v.best?.read?.takeIf { v.answer != Answer.NOT_LISTED } ?: batch; done = Step.Done(v, Pack(listOf(batch) + (pack.batches - batch), pack.exp, pack.text), Scan.ask(v), t - began, pictures); if (now.done == null) { answered = t; asked = null; diary.answered(t) } } else if (fr.labelled) diary.undecided++
+            val doubt = v.answer == Answer.NEAR && !say && done == null && scan.believed(v)
+            open = if (doubt) Step.Done(v, Pack(listOf(v.best!!.read) + (pack.batches - v.best.read), pack.exp, pack.text, pack.read), ask, t - began, pictures) else null
+            if (say) { batch = v.best?.read?.takeIf { v.answer != Answer.NOT_LISTED } ?: batch; done = Step.Done(v, Pack(listOf(batch) + (pack.batches - batch), pack.exp, pack.text, pack.read), Scan.ask(v), t - began, pictures); if (now.done == null) { answered = t; asked = null; diary.answered(t) } } else if (fr.labelled) diary.undecided++
         }
         if (batch != now.batch || fr.exp != now.exp) moved = t // something new was read: that is progress, no instruction needed
         val wait = t - if (batch.isEmpty()) began else maxOf(began, moved)

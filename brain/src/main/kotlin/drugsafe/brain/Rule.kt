@@ -33,7 +33,10 @@ class Points(
 }
 
 /** What is known about the pack in hand. */
-class Pack(val batches: List<String>, val exp: String, val text: String)
+class Pack(val batches: List<String>, val exp: String, val text: String, internal val read: Contents? = null) {
+    /** What is in it, as far as it was read. */
+    val contents: Contents by lazy { read ?: Composition.read(text) }
+}
 
 class Scored(val row: Row, val read: String, val code: Code, val exp: Date, val maker: Word, val name: Word,
              val codePoints: Double, val expPoints: Double, val makerPoints: Double, val namePoints: Double, val fit: Double? = null) {

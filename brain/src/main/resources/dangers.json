@@ -1,0 +1,52 @@
+{
+"sources": {
+ "list": {"name": "Official failed-batch lists of India, CDSCO", "url": "https://cdscoonline.gov.in/CDSCO/viewPublicNSQDrug", "read": "2027-01-02"},
+ "fda_expired": {"name": "FDA, expired medicines", "url": "https://www.fda.gov/drugs/special-features/dont-be-tempted-use-expired-medicines", "read": "2027-01-02"},
+ "fda_twice": {"name": "FDA, drug interactions", "url": "https://www.fda.gov/drugs/resources-drugs/drug-interactions-what-you-should-know", "read": "2027-01-02"},
+ "so4595": {"name": "Order S.O. 4595(E), 18 August 2026, listed by CDSCO", "url": "https://cdsco.gov.in/opencms/opencms/en/Notifications/Gazette-Notifications/", "read": "2027-01-02"},
+ "nhs_cold": {"name": "NHS, common cold", "url": "https://www.nhs.uk/conditions/common-cold/", "read": "2027-01-02"},
+ "nhs_cough": {"name": "NHS, cough", "url": "https://www.nhs.uk/conditions/cough/", "read": "2027-01-02"},
+ "nhs_codeine": {"name": "NHS, codeine", "url": "https://www.nhs.uk/medicines/codeine/", "read": "2027-01-02"},
+ "nhs_aspirin": {"name": "NHS, aspirin", "url": "https://www.nhs.uk/medicines/low-dose-aspirin/", "read": "2027-01-02"},
+ "nhs_paracetamol": {"name": "NHS, paracetamol", "url": "https://www.nhs.uk/medicines/paracetamol-for-adults/", "read": "2027-01-02"},
+ "nhs_warfarin": {"name": "NHS, warfarin", "url": "https://www.nhs.uk/medicines/warfarin/", "read": "2027-01-02"},
+ "nhs_ibuprofen": {"name": "NHS, ibuprofen with other medicines", "url": "https://www.nhs.uk/medicines/ibuprofen-for-adults/taking-ibuprofen-with-other-medicines-and-herbal-supplements/", "read": "2027-01-02"},
+ "nhs_sildenafil": {"name": "NHS, sildenafil with other medicines", "url": "https://www.nhs.uk/medicines/sildenafil-viagra/taking-sildenafil-with-other-medicines-and-herbal-supplements/", "read": "2027-01-02"},
+ "nhs_simvastatin": {"name": "NHS, simvastatin with other medicines", "url": "https://www.nhs.uk/medicines/simvastatin/taking-simvastatin-with-other-medicines-and-herbal-supplements/", "read": "2027-01-02"},
+ "nhs_atorvastatin": {"name": "NHS, atorvastatin with other medicines", "url": "https://www.nhs.uk/medicines/atorvastatin/taking-atorvastatin-with-other-medicines-and-herbal-supplements/", "read": "2027-01-02"},
+ "nhs_methotrexate": {"name": "NHS, methotrexate with other medicines", "url": "https://www.nhs.uk/medicines/methotrexate/taking-methotrexate-with-other-medicines-and-herbal-supplements/", "read": "2027-01-02"},
+ "nhs_clopidogrel": {"name": "NHS, clopidogrel with other medicines", "url": "https://www.nhs.uk/medicines/clopidogrel/taking-clopidogrel-with-other-medicines-and-herbal-supplements/", "read": "2027-01-02"},
+ "nhs_digoxin": {"name": "NHS, digoxin with other medicines", "url": "https://www.nhs.uk/medicines/digoxin/taking-digoxin-with-other-medicines-and-herbal-supplements/", "read": "2027-01-02"},
+ "nhs_lithium": {"name": "NHS, lithium with other medicines", "url": "https://www.nhs.uk/medicines/lithium/taking-lithium-with-other-medicines-and-herbal-supplements/", "read": "2027-01-02"},
+ "nhs_diclofenac": {"name": "NHS, diclofenac with other medicines", "url": "https://www.nhs.uk/medicines/diclofenac/taking-diclofenac-with-other-medicines-and-herbal-supplements/", "read": "2027-01-02"}
+},
+"pairs": [
+ {"a": "warfarin", "b": "aspirin", "source": "nhs_warfarin"},
+ {"a": "warfarin", "b": "ibuprofen", "source": "nhs_warfarin"},
+ {"a": "warfarin", "b": "diclofenac", "source": "nhs_diclofenac"},
+ {"a": "ibuprofen", "b": "aspirin", "source": "nhs_ibuprofen"},
+ {"a": "ibuprofen", "b": "naproxen", "source": "nhs_ibuprofen"},
+ {"a": "ibuprofen", "b": "diclofenac", "source": "nhs_diclofenac"},
+ {"a": "diclofenac", "b": "aspirin", "source": "nhs_diclofenac"},
+ {"a": "sildenafil", "b": "glyceryl trinitrate", "source": "nhs_sildenafil"},
+ {"a": "simvastatin", "b": "clarithromycin", "source": "nhs_simvastatin"},
+ {"a": "simvastatin", "b": "erythromycin", "source": "nhs_simvastatin"},
+ {"a": "simvastatin", "b": "itraconazole", "source": "nhs_simvastatin"},
+ {"a": "atorvastatin", "b": "clarithromycin", "source": "nhs_atorvastatin"},
+ {"a": "atorvastatin", "b": "erythromycin", "source": "nhs_atorvastatin"},
+ {"a": "atorvastatin", "b": "itraconazole", "source": "nhs_atorvastatin"},
+ {"a": "methotrexate", "b": "trimethoprim + sulphamethoxazole", "source": "nhs_methotrexate"},
+ {"a": "methotrexate", "b": "cotrimoxazole", "source": "nhs_methotrexate"},
+ {"a": "clopidogrel", "b": "omeprazole", "source": "nhs_clopidogrel"},
+ {"a": "digoxin", "b": "clarithromycin", "source": "nhs_digoxin"},
+ {"a": "lithium", "b": "ibuprofen", "source": "nhs_lithium"}
+],
+"child": [
+ {"all": ["chlorpheniramine", "phenylephrine"], "age": 4, "source": "so4595"},
+ {"any": ["phenylephrine", "pseudoephedrine", "phenylpropanolamine", "oxymetazoline", "xylometazoline"], "age": 6, "source": "nhs_cold"},
+ {"any": ["codeine"], "age": 12, "source": "nhs_codeine"},
+ {"any": ["aspirin"], "age": 16, "source": "nhs_aspirin"},
+ {"any": ["dextromethorphan", "guaiphenesin", "pholcodine"], "age": 12, "ask": true, "source": "nhs_cough"}
+],
+"same": {"paracetamol": "nhs_paracetamol", "other": "fda_twice"}
+}

@@ -19,7 +19,10 @@ sealed class Step {
 
 /** Many pictures of one pack, one answer. Pictures of the same pack repeat the same mistakes, so what they say is averaged and never added up. */
 class Frames {
-    private val all = ArrayList<Fields>(); private var other = ""; private val words = LinkedHashSet<String>()
+    private val all = ArrayList<Fields>(); private var other = ""; private val words = LinkedHashSet<String>(); private val gathered = Gathered()
+    /** The ingredients by now. */
+    val contents get() = gathered.now()
+    fun note(text: String) = gathered.add(text)
     val size get() = all.size
     /** The last picture showed another batch, but not surely enough. */
     val doubt get() = other.isNotEmpty()
@@ -39,6 +42,7 @@ class Frames {
         }
         all += f
         for (w in f.text.split(' ')) if (words.size < 500) words += w
+        if (!f.byCode) gathered.add(f.text)
         return true
     }
 
@@ -57,7 +61,7 @@ class Frames {
     fun pack(): Pack {
         val read = seen().flatMap { f -> f.spots.map { it.code } }; val codes = (read + listOfNotNull(woven())).distinct().map { it to fits(it) }.sortedByDescending { it.second }
         val good = codes.filter { it.second >= codes[0].second + Rule.CLOSE }.take(6).map { it.first }
-        return Pack(good, agreed(all.map { it.exp }), text)
+        return Pack(good, agreed(all.map { it.exp }), text, contents)
     }
     /** Every picture can misread another letter. Here each place of the code takes the letter that the pictures together are surest of, so the code may be one that no single picture read.
      *  It is only a proposal: [fits] tries it against the pictures like every other code. */
@@ -169,7 +173,7 @@ class Scan(private val rows: List<Row>, frames: Frames = Frames(), private val l
     internal fun decide(pack: Pack): Verdict {
         var v = Rule.decide(pack, rows, frames.eye, points)
         // Only the expiry speaks against a listed batch, and it may belong to the pack before this one: then it is not used.
-        if (v.answer == Answer.NOT_LISTED && pack.exp.isNotEmpty() && !frames.expSure) Rule.decide(Pack(pack.batches, "", pack.text), rows, frames.eye, points).let { if (it.answer != Answer.NOT_LISTED) v = if (it.answer == Answer.MATCH) Verdict(Answer.NEAR, it.best, it.others) else it }
+        if (v.answer == Answer.NOT_LISTED && pack.exp.isNotEmpty() && !frames.expSure) Rule.decide(Pack(pack.batches, "", pack.text, pack.read), rows, frames.eye, points).let { if (it.answer != Answer.NOT_LISTED) v = if (it.answer == Answer.MATCH) Verdict(Answer.NEAR, it.best, it.others) else it }
         val s = v.best
         return if (v.answer == Answer.MATCH && s!!.name != Word.FOUND && s.maker != Word.FOUND && frames.codeOnly(s.read)) Verdict(Answer.NEAR, s, v.others) else v
     }
