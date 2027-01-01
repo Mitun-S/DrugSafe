@@ -82,7 +82,7 @@ object Substance {
 /** Reads the composition: "Each film coated tablet contains: Paracetamol IP 500 mg, Ibuprofen IP 400 mg", or the name "Paracetamol and Ibuprofen Tablets IP". */
 object Composition {
     private val token = Regex("(\\d+(?:[.,]\\d+)?)\\s?(mcg|µg|mg|gm|g|iu|ml|%)(?![a-z])|[a-z][a-z0-9\\-]*|\\d+|[+&,/();:]")
-    private val end = Substance.run { "excipient excipients colour colours color colors dosage dose store storage warning caution schedule manufactured manufacturer mfd mfg marketed batch exp expiry keep protect directions indication price mrp lic not do".split(' ').toSet() }
+    private val end = Substance.run { "excipient excipients colour colours color colors dosage dose store storage warning caution schedule manufactured manufacturer mfd mfg marketed batch exp expiry keep protect directions indication price mrp lic not do lot bno marketed mkt mktd net nett swallow chew chewed rx registered regd trademark visit overdose read leaflet see pack use taken".split(' ').toSet() }
     private val forms = listOf("injection" to "injection injections vial ampoule ampoules infusion", "eye" to "eye ophthalmic", "soap" to "soap", "spray" to "spray inhaler", "dispersible" to "dispersible",
         "liquid" to "syrup suspension linctus liquid solution elixir drops expectorant", "tablet" to "tablet tablets capsule capsules caplet caplets", "skin" to "cream ointment gel lotion").map { (k, v) -> k to v.split(' ').toSet() }
 
@@ -94,7 +94,7 @@ object Composition {
         val form = found.map { it.value }.toSet().let { all -> forms.firstOrNull { (_, v) -> v.any { it in all } }?.first ?: "" }
         val start = words.indices.filter { words[it] == "contains" || words[it] == "contain" || words[it] == "composition" }.map { it + 1 }
         // The composition itself first. A name on the front can be shortened, and a warning may name other medicines.
-        for (s in start) { var e = s; while (e < words.size && e - s < 90 && !(e > s + 1 && words[e] in end)) e++
+        for (s in start) { var e = s; while (e < words.size && e - s < 90 && !(e > s + 1 && (words[e] in end || words[e] == "b" && words.getOrNull(e + 1) == "no"))) e++
             val (all, whole) = region(words, found, s, e); if (all.isNotEmpty()) return Contents(all.map { Part(it.name, it.amount, it.sure) }, whole, form) }
         val best = titles(words, found).maxByOrNull { it.first.size } ?: return Contents(emptyList(), false, form)
         return Contents(best.first.map { Part(it.name, it.amount, it.sure) }, best.second, form)

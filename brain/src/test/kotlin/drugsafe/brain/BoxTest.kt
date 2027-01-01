@@ -24,6 +24,8 @@ class BoxTest {
             "Each 5 ml contains: Chlorpheniramine Maleate IP 2 mg Phenylephrine Hydrochloride IP 5 mg Syrup" to "chlorpheniramine 2 mg; phenylephrine 5 mg whole",
             "COLDRIF Syrup (Paracetamol, Phenylephrine Hydrochloride, Chlorpheniramine Maleate Syrup)" to "paracetamol; phenylephrine; chlorpheniramine whole",
             "Each tablet contains Cetirizine HCl 5 mg, Zorbexin 20 mg, Phenylephrine HCl 10 mg" to "cetirizine 5 mg; phenylephrine 10 mg",
+            "Each tablet contains: Cetirizine Hydrochloride IP 5 mg, Paracetamol IP 325 mg, Phenylephrine Hydrochloride IP 5 mg B.No. XCW60219 MFD. 02/2026 EXP. 01/2029 M.R.P. Rs. 96.50 Manufactured by: Example" to "cetirizine 5 mg; paracetamol 325 mg; phenylephrine 5 mg whole",
+            "Each capsule contains Omeprazole IP 20 mg Lot QK20417 Mkt. by Example Labs" to "omeprazole 20 mg whole",
             "Xyzolam, Paracetamol and Caffeine Tablets" to "paracetamol; caffeine", "Vitamin D3 Capsules each softgel capsule contains Cholecalciferol IP 60000 IU" to "colecalciferol 60000 IU whole", "HAND SANITIZER 500 ml" to ""))
             assertEquals(said, show(read(print)).trim(), print)
     }
@@ -72,8 +74,8 @@ class BoxTest {
     /** What is shown to a shop or a pharmacist: every line comes from the pack, the list or a rule. */
     @Test fun `the cards say only what the pack and the list say`() {
         val c = rows.first { it.batch == "SR-13" }; val k = pack("COLDRIF SYRUP ${c.product} ${c.maker}", c.batch, c.exp); val w = pack("Warfarin Sodium Tablets IP 5 mg"); val a = pack("Aspirin Tablets IP 75 mg")
-        val s = Note.shop(k, c); val known = setOf(k.batch, k.exp, c.batch, c.months.last(), c.product, c.maker, c.reason, c.lab, c.brand, c.product.substringBefore(" (")); assertTrue(s.all { it.second in known }, "$s"); assertTrue(s.any { it.first == "Failed for" && it.second == c.reason })
-        val t = Note.text(box(k, w, a), "2026-11"); for (x in listOf("SR-13", "Warfarin 5 mg", "warfarin + aspirin", "NHS, warfarin", c.reason, w.batch)) assertTrue(x in t, "$x is missing in:\n$t"); assertFalse(Regex("(?i)\\b(safe|genuine|good)\\b").containsMatchIn(t.replace(c.reason, "")), t)
+        val s = Note.shop(k, c); val known = setOf(k.batch, "04/2027", c.batch, "10/2025", c.product, c.maker, c.reason, c.lab, c.brand, c.product.substringBefore(" (")); assertTrue(s.all { it.second in known }, "$s"); assertTrue(s.any { it.first == "Failed for" && it.second == c.reason })
+        val t = Note.text(box(k, w, a), "2026-11"); for (x in listOf("SR-13", "Warfarin 5 mg", "warfarin + aspirin", "NHS, warfarin", "https://www.nhs.uk/medicines/warfarin/", "read on 2027-01-02", c.reason, w.batch)) assertTrue(x in t, "$x is missing in:\n$t"); assertFalse(Regex("(?i)\\b(safe|genuine|good)\\b").containsMatchIn(t.replace(c.reason, "")), t)
     }
     @Test fun `a pack that came on the new list warns, and only that pack`() {
         val new = rows.filter { r -> r.months.all { it == official.month } && r.exp > today && r.fold.length >= 6 && r.nameWords.isNotEmpty() && r.batch.any(Char::isDigit) && "," !in r.batch }; val before = rows.filter { r -> r.months.any { it < official.month } }; assertTrue(new.size >= 200, "${new.size}")
@@ -81,6 +83,12 @@ class BoxTest {
         for (r in new) { val k = pack("${r.product} ${r.brand} ${r.maker}", r.batch, r.exp); val other = pack("Telmisartan Tablets IP 40 mg"); if (Box(rows).check(listOf(k, other), today).of(k).warnings.none { it.danger == Danger.FAILED }) silent += r.batch
             if (Box(before).check(listOf(k, other), today).of(k).warnings.any { it.danger == Danger.FAILED }) early++ }
         println("new list: ${new.size} packs, without a warning ${silent.size} $silent, already warned with the older lists $early"); assertTrue(silent.isEmpty(), "$silent")
+    }
+
+    @Test fun `what the camera found almost the same becomes certain with the new list`() {
+        val r = rows.first { it.batch == "GTDI6068" }; val before = rows.filter { x -> x.months.any { it < official.month } }; val near = before.first()
+        val k = pack("${r.product} ${r.brand} ${r.maker}", r.batch, r.exp, Answer.NEAR, near.id)
+        assertEquals(Danger.UNSURE, Box(before).check(listOf(k), today).of(k).warnings.first().danger); val now = Box(rows).check(listOf(k), today).of(k).warnings.first(); assertEquals(Danger.FAILED, now.danger); assertEquals(r.id, now.row!!.id)
     }
 
     /** 50 made boxes, seed 42: three to eight clean packs and up to three planted dangers in each. Marks: no planted danger missed, at most one false warning in fifty packs. */

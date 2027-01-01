@@ -53,7 +53,34 @@ count() { for i in $(seq 1 12); do sleep 2; n=$(look); grep -qE "\"$1 packs?\"" 
 count 1 || good=0; adb exec-out screencap -p > shots/10_one.png; adb emu virtualscene-image wall "$PWD/demo/1_listed_coldrif.jpg" > /dev/null; count 2 || good=0; adb exec-out screencap -p > shots/10_two.png
 adb emu virtualscene-image wall "$PWD/demo/3_not_listed.jpg" > /dev/null; sleep 8; again=$(look); adb exec-out screencap -p > shots/10_again.png; grep -qE '"2 packs"' <<< "$again" || { echo "THE SAME PACK WAS COUNTED TWICE: $again"; good=0; }
 tap Done || good=0; sleep 2; adb exec-out screencap -p > shots/10_box.png; all=$(look); echo "the box: $all"; grep -q "Do not take" <<< "$all" && grep -q "SR-13" <<< "$all" || { echo "THE LISTED PACK IS NOT ON TOP OF THE BOX"; good=0; }
-adb push demo/1_listed_coldrif.jpg /sdcard/Pictures/pack.jpg > /dev/null; adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/pack.jpg > /dev/null; sleep 3
+# What the box offers: a photo of the bill, the page for the shop, the card for the pharmacist, throwing away, the reminder.
+find() { for i in 1 2 3 4 5 6 7 8 9; do look | grep -qF "\"$1\"" && { sleep 1; return 0; }; adb shell input swipe 540 1700 540 950 400; sleep 1; done; echo "NOT FOUND ON THE PAGE: $1"; return 1; }
+press() { find "$1" && tap "$1" || good=0; }
+shot() { adb exec-out screencap -p > "shots/$1.png"; }
+press "Show the shop"; sleep 1; shot 11_shop; shop=$(look); echo "for the shop: $shop"; grep -q "Failed for" <<< "$shop" && grep -q "SR-13" <<< "$shop" || { echo "THE PAGE FOR THE SHOP IS NOT WHOLE"; good=0; }; adb shell input keyevent 4; sleep 2
+press "Card for the pharmacist"; sleep 1; shot 11_card; note=$(look); echo "for the pharmacist: $note"; grep -q "Batch SR-13" <<< "$note" || { echo "THE CARD IS NOT WHOLE"; good=0; }; adb shell input keyevent 4; sleep 2
+touch demo/box/bill.jpg; adb push demo/box/bill.jpg /sdcard/Pictures/bill.jpg > /dev/null; adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/bill.jpg > /dev/null; sleep 3
+press "Photo of a bill"; sleep 1; shot 11_bill; tap "Take photo" || good=0; sleep 5; shot 11_camera; adb shell dumpsys activity activities | grep -E "topResumedActivity|ResumedActivity" | head -3 | tee shots/camera.txt; grep -qi camera shots/camera.txt || { echo "NO CAMERA APP FOR THE BILL"; good=0; }
+for i in 1 2 3; do look | grep -q '"Choose photo"' && break; adb shell input keyevent 4; sleep 2; done
+tap "Choose photo" || good=0; sleep 4; adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb pull /sdcard/u.xml shots/picker.xml > /dev/null 2>&1; xy=$(python3 proof/where.py "Photo taken" shots/picker.xml content-desc); [ -n "$xy" ] && adb shell input tap $xy || echo "NO BILL IN THE PICKER"
+for i in $(seq 1 15); do sleep 2; lines=$(look); grep -q "Reading" <<< "$lines" || break; done; shot 11_lines; echo "lines of the bill: $lines"; for b in XTM40917 XDL90101 XMF33871; do grep -q "$b" <<< "$lines" || { echo "THE BILL LINE $b IS MISSING"; good=0; }; done
+press "Add 4 packs"; sleep 3; shot 11_added; find "Batch XPN40127, expiry December 2028" || { echo "THE PACKS OF THE BILL ARE NOT IN THE BOX"; good=0; }
+press "Remind me each month"; sleep 2; shot 11_remind; find "Monthly reminder is on. Turn it off" || good=0
+adb root > /dev/null; sleep 3; adb wait-for-device; adb shell dumpsys alarm | grep -A3 "drugsafe.REMIND" | head -8 | tee shots/alarm.txt; grep -q REMIND shots/alarm.txt || { echo "NO REMINDER WAS PLANNED"; good=0; }
+adb shell am broadcast -n $APP/.Reminding -a $APP.REMIND > /dev/null; sleep 5; adb shell dumpsys notification --noredact | grep -E "android.(title|text)=" | grep -iE "list|newer" | head -4 | tee shots/reminder.txt; grep -q "Is there a new list" shots/reminder.txt || { echo "THE REMINDER SAID NOTHING"; good=0; }
+adb shell cmd statusbar expand-notifications; sleep 2; shot 11_reminder; adb shell cmd statusbar collapse; sleep 1
+adb shell am force-stop $APP; sleep 1; adb shell am broadcast -n $APP/.Reminding -a android.intent.action.BOOT_COMPLETED > /dev/null; sleep 3; adb shell dumpsys alarm | grep -q "drugsafe.REMIND" || { echo "THE REMINDER IS LOST AFTER A RESTART OF THE PHONE"; good=0; }
+adb shell content delete --uri content://media/external/images/media > /dev/null 2>&1 || true; adb shell rm -f /sdcard/Pictures/bill.jpg
+# An expired pack that was typed: kept, and the way to throw it away.
+adb emu virtualscene-image wall "$PWD/brain/build/frames/000.png" > /dev/null; adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 9
+tap "Type batch" || good=0; field Batch QZX55512; field "Name of the medicine" Oldsyrup; field Expiry 01/2025; tap Check || good=0; sleep 1; press "Keep in My medicines"; sleep 1; shot 12_keep; tap "Name of the medicine" || true; adb shell input keyevent 66; sleep 3
+press "How to throw it away"; sleep 1; shot 12_throw; grep -q "take-back place" <<< "$(look)" || { echo "NO WAY TO THROW IT AWAY"; good=0; }
+# Small print, far away: two times zoom, and a tap to focus.
+adb shell am force-stop $APP; adb emu virtualscene-image wall "$PWD/proof/small.jpg" > /dev/null; adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 6; shot 13_far; adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb pull /sdcard/u.xml shots/u.xml > /dev/null 2>&1
+if grep -q '"Match"' shots/u.xml; then echo "small print: read without zoom"; else xy=$(python3 proof/where.py "Zoom" shots/u.xml content-desc); [ -n "$xy" ] && adb shell input tap $xy || { echo "NO ZOOM BUTTON"; good=0; }; fi
+adb shell "input tap 540 1000; screencap -p /sdcard/focus.png"; adb pull /sdcard/focus.png shots/13_focus.png > /dev/null; sleep 9; shot 13_zoom; far=$(look); echo "small print with zoom: $far"; grep -qE '"Not( |&#10;)listed"' <<< "$far" && { echo "SMALL PRINT WAS CALLED NOT LISTED"; good=0; }; grep -q '"Match"' <<< "$far" || { echo "SMALL PRINT WAS NOT READ"; good=0; }
+adb shell am force-stop $APP; adb emu virtualscene-image wall "$PWD/brain/build/frames/000.png" > /dev/null; adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 9
+touch demo/1_listed_coldrif.jpg; adb push demo/1_listed_coldrif.jpg /sdcard/Pictures/pack.jpg > /dev/null; adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/pack.jpg > /dev/null; sleep 3
 tap "Choose photo" || good=0; sleep 3; adb exec-out screencap -p > shots/8_picker.png; adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb pull /sdcard/u.xml shots/picker.xml > /dev/null 2>&1
 xy=$(python3 proof/where.py "Photo taken" shots/picker.xml content-desc); [ -n "$xy" ] && adb shell input tap $xy || echo "NO PHOTO IN THE PICKER"; sleep 9; adb exec-out screencap -p > shots/8_photo.png; photo=$(look); echo "chosen photo: $photo"; grep -q '"Match"' <<< "$photo" || { echo "THE CHOSEN PHOTO GAVE NO MATCH"; good=0; }
 adb shell am force-stop $APP; adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 9; tap Recalls || good=0; tap "Pass the list on" || good=0; adb exec-out screencap -p > shots/9_pass.png; tap "Show my list" || good=0
@@ -62,6 +89,10 @@ adb shell input keyevent 4; sleep 2; tap "Take a list" || good=0; sleep 3
 # The codes of another phone are hung on the wall one after another. This app already has that list, so it must read all of it and then say so.
 t0=$(date +%s); taken=""; for f in brain/build/frames/*.png; do adb emu virtualscene-image wall "$PWD/$f" > /dev/null; sleep 0.9; case $f in *5.png) adb exec-out screencap -p > shots/9_take.png; taken=$(look); grep -q "already has" <<< "$taken" && break;; esac; done
 echo "taking a list through the camera, $(( $(date +%s) - t0 )) s: $(look)"; adb exec-out screencap -p > shots/9_taken.png
+# The list as a file from another phone. This app already has it, so it must open and check the file and say so.
+adb push brain/build/november.list /sdcard/Download/november.list > /dev/null; adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/november.list > /dev/null; adb shell input keyevent 4; sleep 2
+press "Open a list file"; sleep 4; shot 14_files; if ! look | grep -q '"november.list"'; then adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb pull /sdcard/u.xml shots/u.xml > /dev/null 2>&1; xy=$(python3 proof/where.py "Show roots" shots/u.xml content-desc); [ -n "$xy" ] && adb shell input tap $xy; sleep 2; tap Downloads || true; sleep 2; fi
+tap "november.list" || good=0; sleep 5; shot 14_opened; opened=$(look); echo "a list file: $opened"; grep -q "already has" <<< "$opened" || { echo "THE LIST FILE WAS NOT READ"; good=0; }
 adb emu virtualscene-image wall "$PWD/demo/1_listed_coldrif.jpg"
 adb shell am force-stop $APP; adb shell am start -W -n $APP/.MainActivity --ez test true --ei scans 200 > /dev/null; sleep 11; adb exec-out screencap -p > shots/2_test.png
 size=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); w=${size%x*}; h=${size#*x}

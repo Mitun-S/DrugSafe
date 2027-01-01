@@ -42,8 +42,8 @@ fun text(all: List<Warning>): String { val w = all[0]; val others = all.mapNotNu
 
 /** The whole box: what to do with each pack, the most urgent first. [all] is null while the list is being read. */
 @Composable
-fun BoxView(all: List<Checked>?, listMonth: String, trouble: Int?, child: Boolean?, onChild: (Boolean) -> Unit, onEdit: (Kept) -> Unit, onTook: (Listed) -> Unit, onRound: () -> Unit, onBill: () -> Unit, onShop: (Kept, Listed) -> Unit, onCard: () -> Unit, onThrow: () -> Unit, onList: () -> Unit, onPlace: (Place) -> Unit) =
-    Page(stringResource(R.string.mine), null, { Places(Place.MINE, onPlace) }) { Fixed(1.5f) { Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+fun BoxView(all: List<Checked>?, listMonth: String, trouble: Int?, child: Boolean?, onChild: (Boolean) -> Unit, onEdit: (Kept) -> Unit, onTook: (Listed) -> Unit, onRound: () -> Unit, onBill: () -> Unit, onShop: (Kept, Listed) -> Unit, onCard: () -> Unit, onThrow: () -> Unit, onList: () -> Unit, remind: Boolean, onRemind: (Boolean) -> Unit, onPlace: (Place) -> Unit) =
+    Page(stringResource(R.string.mine), null, { Places(Place.MINE, onPlace) }) { Fixed(roomy()) { Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         if (trouble != null) Text(stringResource(trouble), color = Ink.text, style = Type.strong)
         if (all != null && all.isEmpty()) {
             Text(stringResource(R.string.box_empty), color = Ink.text, style = Type.body)
@@ -68,6 +68,7 @@ fun BoxView(all: List<Checked>?, listMonth: String, trouble: Int?, child: Boolea
         Say(stringResource(R.string.bill), Ink.soft, Ink.text, onClick = onBill)
         if (all.any { it.todo != Todo.NOTHING }) Say(stringResource(R.string.card), Ink.soft, Ink.text, onClick = onCard)
         if (child != null) Press(R.string.child_yes.takeIf { child } ?: R.string.child_no, Ink.action) { onChild(!child) }
+        Press(if (remind) R.string.remind_on else R.string.remind_off, Ink.action) { onRemind(!remind) }
         Draft(Ink.quiet)
         }
     } } }

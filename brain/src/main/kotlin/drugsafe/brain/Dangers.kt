@@ -2,8 +2,8 @@ package drugsafe.brain
 
 import kotlinx.serialization.json.*
 
-/** The official page that a warning comes from. */
-class Source(val name: String, val url: String)
+/** The official page that a warning comes from, and the day it was read. */
+class Source(val name: String, val url: String, val read: String = "")
 
 /** What can be wrong with a pack at home. SOON is only a reminder. */
 enum class Danger { FAILED, EXPIRED, UNSURE, BANNED, CHILD, PAIR, TWICE, SOON }
@@ -74,7 +74,7 @@ class Box(private val rows: List<Row>) {
     companion object {
         private val j by lazy { Json.parseToJsonElement(drugsafe.reader.textOf("dangers.json")).jsonObject }
         private fun JsonElement.t(k: String) = jsonObject[k]!!.jsonPrimitive.content
-        fun source(id: String) = j["sources"]!!.jsonObject.getValue(id).let { Source(it.t("name"), it.t("url")) }
+        fun source(id: String) = j["sources"]!!.jsonObject.getValue(id).let { Source(it.t("name"), it.t("url"), it.t("read")) }
         private val pairs by lazy { j["pairs"]!!.jsonArray.map { e -> Pair2(Substance.key(e.t("a")), e.t("b").split(" + ").map(Substance::key).toSet(), source(e.t("source"))) } }
         private val rules by lazy { j["child"]!!.jsonArray.map { e -> fun l(k: String) = e.jsonObject[k]?.jsonArray?.map { Substance.key(it.jsonPrimitive.content) } ?: emptyList()
             Young(l("all"), l("any"), e.t("age").toInt(), e.jsonObject["ask"] == null, source(e.t("source"))) } }

@@ -47,5 +47,9 @@ class BillTest {
         println("made bills 36, lines $all, right $right (${right * 1000 / all / 10.0}%), with a mark $marked, wrong without a mark ${wrong.size}; median ${times.sorted()[times.size / 2]} ms, longest ${times.max()} ms on this computer")
         assertTrue(wrong.isEmpty(), "$wrong"); assertTrue(right >= all * .9, "$right of $all")
     }
+    @Test fun `what only one of two readings says is marked`() { Reader(File(models, "det.onnx").readBytes(), File(models, "rec.onnx").readBytes()).use { reader -> val (p, _) = draw(0); val (a, b) = Bill.LOOKS.map { reader.read(p, 60_000, most = Bill.LINES, side = it) }
+        val whole = Bill.read(a, b); assertTrue(whole.isNotEmpty() && whole.all { it.sure }, "the bill itself is read well"); assertTrue(Bill.read(a, null).none { it.sure }, "one reading alone is not enough")
+        val one = whole.first().batch; val other = Page(b.lines.map { l -> if (one in l.text) Line(l.text.replace(one, one.dropLast(1) + if (one.last() == '7') "4" else "7"), l.letters, l.quad, l.table, l.steps, l.sure) else l }, b.boxes, b.whole, b.times, b.wide, b.tall)
+        val said = Bill.read(a, other); assertFalse(said.first { it.batch == one }.sure, "the second reading saw another batch"); assertEquals(whole.size - 1, said.count { it.sure }) } }
     @Test fun `a page without a batch column gives nothing`() { Reader(File(models, "det.onnx").readBytes(), File(models, "rec.onnx").readBytes()).use { reader -> val i = ImageIO.read(File("../demo/1_listed_coldrif.jpg")); val p = Picture(i.width, i.height, i.getRGB(0, 0, i.width, i.height, null, 0, i.width)); val a = reader.read(p, 60_000, most = Bill.LINES, side = 1280); assertTrue(Bill.read(a, a).isEmpty()) } }
 }

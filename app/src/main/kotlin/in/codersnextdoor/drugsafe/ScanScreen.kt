@@ -173,7 +173,7 @@ fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: 
                     Row(Modifier.fillMaxWidth().padding(bottom = 18.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                     Fixed(1.1f) { Row(Modifier.weight(1f, fill = false).clip(RoundedCornerShape(26.dp)).background(VEIL)) { for ((w, on) in listOf(R.string.one_pack to false, R.string.whole_box to true)) { val at = (tour != null) == on
                         Text(stringResource(w), Modifier.clip(RoundedCornerShape(26.dp)).background(if (at) Color.White else Color.Transparent).selectable(at, role = Role.Tab) { if (!at) onMode(on) }.heightIn(min = 48.dp).wrapContentHeight().padding(16.dp, 6.dp), if (at) Day.text else Color.White, style = Type.small.copy(fontWeight = FontWeight(600))) } } }
-                    val word = stringResource(R.string.zoom); Box(Modifier.padding(start = 10.dp).size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onZoom).background(VEIL).semantics { contentDescription = word }, Alignment.Center) { Fixed(1.15f) { Text(if (zoom > 1f) "2x" else "1x", color = Color.White, style = Type.strong) } }
+                    val word = stringResource(R.string.zoom); Box(Modifier.padding(start = 10.dp).size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onZoom).background(VEIL).semantics { contentDescription = word }, Alignment.Center) { Fixed(1.15f) { Text("%.1fx".format(java.util.Locale.ROOT, zoom).replace(".0", ""), color = Color.White, style = Type.strong) } }
                     }
                     val exp = if (now.exp.isEmpty()) "" else month(now.exp)
                     if (now.batch.isNotEmpty() || exp.isNotEmpty()) Fixed(1.3f) { Row(Modifier.padding(bottom = 10.dp).clip(RoundedCornerShape(26.dp)).background(Color.White).padding(20.dp, 9.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -238,6 +238,10 @@ private fun Other(word: Int, modifier: Modifier, onClick: () -> Unit, now: Boole
 @Composable
 fun Action(word: Int, back: Color, ink: Color, onClick: () -> Unit) = Button(onClick, Modifier.fillMaxWidth().heightIn(min = 58.dp), shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(back, ink)) { Text(stringResource(word), style = Type.strong, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
 
+/** How far letters may grow on a page with long words: on a narrow phone a Tamil word must still fit into one line. */
+@Composable
+fun roomy() = if (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 350) 1.15f else 1.4f
+
 /** Short labels beside an icon grow with the phone's letter size only up to [most], so that no word breaks. */
 @Composable
 fun Fixed(most: Float, content: @Composable () -> Unit) { val d = LocalDensity.current; CompositionLocalProvider(LocalDensity provides Density(d.density, minOf(d.fontScale, most)), content = content) }
@@ -287,7 +291,7 @@ fun ScanScreen(app: App, scan: ScanState, onTest: () -> Unit, onPlace: (Place) -
     if (f != null) Notice(stringResource(R.string.camera_stopped), f, null) {}
     else if (!may) Notice(stringResource(R.string.camera_title), stringResource(R.string.camera_why), stringResource(R.string.camera_allow), onPlace) {
         if (refused) context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) else ask.launch(Manifest.permission.CAMERA) }
-    else ScanView(listMonth, scan.seen, now, torch, { torch = !torch }, scan::next, onTest, onPlace, onTook, onKeep, scan::more, onType, onPhoto, scan.scanner::shoot, zoom, { zoom = if (zoom > 1f) 1f else 2f }, scan.still, if (scan.whole) Tour(scan.packs.size, scan.again) else null, scan::mode, onReady) { Camera(torch && answer != Answer.MATCH, Modifier.fillMaxSize(), { e -> main.execute { fault = e.toString() } }, area = scan.scanner::area, zoom = zoom, wants = scan.scanner::wants, onPicture = scan.scanner::picture) }
+    else ScanView(listMonth, scan.seen, now, torch, { torch = !torch }, scan::next, onTest, onPlace, onTook, onKeep, scan::more, onType, onPhoto, scan.scanner::shoot, zoom, { zoom = if (zoom > 1f) 1f else 2f }, scan.still, if (scan.whole) Tour(scan.packs.size, scan.again) else null, scan::mode, onReady) { Camera(torch && answer != Answer.MATCH, Modifier.fillMaxSize(), { e -> main.execute { fault = e.toString() } }, area = scan.scanner::area, zoom = zoom, onZoomed = { zoom = it }, wants = scan.scanner::wants, onPicture = scan.scanner::picture) }
 }
 
 /** Without the camera the lists and My medicines still work, so the way to them stays. */

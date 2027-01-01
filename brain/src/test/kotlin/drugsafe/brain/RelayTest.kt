@@ -42,6 +42,7 @@ class RelayTest {
     }
 
     @Test fun `every drawn code is read back byte for byte`() {
+        if (System.getenv("FRAMES") != null) File("build/november.list").writeBytes(packet)
         val s = Relay.Sender(packet); val to = Relay.Receiver(); var out: ByteArray? = null
         for (i in 0 until s.blocks + 20) { val part = s.part(i); val q = Relay.squares(part); val k = 4; val w = (q.size + 8) * k
             val light = object : LuminanceSource(w, w) { override fun getRow(y: Int, row: ByteArray?) = ByteArray(w) { x -> dot(x, y) }; override fun getMatrix() = ByteArray(w * w) { dot(it % w, it / w) }

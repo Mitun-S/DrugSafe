@@ -175,4 +175,9 @@
     <string name="ban_short">Named in an order</string>
     <plurals name="bill_add"><item quantity="one">Add %1$d pack</item><item quantity="other">Add %1$d packs</item></plurals>
     <plurals name="on_new"><item quantity="one">%1$d of your packs is on the new list of %2$s</item><item quantity="other">%1$d of your packs are on the new list of %2$s</item></plurals>
+    <string name="remind_off">Remind me each month</string>
+    <string name="remind_on">Monthly reminder is on. Turn it off</string>
+    <string name="remind_not">Notifications are off for this app. Allow them in the phone settings.</string>
+    <string name="remind_title">Is there a new list?</string>
+    <string name="remind_text">Yours is from %1$s. Ask a shop or a friend for a newer one.</string>
 </resources>

@@ -67,6 +67,16 @@ FAULTS = {
     "round-near-is-lost": ("brain", BRAIN + "Live.kt", "open?.let { open = null; left(it) }", "open = null"),
     "round-counts-twice": ("brain", BRAIN + "Round.kt", "val at = all.indexOfFirst { Codes.fold(it.batch) == fold && (it.exp == exp || it.exp.isEmpty() || exp.isEmpty()) }", "val at = mine"),
     "round-next-pack-not-noticed": ("brain", BRAIN + "Round.kt", "if (!gone(f, d)) {", "if (true) {"),
+    "bill-two-readings-may-differ": ("brain", BRAIN + "Bill.kt", "x.sure && y != null && y.batch == x.batch && y.exp == x.exp &&", "x.sure && y != null &&"),
+    "bill-without-a-second-reading": ("brain", BRAIN + "Bill.kt", "Billed(it.name, it.batch, it.exp, false, it.at) }; val b", "Billed(it.name, it.batch, it.exp, true, it.at) }; val b"),
+    "bill-zero-in-a-name": ("brain", BRAIN + "Bill.kt", '.replace(Regex("(?<=[A-Za-z])0(?=[A-Za-z]{2})"), "O")', ""),
+    "box-batch-is-an-ingredient": ("brain", BRAIN + "Contents.kt", ' || words[e] == "b" && words.getOrNull(e + 1) == "no"', ""),
+    "box-new-list-not-used": ("brain", BRAIN + "Dangers.kt", "if (now.answer == Answer.MATCH || now.answer == said", "if (now.answer == said"),
+    "card-without-the-reason": ("brain", BRAIN + "Note.kt", '"Failed for" to r.reason, ', ""),
+    "card-without-the-page": ("brain", BRAIN + "Note.kt", ": ${it.url}", ""),
+    "reminder-in-the-past": ("brain", BRAIN + "Shelf.kt", "< 25) 0 else 1", "< 32) 0 else 1"),
+    "stock-expiry-not-checked": ("brain", BRAIN + "Stock.kt", "today.isNotEmpty() && Shelf.over(it.exp, today)", "false"),
+    "stock-order-not-checked": ("brain", BRAIN + "Stock.kt", "Ban.of(Composition.read(it.name))", "null"),
     "votes-by-luck": ("brain", BRAIN + "Scan.kt", "v[1].value * 2 > v[0].value", "v[1].value > v[0].value"),
 }
 
@@ -79,7 +89,7 @@ if __name__ == "__main__":
     only = "*PhotoTest" if name == "evidence-added-up" else "*"
     only = "*LiveTest" if name.startswith("live-") else only
     only = "*StockTest" if name.startswith("stock-") else "*RelayTest" if name.startswith("passed-") else "*LiveTest" if name.startswith("photo-") else only
-    only = "*BoxTest" if name.startswith("box-") else "*RoundTest" if name.startswith("round-") else only
+    only = "*BoxTest" if name.startswith(("box-", "card-")) else "*BillTest" if name.startswith("bill-") else "*ShelfTest" if name.startswith("reminder-") else "*StockTest" if name.startswith("stock-") else "*RoundTest" if name.startswith("round-") else only
     only = "*AttackTest" if name.endswith("list-is-taken") else only
     only = "*BrainTest" if module == "brain" and only == "*" else only
     path = ROOT / file

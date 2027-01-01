@@ -30,7 +30,7 @@ class BillState(val reading: Boolean = false, val trouble: Int? = null, val line
 
 /** One photo of the pharmacy bill instead of many packs. Nothing goes into the box before a person has seen the lines. */
 @Composable
-fun BillView(s: BillState, onShoot: () -> Unit, onPick: () -> Unit, onTurn: (Int) -> Unit, onEdit: (Int) -> Unit, onAdd: () -> Unit, onBack: () -> Unit) = Page(stringResource(R.string.bill), onBack) { Fixed(1.5f) { Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+fun BillView(s: BillState, onShoot: () -> Unit, onPick: () -> Unit, onTurn: (Int) -> Unit, onEdit: (Int) -> Unit, onAdd: () -> Unit, onBack: () -> Unit) = Page(stringResource(R.string.bill), onBack) { Fixed(roomy()) { Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
     val all = s.lines
     if (s.reading) Text(stringResource(R.string.reading), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, Ink.text, style = Type.lead)
     else if (all == null) {
@@ -58,16 +58,17 @@ fun shared(c: Context, f: File): Uri = FileProvider.getUriForFile(c, c.packageNa
 
 /** Facts for the shop, or the whole box for the pharmacist. The person shows the page or sends it. */
 @Composable
-fun NoteView(title: Int, lines: List<Pair<String, List<String>>>, onShare: () -> Unit, onBack: () -> Unit) = Page(stringResource(title), onBack) {
+fun NoteView(title: Int, lines: List<Pair<String, List<String>>>, from: List<String> = emptyList(), onShare: () -> Unit, onBack: () -> Unit) = Page(stringResource(title), onBack) {
     for ((name, all) in lines) Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         if (all.size == 1) { Text(name, color = Ink.quiet, style = Type.small); Text(all[0], color = Ink.text, style = Type.lead) } else { Text(name, color = Ink.text, style = Type.lead); for (l in all) Text(l, color = Ink.text, style = Type.body) }
         Spacer(Modifier.height(6.dp)); Line() }
+    for (s in from) Text(s, color = Ink.quiet, style = Type.small)
     Say(stringResource(R.string.share), Ink.action, Ink.onAction, onClick = onShare)
 }
 
 /** From the guide of the drug regulator, WI/01/DCC-P-25, page 9. */
 @Composable
-fun ThrowView(onBack: () -> Unit) = Page(stringResource(R.string.throw_away), onBack) {
+fun ThrowView(onBack: () -> Unit) = Page(stringResource(R.string.throw_away), onBack) { Fixed(roomy()) { Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
     for (w in listOf(R.string.throw_1, R.string.throw_2, R.string.throw_3, R.string.throw_4)) Text(stringResource(w), color = Ink.text, style = Type.lead)
     Text(stringResource(R.string.from_pages, stringResource(R.string.throw_from)), color = Ink.quiet, style = Type.small); Draft(Ink.quiet)
-}
+} } }

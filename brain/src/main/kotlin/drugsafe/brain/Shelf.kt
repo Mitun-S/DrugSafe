@@ -26,6 +26,8 @@ object Shelf {
     internal fun known(rows: List<Row>): Set<String> = rows.flatMap { r -> words(r.product).toSet() }.groupingBy { it }.eachCount().filter { (w, n) -> n >= 4 && w.length >= 6 && w !in PLAIN }.keys
     /** Over means: the month printed on the pack has passed. A medicine may be used until the end of that month. */
     fun over(exp: String, today: String) = exp.length == 7 && exp < today.take(7)
+    /** The day of the next reminder: the 25th. By then the list of the month before is out. */
+    fun remind(today: String): String { val n = number(today) + if (today.drop(8).toInt() < 25) 0 else 1; return "${(n - 1) / 12}-${((n - 1) % 12 + 1).toString().padStart(2, '0')}-25" }
     /** How many months the list is behind today. */
     fun months(list: String, today: String) = if (list.length < 7) 0 else number(today) - number(list)
     private fun number(ym: String) = ym.substring(0, 4).toInt() * 12 + ym.substring(5, 7).toInt()

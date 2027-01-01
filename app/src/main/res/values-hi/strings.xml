@@ -168,4 +168,9 @@
     <string name="ban_short">आदेश में है</string>
     <plurals name="bill_add"><item quantity="one">%1$d पैक जोड़ें</item><item quantity="other">%1$d पैक जोड़ें</item></plurals>
     <plurals name="on_new"><item quantity="one">आपका %1$d पैक %2$s की नई सूची में है</item><item quantity="other">आपके %1$d पैक %2$s की नई सूची में हैं</item></plurals>
+    <string name="remind_off">हर महीने याद दिलाएँ</string>
+    <string name="remind_on">मासिक याद चालू है। बंद करें</string>
+    <string name="remind_not">इस ऐप की सूचनाएँ बंद हैं। फ़ोन की सेटिंग में अनुमति दें।</string>
+    <string name="remind_title">क्या नई सूची आई है?</string>
+    <string name="remind_text">आपकी सूची %1$s की है। दुकान या दोस्त से नई सूची लें।</string>
 </resources>

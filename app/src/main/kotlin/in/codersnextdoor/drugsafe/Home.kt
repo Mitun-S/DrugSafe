@@ -82,7 +82,12 @@ fun Home(app: App, onTest: () -> Unit) {
     fun save(all: List<Kept>, then: () -> Unit = {}) { work.launch { try { withContext(Dispatchers.IO) { app.vault.write(all, child) }; mine = all; trouble = null; then() } catch (e: Exception) { trouble = R.string.mine_not_saved; place = Place.MINE; keep = null; edit = null } } }
     fun tour() { close(); scan.mode(true); place = Place.SCAN }
     // A round that was left is not lost: what was counted by then goes into the box.
-    LaunchedEffect(place) { val old = mine; if (place != Place.SCAN && scan.whole && scan.packs.isNotEmpty() && old != null) save(Round.join(old, scan.packs)) }
+    LaunchedEffect(place) { val old = mine; if (place != Place.SCAN && scan.whole && scan.packs.isNotEmpty() && old != null) save(Round.join(old, scan.packs)) { scan.mode(true) } } // a new round, or a pack that is removed now would come back
+    // The phone may end an app that is not in view.
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { val old = mine; if (scan.whole && scan.packs.isNotEmpty() && old != null) save(Round.join(old, scan.packs)) }
+    var remind by remember { mutableStateOf(Reminder.on(context)) }
+    val remindAsk = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { may -> if (may) { Reminder.set(context, true); remind = true; trouble = null } else trouble = R.string.remind_not }
+    fun reminds(on: Boolean) { if (on && android.os.Build.VERSION.SDK_INT >= 33) remindAsk.launch(android.Manifest.permission.POST_NOTIFICATIONS) else { Reminder.set(context, on); remind = on } }
     fun ready() { val old = mine; val new = scan.packs; if (old != null) save(Round.join(old, new)) { scan.mode(false); place = Place.MINE } }
     val call = { n: String -> try { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", n, null))) } catch (e: Exception) { } }
     val start = { r: Listed -> at = null; card = false; took = r }
@@ -92,8 +97,8 @@ fun Home(app: App, onTest: () -> Unit) {
     when {
         t != null && card -> CardView(t, taken(at, today)) { card = false }
         t != null -> TookView(t, at, { at = it }, call, { card = true }) { took = null }
-        note != null -> { val n = note!!; val l = Note.shop(n.first, n.second); NoteView(R.string.shop_card, l.map { it.first to listOf(it.second) }, { share(Note.text(l)) }) { note = null } }
-        cards -> NoteView(R.string.card, Note.box(checked.orEmpty()), { share(Note.text(checked.orEmpty(), listMonth)) }) { cards = false }
+        note != null -> { val n = note!!; val l = Note.shop(n.first, n.second); NoteView(R.string.shop_card, l.map { it.first to listOf(it.second) }, onShare = { share(Note.text(l)) }) { note = null } }
+        cards -> NoteView(R.string.card, Note.box(checked.orEmpty()), Note.sources(checked.orEmpty()), { share(Note.text(checked.orEmpty(), listMonth)) }) { cards = false }
         billEdit != null -> { val n = billEdit!!; val all = bill.lines.orEmpty(); EditView(all[n].kept, { new -> bill = BillState(lines = all.mapIndexed { i, l -> if (i == n) BillLine(Kept(new.name, new.batch, new.exp, "", new.added, new.contents), l.sure, true) else l }); billEdit = null }, { bill = BillState(lines = all.filterIndexed { i, _ -> i != n }); billEdit = null }) { billEdit = null } }
         k != null -> KeepView(k, { new -> val old = mine; if (old != null) save(old.filter { it.batch != new.batch || !it.name.equals(new.name, true) } + new) { keep = null; place = Place.MINE; close(); scan.next() } }) { keep = null }
         e != null -> EditView(e, { new -> save(mine.orEmpty().map { if (it === e) new else it }) { edit = null } }, { save(mine.orEmpty().filter { it !== e }) { edit = null } }) { edit = null }
@@ -108,7 +113,7 @@ fun Home(app: App, onTest: () -> Unit) {
         side == Side.SHOW -> ShowScreen(app, listMonth) { side = Side.PASS }
         side == Side.TAKE -> TakeScreen(app, { lists = it }, ::scanNow) { side = Side.PASS }
         shop -> ShopScreen(lists) { shop = false }
-        place == Place.MINE -> BoxView(checked, listMonth, trouble, child, { c -> child = c; save(mine.orEmpty()) }, { edit = it }, start, ::tour, { bill = BillState(); side = Side.BILL }, { a, b -> note = a to b }, { cards = true }, { side = Side.THROW }, { passed = null; side = Side.PASS }) { place = it }
+        place == Place.MINE -> BoxView(checked, listMonth, trouble, child, { c -> child = c; save(mine.orEmpty()) }, { edit = it }, start, ::tour, { bill = BillState(); side = Side.BILL }, { a, b -> note = a to b }, { cards = true }, { side = Side.THROW }, { passed = null; side = Side.PASS }, remind, ::reminds) { place = it }
         place == Place.RECALLS -> RecallsView(lists, search, typed, { typed = it }, { open = it }, { shop = true }, { passed = null; side = Side.PASS }) { place = it }
         else -> ScanScreen(app, scan, onTest, { place = it }, { scan.now.done?.verdict?.best?.row?.let(start) }, { scan.now.done?.let { d -> hold(d, scan.now.exp) } }, { side = Side.TYPE }, pick, ::ready)
     }

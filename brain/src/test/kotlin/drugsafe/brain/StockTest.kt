@@ -20,6 +20,10 @@ class StockTest {
         File("build/phone_answers.txt").writeText(said + "\n"); assertEquals(File("../proof/phone_answers.txt").readText().trim(), said)
         val note = Stock.note(done); for (d in done.filter { it.answer == Answer.MATCH }) assertTrue(d.item.batch in note && d.row!!.months.last() in note); for (d in done.filter { it.answer == Answer.NEAR }) assertFalse("batch ${d.item.batch}," in note)
     }
+    @Test fun `a shop's file goes through the same checks as the box`() {
+        val f = Stock.check(Stock.read("Batch,Item,Expiry\nQZX90817,Telmisartan Tablets IP 40 mg,11/2026\nQZX90818,\"Cetirizine, Paracetamol and Phenylephrine Tablets\",05/2028\nQZX90819,Telmisartan Tablets IP 40 mg,12/2026\n".encodeToByteArray()), official.rows, "2026-12-31")
+        assertEquals(listOf(true, false, false), f.map { it.over }); assertEquals(listOf(null, "S.O. 3385(E)", null), f.map { it.ban?.order }); assertTrue(f.all { it.answer == Answer.NOT_LISTED })
+    }
     @Test fun `files of other programs`() {
         val a = Stock.read("\uFEFFMy Shop;;\nB.No.;EXP;Item\nSR-13;2027-04-30;\"Coldrif; \"\"syrup\"\"\"\n;;\n".encodeToByteArray()).single()
         assertEquals("SR-13", a.batch); assertEquals("2027-04", a.exp); assertEquals("Coldrif; \"syrup\"", a.name)

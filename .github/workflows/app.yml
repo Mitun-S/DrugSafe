@@ -2,7 +2,7 @@ name: app
 on:
   push:
     branches: [main, v4]
-    paths: ["app/**", "brain/**", "reader/**", "proof/photos/**", "proof/emulator.sh", "proof/where.py", "*.kts", "gradle*", "gradle/**", ".github/workflows/app.yml"]
+    paths: ["app/**", "brain/**", "reader/**", "proof/photos/**", "proof/emulator.sh", "proof/where.py", "proof/small.jpg", "*.kts", "gradle*", "gradle/**", ".github/workflows/app.yml"]
   workflow_dispatch:
 permissions: { contents: read }
 concurrency: { group: "app-${{ github.ref }}", cancel-in-progress: true }
@@ -77,7 +77,7 @@ jobs:
         with: { name: DrugSafe-apk, path: DrugSafe.apk }
   emulator: # opens the same optimised app on an Android emulator: does it start, load, and stay up?
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     strategy: { fail-fast: false, matrix: { round: [1, 2] } } # the same twice, beside each other
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
