@@ -43,7 +43,7 @@ class Round(rows: List<Row>, middle: Area = Area.ALL, private val today: String 
     private fun put(d: Step.Done, exp: String, contents: Contents) {
         val batch = d.pack.batches.first(); val fold = Codes.fold(batch); val best = d.verdict.best?.row?.takeIf { d.verdict.answer != Answer.NOT_LISTED }
         val at = all.indexOfFirst { Codes.fold(it.batch) == fold && (it.exp == exp || it.exp.isEmpty() || exp.isEmpty()) }
-        val old = all.getOrNull(at); again = old != null && at != mine
+        val old = all.getOrNull(at); if (old != null && at != mine) again = true
         val said = if (old?.said != null && old.said < d.verdict.answer) old.said else d.verdict.answer // MATCH before NEAR before NOT_LISTED
         val row = if (said == old?.said && old.row.isNotEmpty()) old.row else best?.id ?: ""
         val new = Kept(old?.name ?: "", old?.batch ?: batch, exp.ifEmpty { old?.exp ?: "" }, if ((old?.text?.length ?: 0) > d.pack.text.length) old!!.text else d.pack.text, old?.added ?: today, fuller(old?.contents, contents), said, row)

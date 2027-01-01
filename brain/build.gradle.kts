@@ -11,4 +11,4 @@ dependencies {
     testImplementation("com.microsoft.onnxruntime:onnxruntime:1.32.0")
     testImplementation(kotlin("test"))
 }
-tasks.test { useJUnitPlatform(); maxHeapSize = "2g"; testLogging { showStandardStreams = true } }
+tasks.test { useJUnitPlatform(); maxHeapSize = "2g"; testLogging { showStandardStreams = true; exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL } }

@@ -51,7 +51,7 @@ class Box(private val rows: List<Row>) {
     }
 
     /** The lists of today, asked again each time. What the camera said with its picture stays when it was the stronger word. */
-    private fun verdict(k: Kept): Verdict { val now = Rule.decide(Pack(listOf(k.batch), k.exp, k.text), rows); val said = k.said ?: return now
+    private fun verdict(k: Kept): Verdict { val now = Rule.decide(Pack(listOf(k.batch), k.exp, "${k.name} ${k.text}".trim(), k.contents), rows); val said = k.said ?: return now
         if (now.answer == Answer.MATCH || now.answer == said || said == Answer.NOT_LISTED) return now
         val r = byId[k.row] ?: now.best?.row ?: return now
         return Verdict(said, Scored(r, k.batch, Code.EXACT, Date.MISSING, Word.MISSING, Word.MISSING, 0.0, 0.0, 0.0, 0.0)) }

@@ -31,7 +31,7 @@ class BoxTest {
         val g = Gathered(); g.add("Telmisartxn Tablets IP 40 mg"); assertEquals("", show(g.now())); g.add("Telmisartxn Tablets IP 40 mg"); assertEquals("telmisartan 40 mg", g.now().parts.single().let { "${it.name} ${it.amount}" })
         val h = Gathered(); repeat(3) { h.add("Each tablet contains Glimepiride 2 mg") }; h.add("Each tablet contains Glimepiride 7 mg"); assertEquals("2 mg", h.now().parts.single().amount)
     }
-    @Test fun `every ingredient of a rule is a name the reader knows`() { for (n in Box.ruled + Ban.all.flatMap { it.names }) assertTrue(Substance.known(n), n) }
+    @Test fun `every ingredient of a rule is a name the reader knows`() { val no = (Box.ruled + Ban.all.flatMap { it.names }).filter { !Substance.known(it) }; assertTrue(no.isEmpty(), "$no") }
     @Test fun `every rule has an official page`() { val official = listOf("https://www.nhs.uk/", "https://www.fda.gov/", "https://cdsco.gov.in/", "https://cdscoonline.gov.in/"); for (s in Box.sources) assertTrue(official.any { s.url.startsWith(it) }, s.url) }
     @Test fun `names in Tamil and Hindi, and nothing where there is none`() { assertTrue(Substance.word("paracetamol", "ta")!!.all { it in '\u0B80'..'\u0BFF' }); assertTrue(Substance.word("paracetamol", "hi")!!.all { it in '\u0900'..'\u097F' }); assertNull(Substance.word("paracetamol", "en")); assertNull(Substance.word("sildenafil", "ta")) }
 
@@ -39,7 +39,8 @@ class BoxTest {
     private fun print(b: Ban, leave: Int = -1, more: String = "") = (if ("injection" in b.text.lowercase()) "Injection. " else if (Regex("syrup|oral liquid").containsMatchIn(b.text.lowercase())) "Syrup. " else if ("dispersible" in b.text.lowercase()) "Dispersible tablets. " else if ("eye ointment" in b.text.lowercase()) "Eye ointment. " else if ("soap" in b.text.lowercase()) "Soap. " else if ("spray" in b.text.lowercase()) "Spray. " else if ("tablet" in b.text.lowercase()) "Tablets. " else "") +
         "Contains: " + b.raw.withIndex().filter { it.index != leave }.joinToString(", ") { (i, r) -> r + (b.amount(i)?.let { " $it mg" } ?: "") } + more
     @Test fun `each order is found on a pack that holds the same, and not when one ingredient is missing or more`() {
-        for (b in Ban.all) { assertNotNull(Ban.of(read(print(b))), "${b.order} ${b.text} -> ${show(read(print(b)))}")
+        val lost = Ban.all.filter { Ban.of(read(print(it))) == null }.map { "${it.order} ${it.text} -> ${show(read(print(it)))}" }; assertTrue(lost.isEmpty(), "${lost.size} orders not found:\n" + lost.joinToString("\n"))
+        for (b in Ban.all) {
             if (b.names.toSet().size == b.names.size) for (i in b.names.indices) Ban.of(read(print(b, leave = i)))?.let { assertEquals(b.names.toSet() - b.names[i], it.names.toSet(), "${b.order} without ${b.names[i]}") }
             Ban.of(read(print(b, more = ", Telmisartan 40 mg")))?.let { fail("${b.order} with telmisartan") }; Ban.of(read(print(b, more = ", Zorbexin 40 mg")))?.let { fail("${b.order} with something unknown") } }
         val a = { n: Int, p: Int -> Ban.of(read("Each tablet contains Aceclofenac IP $n mg Paracetamol IP $p mg")) }; assertNotNull(a(50, 125)); assertNull(a(100, 325), "only the strengths of the order")
@@ -70,7 +71,9 @@ class BoxTest {
     @Test fun `fifty made boxes`() {
         val r = Random(42); val clean = ("Metformin:500 mg|Telmisartan:40 mg|Amlodipine:5 mg|Rosuvastatin:10 mg|Pantoprazole:40 mg|Levothyroxine:50 mcg|Azithromycin:500 mg|Montelukast:10 mg|Losartan:50 mg|Glimepiride:2 mg|Domperidone:10 mg|Ranitidine:150 mg|Cefixime:200 mg|Ofloxacin:200 mg|Albendazole:400 mg|Fluconazole:150 mg|" +
             "Loratadine:10 mg|Gabapentin:300 mg|Vildagliptin:50 mg|Acyclovir:400 mg").split('|').map { it.split(':') }
+        val others = "nimesulid famotidin serratio diethylcarb chlorphen dextrometh guaiphen guaifen clopidog omepraz phenyleph pseudoeph phenylprop codeine aspirin acetylsal xylomet oxymet pholcod amoxycillin".split(' ')
         val made = listOf("Arvion Remedies Solan", "Kestrel Lifecare Baddi", "Northwind Pharma Indore", "Bluepine Healthcare Surat", "Tamarind Biotech Hosur"); val listed = rows.filter { it.exp > "2027-02" && it.fold.length >= 6 && it.nameWords.isNotEmpty() && it.batch.any(Char::isDigit) }
+            .filter { x -> val s = "${x.product} ${x.brand}".lowercase(); clean.none { it[0].lowercase() in s } && others.none { it in s } } // a listed pack with an ingredient of another pack in the box would be a second, true warning
         var missed = 0; var planted = 0; var extra = 0; var packs = 0; val say = ArrayList<String>()
         repeat(50) { n -> val all = ArrayList<Kept>(); val want = HashMap<Kept, MutableSet<Danger>>(); fun add(text: String, batch: String = "QZX9%04d".format(nr++), exp: String = "20${r.nextInt(28, 31)}-0${r.nextInt(1, 10)}", vararg d: Danger) { val k = pack(text, batch, exp); all += k; want[k] = d.toMutableSet() }
             fun tab(name: String, mg: String) = "${name.uppercase()} $mg Each film coated tablet contains: $name IP $mg Excipients q.s. Mfd. by: ${made.random(r)}"
