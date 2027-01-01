@@ -63,7 +63,7 @@ class Scanner(private val app: App, private val onFound: (Seen) -> Unit, private
     fun next() { fresh = true }
 
     fun picture(p: drugsafe.reader.Picture) {
-        app.firstPicture(); val reader = app.reader.get(); val lists = app.official.get()
+        app.moment(App.PICTURE); val reader = app.reader.get(); val lists = app.official.get()
         val l = live?.takeIf { with === lists } ?: Live(lists.rows).also { live = it; with = lists } // a new list came from another phone: scan again with it
         if (fresh) { l.forget(); fresh = false; code = null }
         if (l.warned) return // the warning stays on the screen until the person goes on
@@ -73,7 +73,7 @@ class Scanner(private val app: App, private val onFound: (Seen) -> Unit, private
             val job = code ?: app.codes(p)
             val near = l.closer
             val page = reader.read(p, LONGEST, Pick::cut, if (l.calm) 10 else if (near) Live.LINES else 24, if (near) Live.SIDE else 640) { onFound(Seen(it, p.width, p.height)) }
-            val now = l.add(page, sight, soon(job)); code = if (job.isDone) null else job // one code job at a time, or they pile up on a slow phone
+            app.moment("first reading"); val now = l.add(page, sight, soon(job)); code = if (job.isDone) null else job // one code job at a time, or they pile up on a slow phone
             now.done?.let { if (it !== told && it.verdict.answer != told?.verdict?.answer) app.note("${it.verdict.answer} after ${it.ms} ms, ${it.frames} pictures, last one ${page.times.all} ms"); told = it }
             onNow(now, Seen(page.boxes, p.width, p.height, now.marks)); broken = 0
         } catch (e: Exception) { if (++broken > 5) throw e } // one bad picture does not end the scan

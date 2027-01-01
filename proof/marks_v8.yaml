@@ -1,0 +1,38 @@
+# New marks for plan 8, fixed on 1 January 2027 at 20:00, before the code they judge.
+# proof/marks_v6.yaml and proof/marks_v7.yaml stay. Where two name the same thing, the stricter mark counts. No mark is lowered after a result is seen.
+start:                               # cold start, 5 times for each build, on the same emulator, and on the phone
+  first_camera_picture_ms_max: 1500  # the mark of plan 7, middle of 5 starts
+  a_change_stays_only_if: the middle of 5 starts is better in both of two runs, and the first reading is not later
+memory:                              # beside the mark of plan 7, which stays and stays missed until it is met
+  rise_of_the_straight_line_over_200_scans_max: 0.10
+real_photos:                         # photos of real packs with a licence on their own page; split by pack and source, seed 42
+  fewest_for_a_score: 20             # with fewer, no score is shown, only examples
+  learning_share: 0.3333
+  blind_part_opened: 1
+  own_row_on_the_list_found_min: 0.90            # Match or Near match
+  own_row_on_the_list_called_not_listed_max: 0
+  row_one_letter_away_called_match_max: 0
+  nothing_like_it_on_the_list_called_match_max: 0
+  batch_read_whole: reported
+  expiry_read_whole: reported
+made_packs_set_t:                    # 300 new packs with new looks, opened once after the last code change. Same marks as set S
+  listed_pack_called_not_listed_share_max: 0.01
+  listed_found_at_1_percent_false_alerts_min: 0.95
+  look_again_on_unlisted_share_max: 0.05
+  runs_with_the_same_numbers: 2
+live_page:
+  same_answer_as_the_app_of_100_min: 100         # tuning packs, same pictures
+  sample_pack_answered_s_max: 5                  # Chrome on GitHub's computer, page already loaded
+  requests_after_loading_max: 0
+  works_without_network_after_loading: true
+  whole_page_mb_max: 25
+  tour_steps_green: 11                           # small and large screen, Chromium, Firefox, WebKit, twice
+  lighthouse_access_min: 95
+  lighthouse_speed_min: 80
+  outside_scripts_cookies_counters_max: 0
+shelf_round:
+  packs_lost_or_counted_twice_max: 0             # 50 made packs one after another
+server:                              # unchanged from plan 7: 200 users, 95 of 100 answers within 200 ms, 0 errors, on every processor
+  curve_users: [50, 100, 200, 400]
+android_versions:
+  opened_scanned_no_crash: [26, 30, 34, newest that runs]

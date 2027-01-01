@@ -13,6 +13,7 @@ android {
         targetSdk = 37
         versionCode = 70
         versionName = "7.0"
+        buildConfigField("String", "START", "\"${providers.gradleProperty("start").orNull ?: "old"}\"") // which way to start is being measured, see proof/start.sh
         ndk { abiFilters += (providers.gradleProperty("abi").orNull ?: "arm64-v8a,armeabi-v7a").split(",") }
     }
     buildTypes {
@@ -24,7 +25,7 @@ android {
         }
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     testOptions { unitTests { isIncludeAndroidResources = true; all { it.systemProperty("roborazzi.test.record", "true"); it.systemProperty("robolectric.graphicsMode", "NATIVE"); it.maxHeapSize = "3g" } } }
     androidResources { noCompress += "onnx" }
     packaging { jniLibs.useLegacyPackaging = true // the reading library is stored packed

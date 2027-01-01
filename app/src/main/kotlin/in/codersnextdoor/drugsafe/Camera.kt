@@ -31,18 +31,18 @@ object Guide { const val LEFT = 0.04f; const val WIDE = 0.92f; const val TOP = 0
 @Composable
 fun Camera(torch: Boolean, modifier: Modifier, onError: (Throwable) -> Unit, area: Area = Area.GUIDE, onPicture: (Picture) -> Unit) {
     val context = LocalContext.current; val owner = LocalLifecycleOwner.current; val now = rememberUpdatedState(onPicture)
-    val worker = remember { Executors.newSingleThreadExecutor() }
-    val controller = remember { controller(context) }
+    val app = context.applicationContext as? App; val worker = remember { Executors.newSingleThreadExecutor() }
+    val controller = remember { app?.moment("screen"); controller(context) }
     DisposableEffect(owner) {
         controller.setImageAnalysisAnalyzer(worker) { image ->
             try { val p = image.use { upright(it, area) }; if (p != null) now.value(p) } catch (e: Throwable) { onError(e) }
         }
         try { controller.bindToLifecycle(owner) } catch (e: Exception) { onError(e) }
-        controller.initializationFuture.addListener({ try { controller.initializationFuture.get() } catch (e: Exception) { onError(e) } }, ContextCompat.getMainExecutor(context))
+        controller.initializationFuture.addListener({ try { controller.initializationFuture.get(); app?.moment("camera library") } catch (e: Exception) { onError(e) } }, ContextCompat.getMainExecutor(context))
         onDispose { controller.clearImageAnalysisAnalyzer(); controller.unbind(); worker.shutdown() }
     }
     controller.enableTorch(torch)
-    AndroidView({ PreviewView(it).apply { scaleType = PreviewView.ScaleType.FILL_CENTER; this.controller = controller } }, modifier)
+    AndroidView({ PreviewView(it).apply { scaleType = PreviewView.ScaleType.FILL_CENTER; this.controller = controller; previewStreamState.observe(owner) { if (it == PreviewView.StreamState.STREAMING) app?.moment("picture on the screen") } } }, modifier)
 }
 
 private fun controller(context: Context) = LifecycleCameraController(context).apply {
