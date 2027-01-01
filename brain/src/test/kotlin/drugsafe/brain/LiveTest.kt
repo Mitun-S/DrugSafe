@@ -134,7 +134,7 @@ class LiveTest {
     }
 
     @Test fun `turning the pack over does not wipe out its batch`() {
-        val h = Hand(stay = true); h.show(page("SAMPLEX 500", "B.No. QZX90817", p = .6f)); assertNull(h.said.last().done)
+        val h = Hand(stay = true); h.show(page("SAMPLEX 500", "Marketed by Bluehill Remedies", "B.No. QZX90817", p = .6f)); assertNull(h.said.last().done)
         h.show(page("KEEP UPRIGHT ALWAYS", "Marketed by Greenfield Lifesciences", "Kasauli Himachal"), 4); assertEquals("QZX90817", h.said.last().batch); assertEquals(Answer.NOT_LISTED, h.show(back).answer())
     }
 
