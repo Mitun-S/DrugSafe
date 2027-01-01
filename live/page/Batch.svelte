@@ -9,11 +9,11 @@
     { k: 'exp', text: 'EXP: 04/2027', say: 'This is the expiry date. The app compares it too, because two makers can use the same batch number.' },
     { k: 'price', text: 'M.R.P. Rs. 18.60 incl. of all taxes', say: 'This is the price.' },
   ]
-  let hit = $state(null)
+  let hit = $state.raw(null) // the line itself, not a copy of it
 </script>
 
 <div class="pack">
-  {#each lines as l}<button class={{ big: l.big, picked: hit === l, found: hit === l && l.k === 'batch' }} onclick={() => (hit = l)}>{l.text}</button>{/each}
+  {#each lines as l}<button class={{ big: l.big, picked: hit === l, found: hit === l && l.k === 'batch' }} aria-pressed={hit === l} onclick={() => (hit = l)}>{l.text}</button>{/each}
 </div>
 <p class="say" aria-live="polite">{hit?.say ?? 'Tap a line on the pack.'}</p>
 <p class="small">A drawn pack. Medicine and maker are made up.</p>

@@ -29,8 +29,6 @@ class App : Application(), androidx.camera.core.CameraXConfig.Provider {
 
     override fun onCreate() {
         super.onCreate()
-        // The camera library needs the longest, so it is asked for first. Without the permission it waits for the scan screen.
-        if (BuildConfig.START == "early" && checkSelfPermission(android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED) androidx.camera.lifecycle.ProcessCameraProvider.getInstance(this)
         official = load.submit(Callable { store.open().also { moment("lists ready") } })
         moment("app")
         reader = load.submit(Callable {

@@ -11,7 +11,7 @@
   import Aside from './Aside.svelte'
   import Proof from './Proof.svelte'
 
-  let at = $state(0), free = $state(false), tongue = $state('en'), loaded = $state(0), lists = $state(null), broken = $state(''), last = $state(null), checked = $state(null), title = $state(), demo = $state(null)
+  let at = $state(0), free = $state(false), tongue = $state('en'), loaded = $state(0), lists = $state.raw(null), broken = $state(''), last = $state.raw(null), checked = $state.raw(null), title = $state(), demo = $state.raw(null)
   const step = $derived(steps[at])
   const scans = $derived(free || scanned.includes(step.id))
 

@@ -3,7 +3,7 @@
   import { month, short, word } from './words.js'
   import Answer from './Answer.svelte'
   let { lists, tongue } = $props()
-  let batch = $state('SR-13'), exp = $state('04/2027'), name = $state('Coldrif'), said = $state(null), text = $state(''), rows = $state(null)
+  let batch = $state('SR-13'), exp = $state('04/2027'), name = $state('Coldrif'), said = $state.raw(null), text = $state(''), rows = $state.raw(null)
   const t = (n, ...p) => word(tongue, n, ...p)
   async function check(e) { e.preventDefault(); said = batch.trim() ? await typed(batch, name, exp) : null }
   async function look() { const asked = text; const r = asked.trim().length > 1 ? await find(asked) : null; if (asked === text) rows = r }

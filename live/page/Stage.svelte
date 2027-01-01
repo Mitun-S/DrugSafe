@@ -7,7 +7,7 @@
   let { pack, upTo, tongue, done = () => {}, took } = $props()
 
   const t = (n, ...p) => word(tongue, n, ...p)
-  let from = $state('rest'), now = $state({ batch: '', exp: '', hint: null }), boxes = $state([]), marks = $state([]), said = $state(null), trouble = $state(''), wide = $state(4), tall = $state(3), stillUrl = $state(''), ms = $state(0)
+  let from = $state('rest'), now = $state.raw({ batch: '', exp: '', hint: null }), boxes = $state.raw([]), marks = $state.raw([]), said = $state.raw(null), trouble = $state(''), wide = $state(4), tall = $state(3), stillUrl = $state(''), ms = $state(0)
   let video = $state(), stream = null, turn = 0
 
   function clear() { now = { batch: '', exp: '', hint: null }; boxes = []; marks = []; said = null; trouble = ''; ms = 0 }

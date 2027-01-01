@@ -1,17 +1,14 @@
 name: start
 on:
-  push:
-    branches: [v4]
-    paths: ["proof/start.sh", "proof/start.py", ".github/workflows/start.yml"]
   workflow_dispatch:
 permissions: { contents: read }
 concurrency: { group: "start-${{ github.ref }}", cancel-in-progress: true }
 jobs:
-  start: # how long from a tap on the icon to the first camera picture, for each way of starting
+  start: # how long from a tap on the icon to the first camera picture, started by hand. On 1 January 2027 three other ways of starting were tried. The best gained 45 and 93 ms on a fresh install and was slower once when compiled, so none was kept
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy: { fail-fast: false, matrix: { round: [1, 2] } }
-    env: { BUILDS: "old early" }
+    env: { BUILDS: "now" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -19,7 +16,7 @@ jobs:
         with: { path: "~/.gradle/caches\n~/.gradle/wrapper", key: "app-apk-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/*') }}", restore-keys: app-apk- }
       - run: |
           export JAVA_HOME=$JAVA_HOME_21_X64; chmod +x gradlew; mkdir builds
-          for b in $BUILDS; do ./gradlew -Pabi=x86_64 -Pstart=$b :app:assembleRelease -q; cp app/build/outputs/apk/release/app-release.apk builds/$b.apk; done; ./gradlew --stop > /dev/null; ls -l builds
+          ./gradlew -Pabi=x86_64 :app:assembleRelease -q; cp app/build/outputs/apk/release/app-release.apk builds/now.apk; ./gradlew --stop > /dev/null; ls -l builds
       - run: bash proof/start.sh
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
