@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import drugsafe.brain.*
@@ -21,10 +22,12 @@ import kotlinx.coroutines.withContext
 
 /** The one live scan of the app. It is kept while the person looks at another place, so nothing has to be read twice. */
 class ScanState(app: App, main: Executor) {
-    var now by mutableStateOf(Now()); var seen by mutableStateOf<Seen?>(null)
-    val scanner = Scanner(app, { s -> main.execute { seen = Seen(s.boxes, s.wide, s.tall, seen?.marks ?: emptyList()) } }) { n, s -> main.execute { now = n; seen = s } }
-    fun next() { now = Now(); seen = null; scanner.next() }
-    fun more() { now = Now(now.batch, now.exp); seen = null; scanner.more() }
+    var now by mutableStateOf(Now()); var seen by mutableStateOf<Seen?>(null); var still by mutableStateOf<ImageBitmap?>(null)
+    val scanner = Scanner(app, { s -> main.execute { seen = Seen(s.boxes, s.wide, s.tall, seen?.marks ?: emptyList()) } }) { n, s -> main.execute { come(n, s) } }
+    /** What was read before the tap must not bring the old answer back. */
+    private fun come(n: Now, s: Seen) { if (scanner.waits) return; now = n; seen = s; if (n.done == null) still = null else if (s.still != null) still = s.still }
+    fun next() { scanner.next(); now = Now(); seen = null; still = null }
+    fun more() { scanner.more(); now = Now(now.batch, now.exp); seen = null; still = null }
 }
 
 /** What lies over the scan besides the camera: typing, a chosen photo and its answer, passing the list on. */

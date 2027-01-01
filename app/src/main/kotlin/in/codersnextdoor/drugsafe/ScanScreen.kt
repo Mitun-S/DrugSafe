@@ -1,5 +1,6 @@
 package `in`.codersnextdoor.drugsafe
 
+import android.graphics.Bitmap
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -26,7 +27,9 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -42,6 +45,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import drugsafe.brain.*
@@ -50,7 +55,7 @@ import drugsafe.reader.look
 import kotlinx.coroutines.delay
 
 /** Where print was found in the picture, and which lines hold the batch and the dates. */
-class Seen(val boxes: List<Quad>, val wide: Int, val tall: Int, val marks: List<Quad> = emptyList())
+class Seen(val boxes: List<Quad>, val wide: Int, val tall: Int, val marks: List<Quad> = emptyList(), val still: ImageBitmap? = null)
 
 /** What the code finder has found by now. The answer never waits for it longer than a moment. */
 fun soon(f: java.util.concurrent.Future<List<String>>): List<String> = try { f.get(60, java.util.concurrent.TimeUnit.MILLISECONDS) } catch (e: Exception) { emptyList() }
@@ -65,6 +70,10 @@ class Scanner(private val app: App, private val onFound: (Seen) -> Unit, private
     @Volatile private var open = false
     fun more() { open = true }
     private var noted = false
+    /** The person went on, but the scan has not started again yet: what still comes in belongs to the pack before. */
+    val waits get() = fresh || open
+    /** False while an answer waits for the person. Asked on the camera's own thread. */
+    fun wants() = waits || live?.rests != true || with !== app.official.get()
 
     fun picture(p: drugsafe.reader.Picture) {
         app.moment(App.PICTURE); val reader = app.reader.get(); val lists = app.official.get()
@@ -80,8 +89,10 @@ class Scanner(private val app: App, private val onFound: (Seen) -> Unit, private
             val page = reader.read(p, LONGEST, Pick::cut, if (l.calm) 10 else if (near) Live.LINES else 24, if (near) Live.SIDE else 640) { onFound(Seen(it, p.width, p.height)) }
             app.moment("first reading"); if (fresh) return // the person went on while this picture was being read
             val now = l.add(page, sight, soon(job)); code = if (job.isDone) null else job // one code job at a time, or they pile up on a slow phone
+            // The answer stands beside the very picture it was read from. It lives only in memory.
+            val still = if (now.done != null && now.done !== told) Bitmap.createBitmap(p.pixels, p.width, p.height, Bitmap.Config.ARGB_8888).asImageBitmap() else null
             now.done?.let { if (it !== told && it.verdict.answer != told?.verdict?.answer) app.note("${it.verdict.answer}, ${l.diary.wait} ms after the batch came into view, last picture ${page.times.all} ms; ${l.diary}"); told = it }
-            onNow(now, Seen(page.boxes, p.width, p.height, now.marks)); broken = 0
+            onNow(now, Seen(page.boxes, p.width, p.height, now.marks, still)); broken = 0
         } catch (e: Exception) { if (++broken > 5) throw e } // one bad picture does not end the scan
         if (l.calm) Thread.sleep(250) // all is known: the phone stays cool
     }
@@ -107,14 +118,14 @@ private fun Field(name: Int, value: String, ink: Color, quiet: Color, modifier: 
 
 /** Everything on the scan screen except the camera itself, so that it can be drawn and checked without a phone. */
 @Composable
-fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: () -> Unit, onNext: () -> Unit, onTest: () -> Unit = {}, onPlace: (Place) -> Unit = {}, onTook: (() -> Unit)? = null, onKeep: (() -> Unit)? = null, onMore: () -> Unit = {}, onType: () -> Unit = {}, onPhoto: () -> Unit = {}, camera: @Composable () -> Unit) {
+fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: () -> Unit, onNext: () -> Unit, onTest: () -> Unit = {}, onPlace: (Place) -> Unit = {}, onTook: (() -> Unit)? = null, onKeep: (() -> Unit)? = null, onMore: () -> Unit = {}, onType: () -> Unit = {}, onPhoto: () -> Unit = {}, still: ImageBitmap? = null, camera: @Composable () -> Unit) {
     val done = now.done; val match = done?.verdict?.answer == Answer.MATCH; Bars(Night.paper, if (match) Ink.paper else Night.paper)
     BoxWithConstraints(Modifier.fillMaxSize().background(Night.paper)) {
         val most = maxHeight * .64f
         // The camera keeps its size and keeps running while an answer lies over it.
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxWidth().weight(1f)) {
-                camera(); if (!match) Marks(seen)
+                camera(); if (done == null) Marks(seen) else if (still != null && !match) Frozen(still)
                 if (!match) Fixed(1.3f) { Row(Modifier.fillMaxWidth().statusBarsPadding().padding(16.dp, 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.list_of, month(listMonth)), Modifier.weight(1f, fill = false).clip(RoundedCornerShape(24.dp)).clickable(onClick = onTest).background(Color(0xD90E1726)).padding(16.dp, 13.dp), Color.White, style = Type.small)
                     Spacer(Modifier.width(8.dp)); Change(Color.White, Color(0xD90E1726)); Spacer(Modifier.width(8.dp)); Row(Modifier.clip(CircleShape).clickable(role = Role.Switch, onClick = onTorch).background(if (torch) Color.White else Color(0xD90E1726)).heightIn(min = 48.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -187,6 +198,12 @@ fun Places(at: Place, onPlace: (Place) -> Unit, inks: Inks = Ink) = Fixed(1.15f)
     }
 } }
 
+/** The picture the answer was read from, in the place where the camera showed it. */
+@Composable
+private fun Frozen(picture: ImageBitmap) = Canvas(Modifier.fillMaxSize().background(Night.paper)) {
+    drawImage(picture, dstOffset = IntOffset((size.width * Guide.LEFT).toInt(), (size.height * Guide.TOP).toInt()), dstSize = IntSize((size.width * Guide.WIDE).toInt(), (size.height * Guide.TALL).toInt()))
+}
+
 /** The four corners of the frame, a line under each piece of print that was found, and a light field over the batch and the dates. */
 @Composable
 private fun Marks(seen: Seen?) = Canvas(Modifier.fillMaxSize()) {
@@ -219,7 +236,7 @@ fun ScanScreen(app: App, scan: ScanState, onTest: () -> Unit, onPlace: (Place) -
     if (f != null) Notice(stringResource(R.string.camera_stopped), f, null) {}
     else if (!may) Notice(stringResource(R.string.camera_title), stringResource(R.string.camera_why), stringResource(R.string.camera_allow), onPlace) {
         if (refused) context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) else ask.launch(Manifest.permission.CAMERA) }
-    else ScanView(listMonth, scan.seen, now, torch, { torch = !torch }, scan::next, onTest, onPlace, onTook, onKeep, scan::more, onType, onPhoto) { Camera(torch && answer != Answer.MATCH, Modifier.fillMaxSize(), { e -> main.execute { fault = e.toString() } }, onPicture = scan.scanner::picture) }
+    else ScanView(listMonth, scan.seen, now, torch, { torch = !torch }, scan::next, onTest, onPlace, onTook, onKeep, scan::more, onType, onPhoto, scan.still) { Camera(torch && answer != Answer.MATCH, Modifier.fillMaxSize(), { e -> main.execute { fault = e.toString() } }, wants = scan.scanner::wants, onPicture = scan.scanner::picture) }
 }
 
 /** Without the camera the lists and My medicines still work, so the way to them stays. */

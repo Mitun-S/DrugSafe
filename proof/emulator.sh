@@ -26,7 +26,11 @@ echo "kept: $(look)"; adb shell am force-stop $APP; adb shell am start -W -n $AP
 grep -q Homepack <<< "$again" || { echo "THE KEPT MEDICINE IS GONE"; good=0; }
 tap Recalls || good=0; adb exec-out screencap -p > shots/5_recalls.png; echo "recalls: $(look | cut -c1-300)"; tap Scan || good=0
 adb emu virtualscene-image wall "$PWD/demo/1_listed_coldrif.jpg"
-for i in 1 2; do sleep 6; adb exec-out screencap -p > shots/1_pack_$i.png; done; echo "swapped, nobody touched the screen: $(look)"
+# The answer of the pack before stays, with its own batch and its own picture, until the person goes on. Then the listed pack is found.
+sleep 8; stays=$(look); adb exec-out screencap -p > shots/1_stays.png; echo "another pack in view, nobody touched the screen: $stays"
+grep -qE '"Not listed"' <<< "${stays//&#10;/ }" && ! grep -q "SR-13" <<< "$stays" || { echo "THE ANSWER DID NOT STAY"; good=0; }
+tap "Scan next" || good=0
+for i in 1 2; do sleep 6; adb exec-out screencap -p > shots/1_pack_$i.png; done; echo "after Scan next: $(look)"
 adb shell uiautomator dump /sdcard/u.xml > /dev/null; adb pull /sdcard/u.xml shots/scan.xml > /dev/null
 grep -oE 'text="[^"]+"' shots/scan.xml | tee shots/scan.txt; hidden=$(grep -cE '="Not( |&#10;)listed"' shots/scan.xml || true)
 grep -qE '="(Match|Near( |&#10;)match)"' shots/scan.xml || { echo "NO WARNING FOR A LISTED PACK IN VIEW"; }

@@ -111,14 +111,15 @@ class LiveTest {
     /** Found on a phone: the answer went away and the scan began again when the phone was lowered. */
     @Test fun `the answer stays until the person goes on`() {
         val h = Hand(stay = true); assertEquals(Answer.NOT_LISTED, h.show(back, 2).answer()); val a = h.said.last()
-        h.show(front, 5); h.show(listed, 10); h.show(page("ORBIDAL TABLETS", "Batch No. KTX40917", "EXP 11/2027"), 10); h.nothing(60_000)
+        h.show(listed, 2); assertSame(a, h.said.last(), "another pack right after the answer"); h.show(page("ORBIDAL TABLETS", "Batch No. KTX40917", "EXP 11/2027"), 10); h.show(front, 5); h.show(listed, 10); h.nothing(60_000)
         assertSame(a, h.said.last()); assertTrue(h.live.rests); h.live.forget(); assertFalse(h.live.rests); assertEquals(Answer.MATCH, h.show(listed).answer())
     }
 
     @Test fun `after the answer a warning can only get stronger`() {
         val n = Hand(stay = true); while (n.said.lastOrNull()?.done == null) n.show(page("COLDRIF SYRUP", "Batch No. SR-13")); assertEquals(Answer.NEAR, n.said.last().answer())
         assertEquals(Answer.MATCH, n.show(listed).answer(), "the same pack, now with its expiry")
-        fun rank(x: Now) = listOf(Answer.NOT_LISTED, Answer.NEAR, Answer.MATCH).indexOf(x.answer()); val rnd = Random(42); var answers = 0
+        fun rank(x: Now) = listOf(Answer.NOT_LISTED, Answer.NEAR, Answer.MATCH).indexOf(x.answer())
+        val rnd = Random(42); var answers = 0
         val some = listOf(front, back, date, nobody, listed, page("COLDRIF SYRUP", "Batch No. SR-13"), page("Batch No. SR-18", p = .6f), page("COLDRIF SYRUP", "Batch No. SR-73", "EXP 04/2027", p = .5f, or = '1'), page("ORBIDAL TABLETS", "Batch No. KTX40917", "EXP 11/2027"))
         repeat(200) { val h = Hand(300, stay = true); var was = -1
             repeat(40) { val now = rank(h.show(some[rnd.nextInt(some.size)])); assertTrue(now >= was, "$was to $now"); was = now }; if (was >= 0) answers++ }

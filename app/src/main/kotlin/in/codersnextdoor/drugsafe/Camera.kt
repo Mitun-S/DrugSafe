@@ -27,15 +27,15 @@ import java.util.concurrent.Executors
 class Area(val left: Float, val top: Float, val wide: Float, val tall: Float) { companion object { val GUIDE = Area(Guide.LEFT, Guide.TOP, Guide.WIDE, Guide.TALL); val ALL = Area(0f, 0f, 1f, 1f) } }
 object Guide { const val LEFT = 0.04f; const val WIDE = 0.92f; const val TOP = 0.16f; const val TALL = 0.42f }
 
-/** Shows the back camera. [onPicture] gets the newest picture, one at a time, on its own thread. Older ones are dropped. */
+/** Shows the back camera. [onPicture] gets the newest picture, one at a time, on its own thread. Older ones are dropped, and so is every picture that nobody [wants]: the phone stays cool. */
 @Composable
-fun Camera(torch: Boolean, modifier: Modifier, onError: (Throwable) -> Unit, area: Area = Area.GUIDE, onPicture: (Picture) -> Unit) {
+fun Camera(torch: Boolean, modifier: Modifier, onError: (Throwable) -> Unit, area: Area = Area.GUIDE, wants: () -> Boolean = { true }, onPicture: (Picture) -> Unit) {
     val context = LocalContext.current; val owner = LocalLifecycleOwner.current; val now = rememberUpdatedState(onPicture)
     val app = context.applicationContext as? App; val worker = remember { Executors.newSingleThreadExecutor() }
     val controller = remember { app?.moment("screen"); controller(context) }
     DisposableEffect(owner) {
         controller.setImageAnalysisAnalyzer(worker) { image ->
-            try { val p = image.use { upright(it, area) }; if (p != null) now.value(p) } catch (e: Throwable) { onError(e) }
+            try { val p = image.use { if (wants()) upright(it, area) else null }; if (p != null) now.value(p) } catch (e: Throwable) { onError(e) }
         }
         try { controller.bindToLifecycle(owner) } catch (e: Exception) { onError(e) }
         controller.initializationFuture.addListener({ try { controller.initializationFuture.get(); app?.moment("camera library") } catch (e: Exception) { onError(e) } }, ContextCompat.getMainExecutor(context))
