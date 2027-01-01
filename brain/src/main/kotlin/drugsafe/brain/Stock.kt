@@ -48,7 +48,7 @@ object Stock {
         if (i % 50 == 0) tell(i); val v = Rule.decide(Pack(listOf(it.batch), it.exp, "${it.name} ${it.maker}"), rows); Found(it, v.answer, v.best?.row) }
 
     /** What goes back, for one supplier or for all: only facts of the list and of the shop's own file. A person reads it and sends it. */
-    fun note(found: List<Found>): String = found.filter { it.answer == Answer.MATCH }.groupBy { it.item.from }.toSortedMap().map { (from, all) ->
+    fun note(found: List<Found>): String = found.filter { it.answer == Answer.MATCH }.groupBy { it.item.from }.entries.sortedBy { it.key }.map { (from, all) ->
         (if (from.isEmpty()) "" else "To: $from\n") + "These batches are on the official failed-batch lists of India. Please take them back.\n" + all.joinToString("\n") { f ->
             "- ${f.item.name}, batch ${f.item.batch}, ${if (f.item.quantity.isEmpty()) "" else "quantity ${f.item.quantity}, "}list of ${f.row!!.months.last()}: ${f.row.batch}, ${f.row.reason}" } }.joinToString("\n\n")
 }

@@ -1,0 +1,26 @@
+{
+  "name": "drugsafe-live",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#platform": "./page/platform.js",
+    "#engine": "./build/compileSync/js/main/productionLibrary/kotlin/drugsafe.mjs"
+  },
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite",
+    "same": "node test/same.mjs"
+  },
+  "dependencies": {
+    "@noble/curves": "2.5.2",
+    "onnxruntime-web": "1.31.1",
+    "zxing-wasm": "3.1.9"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@sveltejs/vite-plugin-svelte": "7.4.0",
+    "svelte": "5.64.0",
+    "vite": "8.4.6",
+    "sharp": "0.35.6"
+  }
+}

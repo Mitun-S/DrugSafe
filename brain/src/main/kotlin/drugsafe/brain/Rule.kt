@@ -17,7 +17,7 @@ class Points(
     val common: Map<String, Double>, val match: Double, val near: Double,
 ) {
     companion object {
-        val learned: Points by lazy { read(Points::class.java.getResourceAsStream("/weights.json")!!.bufferedReader().use { it.readText() }) }
+        val learned: Points by lazy { read(drugsafe.reader.textOf("weights.json")) }
         fun read(text: String): Points {
             val j = Json.parseToJsonElement(text).jsonObject
             fun o(e: JsonElement?) = e!!.jsonObject

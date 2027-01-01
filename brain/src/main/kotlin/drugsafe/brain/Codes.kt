@@ -57,7 +57,7 @@ object Codes {
 
 /** Medicine and maker names. */
 object Names {
-    private val short: Map<String, String> = Names::class.java.getResourceAsStream("/names.txt")!!.bufferedReader().useLines { l -> l.filter { it.isNotBlank() }.associate { it.substringBefore(' ') to it.substringAfter(' ') } }
+    private val short: Map<String, String> = drugsafe.reader.textOf("names.txt").lines().filter { it.isNotBlank() }.associate { it.substringBefore(' ') to it.substringAfter(' ') }
     private val common = ("tablet tablets capsule capsules injection syrup suspension solution oral sodium hydrochloride acid with and for the usp prolonged release gastro " +
         "resistant dispersible film coated drops cream ointment gel powder infusion phosphate sulphate maleate citrate water sterile limited private pharma pharmaceutical " +
         "pharmaceuticals pharmaceutials healthcare laboratories labs lifesciences life sciences health care drugs industries india biotech under investigation mentioned " +

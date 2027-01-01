@@ -29,7 +29,7 @@ object Pick {
     private class Day(val at: Int, val end: Int, val ym: String)
 
     /** Capitals, one for one, so that places stay the same. */
-    private fun up(l: Line) = String(CharArray(l.text.length) { l.text[it].uppercaseChar() })
+    private fun up(l: Line) = CharArray(l.text.length) { l.text[it].uppercaseChar() }.concatToString()
 
     /** The dates in a text, as 2027-04. */
     internal fun dates(text: String) = days(text.uppercase()).map { it.ym }
@@ -41,8 +41,8 @@ object Pick {
     // "Rs.309.18" is not September 2018: prices are blanked first, places stay the same.
     private fun days(s: String) = date.findAll(zeros(price.replace(s) { " ".repeat(it.value.length) })).mapNotNull { m ->
         val g = m.groups; val y = (g[3] ?: g[5])!!.value.toInt(); val mo = g[2]?.let { months.indexOf(it.value) + 1 } ?: g[4]!!.value.toInt()
-        val ym = "%d-%02d".format(java.util.Locale.ROOT, if (y < 100) 2000 + y else y, mo)
-        if (ym >= "2015" && ym < "2036") Day(g[1]!!.range.first, g[1]!!.range.last, ym) else null
+        val ym = "${if (y < 100) 2000 + y else y}-${mo.toString().padStart(2, '0')}"
+        if (ym >= "2015" && ym < "2036") Day(m.range.first, m.range.last, ym) else null
     }.toList()
 
     private fun plainChar(c: Char) = c in 'A'..'Z' || c in '0'..'9'

@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 READER, BRAIN = "reader/src/main/kotlin/drugsafe/reader/", "brain/src/main/kotlin/drugsafe/brain/"
 FAULTS = {
     "no-time-limit": ("reader", READER + "Reader.kt", "if (!closed) run.setTerminate(true)", "if (closed) run.setTerminate(true)"),
-    "upside-down-ignored": ("reader", READER + "Reader.kt", "val over = clear(true) > clear(false)", "val over = false"),
+    "upside-down-ignored": ("reader", READER + "Reading.kt", "val over = clear(true) > clear(false)", "val over = false"),
     "code-alone-matches": ("brain", BRAIN + "Rule.kt", 'return agree >= if (size(s.row.fold) == "short") 2 else 1', "return agree >= 0"),
     "other-expiry-matches": ("brain", BRAIN + "Rule.kt", "if (s.exp == Date.DIFFERENT) return false", ""),
     "seal-not-checked": ("brain", BRAIN + "Lists.kt", 'if (!sealed(bytes, f.text("sig"), key)) throw BadList("seal")', ""),

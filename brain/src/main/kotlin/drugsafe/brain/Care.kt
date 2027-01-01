@@ -12,7 +12,7 @@ class Call(val number: String, val source: String)
 /** What to do after a listed medicine was taken. Only sentences from official pages, chosen by the reason in the list. No dose, no diagnosis. */
 class Care(val now: Boolean, val say: Fact, val signs: List<Fact>) {
     companion object {
-        private val j by lazy { Json.parseToJsonElement(Care::class.java.getResourceAsStream("/care.json")!!.bufferedReader().use { it.readText() }).jsonObject }
+        private val j by lazy { Json.parseToJsonElement(drugsafe.reader.textOf("care.json")).jsonObject }
         private fun JsonElement.t(k: String) = jsonObject[k]!!.jsonPrimitive.content
         private fun fact(e: JsonElement) = Fact(e.t("id"), e.t("en"), e.t("source"), LANGUAGES.associateWith { e.t(it) })
 

@@ -1,0 +1,29 @@
+name: live
+on:
+  push:
+    branches: [v4]
+    paths: ["live/**", "brain/src/main/**", "reader/src/main/**", "app/src/main/assets/**", "proof/set_s.py", ".github/workflows/live.yml"]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "live-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  same: # the app and the live page read the same 100 tuning packs, far and close: same answer, batch, expiry and list line?
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { part: [0, 1, 2, 3, 4] } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: "~/.gradle/caches\n~/.gradle/wrapper\n~/.npm", key: "live-${{ hashFiles('live/*.gradle.kts', 'live/package-lock.json') }}" }
+      - run: |
+          sudo apt-get install -y -qq fonts-liberation > /dev/null && pip install -q pillow==13.0.0
+          PART=${{ matrix.part }}/5 python3 proof/set_s.py tune 100 /tmp/same
+          python3 -c "
+          from pathlib import Path; from PIL import Image
+          for f in Path('/tmp/same').glob('*.jpg'):
+              if f.stem.endswith(('_0', '_stamp')): Image.open(f).convert('RGB').save(f.with_suffix('.png'))"
+          export JAVA_HOME=$JAVA_HOME_21_X64; chmod +x gradlew
+          SAME=/tmp/same ./gradlew -q :brain:test --tests "*SameTest"
+          ./gradlew -p live -q compileProductionLibraryKotlinJs -x kotlinNpmInstall
+          cd live && npm ci --no-audit --no-fund --loglevel=error && npm run -s same /tmp/same

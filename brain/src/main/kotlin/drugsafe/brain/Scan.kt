@@ -2,6 +2,7 @@ package drugsafe.brain
 
 import drugsafe.reader.Page
 import drugsafe.reader.Sight
+import drugsafe.reader.clockMs
 import kotlin.math.ln
 
 /** What the person should do to help the camera. */
@@ -93,7 +94,7 @@ class Frames {
 
 /** One scan. It always ends: with an answer, or with one instruction, never later than [limitMs]. */
 class Scan(private val rows: List<Row>, frames: Frames = Frames(), private val limitMs: Long = LIMIT, private val points: Points = Points.learned,
-           private val clock: () -> Long = { System.nanoTime() / 1_000_000 }) {
+           private val clock: () -> Long = ::clockMs) {
     /** What was seen so far. The next scan of the same pack may go on from here. */
     var frames = frames; private set
     private val began = clock(); private var last = ""; private var used = 0; private var trouble: Hint? = null

@@ -1,8 +1,6 @@
 package drugsafe.brain
 
 import kotlinx.serialization.json.*
-import org.bouncycastle.crypto.params.Ed25519PublicKeyParameters
-import org.bouncycastle.crypto.signers.Ed25519Signer
 
 /** One line of the official failed-batch lists. */
 class Row(
@@ -28,18 +26,15 @@ object Lists {
     private fun hex(s: String): ByteArray { if (s.length % 2 != 0) throw BadList("seal"); return ByteArray(s.length / 2) { s.substring(it * 2, it * 2 + 2).toInt(16).toByte() } }
 
     /** True only when these exact bytes were sealed with our key. */
-    fun sealed(file: ByteArray, seal: String, key: String = PUBLIC_KEY): Boolean = try {
-        val s = hex(seal)
-        s.size == 64 && Ed25519Signer().run { init(false, Ed25519PublicKeyParameters(hex(key), 0)); update(file, 0, file.size); verifySignature(s) }
-    } catch (_: Exception) { false }
+    fun sealed(file: ByteArray, seal: String, key: String = PUBLIC_KEY): Boolean = try { val s = hex(seal); s.size == 64 && rightSeal(file, s, hex(key)) } catch (_: Exception) { false }
 
     /** Reads the manifest, checks every seal, and joins the monthly additions. Throws [BadList] and uses nothing if one file is wrong.
      *  The manifest itself has no seal, so a file could be left out of it. A shorter list would say "not listed" too often: a missing month, too few rows,
      *  or less than [have], the list in use, is refused. */
     fun open(manifest: ByteArray, key: String = PUBLIC_KEY, have: Official? = null, file: (String) -> ByteArray): Official = try { all(manifest, key, have, file) }
-        catch (e: BadList) { throw e } catch (e: Exception) { throw BadList("broken") } catch (e: StackOverflowError) { throw BadList("broken") }
+        catch (e: BadList) { throw e } catch (e: Throwable) { if (tooDeep(e) || e is Exception) throw BadList("broken"); throw e }
 
-    internal fun next(ym: String): String { val n = ym.substring(0, 4).toInt() * 12 + ym.substring(5, 7).toInt(); return "%d-%02d".format(java.util.Locale.ROOT, n / 12, n % 12 + 1) }
+    internal fun next(ym: String): String { val n = ym.substring(0, 4).toInt() * 12 + ym.substring(5, 7).toInt(); return "${n / 12}-${(n % 12 + 1).toString().padStart(2, '0')}" }
 
     private fun all(manifest: ByteArray, key: String, have: Official?, file: (String) -> ByteArray): Official {
         if (manifest.size > 100_000) throw BadList("size")

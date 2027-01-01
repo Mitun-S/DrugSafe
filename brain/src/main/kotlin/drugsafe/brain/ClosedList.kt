@@ -1,6 +1,6 @@
 package drugsafe.brain
 
-import drugsafe.reader.Reader
+import drugsafe.reader.Reading
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.ln
@@ -9,8 +9,8 @@ import kotlin.math.ln1p
 /** The check that FH-2 asks about. A reader gives one best guess. Here we go back to its table of chances
  *  and ask how well the picture itself fits one particular code from the official list. */
 object ClosedList {
-    private val n = Reader.LETTERS.size
-    private val place = HashMap<Char, Int>().apply { Reader.LETTERS.forEachIndexed { i, c -> if (i > 0) putIfAbsent(c, i) } }
+    private val n = Reading.LETTERS.size
+    private val place = HashMap<Char, Int>().apply { Reading.LETTERS.forEachIndexed { i, c -> if (i > 0) getOrPut(c) { i } } }
     private const val NO = Double.NEGATIVE_INFINITY
 
     private fun plus(a: Double, b: Double) = if (a == NO) b else if (b == NO) a else maxOf(a, b) + ln1p(exp(-abs(a - b)))
@@ -37,7 +37,7 @@ object ClosedList {
         val l = s.line.letters
         val from = if (s.from > 0) minOf(l[s.from].from, l[s.from - 1].to + 1) else 0
         val to = if (s.to < l.size - 1) maxOf(l[s.to].to, l[s.to + 1].from - 1) else s.line.steps - 1
-        val read = String(CharArray(s.to - s.from + 1) { l[s.from + it].c })
+        val read = CharArray(s.to - s.from + 1) { l[s.from + it].c }.concatToString()
         val whole = listed.uppercase().trim(); val bare = whole.filter { it in 'A'..'Z' || it in '0'..'9' }
         val best = setOf(whole, bare, whole.replace(" ", ""), dressed(bare, read)).maxOf { chance(s.line.table, from, to, it) }
         return best - chance(s.line.table, from, to, read)

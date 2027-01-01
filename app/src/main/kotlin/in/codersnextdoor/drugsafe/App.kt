@@ -29,14 +29,14 @@ class App : Application(), androidx.camera.core.CameraXConfig.Provider {
 
     override fun onCreate() {
         super.onCreate()
+        // The camera library needs the longest, so it is asked for first. Without the permission it waits for the scan screen.
+        if (BuildConfig.START == "early" && checkSelfPermission(android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED) androidx.camera.lifecycle.ProcessCameraProvider.getInstance(this)
         official = load.submit(Callable { store.open().also { moment("lists ready") } })
         moment("app")
         reader = load.submit(Callable {
-            if (BuildConfig.START == "late") pictured.await(3, java.util.concurrent.TimeUnit.SECONDS)
-            newReader(Setup(threads = threads), BuildConfig.START == "old").also { moment("reader ready") }
+            newReader(Setup(threads = threads)).also { moment("reader ready") }
         })
     }
-    private val pictured = java.util.concurrent.CountDownLatch(1)
 
     /** The lists that came with the app, and newer ones from another phone. */
     val store by lazy { ListStore(java.io.File(filesDir, "lists")) { bytes("lists/$it") } }
@@ -51,7 +51,7 @@ class App : Application(), androidx.camera.core.CameraXConfig.Provider {
     /** When each part of the start was done, in ms after the phone started the app. Only the first time counts. */
     private val moments = java.util.concurrent.ConcurrentHashMap<String, Long>()
     fun moment(name: String) { val ms = android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime()
-        if (moments.putIfAbsent(name, ms) == null) { android.util.Log.i("DrugSafe", "$name $ms ms"); if (name == PICTURE) { pictured.countDown(); note("$name $ms ms after the start") } } }
+        if (moments.putIfAbsent(name, ms) == null) { android.util.Log.i("DrugSafe", "$name $ms ms"); if (name == PICTURE) note("$name $ms ms after the start") } }
 
     /** My medicines. The key lives in the phone's own key store and cannot be copied out of it. */
     val vault by lazy { Vault(java.io.File(filesDir, "mine")) {
@@ -78,7 +78,7 @@ class App : Application(), androidx.camera.core.CameraXConfig.Provider {
         try { copy(p) { finder.read(it) }.mapNotNull { it.text } } catch (e: Exception) { emptyList() }
     })
 
-    fun newReader(s: Setup, warm: Boolean = true) = Reader(bytes("models/det.onnx"), bytes("models/rec.onnx"), s).also { if (warm) it.read(Picture(640, 480, IntArray(640 * 480) { -1 }), 5_000) }
+    fun newReader(s: Setup) = Reader(bytes("models/det.onnx"), bytes("models/rec.onnx"), s).also { it.read(Picture(640, 480, IntArray(640 * 480) { -1 }), 5_000) }
 
     companion object { const val PICTURE = "first camera picture"; val threads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 4) }
 }

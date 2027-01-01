@@ -8,7 +8,7 @@ class Picture(val width: Int, val height: Int, val pixels: IntArray) {
         val x0 = x.coerceIn(0, width - 1); val y0 = y.coerceIn(0, height - 1)
         val cw = w.coerceIn(1, width - x0); val ch = h.coerceIn(1, height - y0)
         val out = IntArray(cw * ch)
-        for (r in 0 until ch) System.arraycopy(pixels, (y0 + r) * width + x0, out, r * cw, cw)
+        for (r in 0 until ch) pixels.copyInto(out, r * cw, (y0 + r) * width + x0, (y0 + r) * width + x0 + cw)
         return Picture(cw, ch, out)
     }
 

@@ -3,6 +3,7 @@ package drugsafe.brain
 import drugsafe.reader.Page
 import drugsafe.reader.Quad
 import drugsafe.reader.Sight
+import drugsafe.reader.clockMs
 
 /** What the scanner knows about the pack in view at this moment. [marks] are the lines that hold the batch and the dates. */
 class Now(val batch: String = "", val exp: String = "", val done: Step.Done? = null, val hint: Hint? = null, val marks: List<Quad> = emptyList())
@@ -10,7 +11,7 @@ class Now(val batch: String = "", val exp: String = "", val done: Step.Done? = n
 /** One scan without an end. It keeps what it has read while the pack moves, turns or leaves the view, and gives the answer as soon as it is known.
  *  It never asks for something it has already read. The memory starts again only when another pack is in view.
  *  After [limitMs] without an answer there is one instruction, so nobody waits for nothing. */
-class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, private val clock: () -> Long = { System.nanoTime() / 1_000_000 }) {
+class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, private val clock: () -> Long = ::clockMs) {
     private var scan = Scan(rows, clock = clock); private var now = Now()
     private var began = clock(); private var moved = began; private var printed = began; private var last = ""; private var held = 0; private var since = 0L; private var strange = 0; private var away = false; private var turn = ""; private var plain = false; private var rival = ""; private var named = false; private var pictures = 0
 
