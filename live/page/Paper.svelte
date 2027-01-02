@@ -66,11 +66,11 @@
   .paper, form, article { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
   img { display: block; width: 100%; max-height: 26rem; object-fit: contain; border-radius: 1rem; background: var(--soft); }
   svg { display: block; width: 100%; max-height: 9rem; border-radius: 0.7rem; background: #fff; }
-  .lead { font-size: 1.3rem; font-weight: 600; }
+  .lead { font-size: min(1.3rem, 6.7vw); font-weight: 600; }
   article { padding: min(1rem, 3vw); border-radius: 1rem; background: var(--soft); gap: 0.6rem; }
   .look { background: var(--again); }
   h3 { font-size: 1.3rem; overflow-wrap: anywhere; }
-  .why { font-weight: 600; overflow-wrap: anywhere; }
+  .why { font-size: min(1.1rem, 6.7vw); font-weight: 600; overflow-wrap: anywhere; }
   .note h3 { margin-top: 1rem; }
   .button:focus-within { outline: 3px solid var(--action); outline-offset: 3px; }
 </style>

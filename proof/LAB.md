@@ -255,3 +255,15 @@ Each protection was also taken out once: 32 planted faults in the app and 32 in 
    155 to 174 MB, and 167 to 120 MB. Weighed every 20 scans it goes up and down between 109 and 186 MB, and the part outside Java stays at 116 to 117 MB. That looks like the cleaner of Java, not like a leak.
    One of the two still ends 12% higher, so the mark stays missed. Weighing at two single moments was a poor way to measure; the curve is better.
 6. gitleaks over the whole history, Trivy and Schemathesis: nothing found.
+
+## 6. Prescriptions, 2 January 2027
+
+The marks were written first (`proof/marks_paper.yaml`). The numbers are in `proof/hand.json` and in the README, written by `proof/hand.py`.
+
+1. **Our reader cannot read handwriting.** It learned print. On the learning part it read about one word in ten right. So the app does not read the prescription. It cuts out the lines, the person reads, and the app helps with names and short words.
+2. **When may it suggest a name?** Five settings were tried on the learning part. Short words and two wrong letters gave more suggestions, and many of them were wrong. Chosen: seven letters or more, clearly read, one letter off at most. It speaks seldom.
+3. **Specks of ink became lines.** Found by looking at the page with real handwriting: eight lines instead of four. Repaired, with a test and a planted fault.
+4. **One line became two** when two words stood a little higher and lower. A test found it. Repaired before the blind part was opened.
+5. **The button said "Read this prescription"**, and below it stood that the app does not read handwriting. It now says "Show the lines".
+
+Not solved: the names offered for the first letters come from the whole list of ingredients. For "par" the third one is "paraoxon", which hardly anybody will find on a prescription.

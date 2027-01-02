@@ -133,7 +133,7 @@
   .lists { display: grid; gap: 0.7rem; margin-bottom: 1.2rem; padding: 1.1rem; border-radius: 1rem; background: var(--soft); font-weight: 600; }
   .back { justify-content: center; margin-top: 0.8rem; }
   .sections { padding: 0; margin-top: 1.5rem; }
-  .sections h2 { margin: 1.1rem 0 0.5rem; font-size: 1.3rem; }
+  .sections h2 { margin: 1.1rem 0 0.5rem; font-size: min(1.3rem, 6.7vw); }
   .sections ul { border-radius: 1rem; background: var(--soft); overflow: hidden; }
   .sections li + li { border-top: 1px solid var(--edge); }
   .sections a { display: block; padding: 0.8rem 1rem; text-decoration: none; }
