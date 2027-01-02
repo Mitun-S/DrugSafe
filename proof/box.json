@@ -25,10 +25,11 @@
    53301925232
   ],
   "more": [
-   53297180190
+   53302951311
   ],
   "live": [
-   53300700412
+   53300700412,
+   53302957852
   ]
  },
  "rows": [
@@ -284,7 +285,7 @@
   },
   {
    "mark": "Jobs of the live page green: three browsers, three languages, network off",
-   "result": "24 of 24",
+   "result": "48 of 48",
    "met": true
   },
   {

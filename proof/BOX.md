@@ -54,6 +54,6 @@ Written by `proof/box.py` from the runs named in `proof/box_runs.json`. Marks: `
 | Wrong lines without a mark: 0 | 0 | met |
 | 200 scans in a row on an emulator that end with "Match" | 200, 200 | met |
 | Walks through the app on an emulator without a fault, each part twice | 10 of 10 | met |
-| Jobs of the live page green: three browsers, three languages, network off | 24 of 24 | met |
+| Jobs of the live page green: three browsers, three languages, network off | 48 of 48 | met |
 | Test jobs green | 23 of 23 | met |
 | Faults planted on purpose that a test notices | 85 of 85 | met |
