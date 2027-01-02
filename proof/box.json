@@ -1,16 +1,16 @@
 {
  "runs": {
   "app": [
-   53265742810
+   53271798270
   ],
   "near": [
-   53265497981
+   53271798262
   ],
   "things": [
-   53265516285
+   53271798277
   ],
   "faults": [
-   53265497994
+   53271798263
   ]
  },
  "rows": [
@@ -32,6 +32,16 @@
   {
    "mark": "Other packs called \"Match\", the same packs: 0",
    "result": "0 of 50",
+   "met": true
+  },
+  {
+   "mark": "Near match said before its missing fact was asked for: 0",
+   "result": "0 of 144",
+   "met": true
+  },
+  {
+   "mark": "Pictures later than 8 seconds without an answer that offer no other way: 0",
+   "result": "0 of 1500",
    "met": true
   },
   {
@@ -57,6 +67,21 @@
   {
    "mark": "False warnings in these boxes: at most 1 in 50 packs",
    "result": "0 in 390 packs",
+   "met": true
+  },
+  {
+   "mark": "Warnings that go away after a scan, a bill line or an edit of the same pack: 0",
+   "result": "0 in 750 steps",
+   "met": true
+  },
+  {
+   "mark": "An order named for a pack with other ingredients: 0",
+   "result": "0 of 370",
+   "met": true
+  },
+  {
+   "mark": "Pages behind the warnings that are not official: 0",
+   "result": "0 of 21",
    "met": true
   },
   {
@@ -86,12 +111,12 @@
   },
   {
    "mark": "Test jobs green",
-   "result": "22 of 22",
+   "result": "23 of 23",
    "met": true
   },
   {
    "mark": "Faults planted on purpose that a test notices",
-   "result": "71 of 71",
+   "result": "80 of 80",
    "met": true
   }
  ]
