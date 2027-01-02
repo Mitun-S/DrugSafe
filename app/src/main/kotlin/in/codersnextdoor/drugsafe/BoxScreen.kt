@@ -46,7 +46,7 @@ fun text(all: List<Warning>): String { val w = all[0]; val others = all.mapNotNu
 
 /** The whole box: what to do with each pack, the most urgent first. [all] is null while the list is being read. */
 @Composable
-fun BoxView(all: List<Checked>?, listMonth: String, trouble: Int?, child: Boolean?, onChild: (Boolean) -> Unit, onEdit: (Kept) -> Unit, onTook: (Listed) -> Unit, onRound: () -> Unit, onBill: () -> Unit, onShop: (Kept, Listed) -> Unit, onCard: () -> Unit, onThrow: () -> Unit, onList: () -> Unit, remind: Boolean, onRemind: (Boolean) -> Unit, onPlace: (Place) -> Unit) =
+fun BoxView(all: List<Checked>?, listMonth: String, trouble: Int?, child: Boolean?, onChild: (Boolean) -> Unit, onEdit: (Kept) -> Unit, onTook: (Listed) -> Unit, onRound: () -> Unit, onBill: () -> Unit, onShop: (Kept, Listed) -> Unit, onCard: () -> Unit, onThrow: () -> Unit, onList: () -> Unit, remind: Boolean, onRemind: (Boolean) -> Unit, onPaper: () -> Unit = {}, onPlace: (Place) -> Unit) =
     Page(stringResource(R.string.mine), null, { Places(Place.MINE, onPlace) }) { Fixed(lists()) { Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         if (trouble != null) Text(stringResource(trouble), color = Ink.text, style = Type.strong)
         if (all != null && all.isEmpty()) {
@@ -70,6 +70,7 @@ fun BoxView(all: List<Checked>?, listMonth: String, trouble: Int?, child: Boolea
         }
         Say(stringResource(R.string.box_more), Ink.action, Ink.onAction, onClick = onRound)
         Say(stringResource(R.string.bill), Ink.soft, Ink.text, onClick = onBill)
+        Say(stringResource(R.string.paper), Ink.soft, Ink.text, onClick = onPaper)
         if (all.any { it.todo != Todo.NOTHING }) Say(stringResource(R.string.card), Ink.soft, Ink.text, onClick = onCard)
         if (child != null) Press(R.string.child_yes.takeIf { child } ?: R.string.child_no, Ink.action) { onChild(!child) }
         Press(if (remind) R.string.remind_on else R.string.remind_off, Ink.action) { onRemind(!remind) }
@@ -99,7 +100,7 @@ private fun One(c: Checked, onEdit: () -> Unit, onTook: (Listed) -> Unit, onShop
 }
 
 @Composable
-private fun Write(word: Int, value: String, below: String? = null, last: Boolean = false, caps: KeyboardCapitalization = KeyboardCapitalization.Sentences, on: (String) -> Unit) = OutlinedTextField(value, on, Modifier.fillMaxWidth(), label = { Fixed(1.3f) { Text(stringResource(word), style = Type.small) } }, textStyle = Type.lead.copy(color = Ink.text), singleLine = true, shape = RoundedCornerShape(14.dp),
+fun Write(word: Int, value: String, below: String? = null, last: Boolean = false, caps: KeyboardCapitalization = KeyboardCapitalization.Sentences, on: (String) -> Unit) = OutlinedTextField(value, on, Modifier.fillMaxWidth(), label = { Fixed(1.3f) { Text(stringResource(word), style = Type.small) } }, textStyle = Type.lead.copy(color = Ink.text), singleLine = true, shape = RoundedCornerShape(14.dp),
     supportingText = below?.let { { Text(it, color = Ink.text, style = Type.small) } }, keyboardOptions = KeyboardOptions(caps, autoCorrectEnabled = false, imeAction = if (last) ImeAction.Done else ImeAction.Next))
 
 /** A person corrects what was read. A warning that the camera gave stays, whatever is written here. */

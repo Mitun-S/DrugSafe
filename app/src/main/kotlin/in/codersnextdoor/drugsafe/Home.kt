@@ -35,7 +35,7 @@ class ScanState(app: App, main: Executor) {
 }
 
 /** What lies over the scan besides the camera: typing, a chosen photo and its answer, passing the list on. */
-private enum class Side { BILL, THROW, TYPE, PHOTO, PASS, SHOW, TAKE }
+private enum class Side { PAPER, BILL, THROW, TYPE, PHOTO, PASS, SHOW, TAKE }
 
 /** Moves between the places. Everything that lies over a place closes with the back key, the newest first. */
 @Composable
@@ -73,6 +73,19 @@ fun Home(app: App, onTest: () -> Unit) {
     val billShoot = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> val f = billFile(context); if (ok) readBill { try { picture(context, Uri.fromFile(f)) } finally { f.delete() } } else f.delete() }
     val billAsk = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { may -> if (may) billShoot.launch(shared(context, billFile(context))) }
     fun shoot() { if (context.checkSelfPermission(android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED) try { billShoot.launch(shared(context, billFile(context))) } catch (e: Exception) { billPick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } else billAsk.launch(android.Manifest.permission.CAMERA) }
+    /** A prescription: the photo is cut into lines, and the person reads them. Nothing of it is saved. */
+    var paper by remember { mutableStateOf(PaperState()) }; var line by remember { mutableStateOf<PaperEdit?>(null) }; var asks by remember { mutableStateOf(false) }; val helper = remember(lists) { lists?.let { Paper(it.rows) } }
+    val told by produceState<List<Told>>(emptyList(), paper.lines, helper, mine, child) { val h = helper; val l = paper.lines.map { it.line }; value = if (h == null) emptyList() else withContext(Dispatchers.Default) { h.check(l, mine.orEmpty(), today.toString(), child) } }
+    fun readPaper(load: () -> drugsafe.reader.Picture?) { reading?.cancel(); paper = PaperState(reading = true); side = Side.PAPER; reading = work.launch {
+        val got = try { withContext(Dispatchers.Default) { load()?.let { p -> shown(p) to Paper.spots(app.reader.get().read(p, Paper.LIMIT, most = Paper.LINES, side = Paper.SIDE)) } } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { null }
+        if (side == Side.PAPER) paper = if (got == null) PaperState(trouble = R.string.photo_bad) else PaperState(photo = got.first, spots = got.second, open = true) } }
+    val paperPick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) readPaper { picture(context, uri) } }
+    val paperShoot = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> val f = billFile(context); if (ok) readPaper { try { picture(context, Uri.fromFile(f)) } finally { f.delete() } } else f.delete() }
+    val paperAsk = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { may -> if (may) paperShoot.launch(shared(context, billFile(context))) }
+    fun pickPaper() = paperPick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    fun shootPaper() { if (context.checkSelfPermission(android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED) try { paperShoot.launch(shared(context, billFile(context))) } catch (e: Exception) { pickPaper() } else paperAsk.launch(android.Manifest.permission.CAMERA) }
+    fun put(all: List<PaperLine>) { paper = PaperState(photo = paper.photo, spots = paper.spots, lines = all, open = paper.photo != null || all.isNotEmpty()); line = null }
+    fun openPaper() { paper = PaperState(); side = Side.PAPER }
     fun share(text: String) { try { context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)) } catch (e: Exception) { } }
     val words = LocalResources.current // follows a change of the language
     /** The list as a file, for phones that are far apart. The seal is checked in the same way as with the moving code. */
@@ -96,13 +109,15 @@ fun Home(app: App, onTest: () -> Unit) {
     val call = { n: String -> try { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", n, null))) } catch (e: Exception) { } }
     val start = { r: Listed -> at = null; card = false; took = r }
 
-    val back: (() -> Unit)? = when { note != null -> { { note = null } }; cards -> { { cards = false } }; billEdit != null -> { { billEdit = null } }; card -> { { card = false } }; took != null -> { { took = null } }; keep != null -> { { keep = null } }; edit != null -> { { edit = null } }; open != null -> { { open = null } }; result != null && side == Side.TYPE -> { { result = null } }; side == Side.SHOW || side == Side.TAKE -> { { side = Side.PASS } }; side != null -> { { close() } }; shop -> { { shop = false } }; place != Place.SCAN -> { { place = Place.SCAN } }; else -> null }
+    val back: (() -> Unit)? = when { note != null -> { { note = null } }; cards -> { { cards = false } }; asks -> { { asks = false } }; line != null -> { { line = null } }; billEdit != null -> { { billEdit = null } }; card -> { { card = false } }; took != null -> { { took = null } }; keep != null -> { { keep = null } }; edit != null -> { { edit = null } }; open != null -> { { open = null } }; result != null && side == Side.TYPE -> { { result = null } }; side == Side.SHOW || side == Side.TAKE -> { { side = Side.PASS } }; side != null -> { { close() } }; shop -> { { shop = false } }; place != Place.SCAN -> { { place = Place.SCAN } }; else -> null }
     val t = took; val k = keep; val e = edit; val o = open; val r = result; val listMonth = lists?.month ?: ""
     when {
         t != null && card -> CardView(t, taken(at, today)) { card = false }
         t != null -> TookView(t, at, { at = it }, call, { card = true }) { took = null }
         note != null -> { val n = note!!; val l = Note.shop(n.first, n.second); NoteView(R.string.shop_card, l.map { it.first to listOf(it.second) }, onShare = { share(Note.text(l)) }) { note = null } }
         cards -> NoteView(R.string.card, Note.box(checked.orEmpty()), Note.sources(checked.orEmpty()), { share(Note.text(checked.orEmpty(), listMonth)) }) { cards = false }
+        asks -> NoteView(R.string.card, Paper.card(told), listOf(Paper.source).map { "${it.name}, read on ${it.read}: ${it.url}" }, { share(Paper.text(told)) }) { asks = false }
+        line != null -> { val x = line!!; PaperEditView(x, paper.photo, { helper?.names(it).orEmpty() }, { new -> put(if (x.at == null) paper.lines + PaperLine(new, x.spot) else paper.lines.mapIndexed { i, l -> if (i == x.at) PaperLine(new, l.spot) else l }) }, x.at?.let { n -> { put(paper.lines.filterIndexed { i, _ -> i != n }) } }) { line = null } }
         billEdit != null -> { val n = billEdit!!; val all = bill.lines.orEmpty(); EditView(all[n].kept, { new -> bill = BillState(lines = all.mapIndexed { i, l -> if (i == n) BillLine(if (new.contents === l.kept.contents) Kept(new.name, new.batch, new.exp, "", new.added) else Kept(new.name, new.batch, new.exp, "", new.added, new.contents), l.sure, true) else l }); billEdit = null }, { bill = BillState(lines = all.filterIndexed { i, _ -> i != n }); billEdit = null }) { billEdit = null } }
         k != null -> KeepView(k, { new -> val old = mine; if (old != null) save(Round.join(old, listOf(new))) { keep = null; place = Place.MINE; close(); scan.next() } }) { keep = null }
         e != null -> EditView(e, { new -> save(mine.orEmpty().map { if (it === e) new else it }) { edit = null } }, { save(mine.orEmpty().filter { it !== e }) { edit = null } }) { edit = null }
@@ -112,12 +127,14 @@ fun Home(app: App, onTest: () -> Unit) {
         side == Side.PHOTO -> PhotoView(bad, pick) { close() }
         side == Side.BILL -> BillView(bill, ::shoot, { billPick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, { n -> if (Codes.fold(bill.lines.orEmpty()[n].kept.batch).isEmpty()) billEdit = n /* without a batch there is nothing to check */ else bill = BillState(lines = bill.lines.orEmpty().mapIndexed { i, l -> if (i == n) BillLine(l.kept, l.sure, !l.take) else l }) }, { billEdit = it },
             { val old = mine; if (old != null) save(Round.join(old, bill.lines.orEmpty().filter { it.take }.map { it.kept })) { close(); place = Place.MINE } }) { close() }
+        side == Side.PAPER -> PaperView(paper, told, ::shootPaper, ::pickPaper, { line = it }, { s, w -> put(paper.lines + PaperLine(w, s)) }, { asks = true }) { paper = PaperState(); close() }
         side == Side.THROW -> ThrowView { close() }
         side == Side.PASS -> PassView(listMonth, { side = Side.SHOW }, { side = Side.TAKE }, { listOpen.launch(arrayOf("*/*")) }, ::send, passed) { close() }
         side == Side.SHOW -> ShowScreen(app, listMonth) { side = Side.PASS }
         side == Side.TAKE -> TakeScreen(app, { lists = it }, ::scanNow) { side = Side.PASS }
         shop -> ShopScreen(lists) { shop = false }
-        place == Place.MINE -> BoxView(checked, listMonth, trouble, child, { c -> child = c; save(mine.orEmpty()) }, { edit = it }, start, ::tour, { bill = BillState(); side = Side.BILL }, { a, b -> note = a to b }, { cards = true }, { side = Side.THROW }, { passed = null; side = Side.PASS }, remind, ::reminds) { place = it }
+        place == Place.MINE -> BoxView(checked, listMonth, trouble, child, { c -> child = c; save(mine.orEmpty()) }, { edit = it }, start, ::tour, { bill = BillState(); side = Side.BILL }, { a, b -> note = a to b }, { cards = true }, { side = Side.THROW }, { passed = null; side = Side.PASS }, remind, ::reminds, ::openPaper) { place = it }
+        place == Place.MENU -> MenuView({ place = it }, { side = Side.TYPE }, ::tour, { bill = BillState(); side = Side.BILL }, ::openPaper, { if (checked.isNullOrEmpty()) place = Place.MINE else cards = true }, { side = Side.THROW }, { shop = true }, { passed = null; side = Side.PASS }, call)
         place == Place.RECALLS -> RecallsView(lists, search, typed, { typed = it }, { open = it }, { shop = true }, { passed = null; side = Side.PASS }) { place = it }
         else -> ScanScreen(app, scan, onTest, { place = it }, { scan.now.done?.verdict?.best?.row?.let(start) }, { scan.now.done?.let { d -> hold(d, scan.now.exp) } }, { scan.now.done?.let(::toShop) }, { side = Side.TYPE }, pick, ::ready)
     }

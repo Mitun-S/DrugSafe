@@ -113,6 +113,9 @@ tap "november.list" || good=0; sleep 5; shot 14_opened; opened=$(look); echo "a 
 ;;
 exam)
 adb emu virtualscene-image wall "$PWD/demo/1_listed_coldrif.jpg"; sleep 3
+# A prescription, written by the person: the menu, a name from its first letters, a short word, and the card.
+adb shell am force-stop $APP; adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 9; tap Menu || good=0; sleep 1; shot 16_menu; press "Check a prescription"; sleep 1; shot 16_paper; press "Type without a photo"; sleep 1
+field "Medicine and strength" Par; shot 16_names; find Paracetamol || { echo "NO NAME FROM THREE LETTERS"; good=0; }; tap Paracetamol || good=0; field "When, as written" 1-0-1; shot 16_line; grep -q "morning, night" <<< "$(look)" || { echo "1-0-1 IS NOT EXPLAINED"; good=0; }; press Save; sleep 2; shot 16_told; press "Card for the pharmacist"; sleep 1; shot 16_card; sheet=$(look); echo "prescription card: $sheet"; grep -q "Does 1-0-1 mean morning, night" <<< "$sheet" || { echo "THE PRESCRIPTION CARD IS NOT WHOLE"; good=0; }
 adb shell am force-stop $APP; adb shell am start -W -n $APP/.MainActivity --ez test true --ei scans 200 > /dev/null; sleep 11; adb exec-out screencap -p > shots/2_test.png
 size=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); w=${size%x*}; h=${size#*x}
 adb shell uiautomator dump /sdcard/u.xml > /dev/null; adb pull /sdcard/u.xml shots/u.xml > /dev/null

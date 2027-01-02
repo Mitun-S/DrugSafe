@@ -138,7 +138,7 @@ class Tour(val packs: Int, val again: Boolean)
 /** "Near match", and one missing fact would settle it. */
 val Step.Done.next get() = verdict.answer == Answer.NEAR && ask != null
 
-enum class Place(val icon: Int, val word: Int) { SCAN(R.drawable.ic_barcode_scanner, R.string.scan), MINE(R.drawable.ic_pill, R.string.mine), RECALLS(R.drawable.ic_notifications, R.string.recalls) }
+enum class Place(val icon: Int, val word: Int) { SCAN(R.drawable.ic_barcode_scanner, R.string.scan), MINE(R.drawable.ic_pill, R.string.mine), RECALLS(R.drawable.ic_notifications, R.string.recalls), MENU(R.drawable.ic_menu, R.string.menu) }
 
 @Composable
 fun hintText(h: Hint?) = stringResource(when (h) { Hint.LIGHT -> R.string.hint_light; Hint.GLARE -> R.string.hint_glare; Hint.STILL -> R.string.hint_still; Hint.CLOSER -> R.string.hint_closer; Hint.TURN -> R.string.hint_turn
@@ -258,7 +258,7 @@ fun Fixed(most: Float, content: @Composable () -> Unit) { val d = LocalDensity.c
 fun Places(at: Place, onPlace: (Place) -> Unit, inks: Inks = Ink) = Fixed(1.05f) { Row(Modifier.fillMaxWidth().background(inks.paper).navigationBarsPadding().padding(4.dp, 0.dp, 4.dp, 8.dp)) {
     for (p in Place.entries) { val c = if (p == at) inks.text else inks.quiet
         Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Tab) { onPlace(p) }.heightIn(min = 56.dp).padding(1.dp, 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(painterResource(p.icon), null, tint = c); Text(stringResource(p.word), color = c, style = if (p == at) Type.small.copy(fontWeight = FontWeight(700)) else Type.small, textAlign = TextAlign.Center) }
+            Icon(painterResource(p.icon), null, tint = c); Text(stringResource(p.word), color = c, style = Type.small.copy(fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight(if (p == at) 700 else 400)), textAlign = TextAlign.Center) }
     }
 } }
 
