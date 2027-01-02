@@ -39,7 +39,7 @@ fun inside(k: Kept, most: Int = 3): String = k.contents.parts.filter { it.name i
 
 /** The warning in words. */
 @Composable
-fun text(all: List<Warning>): String { val w = all[0]; val others = all.mapNotNull { it.other }.map { title(it) }.distinct().joinToString("; "); return when (w.danger) {
+fun text(all: List<Warning>): String { val w = all[0]; val others = all.mapNotNull { x -> x.other?.let { title(it, x.otherRow) } }.distinct().joinToString("; "); return when (w.danger) {
     Danger.FAILED -> stringResource(R.string.w_failed, month(w.row?.months?.last() ?: "")); Danger.UNSURE -> stringResource(R.string.w_unsure); Danger.EXPIRED -> stringResource(R.string.expired); Danger.SOON -> stringResource(R.string.soon)
     Danger.BANNED -> stringResource(R.string.w_banned, w.what.substringBefore(", ")); Danger.CHILD -> stringResource(if (w.strict) R.string.w_child else R.string.w_child_ask, w.age)
     Danger.PAIR -> stringResource(R.string.w_pair, others); Danger.TWICE -> stringResource(R.string.w_twice, substance(w.what), others) } }

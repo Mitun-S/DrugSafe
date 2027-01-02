@@ -12,9 +12,11 @@ private fun of(vararg all: Pair<String, Any?>): dynamic { val o = js("({})"); fo
 private fun row(r: Row) = of("id" to r.id, "batch" to r.batch, "product" to r.product, "brand" to r.brand, "maker" to r.maker, "mfg" to r.mfg, "exp" to r.exp, "reason" to r.reason, "group" to r.group, "kind" to r.kind, "month" to r.months.last(), "lab" to r.lab)
 private fun fact(f: Fact) = of("en" to f.en, "ta" to f.draft("ta"), "hi" to f.draft("hi"), "source" to Care.sources[f.source], "link" to Care.page(f.source))
 private fun frame(q: Quad, x: Float = 0f, y: Float = 0f): Any = arrayOf(Array(4) { q.x[it] + x }, Array(4) { q.y[it] + y })
-private fun danger(w: Warning): Any = of("danger" to w.danger.name, "what" to w.what, "age" to w.age, "strict" to w.strict, "source" to w.source.name, "link" to w.source.url, "row" to w.row?.let(::row), "other" to w.other?.let { Note.name(it) },
+private fun danger(w: Warning): Any = of("danger" to w.danger.name, "what" to w.what, "age" to w.age, "strict" to w.strict, "source" to w.source.name, "link" to w.source.url, "row" to w.row?.let(::row), "other" to w.other?.let { Note.name(it, w.otherRow) },
     "word" to of("en" to sub(w, "en"), "ta" to sub(w, "ta"), "hi" to sub(w, "hi")))
-private fun sub(w: Warning, lang: String) = if (w.danger == Danger.TWICE) Substance.word(w.what, lang) else w.what
+/** The name in this language, with the English one beside it, because that is what the pack says. */
+private fun named(name: String, lang: String): String { val en = name.replaceFirstChar(Char::uppercase); val own = Substance.word(name, lang); return if (own == null) en else "$own ($en)" }
+private fun sub(w: Warning, lang: String) = if (w.danger == Danger.TWICE) named(w.what, lang) else w.what
 private fun pairs(all: List<Pair<String, List<String>>>) = all.map { arrayOf(it.first, it.second.toTypedArray()) }.toTypedArray()
 private fun said(v: Verdict, batch: String, exp: String, ask: Ask?) = of("answer" to v.answer.name, "batch" to batch, "exp" to exp, "ask" to ask?.name, "row" to v.best?.row?.let(::row))
 
@@ -80,7 +82,7 @@ class Engine(manifest: ByteArray, file: (String) -> ByteArray, private val run: 
     /** The whole box against every rule. [old]: with the lists of one month ago. [child]: a child under five lives here, "" is not answered yet. */
     fun box(today: String, old: Boolean, child: String): Array<dynamic> = Box(if (old) before else official.rows).check(kept, today, child.ifEmpty { null }?.toBooleanStrict()).map { c -> val k = c.kept
         of("id" to k.id, "todo" to c.todo.name, "name" to Note.name(k, c.warnings.firstOrNull { it.danger == Danger.FAILED }?.row), "batch" to k.batch, "exp" to k.exp, "own" to k.name, "written" to written(k), "whole" to k.contents.whole, "warnings" to c.warnings.map(::danger).toTypedArray(),
-            "parts" to of(*listOf("en", "ta", "hi").map { l -> l to k.contents.parts.joinToString(", ") { "${Substance.word(it.name, l)} ${it.amount}".trim() } }.toTypedArray())) }.toTypedArray()
+            "parts" to of(*listOf("en", "ta", "hi").map { l -> l to k.contents.parts.joinToString(", ") { "${named(it.name, l)} ${it.amount}".trim() } }.toTypedArray())) }.toTypedArray()
     fun card(today: String): dynamic { val all = Box(official.rows).check(kept, today); return of("lines" to pairs(Note.box(all)), "from" to Note.sources(all).toTypedArray(), "text" to Note.text(all, official.month)) }
     fun forShop(id: String): dynamic { val k = kept.first { it.id == id }; val r = Box(official.rows).check(listOf(k), "").first().warnings.firstOrNull { it.danger == Danger.FAILED }?.row ?: return null; val l = Note.shop(k, r); return of("lines" to pairs(l.map { it.first to listOf(it.second) }), "text" to Note.text(l)) }
 

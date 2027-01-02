@@ -65,7 +65,6 @@
         {#if step.film}<div><dt>{o('film')}</dt><dd>{#if film}<a href={film} target="_blank" rel="noreferrer">{o('at', step.film)}</a>{:else}{o('at', step.film)}{/if}</dd></div>{/if}
       </dl>
     {/if}
-    {#if tongue !== 'en'}<p class="small">{word(tongue, 'draft')}</p>{/if}
     {#if !free}
       <div class="row move">
         {#if at > 0}<button onclick={() => go(at - 1)}>{word(tongue, 'back')}</button>{/if}
@@ -105,12 +104,12 @@
 
 <footer>
   <p class="small">{lists ? o('lists_to', month(lists.month, tongue)) : ''} {o('from_us')} <a href={code}>{o('code')}</a></p>
-  <p class="small">{o('limits')}</p>
+  <p class="small">{o('limits')}{#if tongue !== 'en'} {word(tongue, 'draft')}{/if}</p>
 </footer>
 
 <style>
   header, nav, main, footer { max-width: 78rem; margin: 0 auto; padding-inline: clamp(1rem, 4vw, 3rem); }
-  header { display: flex; align-items: center; gap: 0.75rem; padding-block: 0.75rem; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding-block: 0.75rem; }
   .name { margin-right: auto; color: var(--ink); font-size: 1.4rem; font-weight: 800; font-stretch: 112%; text-decoration: none; }
   .tongue select { width: auto; min-height: 3rem; }
   nav ol { display: flex; gap: 0.3rem; }
@@ -130,7 +129,7 @@
   .move button { min-width: 7rem; }
   .lists { display: grid; gap: 0.7rem; margin-bottom: 1.2rem; padding: 1.1rem; border-radius: 1rem; background: var(--soft); font-weight: 600; }
   .back { justify-content: center; margin-top: 0.8rem; }
-  .front { display: block; width: 100%; border-radius: 1.2rem; margin-bottom: 0.6rem; }
+  .front { display: block; width: 100%; height: auto; border-radius: 1.2rem; margin-bottom: 0.6rem; }
   .wait { display: grid; gap: 0.75rem; padding: 2rem; border-radius: 1.2rem; background: var(--soft); font-weight: 600; }
   progress { width: 100%; height: 0.8rem; accent-color: var(--action); }
   .install ol { display: grid; gap: 1.1rem; margin-bottom: 1.25rem; }

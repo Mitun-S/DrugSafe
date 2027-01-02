@@ -12,6 +12,8 @@ enum class Todo { NO, ASK, NOTHING }
 
 /** One warning. [what] is the ingredient or the order it is about, [other] the other pack, [age] the age in the rule for children. [strict] is false when the page only says "some medicines". */
 class Warning(val danger: Danger, val source: Source, val row: Row? = null, val what: String = "", val other: Kept? = null, val age: Int = 0, val strict: Boolean = true) {
+    /** The line of the list for [other], when that pack is listed. So it has the same name here as on its own card. */
+    var otherRow: Row? = null; internal set
     val todo get() = when (danger) { Danger.FAILED, Danger.EXPIRED -> Todo.NO; Danger.SOON -> Todo.NOTHING; else -> Todo.ASK }
     internal val id get() = "$danger $what ${row?.id} ${other?.id}"
 }
@@ -48,6 +50,8 @@ class Box(private val rows: List<Row>) {
             for (x in listOfNotNull(k, k.seen)) for (y in alone(x, if (x === k) v else verdict(x), today, child != false) + all.filter { it !== k }.flatMap { o -> listOfNotNull(o, o.seen).flatMap { together(x, it, o) } }) w.getOrPut(y.id) { y }
             if (w.values.any { it.danger == Danger.FAILED }) w.entries.removeAll { it.value.danger == Danger.UNSURE }; if (w.values.any { it.danger == Danger.EXPIRED }) w.entries.removeAll { it.value.danger == Danger.SOON }
             Checked(k, v, w.values.sortedBy { it.danger.ordinal }) }
+        val listed = done.flatMap { c -> val r = c.warnings.firstOrNull { it.danger == Danger.FAILED }?.row; listOfNotNull(c.kept, c.kept.seen).map { it.id to r } }.toMap()
+        for (c in done) for (w in c.warnings) w.other?.let { w.otherRow = listed[it.id] }
         return done.sortedWith(compareBy({ it.todo.ordinal }, { it.warnings.firstOrNull()?.danger?.ordinal ?: 99 }, { it.kept.name.lowercase() }))
     }
 

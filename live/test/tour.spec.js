@@ -23,7 +23,7 @@ test('all steps work with the network off', async ({ page }) => {
   await press(page, 'Start the tour')
   // the whole box, with the lists of October
   await press(page, 'Show these 7 packs'); await expect(pack(page, 'SR-13')).toBeVisible({ timeout: 150_000 })
-  await expect(page.locator('article')).toHaveCount(7)
+  await expect(page.locator('article')).toHaveCount(7); await expect(page.locator('.box')).not.toContainText(/null|undefined|NaN/); await expect(pack(page, 'XFV51288')).toContainText('Coldrif')
   for (const [b, todo] of Object.entries({ 'SR-13': 'NO', XCW60219: 'ASK', XFV51288: 'ASK', XWR26441: 'ASK', XAS70335: 'ASK', GTDI6068: 'NOTHING', XPN40127: 'NOTHING' })) await expect(pack(page, b), b).toHaveAttribute('data-todo', todo)
   await expect(pack(page, 'XCW60219')).toContainText('S.O. 3385(E)'); await expect(pack(page, 'XFV51288')).toContainText('Paracetamol is also in'); await expect(pack(page, 'XWR26441')).toContainText('Ask before taking it together')
   await press(page, 'Card for the pharmacist'); await expect(page.locator('.note')).toContainText('GTDI6068'); await expect(page.locator('.note')).toContainText('https://')
@@ -57,7 +57,7 @@ test('a pack is kept, corrected, thrown away and asked about', async ({ page }) 
   const old = pack(page, 'XQZ70001'); await expect(old).toHaveAttribute('data-todo', 'NO'); await old.getByRole('button', { name: 'How to throw it away' }).click(); await expect(page.locator('.note')).toContainText('take-back place'); await page.locator('.note').getByRole('button', { name: 'Back' }).click()
   // a wrong date is refused, a right one and the ingredient are taken
   await old.getByRole('button', { name: 'Edit' }).click(); await page.getByLabel('Expiry').fill('13/20'); await press(page, 'Save'); await expect(page.getByRole('alert')).toContainText('04/2027')
-  await page.getByLabel('Expiry').fill('04/2031'); await page.getByLabel('What is in it').fill('Paracetamol 500 mg'); await press(page, 'Save'); await expect(old).toHaveAttribute('data-todo', 'NOTHING'); await expect(old).toContainText('Paracetamol 500 mg'); await expect(old).toContainText('April 2031')
+  await page.getByLabel('Expiry').fill('04/2031'); await page.getByLabel('What is in it').fill('Paracetamol 500 mg'); await press(page, 'Save'); await expect(old).toContainText('Paracetamol 500 mg'); await expect(old).toContainText('April 2031'); await expect(old).toHaveAttribute('data-todo', 'NO') // an edit never takes a warning away
   // the batch of a failed one: the box says it, and leads to what to do after taking it
   await old.getByRole('button', { name: 'Edit' }).click(); await page.getByLabel('Batch', { exact: true }).fill('SR-13'); await page.getByLabel('Name of the medicine').fill('Coldrif'); await page.getByLabel('Expiry').fill('04/2027'); await press(page, 'Save')
   await expect(pack(page, 'SR-13')).toHaveAttribute('data-todo', 'NO'); await pack(page, 'SR-13').getByRole('button', { name: 'I already took it' }).click(); await expect(page.getByText('It may contain poison')).toBeVisible()
@@ -85,7 +85,7 @@ test('a batch code alone is never a match, and no word promises anything', async
 
 test('the sentences of the page are short, the same in all languages, and promise nothing', () => {
   const places = (s) => [...s.matchAll(/%\d/g)].map((m) => m[0]).sort().join(), long = [], odd = []
-  const look = (k, trio) => { expect(trio.length, k).toBe(3); expect(new Set(trio.map(places)).size, k).toBe(1); for (const s of trio) { for (const one of s.split(/[.?!]\s/)) if (one.trim().split(/\s+/).length > 16) long.push(`${k}: ${one}`); if (/[\u2013\u2014]|\bsafe\b|\bgenuine\b|பாதுகாப்பான|सुरक्षित/i.test(s)) odd.push(`${k}: ${s}`) } }
+  const look = (k, trio) => { expect(trio.length, k).toBe(3); expect(new Set(trio.map(places)).size, k).toBe(1); for (const s of trio) { for (const one of s.split(/[.?!।:]\s/)) if (one.trim().split(/\s+/).length > 16) long.push(`${k}: ${one}`); if (/[\u2013\u2014]|\bsafe\b|\bgenuine\b|பாதுகாப்பான|सुरक्षित/i.test(s)) odd.push(`${k}: ${s}`) } }
   for (const [k, trio] of Object.entries(text)) look(k, trio)
   for (const k of Object.keys(steps)) for (const f of ['name', 'title', 'todo', 'see']) { const trio = ['en', 'ta', 'hi'].map((t) => guide(t, k)[f]); if (trio[0]) look(`${k}.${f}`, trio); else expect(trio.every((x) => !x), `${k}.${f}`).toBe(true) }
   expect(long).toEqual([]); expect(odd).toEqual([])
@@ -115,6 +115,7 @@ for (const tongue of (process.env.PICTURES ?? '').split(' ').filter(Boolean)) fo
   const see = async (n) => {
     await page.waitForTimeout(250); if ((await wider(page)) > 0) faults.push(`${n}: wider than the screen`)
     faults.push(...(await page.evaluate(() => [...document.querySelectorAll('button, a.button, label.button, h1, h2, h3, dt, legend')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline').map((e) => `cut off: ${e.textContent.trim().slice(0, 60)}`))).map((f) => `${n}: ${f}`))
+    if (/\b(null|undefined|NaN)\b/.test(await page.locator('main').innerText())) faults.push(`${n}: an empty value`)
     await page.screenshot({ path: `pictures/${n}.${tag}.jpg`, type: 'jpeg', quality: 60, fullPage: true })
   }
   const scan = async (k) => { await go(page, k); await page.getByRole('button', { name: o('scan_this'), exact: true }).click(); await expect(page.locator('[data-answer]')).toBeVisible({ timeout: 60_000 }); await see(`${k}_answer`) }
@@ -123,7 +124,7 @@ for (const tongue of (process.env.PICTURES ?? '').split(' ').filter(Boolean)) fo
   await go(page, 'new-list'); await page.locator('.lists button').click(); await see('new_list')
   await go(page, 'bill'); await page.getByRole('button', { name: o('read_bill'), exact: true }).click(); await expect(page.getByText('XTM40917')).toBeVisible({ timeout: 90_000 }); await see('bill_lines')
   await go(page, 'match'); await page.getByRole('button', { name: o('scan_this'), exact: true }).click(); await page.waitForTimeout(500); await see('match_runs'); await expect(page.locator('[data-answer]')).toBeVisible({ timeout: 60_000 }); await see('match_answer'); await scan('near')
-  await go(page, 'taken'); await see('taken'); await go(page, 'shop'); await page.getByRole('button', { name: o('sample_stock'), exact: true }).click(); await expect(page.locator('.sum')).toBeVisible(); await see('shop')
+  await go(page, 'taken'); await expect(page.locator('.care')).toBeVisible({ timeout: 20_000 }); await see('taken'); await go(page, 'shop'); await page.getByRole('button', { name: o('sample_stock'), exact: true }).click(); await expect(page.locator('.sum')).toBeVisible(); await see('shop')
   for (const k of ['aside', 'proof', 'batch', 'search', 'install', 'scan']) { await go(page, k); await see(k) }
   expect(faults).toEqual([]); expect(wrong).toEqual([])
 })
