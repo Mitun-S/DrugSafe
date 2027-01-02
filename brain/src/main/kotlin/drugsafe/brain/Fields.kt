@@ -23,7 +23,7 @@ object Pick {
     private val batch = Regex("(?:\\bB(?:ATCH)?[.,:\\s]*N[O0Q][.,:;\\s]*|\\bB(?:ATCH)?[.\\s]\\s?[NMWH]{1,2}[O0QD][.:]|\\bB\\.\\s?[NMWH][O0Q](?=[A-Z0-9])|(?<![A-Z0-9])8\\.\\s?N[O0Q][.:]|\\bBATCH(?:\\s*(?:NUMBER|CODE))?|\\bLOT(?:\\s*N[O0])?|\\bB[./]?N(?=[.:\\s]))[\\s.:;,\\-]*")
     private val expiry = Regex("E[XK]P(?:IRY)?|USE\\s*BEFORE|BEST\\s*BEFORE")
     private val made = Regex("MF[GD]|M[FA]NU?F|PKD|DOM\\b")
-    private val notCode = Regex("^(?:MFG|MFD|MFR|EXP(?![A-Z]{1,2}-\\d{3})|EXPIRY|MRP|M\\.?R\\.?P|RS(?!\\d{4})|DATE|NO(?!\\d{3})|INCL|PRICE|LIC(?!\\d{3})|PKD)")
+    private val notCode = Regex("^(?:MFG|MFD|MFR|EXP(?![A-Z]{1,2}-\\d{3})|EXPIRY|MRP|M\\.?R\\.?P|RS(?![A-Z]{0,2}\\d{4})|DATE|NO(?!\\d{3})|INCL|PRICE|LIC(?!\\d{3})|PKD)")
     private val money = Regex("MRP|M\\.R\\.P|RS\\.?\\s*\\d|LIC|₹|TAX")
     private val price = Regex("(?:M\\.?R\\.?P|RS|INR|₹)[\\s.:,]*(?:RS|INR|₹)?[\\s.:,/]*\\d[\\d,]*(?:\\.\\d{1,2})?")
     private val word = Regex("[A-Z0-9][A-Z0-9\\-/]{3,14}")
