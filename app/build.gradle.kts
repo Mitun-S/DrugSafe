@@ -11,8 +11,8 @@ android {
         applicationId = "in.codersnextdoor.drugsafe"
         minSdk = 26
         targetSdk = 37
-        versionCode = 70
-        versionName = "7.0"
+        versionCode = 71
+        versionName = "7.1"
         ndk { abiFilters += (providers.gradleProperty("abi").orNull ?: "arm64-v8a,armeabi-v7a").split(",") }
     }
     buildTypes {
