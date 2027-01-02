@@ -71,13 +71,14 @@
 
 <style>
   .box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
-  .new { padding: 0.9rem 1.1rem; border: 3px solid var(--listed); border-radius: 1rem; font-size: 1.35rem; line-height: 1.2; font-weight: 700; }
+  .new { padding: 0.9rem 1.1rem; border: 3px solid var(--listed); border-radius: 1rem; font-size: min(1.35rem, 10vw); line-height: 1.2; font-weight: 700; }
   .ask { display: grid; gap: 0.7rem; padding: 1rem min(1.1rem, 5vw); border-radius: 1rem; background: var(--soft); font-size: min(1.25rem, 9.5vw); font-weight: 600; }
   .ask button:not(.go) { background: #fff; }
   .head { margin-top: 0.5rem; }
   .head span { color: var(--quiet); font-weight: 500; }
   article { display: grid; gap: 0.35rem; padding: 1rem min(1.1rem, 5vw) 0.8rem; border-radius: 1rem; background: var(--soft); overflow-wrap: anywhere; }
-  h3 { margin: 0; font-size: 1.3rem; line-height: 1.2; }
+  article p { font-size: min(1.125rem, 8.8vw); }
+  h3 { margin: 0; font-size: min(1.3rem, 10vw); line-height: 1.2; }
   .why { font-weight: 600; }
   .why a { display: block; color: inherit; font-size: 1rem; font-weight: 400; }
   .NO { background: var(--listed); color: #fff; }

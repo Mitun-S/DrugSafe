@@ -137,8 +137,8 @@
   .panel .white { background: #fff; color: var(--ink); }
   .button:focus-within { outline: 3px solid #a9bcff; outline-offset: 3px; }
   .pill { min-height: 2.9rem; margin-bottom: 0.6rem; text-align: center; }
-  .pill span { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 0.9rem; max-width: 100%; padding: 0.4rem 1.2rem; border-radius: 1.5rem; background: #fff; color: var(--quiet); font-weight: 600; overflow-wrap: anywhere; }
-  .pill b { color: var(--ink); font-size: 1.35rem; }
+  .pill span { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 0.9rem; max-width: 100%; padding: 0.4rem min(1.2rem, 4vw); border-radius: 1.5rem; background: #fff; color: var(--quiet); font-weight: 600; overflow-wrap: anywhere; }
+  .pill b { color: var(--ink); font-size: min(1.35rem, 8vw); } /* a batch stays in one line */
   .lead { min-height: 2rem; font-size: min(1.4rem, 9.5vw); line-height: 1.2; font-weight: 600; text-align: center; }
   .done { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: 0.8rem; }
   .count { font-size: 2rem; line-height: 1.1; font-weight: 800; }

@@ -115,6 +115,11 @@ for (const tongue of (process.env.PICTURES ?? '').split(' ').filter(Boolean)) fo
   const see = async (n) => {
     await page.waitForTimeout(250); if ((await wider(page)) > 0) faults.push(`${n}: wider than the screen`)
     faults.push(...(await page.evaluate(() => [...document.querySelectorAll('button, a.button, label.button, h1, h2, h3, dt, legend')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline').map((e) => `cut off: ${e.textContent.trim().slice(0, 60)}`))).map((f) => `${n}: ${f}`))
+    faults.push(...(await page.evaluate((big) => [...document.querySelectorAll('button, h1, h2, h3, .pill b, .say, .lead, article p')].filter((e) => e.offsetParent).flatMap((e) => {
+      const out = big && parseFloat(getComputedStyle(e).fontSize) < 24 ? [`too small: ${e.textContent.trim().slice(0, 40)}`] : [], walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT)
+      while (walk.nextNode()) for (const w of walk.currentNode.data.matchAll(/[^\s\-/]+/g)) { const r = document.createRange(); r.setStart(walk.currentNode, w.index); r.setEnd(walk.currentNode, w.index + w[0].length); if (new Set([...r.getClientRects()].map((x) => Math.round(x.top / 12))).size > 1) out.push(`a word in two lines: ${w[0]}`) }
+      return out
+    }), big)).map((f) => `${n}: ${f}`))
     if (/\b(null|undefined|NaN)\b/.test(await page.locator('main').innerText())) faults.push(`${n}: an empty value`)
     await page.screenshot({ path: `pictures/${n}.${tag}.jpg`, type: 'jpeg', quality: 60, fullPage: true })
   }
