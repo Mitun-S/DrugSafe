@@ -69,6 +69,8 @@ No doctor has checked this page yet. The app says so itself.
 
 ## 7. Check a prescription
 
+The live page has this. The app has it from version 7.1 on, version 7.0 does not. The same is true for the menu with sections.
+
 1. **Menu**, then **Check a prescription**, then **Take photo**, **Choose photo** or **Type without a photo**.
 2. Each line of the paper is shown large. On a line with a medicine tap **Write what you read**. Type at least three letters and tap the right name. Add the strength, for example 650 mg.
 3. Under **When, as written** type what stands on the paper, for example 1-0-1 or BD.
@@ -104,4 +106,4 @@ The saved box is checked again by itself. A list that was changed or is older is
 | "Not found yet" | **Take photo** or **Type batch** |
 | The voice says nothing | The phone has no voice for this language. Change the language at the top |
 
-The same steps can be tried without a phone on [the live page](https://mitun-s.github.io/DrugSafe/).
+The same menu can be tried without a phone on [the live page](https://mitun-s.github.io/DrugSafe/): press **Dive in**. The page cannot pass a list on, cannot remind you each month, and forgets the box when it is closed.

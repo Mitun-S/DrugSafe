@@ -2,7 +2,7 @@
 
 Length 4:20. The rule says 3 to 5 minutes. Film each shot on its own, then join them. No pause longer than 2 seconds.
 **Bold** is spoken. Speak as to a friend. Read each line once aloud before you film it.
-The live page shows the same things in the same order, so a viewer can stop the film and do each step.
+The live page shows the same things in the same order under "Step by step", so a viewer can stop the film and do each step.
 
 ## Before you film (10 minutes)
 
@@ -10,7 +10,7 @@ The live page shows the same things in the same order, so a viewer can stop the 
 2. On the laptop open `data/film/packs.html` in Chrome, press F11, brightness full. Right arrow shows the next pack, left arrow the one before. Packs 1 to 7 are the box, pack 8 has one wrong letter, 9 is the bill.
 3. Go through all packs once with the phone. Expected on the phone: packs 1 and 2 "Do not take", packs 3, 4, 5 and 6 "Ask first", pack 7 "Nothing found", pack 8 "Near match". This has been tried in a browser and on an emulator, not on a phone. Never film a wrong answer as a right one.
 4. Look up three batches by hand in the official PDF files and stop the time. Write it down: ______ . Say that number in shot 2, no other.
-5. Open the live page on the laptop, step "New list", and show the 7 packs there once before you film shot 7.
+5. Open the live page on the laptop, press "Step by step", go to "New list", and show the 7 packs there once before you film shot 7.
 6. Phone: do not disturb on, battery above 40%, screen recorder on with sound from the microphone.
 
 | Take | How |

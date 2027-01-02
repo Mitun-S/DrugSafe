@@ -19,9 +19,9 @@ Team codersnextDoor, SKCET Coimbatore. INCURSION 2027, problem FH-2, Last-Mile R
 
 ## Try it in one minute
 
-1. Open [the live page](https://mitun-s.github.io/DrugSafe/). No account, nothing to install, nothing is sent.
-2. Show the seven sample packs. You get one list: what not to take, and where to ask first.
-3. Take the November list. One pack that was quiet before now warns by itself.
+1. Open [the live page](https://mitun-s.github.io/DrugSafe/). No account, nothing to install, nothing is sent. Read the short guide, then press **Dive in**: the same menu as in the app, and samples to try.
+2. Under **Show my medicines**, show the seven sample packs. You get one list: what not to take, and where to ask first.
+3. Under **Guide**, then **Step by step**, take the November list. One pack that was quiet before now warns by itself.
 
 Then use your own camera, or install the app. It needs Android 8 or newer: [every step on the phone](docs/USE.md). To test it, show it the pictures in [`demo/box`](demo/box) on another screen. They are made pictures, some around real listed batches.
 
@@ -75,6 +75,8 @@ The page shows the danger signs, a card for the doctor and the help numbers of I
 No doctor has checked this page yet, and the app says so itself.
 
 ### 5. Check a prescription
+
+The live page has this. The app has it from version 7.1 on, version 7.0 does not.
 
 Many people cannot read what the doctor wrote. Take a photo. The app cuts out each line and shows it large. **You read it, the app helps:** type the first letters and tap the name, or press "I cannot read it". Then it tells you
 
