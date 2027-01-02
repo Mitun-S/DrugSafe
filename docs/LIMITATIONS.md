@@ -33,7 +33,7 @@ After that, every listed batch was tried one by one, and set V, 300 more new pac
 
 **The old scan.** They are marked "missed" in the [results](../proof/RESULTS.md): the first picture alone gives batch and expiry too seldom, the camera starts too slowly on the emulator, memory grows too much, the server is too slow on older processors, and matching by itself asks "look again" too often for its precision mark. Before the exam: 96.8% of the rows of a government PDF were found by the two table readers, the mark was 98%. Rows that are not sure go to a person.
 
-**The server again, 2 January 2027.** 12 more load runs with 200 users, 60 seconds each. In 11 of them 95 of 100 answers came within 200 ms. [One](https://github.com/Mitun-S/DrugSafe/actions/runs/53306985072) needed 1,356 ms, without an error. That is slower than any run in the older table, so the mark stays missed. The app and the live page do not use this server.
+**The server again, 2 January 2027.** 12 more load runs with 200 users, 60 seconds each. In 11 of them 95 of 100 answers came within 200 ms. [One](https://github.com/Mitun-S/DrugSafe/actions/runs/53306985072) needed 1,356 ms, without an error. That is slower than any run in the older table, so the mark stays missed. In that run the server and the database computed no more than in the quick ones, so they were waiting for something. We have not found out for what. [Six more runs](https://github.com/Mitun-S/DrugSafe/actions/runs/53315534690) on the same code took 34 to 179 ms. The app and the live page do not use this server.
 
 Two ideas did not help and we say so. Our own training of the reader did not make it better on real photos. The closer look the app asks for changed no answer in the exam.
 

@@ -28,7 +28,7 @@ If nothing is found, it says "Nothing found" and that this is no proof. **It nev
 
 **In the browser.** Open [the live page](https://mitun-s.github.io/DrugSafe/). It leads through each step in the order of the film, with sample packs, or with your own camera. Everything runs in your browser and nothing is sent.
 
-**On a phone.** Android 8 or newer. Install `DrugSafe.apk` from [Releases](https://github.com/Mitun-S/DrugSafe/releases/latest), allow the camera, and turn on airplane mode: it makes no difference. Then show it the pictures in [`demo/box`](demo/box) on another screen. They are made pictures, some around real listed batches.
+**On a phone.** Android 8 or newer. Install `DrugSafe.apk` from [Releases](https://github.com/Mitun-S/DrugSafe/releases/latest), allow the camera, and turn on airplane mode: it makes no difference. Then show it the pictures in [`demo/box`](demo/box) on another screen. They are made pictures, some around real listed batches. **[Every step on the phone](docs/USE.md)**
 
 ## What it does
 
