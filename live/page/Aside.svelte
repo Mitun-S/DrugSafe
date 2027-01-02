@@ -20,11 +20,10 @@
 </div>
 
 <style>
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 1rem; margin-top: 1rem; }
   section { padding: 1.1rem; border: 1px solid var(--edge); border-radius: 1.2rem; }
   .other { background: var(--soft); border-color: var(--soft); }
   li { display: grid; gap: 0.5rem; padding: 0.7rem 0; border-top: 1px solid var(--edge); overflow-wrap: anywhere; }
-  .count { margin: 0.5rem 0; font-size: 1.7rem; line-height: 1.15; font-weight: 800; }
+  .count { margin: 0.5rem 0; font-size: min(1.7rem, 9.5vw); line-height: 1.15; font-weight: 800; }
   .off { color: var(--quiet); text-decoration: line-through; }
-  @media (max-width: 1000px) { .two { grid-template-columns: 1fr; } }
 </style>

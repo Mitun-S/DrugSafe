@@ -10,7 +10,7 @@
 
 {#await c then c}{#if c}
   <section class="care">
-    <p class="small">{short(row)}, {t('batch')} {row.batch}</p>
+    <p class="small">{short(row)}, {t('batch')} <span class="one">{row.batch}</span></p>
     <p class={['say', { now: c.now }]}>{text(c.say)}</p>
     <div class="row"><a class="button dark" href="tel:{c.emergency}">{t('call', c.emergency)}</a><a class="button" href="tel:{c.poison}">{t('call_poison', c.poison)}</a></div>
     <h2>{t('signs')}</h2>
@@ -25,6 +25,7 @@
 <style>
   .care { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .say { font-size: min(1.6rem, 10.5vw); line-height: 1.2; font-weight: 700; }
+  .say:lang(ta) { font-size: min(1.6rem, 9.5vw); }
   .now { padding: 1.1rem min(1.25rem, 5vw); border-radius: 1rem; background: var(--listed); color: #fff; }
   ul { display: grid; gap: 0.6rem; }
   li { padding-left: 1.1rem; text-indent: -1.1rem; }

@@ -14,7 +14,8 @@
   /** A pack that nobody should take shows only why. The same warning about several other packs is one line. */
   const shown = (c) => [...c.warnings.filter((w) => c.todo !== 'NO' || ['FAILED', 'EXPIRED', 'BANNED'].includes(w.danger)).reduce((m, w) => { const k = `${w.danger} ${w.what}`; return m.set(k, [...(m.get(k) ?? []), w]) }, new Map()).values()]
   const inside = (c) => c.parts[tongue] || c.parts.en
-  const facts = (c) => `${t('batch')} ${c.batch}${c.exp ? `, ${t('expiry').toLowerCase()} ${month(c.exp, tongue)}` : ''}`
+  const until = (c) => (c.exp ? `, ${t('expiry').toLowerCase()} ${month(c.exp, tongue)}` : '')
+  const facts = (c) => `${t('batch')} ${c.batch}${until(c)}`
   const unread = (c) => (!c.parts.en ? t('parts_not_read') : c.whole ? '' : t('parts_maybe_more'))
   const aloud = (c) => [t(groups[c.todo][0]), c.name, inside(c), facts(c), ...shown(c).map((g) => warn(tongue, g)), unread(c)].filter(Boolean).join('. ')
   async function remove(id) { await drop(id); change = null; turn++ }
@@ -46,7 +47,7 @@
             {:else}
               <h3>{c.name}</h3>
               {#if inside(c) && inside(c) !== c.name}<p>{inside(c)}</p>{/if}
-              <p>{facts(c)}</p>
+              <p>{t('batch')} <span class="one">{c.batch}</span>{until(c)}</p>
               {#each shown(c) as g}<p class="why">{warn(tongue, g)}<a href={g[0].link} target="_blank" rel="noreferrer">{g[0].source}</a></p>{/each}
               {#if unread(c)}<p>{unread(c)}</p>{/if}
               <div class="row">

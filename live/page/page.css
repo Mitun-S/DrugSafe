@@ -9,6 +9,7 @@ h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; padding: 0; }
 h1 { font-size: min(clamp(2rem, 1.3rem + 2.6vw, 3.4rem), 11vw); line-height: 1.02; font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; text-wrap: balance; }
 h1:lang(ta), h1:lang(hi) { font-size: min(clamp(1.7rem, 1.2rem + 2vw, 2.7rem), 9vw); line-height: 1.25; letter-spacing: 0; }
 h2 { font-size: min(1.5rem, 10vw); line-height: 1.2; font-weight: 700; }
+h2:lang(ta) { font-size: min(1.5rem, 8.6vw); }
 /* Nothing may push the page wider than the screen: what is too long goes to the next line. */
 main :where(*) { min-width: 0; overflow-wrap: break-word; }
 ul, ol { list-style: none; }
@@ -22,6 +23,8 @@ input, select { min-height: 3.25rem; width: 100%; padding: 0.4rem 0.9rem; border
 label { display: grid; gap: 0.25rem; font-weight: 600; }
 :focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
 .stage :focus-visible { outline-color: #a9bcff; }
+/* A batch number does not split at its hyphen. */
+.one { display: inline-block; max-width: 100%; }
 .small { font-size: 1rem; line-height: 1.35; color: var(--quiet); }
 .row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
