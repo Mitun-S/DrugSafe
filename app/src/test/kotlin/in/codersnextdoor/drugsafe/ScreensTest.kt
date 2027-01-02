@@ -6,6 +6,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
@@ -86,8 +87,8 @@ class ScreensTest {
     private fun ofWord(c: Char) = c.isLetter() || c.category.code.startsWith("M") // Tamil and Hindi letters can end in a mark
     private fun broken(t: TextLayoutResult): Boolean { val s = t.layoutInput.text.text; return (0 until t.lineCount - 1).any { val e = t.getLineEnd(it); e in 1 until s.length && ofWord(s[e - 1]) && ofWord(s[e]) } }
 
-    /** Compose works the lines out again for this check. When the text on the screen is taller than that by a whole line, it was drawn with one line more: a word broke. */
-    private fun torn(t: TextLayoutResult) = t.size.height > t.layoutInput.constraints.minHeight && t.size.height - t.multiParagraph.height > .7f * (t.getLineBottom(0) - t.getLineTop(0))
+    /** Compose works the lines out again for this check. When the text on the screen is taller than that by a whole line, it was drawn with one line more: a word broke. A text with a forced height would look the same, the app has none. */
+    private fun torn(t: TextLayoutResult) = t.size.height - t.multiParagraph.height > .7f * (t.getLineBottom(0) - t.getLineTop(0))
 
     /** The check itself, on texts and a button that are wrong on purpose, and on one that is right. */
     @Test fun theCheckSeesFaults() {
@@ -99,7 +100,7 @@ class ScreensTest {
         assertTrue("a tight Hindi word", "broken" in of { Text("सूची", style = Type.title) })
         assertTrue("inside a Tamil word", "broken" in of { Text("தேர்ந்தெடுங்கள்", Modifier.width(44.dp)) })
         assertTrue("small", "small" in of { Text("Go", Modifier.clickable { }.size(30.dp)) })
-        assertEquals("", of { Text("Do not use this medicine", Modifier.clickable { }.width(160.dp).height(60.dp)) })
+        assertEquals("", of { Text("Do not use this medicine", Modifier.clickable { }.padding(vertical = 16.dp).width(160.dp)) })
         assertEquals("", of { Text("Scan", textAlign = androidx.compose.ui.text.style.TextAlign.Center) })
     }
     private val coldrif by lazy { official.rows.first { it.batch == "SR-13" } }; private val germs by lazy { official.rows.first { it.group == "not_sterile" } }; private val search by lazy { Search(official.rows) }

@@ -24,8 +24,8 @@
 
 <style>
   .care { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-  .say { font-size: 1.6rem; line-height: 1.2; font-weight: 700; }
-  .now { padding: 1.1rem 1.25rem; border-radius: 1rem; background: var(--listed); color: #fff; }
+  .say { font-size: min(1.6rem, 7vw); line-height: 1.2; font-weight: 700; }
+  .now { padding: 1.1rem min(1.25rem, 5vw); border-radius: 1rem; background: var(--listed); color: #fff; }
   ul { display: grid; gap: 0.6rem; }
   li { padding-left: 1.1rem; text-indent: -1.1rem; }
   li::before { content: ''; display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: 0.6rem; border-radius: 50%; background: var(--listed); vertical-align: 0.1em; }

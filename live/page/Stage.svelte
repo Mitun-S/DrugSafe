@@ -125,12 +125,12 @@
   polygon { fill: none; stroke: rgb(191 212 255 / 0.12); stroke-linejoin: round; }
   polygon:not(.glow) { fill: rgb(191 212 255 / 0.3); stroke: none; }
   .upto { position: absolute; top: 0.9rem; left: 0.9rem; padding: 0.35rem 0.9rem; border-radius: 1.5rem; background: rgb(14 23 38 / 0.85); font-size: 1rem; }
-  .panel { position: relative; padding: 1.1rem 1.25rem 1.25rem; }
+  .panel { position: relative; padding: 1.1rem min(1.25rem, 5vw) 1.25rem; }
   .full { justify-content: flex-end; }
   .full .view { position: absolute; inset: 0; }
   .full video { object-fit: cover; }
   .full .panel { padding-top: 4rem; background: linear-gradient(transparent, rgb(14 23 38 / 0.85) 40%, rgb(14 23 38 / 0.97)); }
-  .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: 0.6rem; }
   .wide { grid-column: 1 / -1; }
   .panel button, .panel .button { background: var(--night-soft); color: var(--night-ink); }
   .panel .go { background: #a9bcff; color: var(--ink); }
@@ -139,7 +139,7 @@
   .pill { min-height: 2.9rem; margin-bottom: 0.6rem; text-align: center; }
   .pill span { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 0.9rem; max-width: 100%; padding: 0.4rem 1.2rem; border-radius: 1.5rem; background: #fff; color: var(--quiet); font-weight: 600; overflow-wrap: anywhere; }
   .pill b { color: var(--ink); font-size: 1.35rem; }
-  .lead { min-height: 2rem; font-size: 1.4rem; line-height: 1.2; font-weight: 600; text-align: center; }
+  .lead { min-height: 2rem; font-size: min(1.4rem, 7vw); line-height: 1.2; font-weight: 600; text-align: center; }
   .done { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: 0.8rem; }
   .count { font-size: 2rem; line-height: 1.1; font-weight: 800; }
   .others { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 1rem; }

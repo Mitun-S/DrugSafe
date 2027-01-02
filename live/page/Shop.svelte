@@ -25,7 +25,7 @@
 {/if}
 
 <style>
-  .drop { display: flex; flex-wrap: wrap; gap: 0.6rem; padding: 1.25rem; border: 2px dashed var(--edge); border-radius: 1.2rem; }
+  .drop { display: flex; flex-wrap: wrap; gap: 0.6rem; padding: min(1.25rem, 5vw); border: 2px dashed var(--edge); border-radius: 1.2rem; }
   .over { border-color: var(--action); background: var(--soft); }
   .drop p { flex-basis: 100%; }
   .button:focus-within { outline: 3px solid var(--action); outline-offset: 3px; }

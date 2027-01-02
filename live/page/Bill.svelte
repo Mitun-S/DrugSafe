@@ -38,8 +38,8 @@
   li { border-radius: 0.9rem; background: var(--soft); }
   li + li { margin-top: 0.5rem; }
   .look { background: var(--again); }
-  li label { display: grid; grid-template-columns: auto 1fr; gap: 0.9rem; align-items: center; min-height: 3.5rem; padding: 0.7rem 1rem; font-weight: 400; cursor: pointer; }
-  li input { width: 1.5rem; min-height: 1.5rem; accent-color: var(--action); }
+  li label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: min(0.9rem, 3vw); align-items: center; min-height: 3.5rem; padding: 0.7rem min(1rem, 3vw); font-weight: 400; cursor: pointer; }
+  li input { width: 1.5rem; min-width: 0; min-height: 1.5rem; padding: 0; accent-color: var(--action); }
   li strong, li b { display: block; }
   .button:focus-within { outline: 3px solid var(--action); outline-offset: 3px; }
 </style>
