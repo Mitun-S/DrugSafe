@@ -83,7 +83,7 @@ class ScreensTest {
     private val theirs by lazy { official.rows.flatMap { listOf(it.product, it.maker, it.reason, it.brand, it.batch, short(it)) }.toSet() }
     /** Compose's own hasVisualOverflow compares with the widest room a text may take, so it is true for short words as well. Here the lines themselves are measured. */
     private fun cutOff(t: TextLayoutResult) = t.multiParagraph.didExceedMaxLines || t.multiParagraph.height > t.size.height + 1 || (0 until t.lineCount).any { t.isLineEllipsized(it) || t.getLineEnd(it, visibleEnd = true).let { e -> val a = t.getLineStart(it); e > a && t.getBoundingBox(e - 1).right - t.getBoundingBox(a).left > t.size.width + 1 } } // its own width, because centred words are handed back in a wider box; the space at the end does not count
-    private fun ofWord(c: Char) = c.isLetter() || c.category.code.startsWith("M") // Tamil and Hindi letters can end in a mark
+    private fun ofWord(c: Char) = c.isLetterOrDigit() || c.category.code.startsWith("M") // a batch number may not break either; Tamil and Hindi letters can end in a mark
     private fun broken(t: TextLayoutResult): Boolean { val s = t.layoutInput.text.text; return (0 until t.lineCount - 1).any { val e = t.getLineEnd(it); e in 1 until s.length && ofWord(s[e - 1]) && ofWord(s[e]) } }
 
     /** Compose works the lines out again for this check. When the text on the screen is taller than that by a whole line, it was drawn with one line more: a word broke. A text with a forced height would look the same, the app has none. */
@@ -98,6 +98,7 @@ class ScreensTest {
         assertTrue("inside a word", "broken" in of { Text("Unmistakably", Modifier.width(30.dp)) })
         assertTrue("a tight Hindi word", "broken" in of { Text("सूची", style = Type.title) })
         assertTrue("inside a Tamil word", "broken" in of { Text("தேர்ந்தெடுங்கள்", Modifier.width(44.dp)) })
+        assertTrue("inside a batch number", "broken" in of { Look(false) { Text("XAS70335", Modifier.width(60.dp), style = Type.strong) } })
         assertTrue("small", "small" in of { Text("Go", Modifier.clickable { }.size(30.dp)) })
         assertEquals("", of { Look(false) { Say("Do not use this medicine", Ink.soft, Ink.quiet, Modifier.width(150.dp)) { } } })
         assertEquals("", of { Look(false) { Back(Ink.quiet) { } } })
@@ -175,7 +176,7 @@ class ScreensTest {
     private fun scans(): List<Pair<String, @Composable () -> Unit>> {
         fun v(n: Now, tour: Tour? = null, lights: Seen? = lit): @Composable () -> Unit = { ScanView(official.month, lights, n, false, {}, {}, onTook = {}, onKeep = {}, tour = tour) { Pack() } }
         fun say(d: Step.Done) = Now(d.pack.batches.first(), d.pack.exp, d)
-        return listOf("scan_start" to v(Now(), lights = null), "scan_batch" to v(Now("SR-13", "2027-04")), "scan_asks" to v(Now("SR-13", ask = Ask.EXPIRY)), "scan_asks_name" to v(Now("SR-13", ask = Ask.NAME)), "scan_asks_maker" to v(Now("SR-13", ask = Ask.MAKER)), "scan_chooses" to v(Now(hint = Hint.MEDICINE, choose = true), lights = null), "match" to v(say(match)), "near" to v(say(near)), "near_letter" to v(say(look)), "not_listed" to v(say(none)),
+        return listOf("scan_start" to v(Now(), lights = null), "scan_batch" to v(Now("SR-13", "2027-04")), "scan_long" to v(Now("GTDI606825", "2028-09")), "scan_asks" to v(Now("SR-13", ask = Ask.EXPIRY)), "scan_asks_name" to v(Now("SR-13", ask = Ask.NAME)), "scan_asks_maker" to v(Now("SR-13", ask = Ask.MAKER)), "scan_chooses" to v(Now(hint = Hint.MEDICINE, choose = true), lights = null), "match" to v(say(match)), "near" to v(say(near)), "near_letter" to v(say(look)), "not_listed" to v(say(none)),
             "round_start" to v(Now(), Tour(0, false), null), "round_next" to v(say(none), Tour(5, false)), "round_same" to v(say(none), Tour(12, true)), "round_chooses" to v(Now(hint = Hint.SHOW_BATCH, choose = true), Tour(3, false), null)) + Hint.entries.map { "hint_${it.name.lowercase()}" to v(Now(hint = it), lights = null) } }
     private fun pages(): List<Pair<String, @Composable () -> Unit>> { val shop = Stock.check(Stock.read(File("../demo/shop_test.csv").readBytes()), official.rows, "2026-12-31").sortedBy { it.answer }; val all = Box(official.rows).check(full, "2026-12-31")
         fun take(t: Taking): @Composable () -> Unit = { TakeView(t, {}, {}, {}) { Image(code.asImageBitmap(), null, Modifier.fillMaxSize()) } }
