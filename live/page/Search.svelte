@@ -1,8 +1,9 @@
 <script>
   import { find, typed } from './engine.js'
+  import { own } from './text.js'
   import { month, short, word } from './words.js'
   import Answer from './Answer.svelte'
-  let { lists, tongue } = $props()
+  let { lists, tongue, keep } = $props()
   let batch = $state('SR-13'), exp = $state('04/2027'), name = $state('Coldrif'), said = $state.raw(null), text = $state(''), rows = $state.raw(null)
   const t = (n, ...p) => word(tongue, n, ...p)
   async function check(e) { e.preventDefault(); said = batch.trim() ? await typed(batch, name, exp) : null }
@@ -16,10 +17,10 @@
   <label>{t('name_it')}<input bind:value={name} maxlength="80" autocomplete="off" /></label>
   <button class="go">{t('check')}</button>
 </form>
-{#if said}<div class="said"><Answer {said} upTo={lists.month} {tongue} /></div>{/if}
+{#if said}<div class="said"><Answer {said} upTo={lists.month} {tongue} {keep} /></div>{/if}
 
 <label class="find">{t('search')}<input type="search" bind:value={text} oninput={look} maxlength="60" autocomplete="off" /></label>
-<p class="small" aria-live="polite">{rows ? (rows.length ? `${rows.length} found` : t('nothing', month(lists.month, tongue))) : `Newest list, ${month(lists.month, tongue)}: ${lists.newest.length} failed batches`}</p>
+<p class="small" aria-live="polite">{rows ? (rows.length ? own(tongue, 'found', rows.length) : t('nothing', month(lists.month, tongue))) : own(tongue, 'newest', month(lists.month, tongue), lists.newest.length)}</p>
 <ul>{#each shown as r (r.id)}<li><strong>{r.batch}</strong><span>{short(r)}</span><span class="small">{r.maker}. {r.reason}</span></li>{/each}</ul>
 
 <style>

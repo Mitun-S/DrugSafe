@@ -25,7 +25,7 @@
     <string name="near">பொருந்தலாம்</string>
     <string name="not_listed">பட்டியலில் இல்லை</string>
     <string name="match_do">இந்த மருந்தைப் பயன்படுத்த வேண்டாம்</string>
-    <string name="near_tell">தோல்வியடைந்த பேட்ச் போல் உள்ளது. இன்னும் உறுதி இல்லை.</string>
+    <string name="near_tell">தோல்வி பெற்ற பேட்ச் போல் உள்ளது. இன்னும் உறுதி இல்லை.</string>
     <string name="near_do">எழுத்துகளை அருகில் காட்டுங்கள்</string>
     <string name="near_expiry">காலாவதி தேதியைக் காட்டுங்கள்</string>
     <string name="near_name">மருந்தின் பெயரைக் காட்டுங்கள்</string>
@@ -45,12 +45,12 @@
     <string name="keep">என் மருந்துகளில் சேர்க்கவும்</string>
     <string name="scan_next">அடுத்த மருந்து</string>
     <string name="not_read">படிக்கவில்லை</string>
-    <string name="camera_title">கேமராவை அனுமதியுங்கள்</string>
+    <string name="camera_title">கேமரா அனுமதி தேவை</string>
     <string name="camera_why">பாக்கெட்டில் உள்ள எழுத்தை DrugSafe படிக்கிறது. படங்கள் இந்த போனில் மட்டுமே இருக்கும், சேமிக்கப்படாது.</string>
     <string name="camera_allow">கேமராவை அனுமதி</string>
     <string name="camera_stopped">கேமரா நின்றுவிட்டது</string>
     <string name="back">திரும்பு</string>
-    <string name="took_title">ஏற்கனவே எடுத்திருந்தால்</string>
+    <string name="took_title">சாப்பிட்டு விட்டால்</string>
     <string name="signs">இவை இருந்தால் உடனே உதவி பெறுங்கள்</string>
     <string name="call">%1$s அழைக்கவும்</string>
     <string name="call_poison">விஷ மையம், %1$s</string>

@@ -4,15 +4,17 @@ const waiting = new Map(); let last = 0; let onPart = () => {}
 worker.onmessage = ({ data: m }) => {
   if (m.part) return onPart(m.part / m.parts)
   const w = waiting.get(m.id)
-  if (m.seen) return w?.seen?.(m.seen)
   waiting.delete(m.id); m.error ? w?.no(new Error(m.error)) : w?.yes(m.answer)
 }
 worker.onerror = (e) => { for (const w of waiting.values()) w.no(new Error(e.message || 'The reader stopped')); waiting.clear() }
-const ask = (name, all = [], seen, move = []) => new Promise((yes, no) => { const id = ++last; waiting.set(id, { yes, no, seen }); worker.postMessage({ id, ask: name, with: all }, move) })
+const ask = (name, all = [], move = []) => new Promise((yes, no) => { const id = ++last; waiting.set(id, { yes, no }); worker.postMessage({ id, ask: name, with: all }, move) })
 
 export const open = (part) => { onPart = part; return ask('open', [new URL('./', location.href).href]) }
-export const look = (image, seen) => ask('look', [image], seen, [image.data.buffer])
-export const photo = (image) => ask('photo', [image], undefined, [image.data.buffer])
+export const look = (image) => ask('look', [image], [image.data.buffer])
+export const more = () => ask('more')
+export const hold = () => ask('hold', [today()])
+export const edit = (id, name, batch, exp, parts) => ask('edit', [id, name, batch, exp, parts])
+export const photo = (image) => ask('photo', [image], [image.data.buffer])
 export const next = () => ask('next')
 export const typed = (batch, name, exp) => ask('typed', [batch, name, exp])
 export const find = (text) => ask('find', [text])
@@ -20,12 +22,11 @@ export const stock = (file) => ask('stock', [file, today()])
 const today = () => new Date().toLocaleDateString('sv') // 2027-01-02, where the person is
 export const start = (old) => ask('start', [today(), old])
 export const ready = () => ask('ready')
-export const empty = () => ask('empty')
 export const drop = (id) => ask('drop', [id])
 export const box = (old, child) => ask('box', [today(), old, child])
 export const card = () => ask('card', [today()])
 export const forShop = (id) => ask('forShop', [id])
-export const bill = (image) => ask('bill', [image], undefined, [image.data.buffer])
+export const bill = (image) => ask('bill', [image], [image.data.buffer])
 export const keep = (chosen) => ask('keep', [chosen, today()])
 export const care = (id, taken = '') => ask('care', [id, taken])
 

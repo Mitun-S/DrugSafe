@@ -24,7 +24,9 @@ private fun said(v: Verdict, batch: String, exp: String, ask: Ask?) = of("answer
 class Engine(manifest: ByteArray, file: (String) -> ByteArray, private val run: (String, FloatArray, Int, Int) -> Promise<FloatArray>) {
     private val official = Lists.open(manifest, file = file)
     private val search = Search(official.rows)
-    private var live = Live(official.rows)
+    private var live = Live(official.rows, stay = true)
+    /** The last answer about one pack, in case the person keeps it. */
+    private var last: Step.Done? = null; private var until = ""
     private var stock = emptyList<Found>()
     /** The medicine box of this page. It lives here and nowhere else, and is gone when the page is closed. */
     private var kept = emptyList<Kept>()
@@ -39,39 +41,47 @@ class Engine(manifest: ByteArray, file: (String) -> ByteArray, private val run: 
     /** Dots as a browser gives them: red, green, blue, see-through. */
     private fun picture(dots: ByteArray, w: Int, h: Int) = Picture(w, h, IntArray(w * h) { val i = it * 4; (255 shl 24) or ((dots[i].toInt() and 255) shl 16) or ((dots[i + 1].toInt() and 255) shl 8) or (dots[i + 2].toInt() and 255) })
 
-    private suspend fun read(p: Picture, limitMs: Long, most: Int, side: Int, x: Float = 0f, y: Float = 0f, seen: (Array<Any>) -> Unit = {}): Page {
+    private suspend fun read(p: Picture, limitMs: Long, most: Int, side: Int): Page {
         val t0 = clockMs(); val none = Page(emptyList(), emptyList(), false, Times(0, 0, 0)); val s = Reading.sheet(p, side) ?: return none
         val boxes = Reading.found(run("find", s.x, s.wide, s.tall).await(), s, p, Reading.INK, Reading.SURE, Reading.SPREAD, Reading.GAP); val t1 = clockMs()
-        seen(Array(boxes.size) { frame(boxes[it], x, y) }); var whole = true
+        var whole = true
         val lines = Reading.lines(Reading.order(boxes, most), Pick::cut) { quads -> quads.map { q ->
             if (clockMs() - t0 > limitMs) { whole = false; null } else { val x = Reading.strip(p, q); Reading.decode(run("spell", x.x, x.wide, x.tall).await(), q) } } }
         return Reading.page(lines, boxes, whole, Times(t1 - t0, clockMs() - t1, clockMs() - t0), p)
     }
 
-    /** One camera picture into the scan that never ends. [seen] hears where print is before it is read. */
-    fun look(dots: ByteArray, w: Int, h: Int, codes: Array<String>, seen: (Array<Any>) -> Unit): Promise<dynamic> = GlobalScope.promise {
+    /** One camera picture into the scan that never ends. As in the app, the answer stays, and for two more seconds it can only become stronger. Nothing comes back for a blurred picture. */
+    fun look(dots: ByteArray, w: Int, h: Int, codes: Array<String>): Promise<dynamic> = GlobalScope.promise {
         val r = round; val l = r?.live ?: live; val p = picture(dots, w, h); val sight = look(p)
-        if (r == null && l.warned || l.skips(sight)) return@promise null
+        if (r == null && l.rests) return@promise of("rests" to true); if (l.skips(sight)) return@promise null
         val part = l.area; val c = part.cut(p); val x = (part.left * p.width).toInt().toFloat(); val y = (part.top * p.height).toInt().toFloat()
-        val page = read(c, 9_000, l.lines, l.side(c), x, y, seen)
+        val page = read(c, 9_000, l.lines, l.side(c))
         if (r !== round || r == null && l !== live) return@promise null // the person went on while this picture was being read
-        val n = r?.add(page, sight, codes.toList()) ?: l.add(page, sight, codes.toList()); val d = n.done
-        of("batch" to n.batch, "exp" to n.exp, "hint" to n.hint?.name, "marks" to Array(n.marks.size) { frame(n.marks[it], x, y) }, "ms" to page.times.all.toInt(), "calm" to l.calm, "packs" to (r?.soFar?.size ?: 0), "again" to (r?.again == true),
-            "done" to d?.let { said(it.verdict, it.pack.batches.firstOrNull() ?: "", it.pack.exp, it.ask) })
+        val n = r?.add(page, sight, codes.toList()) ?: l.add(page, sight, codes.toList()); val d = n.done; if (r == null && d != null) { last = d; until = n.exp }
+        of("batch" to n.batch, "exp" to n.exp, "hint" to n.hint?.name, "ask" to n.ask?.name, "choose" to n.choose, "marks" to Array(n.marks.size) { frame(n.marks[it], x, y) }, "ms" to page.times.all.toInt(), "calm" to l.calm, "packs" to (r?.soFar?.size ?: 0), "again" to (r?.again == true),
+            "done" to d?.let { said(it.verdict, it.pack.batches.firstOrNull() ?: "", n.exp, it.ask) })
     }
-    fun next() { round = null; live = Live(official.rows) }
+    fun next() { round = null; live = Live(official.rows, stay = true); last = null }
+    /** The person wants to show the missing fact of a near match. */
+    fun more() { live.more() }
+    /** The pack of the last answer goes into the box, with what the camera said about it. */
+    fun hold(today: String) { last?.let { d -> kept = Round.join(kept, listOf(Kept("", d.pack.batches.first(), until, d.pack.text, today, d.pack.contents, d.verdict.answer, d.verdict.best?.row?.takeIf { d.verdict.answer != Answer.NOT_LISTED }?.id ?: ""))) } }
 
     /** Pack after pack, without a button between them. */
     fun start(today: String, old: Boolean) { round = Round(if (old) before else official.rows, today = today) }
     /** The person is ready: what was shown goes into the box. */
     fun ready(): Int { val n = round?.finish().orEmpty(); round = null; kept = Round.join(kept, n); return n.size }
-    fun empty() { kept = emptyList(); round = null }
     fun drop(id: String) { kept = kept.filter { it.id != id } }
+    /** A person corrects a pack. What the camera said stays. Gives the word for what cannot be right, or nothing. */
+    fun edit(id: String, name: String, batch: String, exp: String, parts: String): String? { val k = kept.first { it.id == id }; val day = Stock.day(exp.trim())
+        if (Codes.fold(batch).isEmpty() || exp.isNotBlank() && day.isEmpty()) return "type_like"
+        val inside = if (parts.trim() == written(k)) k.contents else Composition.read("contains $parts", typed = true); kept = kept.map { if (it === k) k.edit(name.trim(), batch.trim(), day, inside) else it }; return null }
+    private fun written(k: Kept) = k.contents.parts.joinToString(", ") { "${it.name.replaceFirstChar(Char::uppercase)} ${it.amount}".trim() }
     /** The whole box against every rule. [old]: with the lists of one month ago. [child]: a child under five lives here, "" is not answered yet. */
     fun box(today: String, old: Boolean, child: String): Array<dynamic> = Box(if (old) before else official.rows).check(kept, today, child.ifEmpty { null }?.toBooleanStrict()).map { c -> val k = c.kept
-        of("id" to k.id, "todo" to c.todo.name, "name" to Note.name(k, c.warnings.firstOrNull { it.danger == Danger.FAILED }?.row), "batch" to k.batch, "exp" to k.exp, "warnings" to c.warnings.map(::danger).toTypedArray(),
+        of("id" to k.id, "todo" to c.todo.name, "name" to Note.name(k, c.warnings.firstOrNull { it.danger == Danger.FAILED }?.row), "batch" to k.batch, "exp" to k.exp, "own" to k.name, "written" to written(k), "whole" to k.contents.whole, "warnings" to c.warnings.map(::danger).toTypedArray(),
             "parts" to of(*listOf("en", "ta", "hi").map { l -> l to k.contents.parts.joinToString(", ") { "${Substance.word(it.name, l)} ${it.amount}".trim() } }.toTypedArray())) }.toTypedArray()
-    fun card(today: String): dynamic { val all = Box(official.rows).check(kept, today); return of("lines" to pairs(Note.box(all)), "text" to Note.text(all, official.month)) }
+    fun card(today: String): dynamic { val all = Box(official.rows).check(kept, today); return of("lines" to pairs(Note.box(all)), "from" to Note.sources(all).toTypedArray(), "text" to Note.text(all, official.month)) }
     fun forShop(id: String): dynamic { val k = kept.first { it.id == id }; val r = Box(official.rows).check(listOf(k), "").first().warnings.firstOrNull { it.danger == Danger.FAILED }?.row ?: return null; val l = Note.shop(k, r); return of("lines" to pairs(l.map { it.first to listOf(it.second) }), "text" to Note.text(l)) }
 
     /** One photo of a pharmacy bill, read twice. */
@@ -84,11 +94,11 @@ class Engine(manifest: ByteArray, file: (String) -> ByteArray, private val run: 
     fun photo(dots: ByteArray, w: Int, h: Int, codes: Array<String>, limitMs: Int): Promise<dynamic> = GlobalScope.promise {
         val p = picture(dots, w, h); val t = clockMs()
         val step = Still.check(official.rows, look(p), codes.toList(), limitMs.toLong()) { left, lines, side -> read(p, left, lines, side) }
-        val say = when (step) { is Step.Done -> said(step.verdict, step.pack.batches.firstOrNull() ?: "", step.pack.exp, step.ask); is Step.Tell -> of("answer" to "UNREAD", "hint" to step.hint.name); else -> of("answer" to "UNREAD") }
+        val say = when (step) { is Step.Done -> { last = step; until = step.pack.exp; said(step.verdict, step.pack.batches.firstOrNull() ?: "", step.pack.exp, step.ask) }; is Step.Tell -> of("answer" to "UNREAD", "hint" to step.hint.name); else -> of("answer" to "UNREAD") }
         say.ms = (clockMs() - t).toInt(); say
     }
 
-    fun typed(batch: String, name: String, exp: String): dynamic { val p = Pack(listOf(batch.trim()), Stock.day(exp), name); return said(Rule.decide(p, official.rows), batch.trim(), p.exp, null) }
+    fun typed(batch: String, name: String, exp: String): dynamic { val p = Pack(listOf(batch.trim()), Stock.day(exp), name); val v = Rule.decide(p, official.rows); last = Step.Done(v, p, null, 0, 0); until = p.exp; return said(v, batch.trim(), p.exp, null) }
     fun find(text: String): Array<dynamic> = search.find(text).map(::row).toTypedArray()
     fun newest(): Array<dynamic> = search.month(official.month).map(::row).toTypedArray()
 

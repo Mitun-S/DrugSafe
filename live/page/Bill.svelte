@@ -1,6 +1,7 @@
 <script>
   // One photo of a pharmacy bill. Nothing goes into the box before a person has ticked it.
   import { bill, dots, keep } from './engine.js'
+  import { own as say } from './text.js'
   import { counted, month, word } from './words.js'
   let { sample, tongue, added } = $props()
   const t = (n, ...p) => word(tongue, n, ...p)
@@ -18,7 +19,7 @@
 </script>
 
 <div class="bill">
-  <img src={shown} alt="A pharmacy bill" />
+  <img src={shown} alt={say(tongue, 'bill_alt')} />
   <p class="small">{t('bill_made')}</p>
   {#if reading}<p class="lead" role="status">{t('reading')}</p>
   {:else if lines}
@@ -27,7 +28,7 @@
     <button class="go" disabled={!chosen.length} onclick={async () => added(await keep(chosen))}>{counted(tongue, 'bill_add', chosen.length)}</button>
   {/if}
   {#if trouble}<p class="lead" role="alert">{trouble}</p>{/if}
-  {#if !reading}<div class="row"><button class={{ go: !lines }} onclick={made}>Read this bill</button><label class="button"><input type="file" accept="image/*" class="hidden" onchange={file} />{t('choose_photo')}</label></div>{/if}
+  {#if !reading}<div class="row"><button class={{ go: !lines }} onclick={made}>{say(tongue, 'read_bill')}</button><label class="button"><input type="file" accept="image/*" class="hidden" onchange={file} />{t('choose_photo')}</label></div>{/if}
 </div>
 
 <style>

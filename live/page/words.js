@@ -15,10 +15,12 @@ export const counted = (tongue, name, n, ...put) => counts[tongue][name][n === 1
 export const month = (ym, tongue = 'en') => (/^\d{4}-\d\d$/.test(ym ?? '') ? new Intl.DateTimeFormat(`${tongue}-IN`, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${ym}-01T00:00:00Z`)) : (ym ?? ''))
 const hints = { LIGHT: 'hint_light', GLARE: 'hint_glare', STILL: 'hint_still', CLOSER: 'hint_closer', TURN: 'hint_turn', FLAP: 'hint_flap', AGAIN: 'hint_again', CLASH: 'hint_clash', MEDICINE: 'hint_medicine', NAME: 'near_name' }
 export const hint = (h) => hints[h] ?? 'hint_batch'
-const asks = { EXPIRY: 'near_expiry', NAME: 'near_name', MAKER: 'near_maker' }
+const asks = { EXPIRY: 'near_expiry', NAME: 'near_name', MAKER: 'near_maker', CLOSER: 'near_do' }
+/** The words for the one fact that is missing. */
+export const ask = (a) => asks[a] ?? 'near_do'
 export const answer = { MATCH: 'match', NEAR: 'near', NOT_LISTED: 'not_listed' }
 /** What to do now, in one line. */
-export const todo = (tongue, said, upTo) => said.answer === 'MATCH' ? word(tongue, 'match_do') : said.answer === 'NEAR' ? word(tongue, asks[said.ask] ?? 'near_do') : word(tongue, 'not_listed_do', month(upTo, tongue))
+export const todo = (tongue, said, upTo) => said.answer === 'MATCH' ? word(tongue, 'match_do') : said.answer === 'NEAR' ? word(tongue, 'near_tell') : word(tongue, 'not_listed_do', month(upTo, tongue))
 /** The short name, as the app shows it. */
 export const short = (r) => r.brand || r.product.split('(')[0].trim() || r.product
 export const expired = (ym) => ym && ym < new Date().toISOString().slice(0, 7)

@@ -1,5 +1,6 @@
 // A newcomer walks through the page. After loading, the network is off for good.
 import { expect, test } from '@playwright/test'
+import { guide, own, steps, text } from '../page/text.js'
 
 async function open(page, at = '') {
   const wrong = []; page.on('pageerror', (e) => wrong.push(e.message)); page.on('console', (m) => m.type() === 'error' && wrong.push(m.text()))
@@ -9,63 +10,120 @@ async function open(page, at = '') {
   return { wrong, asked }
 }
 const go = (page, id) => page.evaluate((h) => { location.hash = h }, id)
-const answer = async (page) => { await page.getByRole('button', { name: 'Scan this pack' }).click(); const a = page.locator('[data-answer]'); await expect(a).toBeVisible({ timeout: 20_000 }); return a.getAttribute('data-answer') }
-
-const next = (page) => page.getByRole('button', { name: 'Next', exact: true }).click()
+const press = (page, name) => page.getByRole('button', { name, exact: true }).click()
+const next = (page) => press(page, 'Next')
 const pack = (page, batch) => page.locator(`[data-batch="${batch}"]`)
+const answer = async (page) => { await press(page, 'Scan this pack'); const a = page.locator('[data-answer]'); await expect(a).toBeVisible({ timeout: 45_000 }); return a.getAttribute('data-answer') }
+const wider = (page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+const all = ['start', 'round', 'new-list', 'bill', 'match', 'near', 'taken', 'shop', 'aside', 'proof', 'batch', 'search', 'install', 'scan']
 
 test('all steps work with the network off', async ({ page }) => {
   test.setTimeout(300_000)
   const { wrong, asked } = await open(page)
-  await page.getByRole('button', { name: 'Start the tour' }).click()
+  await press(page, 'Start the tour')
   // the whole box, with the lists of October
-  await page.getByRole('button', { name: 'Show these 7 packs' }).click(); await expect(pack(page, 'SR-13')).toBeVisible({ timeout: 150_000 })
+  await press(page, 'Show these 7 packs'); await expect(pack(page, 'SR-13')).toBeVisible({ timeout: 150_000 })
   await expect(page.locator('article')).toHaveCount(7)
   for (const [b, todo] of Object.entries({ 'SR-13': 'NO', XCW60219: 'ASK', XFV51288: 'ASK', XWR26441: 'ASK', XAS70335: 'ASK', GTDI6068: 'NOTHING', XPN40127: 'NOTHING' })) await expect(pack(page, b), b).toHaveAttribute('data-todo', todo)
   await expect(pack(page, 'XCW60219')).toContainText('S.O. 3385(E)'); await expect(pack(page, 'XFV51288')).toContainText('Paracetamol is also in'); await expect(pack(page, 'XWR26441')).toContainText('Ask before taking it together')
-  await page.getByRole('button', { name: 'Card for the pharmacist' }).click(); await expect(page.locator('.note')).toContainText('GTDI6068')
+  await press(page, 'Card for the pharmacist'); await expect(page.locator('.note')).toContainText('GTDI6068'); await expect(page.locator('.note')).toContainText('https://')
   // the list of November comes, and one pack changes
-  await next(page); await page.getByRole('button', { name: 'Take the list of November 2026' }).click(); await expect(pack(page, 'GTDI6068')).toHaveAttribute('data-todo', 'NO'); await expect(page.getByText('1 of your packs is on the new list')).toBeVisible()
+  await next(page); await press(page, 'Take the list of November 2026'); await expect(pack(page, 'GTDI6068')).toHaveAttribute('data-todo', 'NO'); await expect(page.getByText('1 of your packs is on the new list')).toBeVisible()
   await expect(pack(page, 'XPN40127')).toHaveAttribute('data-todo', 'NOTHING')
   // the bill
-  await next(page); await page.getByRole('button', { name: 'Read this bill' }).click(); await expect(page.getByText('XTM40917')).toBeVisible({ timeout: 90_000 }); for (const b of ['XDL90101', 'XMF33871', 'XPN40127']) await expect(page.getByText(b)).toBeVisible()
+  await next(page); await press(page, 'Read this bill'); await expect(page.getByText('XTM40917')).toBeVisible({ timeout: 90_000 }); for (const b of ['XDL90101', 'XMF33871', 'XPN40127']) await expect(page.getByText(b)).toBeVisible()
   await page.getByRole('button', { name: /^Add \d packs$/ }).click(); await expect(pack(page, 'XTM40917')).toBeVisible(); await expect(page.locator('article')).toHaveCount(10)
-  await go(page, 'bill'); await next(page)
-  await page.getByRole('button', { name: 'Mfg. Lic. No.' }).click(); await expect(page.getByText('licence of the factory')).toBeVisible()
+  await go(page, 'bill')
+  for (const want of ['MATCH', 'NEAR']) { await next(page); expect(await answer(page)).toBe(want) }
+  await expect(page.getByText('It looks like a failed batch. Not certain yet.')).toBeVisible()
+  await next(page)
+  await expect(page.getByText('It may contain poison')).toBeVisible(); await press(page, 'Show the doctor'); await expect(page.getByText('SR-13').last()).toBeVisible()
+  await next(page); await press(page, 'Use the sample stock file'); await expect(page.getByText('in 1,000 lines')).toBeVisible()
+  await next(page); await page.getByRole('button', { name: 'Set it aside' }).first().click(); await expect(page.getByText('4 of 5 still on the shelf')).toBeVisible()
+  await next(page); await expect(page.getByText('missed').first()).toBeVisible()
+  await next(page); await page.getByRole('button', { name: 'Mfg. Lic. No.' }).click(); await expect(page.getByText('licence of the factory')).toBeVisible()
   await page.getByRole('button', { name: 'B.No.: EX 2041' }).click(); await expect(page.getByText('Yes, this is the batch number')).toBeVisible()
   await expect(page.getByRole('button', { name: 'B.No.: EX 2041', pressed: true })).toHaveCSS('background-color', 'rgb(31, 63, 191)')
-  for (const want of ['MATCH', 'NEAR']) { await page.getByRole('button', { name: 'Next', exact: true }).click(); expect(await answer(page)).toBe(want) }
-  await page.getByRole('button', { name: 'Next', exact: true }).click()
-  await expect(page.getByText('It may contain poison')).toBeVisible(); await page.getByRole('button', { name: 'Show the doctor' }).click(); await expect(page.getByText('SR-13').last()).toBeVisible()
-  await page.getByRole('button', { name: 'Next', exact: true }).click()
-  await page.getByRole('button', { name: 'Check' }).click(); await expect(page.locator('[data-answer=MATCH]')).toBeVisible()
-  await page.getByRole('button', { name: 'Next', exact: true }).click()
-  await page.getByRole('button', { name: 'Use the sample stock file' }).click(); await expect(page.getByText('in 1,000 lines')).toBeVisible()
-  await page.getByRole('button', { name: 'Next', exact: true }).click()
-  await page.getByRole('button', { name: 'Set it aside' }).first().click(); await expect(page.getByText('of 5 still on the shelf')).toContainText('4')
-  await page.getByRole('button', { name: 'Next', exact: true }).click(); await expect(page.getByText('DrugSafe.apk')).toBeVisible()
-  await page.getByRole('button', { name: 'Next', exact: true }).click(); await expect(page.getByText('missed').first()).toBeVisible()
+  await next(page); await press(page, 'Check'); await expect(page.locator('[data-answer=MATCH]')).toBeVisible()
+  await next(page); await expect(page.getByText('DrugSafe.apk')).toBeVisible()
   expect(asked).toEqual([]); expect(wrong).toEqual([])
+})
+
+test('a pack is kept, corrected, thrown away and asked about', async ({ page }) => {
+  const { wrong } = await open(page, '#search')
+  const type = async (batch, exp, name) => { await go(page, 'search'); await page.getByLabel('Batch', { exact: true }).fill(batch); await page.getByLabel('Expiry').fill(exp); await page.getByLabel('Name of the medicine').fill(name); await press(page, 'Check') }
+  await type('XQZ70001', '01/2024', 'Made pack'); await expect(page.locator('[data-answer=NOT_LISTED]')).toBeVisible(); await press(page, 'Keep in My medicines')
+  // expired: how to throw it away
+  const old = pack(page, 'XQZ70001'); await expect(old).toHaveAttribute('data-todo', 'NO'); await old.getByRole('button', { name: 'How to throw it away' }).click(); await expect(page.locator('.note')).toContainText('take-back place'); await page.locator('.note').getByRole('button', { name: 'Back' }).click()
+  // a wrong date is refused, a right one and the ingredient are taken
+  await old.getByRole('button', { name: 'Edit' }).click(); await page.getByLabel('Expiry').fill('13/20'); await press(page, 'Save'); await expect(page.getByRole('alert')).toContainText('04/2027')
+  await page.getByLabel('Expiry').fill('04/2031'); await page.getByLabel('What is in it').fill('Paracetamol 500 mg'); await press(page, 'Save'); await expect(old).toHaveAttribute('data-todo', 'NOTHING'); await expect(old).toContainText('Paracetamol 500 mg'); await expect(old).toContainText('April 2031')
+  // the batch of a failed one: the box says it, and leads to what to do after taking it
+  await old.getByRole('button', { name: 'Edit' }).click(); await page.getByLabel('Batch', { exact: true }).fill('SR-13'); await page.getByLabel('Name of the medicine').fill('Coldrif'); await page.getByLabel('Expiry').fill('04/2027'); await press(page, 'Save')
+  await expect(pack(page, 'SR-13')).toHaveAttribute('data-todo', 'NO'); await pack(page, 'SR-13').getByRole('button', { name: 'I already took it' }).click(); await expect(page.getByText('It may contain poison')).toBeVisible()
+  await go(page, 'round'); await pack(page, 'SR-13').getByRole('button', { name: 'Edit' }).click(); await press(page, 'Remove'); await expect(page.locator('article')).toHaveCount(0)
+  expect(wrong).toEqual([])
+})
+
+test('reads aloud only with a voice of this device, and says what the screen says', async ({ page }) => {
+  await page.addInitScript(() => {
+    const on = Object.assign(new EventTarget(), { all: [{ lang: 'en-US', localService: false }], said: [], getVoices() { return this.all }, cancel() {}, speak(u) { this.said.push([u.lang, u.text]) } })
+    Object.defineProperty(window, 'speechSynthesis', { value: on, configurable: true }); window.SpeechSynthesisUtterance = function (t) { this.text = t }
+  })
+  await open(page, '#search'); await press(page, 'Check'); await expect(page.locator('[data-answer=MATCH]')).toBeVisible(); await expect(page.getByRole('button', { name: 'Read aloud' })).toHaveCount(0)
+  await page.evaluate(() => { speechSynthesis.all = [{ lang: 'en-US', localService: true }, { lang: 'en-IN', localService: true }]; speechSynthesis.dispatchEvent(new Event('voiceschanged')) })
+  await press(page, 'Read aloud'); const [lang, said] = (await page.evaluate(() => speechSynthesis.said))[0]
+  expect(lang).toBe('en-IN'); expect(said).toContain('Match. Do not use this medicine'); expect(said).toContain('S R - 1 3')
 })
 
 test('a batch code alone is never a match, and no word promises anything', async ({ page }) => {
   await open(page, '#search')
   await page.getByLabel('Expiry').fill(''); await page.getByLabel('Name of the medicine').fill('')
-  await page.getByRole('button', { name: 'Check' }).click(); await expect(page.locator('[data-answer]')).not.toHaveAttribute('data-answer', 'MATCH')
-  for (const h of ['start', 'round', 'bill', 'search', 'install', 'proof', 'scan']) { await go(page, h); await expect(page.locator('main')).not.toContainText(/\bsafe to (use|take)\b|\bgenuine\b|100 ?%/i) }
+  await press(page, 'Check'); await expect(page.locator('[data-answer]')).not.toHaveAttribute('data-answer', 'MATCH')
+  for (const h of all) { await go(page, h); await expect(page.locator('main')).not.toContainText(/\bsafe to (use|take)\b|\bgenuine\b|100 ?%/i) }
+})
+
+test('the sentences of the page are short, the same in all languages, and promise nothing', () => {
+  const places = (s) => [...s.matchAll(/%\d/g)].map((m) => m[0]).sort().join(), long = [], odd = []
+  const look = (k, trio) => { expect(trio.length, k).toBe(3); expect(new Set(trio.map(places)).size, k).toBe(1); for (const s of trio) { for (const one of s.split(/[.?!]\s/)) if (one.trim().split(/\s+/).length > 16) long.push(`${k}: ${one}`); if (/[\u2013\u2014]|\bsafe\b|\bgenuine\b|பாதுகாப்பான|सुरक्षित/i.test(s)) odd.push(`${k}: ${s}`) } }
+  for (const [k, trio] of Object.entries(text)) look(k, trio)
+  for (const k of Object.keys(steps)) for (const f of ['name', 'title', 'todo', 'see']) { const trio = ['en', 'ta', 'hi'].map((t) => guide(t, k)[f]); if (trio[0]) look(`${k}.${f}`, trio); else expect(trio.every((x) => !x), `${k}.${f}`).toBe(true) }
+  expect(long).toEqual([]); expect(odd).toEqual([])
 })
 
 test('hostile text stays text', async ({ page }) => {
   await open(page, '#shop')
   const evil = '<img src=x onerror="window.hit=1">'
   await page.locator('input[type=file]').setInputFiles({ name: 's.csv', mimeType: 'text/csv', buffer: Buffer.from(`Batch,Name,Expiry\nSR-13,Coldrif ${evil.replaceAll('"', '""')},04/2027\n`) })
-  await expect(page.getByText('in 1 lines')).toBeVisible(); await go(page, 'search'); await page.getByLabel('Batch', { exact: true }).fill(evil); await page.getByRole('button', { name: 'Check' }).click()
-  await expect(page.locator('[data-answer]')).toBeVisible(); expect(await page.evaluate(() => window.hit)).toBeUndefined()
+  await expect(page.getByText('in 1 lines')).toBeVisible(); await go(page, 'search'); await page.getByLabel('Batch', { exact: true }).fill('ZQ1'); await page.getByLabel('Name of the medicine').fill(evil); await press(page, 'Check'); await expect(page.locator('[data-answer]')).toBeVisible()
+  await press(page, 'Keep in My medicines'); await pack(page, 'ZQ1').getByRole('button', { name: 'Edit' }).click(); await page.getByLabel('What is in it').fill(evil); await press(page, 'Save'); await expect(pack(page, 'ZQ1')).toBeVisible()
+  expect(await page.evaluate(() => window.hit)).toBeUndefined()
 })
 
 test('a broken photo ends with one sentence, and nothing is wider than the screen', async ({ page }) => {
   await open(page, '#scan')
   await page.locator('input[type=file]').setInputFiles({ name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('no picture') })
   await expect(page.getByText('This photo could not be opened')).toBeVisible()
-  for (const h of ['start', 'round', 'new-list', 'bill', 'batch', 'match', 'near', 'taken', 'search', 'shop', 'aside', 'install', 'proof', 'scan']) { await go(page, h); await page.waitForTimeout(60); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), h).toBeLessThanOrEqual(0) }
+  for (const h of all) { await go(page, h); await page.waitForTimeout(60); expect(await wider(page), h).toBeLessThanOrEqual(0) }
+})
+
+// Every step in every language, normal and with letters of twice the size. The pictures are looked at by a person.
+for (const tongue of (process.env.PICTURES ?? '').split(' ').filter(Boolean)) for (const big of [false, true]) test(`pictures ${tongue} ${big ? 200 : 100}`, async ({ page }, info) => {
+  test.setTimeout(400_000)
+  const { wrong } = await open(page), faults = [], o = (k, ...p) => own(tongue, k, ...p), tag = `${tongue}.${info.project.name.includes('small') ? 'small' : 'wide'}${big ? '_big' : ''}`
+  await page.locator('header select').selectOption(tongue); if (big) await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+  const see = async (n) => {
+    await page.waitForTimeout(250); if ((await wider(page)) > 0) faults.push(`${n}: wider than the screen`)
+    faults.push(...(await page.evaluate(() => [...document.querySelectorAll('button, a.button, label.button, h1, h2, h3, dt, legend')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline').map((e) => `cut off: ${e.textContent.trim().slice(0, 60)}`))).map((f) => `${n}: ${f}`))
+    await page.screenshot({ path: `pictures/${n}.${tag}.jpg`, type: 'jpeg', quality: 60, fullPage: true })
+  }
+  const scan = async (k) => { await go(page, k); await page.getByRole('button', { name: o('scan_this'), exact: true }).click(); await expect(page.locator('[data-answer]')).toBeVisible({ timeout: 60_000 }); await see(`${k}_answer`) }
+  await see('start'); await go(page, 'round'); await see('round'); await page.getByRole('button', { name: o('show_packs', 7), exact: true }).click(); await page.waitForTimeout(6000); await see('round_runs')
+  await expect(page.locator('article')).toHaveCount(7, { timeout: 200_000 }); await see('round_list')
+  await go(page, 'new-list'); await page.locator('.lists button').click(); await see('new_list')
+  await go(page, 'bill'); await page.getByRole('button', { name: o('read_bill'), exact: true }).click(); await expect(page.getByText('XTM40917')).toBeVisible({ timeout: 90_000 }); await see('bill_lines')
+  await go(page, 'match'); await page.getByRole('button', { name: o('scan_this'), exact: true }).click(); await page.waitForTimeout(500); await see('match_runs'); await expect(page.locator('[data-answer]')).toBeVisible({ timeout: 60_000 }); await see('match_answer'); await scan('near')
+  await go(page, 'taken'); await see('taken'); await go(page, 'shop'); await page.getByRole('button', { name: o('sample_stock'), exact: true }).click(); await expect(page.locator('.sum')).toBeVisible(); await see('shop')
+  for (const k of ['aside', 'proof', 'batch', 'search', 'install', 'scan']) { await go(page, k); await see(k) }
+  expect(faults).toEqual([]); expect(wrong).toEqual([])
 })

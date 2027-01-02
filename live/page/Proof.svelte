@@ -1,5 +1,9 @@
 <script>
   import all from '../../proof/results.json'
+  import now from '../../proof/box.json'
+  import { own } from './text.js'
+  let { tongue } = $props()
+  const o = (n) => own(tongue, n)
   const e = all.exam, ans = e.live.live_answers, sum = (o) => Object.values(o).reduce((a, b) => a + b, 0), pc = (x) => `${(x * 100).toFixed(1)}%`
   const wrongMatch = (ans.neighbour.MATCH ?? 0) + (ans.other.MATCH ?? 0), others = sum(ans.neighbour) + sum(ans.other)
   const first = e.reader.batch_and_expiry_in_first_picture_share, opens = all.phone.emulator.flatMap((x) => x.first_picture_ms), grew = Math.max(...all.phone.emulator.map((x) => x.memory_mb_at_the_end / x.memory_mb_after_20 - 1)), s = (x) => (x / 1000).toFixed(1)
@@ -16,21 +20,29 @@
   ]
 </script>
 
+{#if tongue !== 'en'}<p class="small">{o('proof_english')}</p>{/if}
+<h2>{o('proof_now')}</h2>
 <table>
-  <caption class="small">The exam packs were drawn by a program around real batches of November 2026, and opened once. They are not photos of real packs.</caption>
-  <thead><tr><th scope="col">Measured</th><th scope="col">Result</th><th scope="col">Our mark</th></tr></thead>
-  <tbody>{#each rows as [what, got, mark, met]}<tr><th scope="row">{what}</th><td><strong>{got}</strong></td><td>{mark || 'no mark'}{#if met === false}, <strong class="missed">missed</strong>{:else if met}, met{/if}</td></tr>{/each}</tbody>
+  <caption class="small">{o('proof_now_how')}</caption>
+  <thead><tr><th scope="col">{o('measured')}</th><th scope="col">{o('result')}</th></tr></thead>
+  <tbody>{#each now.rows as r}<tr><th scope="row">{r.mark}</th><td><strong>{r.result}</strong> <span class={{ missed: !r.met }}>{o(r.met ? 'met' : 'missed')}</span></td></tr>{/each}</tbody>
 </table>
-<h2>What is not proven</h2>
-<ul><li>No trial with patients, shops or doctors has been done.</li><li>No doctor has checked the care page, no native speaker the Tamil and Hindi texts.</li><li>A batch that was never tested is on no list. The app cannot know about it.</li></ul>
+<h2>{o('proof_old')}</h2>
+<table>
+  <caption class="small">{o('proof_old_how')}</caption>
+  <thead><tr><th scope="col">{o('measured')}</th><th scope="col">{o('result')}</th><th scope="col">{o('mark')}</th></tr></thead>
+  <tbody>{#each rows as [what, got, mark, met]}<tr><th scope="row">{what}</th><td><strong>{got}</strong></td><td>{mark || o('no_mark')}{#if met === false}, <strong class="missed">{o('missed')}</strong>{:else if met}, {o('met')}{/if}</td></tr>{/each}</tbody>
+</table>
+<h2>{o('open_title')}</h2>
+<ul>{#each ['open_1', 'open_2', 'open_3'] as k}<li>{o(k)}</li>{/each}</ul>
 
 <style>
   table { width: 100%; border-collapse: collapse; }
   caption { text-align: left; padding-bottom: 0.75rem; }
   th, td { padding: 0.7rem 0.6rem 0.7rem 0; border-top: 1px solid var(--edge); text-align: left; vertical-align: top; font-weight: 400; }
   thead th { border: 0; color: var(--quiet); font-size: 1rem; }
-  td strong { font-size: 1.25rem; white-space: nowrap; }
-  td .missed { font-size: inherit; }
+  td strong { font-size: 1.15rem; }
+  td .missed { font-size: inherit; font-weight: 700; }
   h2 { margin: 1.75rem 0 0.6rem; }
   ul { display: grid; gap: 0.5rem; }
   @media (max-width: 560px) { td strong { white-space: normal; } }

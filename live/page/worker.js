@@ -40,7 +40,10 @@ const codes = async (image) => { try { return (await readBarcodes(image, { forma
 
 const can = {
   open,
-  look: async (image, id) => engine.look(new Int8Array(image.data.buffer), image.width, image.height, await codes(image), (boxes) => postMessage({ seen: boxes, id })),
+  look: async (image) => engine.look(new Int8Array(image.data.buffer), image.width, image.height, await codes(image)),
+  more: () => engine.more(),
+  hold: (today) => engine.hold(today),
+  edit: (id, name, batch, exp, parts) => engine.edit(id, name, batch, exp, parts),
   photo: async (image) => engine.photo(new Int8Array(image.data.buffer), image.width, image.height, await codes(image), 20000),
   next: () => engine.next(),
   typed: (batch, name, exp) => engine.typed(batch, name, exp),
@@ -48,7 +51,6 @@ const can = {
   stock: (file, today) => engine.stock(signed(new Uint8Array(file)), today),
   start: (today, old) => engine.start(today, old),
   ready: () => engine.ready(),
-  empty: () => engine.empty(),
   drop: (id) => engine.drop(id),
   box: (today, old, child) => engine.box(today, old, child),
   card: (today) => engine.card(today),
@@ -58,4 +60,4 @@ const can = {
   care: (id, taken) => engine.care(id, taken),
 }
 let line = Promise.resolve() // one question at a time
-onmessage = ({ data: { id, ask, with: all } }) => { line = line.then(async () => { try { postMessage({ id, answer: await can[ask](...all, id) }) } catch (e) { postMessage({ id, error: String(e?.message ?? e) }) } }) }
+onmessage = ({ data: { id, ask, with: all } }) => { line = line.then(async () => { try { postMessage({ id, answer: await can[ask](...all) }) } catch (e) { postMessage({ id, error: String(e?.message ?? e) }) } }) }

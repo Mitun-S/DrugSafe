@@ -1,6 +1,7 @@
 <script>
-  import { answer, expired, month, short, todo, word } from './words.js'
-  let { said, upTo, tongue = 'en', next, took } = $props()
+  import { answer, ask, expired, month, short, todo, word } from './words.js'
+  import Listen from './Listen.svelte'
+  let { said, upTo, tongue = 'en', next, took, keep, more } = $props()
   const t = (n, ...p) => word(tongue, n, ...p)
   const row = $derived(said.row)
   /** The pack's letters above the list's. A letter that differs changes places with its ground. */
@@ -17,7 +18,7 @@
 <section class="answer {said.answer}" aria-live="assertive" data-answer={said.answer}>
   <div class="head">
     <h2>{t(answer[said.answer])}</h2>
-    <p class="todo">{todo(tongue, said, upTo)}</p>
+    <div class="todo"><p>{todo(tongue, said, upTo)}</p><Listen {tongue} text={`${t(answer[said.answer])}. ${todo(tongue, said, upTo)}. ${t('batch')}: ${[...said.batch].join(' ')}`} /></div>
     {#each row ? ['x', 'y'] : ['x'] as side}
       <p class="letters"><span class="name">{side === 'x' ? t('pack') : t('list')}</span><span class="hidden">{side === 'x' ? said.batch : row.batch}</span>
         <span aria-hidden="true">{#each pairs as p}<b class={{ off: p.off }}>{p[side] || '\u00a0'}</b>{/each}</span></p>
@@ -37,6 +38,8 @@
   </dl>
   <div class="foot">
     {#if took && said.answer === 'MATCH'}<button class="dark" onclick={took}>{t('took_it')}</button>{/if}
+    {#if more}<button class="dark" onclick={more}>{t(ask(said.ask))}</button>{/if}
+    {#if keep && said.answer !== 'MATCH'}<button onclick={keep}>{t('keep')}</button>{/if}
     {#if next}<button class="go" onclick={next}>{t('scan_next')}</button>{/if}
   </div>
 </section>
@@ -47,7 +50,8 @@
   .MATCH .head { background: var(--listed); color: #fff; }
   .NEAR .head { background: var(--again); }
   h2 { font-size: clamp(3rem, 2.4rem + 3vw, 4.6rem); line-height: 0.9; font-weight: 800; font-stretch: 112%; letter-spacing: -0.03em; }
-  .todo { margin: 0.7rem 0 1rem; font-size: 1.4rem; line-height: 1.2; font-weight: 600; }
+  h2:lang(ta), h2:lang(hi) { font-size: clamp(2.2rem, 2rem + 1.5vw, 3rem); line-height: 1.2; letter-spacing: 0; }
+  .todo { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin: 0.7rem 0 1rem; font-size: 1.4rem; line-height: 1.2; font-weight: 600; }
   .letters { display: grid; font-size: 1.9rem; line-height: 1.25; font-weight: 700; }
   .letters + .letters { margin-top: 0.3rem; }
   .name { font-size: 1rem; font-weight: 400; }
