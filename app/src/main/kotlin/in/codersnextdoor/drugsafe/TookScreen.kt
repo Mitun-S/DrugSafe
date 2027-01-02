@@ -38,7 +38,7 @@ fun TookView(row: Listed, at: Taken?, onAt: (Taken) -> Unit, onCall: (String) ->
     Column(Modifier.fillMaxSize().background(Ink.paper).verticalScroll(rememberScrollState())) {
         Column(Modifier.fillMaxWidth().background(back).statusBarsPadding().padding(24.dp, 4.dp, 24.dp, 22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Back(ink, onBack)
-            Fixed(1.4f) { Text(stringResource(R.string.took_title), Modifier.semantics { heading() }, ink, style = Type.title) }
+            Fixed(1.4f) { Text(stringResource(R.string.took_title), Modifier.fillMaxWidth().semantics { heading() }, ink, style = Type.heading) }
             val l = language(); val words = care.say.draft(l) ?: care.say.en
             for (s in words.split(". ")) Text(s.trimEnd('.') + ".", color = ink, style = Type.lead)
             if (words != care.say.en) Text(care.say.en, color = ink, style = Type.small) // the official sentence always stands beside a draft

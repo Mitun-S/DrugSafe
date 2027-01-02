@@ -181,7 +181,7 @@ fun ScanView(listMonth: String, seen: Seen?, now: Now, torch: Boolean, onTorch: 
                     Fixed(1.3f) { Text(if (tour != null && now.done != null) stringResource(if (tour.again) R.string.round_same else R.string.round_next) else if (now.choose) stringResource(R.string.choose_way) else if (now.ask != null) stringResource(askText(now.ask!!)) else if (now.hint != null) hintText(now.hint) else stringResource(if (now.batch.isEmpty() && exp.isEmpty()) R.string.hint_medicine else R.string.reading),
                         Modifier.semantics { liveRegion = LiveRegionMode.Polite }, Color.White, style = Type.lead, textAlign = TextAlign.Center) }
                     if (tour != null) Fixed(1.1f) { Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-                        Text(pluralStringResource(R.plurals.packs, tour.packs, tour.packs), Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }, Color.White, style = Type.title.copy(fontSize = 28.sp, lineHeight = 32.sp))
+                        Text(pluralStringResource(R.plurals.packs, tour.packs, tour.packs), Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }, Color.White, style = Type.heading.copy(fontSize = 28.sp, lineHeight = 32.sp))
                         Button(onReady, Modifier.heightIn(min = 56.dp), tour.packs > 0, RoundedCornerShape(16.dp), ButtonDefaults.buttonColors(Color.White, Day.text, Color(0x40FFFFFF), Color(0xB3FFFFFF))) { Text(stringResource(R.string.ready), style = Type.strong) }
                     } }
                     // In a round nothing stands beside the counter, until a pack cannot be read.
@@ -242,6 +242,10 @@ fun Action(word: Int, back: Color, ink: Color, onClick: () -> Unit) = Button(onC
 @Composable
 fun roomy() = if (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 350) 1.15f else 1.4f
 
+/** Letters grow with the phone's own setting, up to twice. Tamil words are long, and on a narrow phone they would break in the middle. */
+@Composable
+fun largest() = if (language() == "ta") roomy() else 2f
+
 /** Short labels beside an icon grow with the phone's letter size only up to [most], so that no word breaks. */
 @Composable
 fun Fixed(most: Float, content: @Composable () -> Unit) { val d = LocalDensity.current; CompositionLocalProvider(LocalDensity provides Density(d.density, minOf(d.fontScale, most)), content = content) }
@@ -299,7 +303,7 @@ fun ScanScreen(app: App, scan: ScanState, onTest: () -> Unit, onPlace: (Place) -
 fun Notice(title: String, text: String, button: String?, onPlace: ((Place) -> Unit)? = null, onButton: () -> Unit) = Column(Modifier.fillMaxSize().background(Ink.paper).statusBarsPadding()) {
     Bars(Ink.paper)
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)) {
-        Text(title, color = Ink.text, style = Type.title); Text(text, color = Ink.text, style = Type.body)
+        Text(title, Modifier.fillMaxWidth(), Ink.text, style = Type.heading); Text(text, color = Ink.text, style = Type.body)
         if (button != null) Button(onButton, Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = RoundedCornerShape(14.dp)) { Text(button, style = Type.strong) }
     }
     if (onPlace != null) Places(Place.SCAN, onPlace)

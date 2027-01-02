@@ -43,10 +43,13 @@ object Type {
     val code = TextStyle(fontFamily = Anek, fontWeight = FontWeight(700), fontSize = 38.sp, lineHeight = 44.sp)
 }
 
+/** The tight spacing of a title is made for Latin letters. In Tamil and Hindi it breaks single words. */
+val Type.heading: TextStyle @Composable get() = if (language() == "en") title else title.copy(letterSpacing = 0.sp, lineHeight = 44.sp)
+
 @Composable
 fun Look(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val i = if (dark) Night else Day
     val s = if (dark) darkColorScheme(primary = i.action, onPrimary = i.onAction, surface = i.paper, onSurface = i.text, background = i.paper, onBackground = i.text, outline = i.edge)
         else lightColorScheme(primary = i.action, onPrimary = i.onAction, surface = i.paper, onSurface = i.text, background = i.paper, onBackground = i.text, outline = i.edge)
-    CompositionLocalProvider(Now provides i) { MaterialTheme(s, typography = Typography(bodyLarge = Type.body, labelLarge = Type.strong), content = content) }
+    CompositionLocalProvider(Now provides i) { MaterialTheme(s, typography = Typography(bodyLarge = Type.body, labelLarge = Type.strong)) { Fixed(largest(), content) } }
 }

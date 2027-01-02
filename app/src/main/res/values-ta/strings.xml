@@ -22,7 +22,7 @@
     <string name="hint_medicine">மருந்துப் பெட்டியைக் காட்டுங்கள்</string>
     <string name="hint_clash">கோடும் அச்சும் வேறு பேட்ச் சொல்கின்றன. கடையில் கேளுங்கள்</string>
     <string name="match">பட்டியலில் உள்ளது</string>
-    <string name="near">ஓரளவு பொருந்துகிறது</string>
+    <string name="near">பொருந்தலாம்</string>
     <string name="not_listed">பட்டியலில் இல்லை</string>
     <string name="match_do">இந்த மருந்தைப் பயன்படுத்த வேண்டாம்</string>
     <string name="near_tell">தோல்வியடைந்த பேட்ச் போல் உள்ளது. இன்னும் உறுதி இல்லை.</string>
@@ -41,9 +41,9 @@
     <string name="not_yet">படிக்கிறது</string>
     <string name="failed_for">தோல்வி காரணம்</string>
     <string name="named_in">எந்தப் பட்டியல்</string>
-    <string name="took_it">நான் ஏற்கனவே எடுத்துவிட்டேன்</string>
+    <string name="took_it">எடுத்துவிட்டேன்</string>
     <string name="keep">என் மருந்துகளில் சேர்க்கவும்</string>
-    <string name="scan_next">அடுத்ததை ஸ்கேன் செய்யுங்கள்</string>
+    <string name="scan_next">அடுத்த மருந்து</string>
     <string name="not_read">படிக்கவில்லை</string>
     <string name="camera_title">கேமராவை அனுமதியுங்கள்</string>
     <string name="camera_why">பாக்கெட்டில் உள்ள எழுத்தை DrugSafe படிக்கிறது. படங்கள் இந்த போனில் மட்டுமே இருக்கும், சேமிக்கப்படாது.</string>
@@ -60,7 +60,7 @@
     <string name="yesterday">நேற்று</string>
     <string name="earlier">அதற்கு முன்</string>
     <string name="doctor_card">மருத்துவரிடம் காட்டுங்கள்</string>
-    <string name="for_doctor">மருத்துவருக்காக</string>
+    <string name="for_doctor">மருத்துவர் அட்டை</string>
     <string name="from_pages">ஆதாரம்: %1$s. இந்தப் பக்கத்தை எந்த மருத்துவரும் இன்னும் சரிபார்க்கவில்லை.</string>
     <string name="mine_scan">பாக்கெட்டை ஸ்கேன் செய்யுங்கள்</string>
     <string name="mine_checked">%1$s வரையான பட்டியல்களில் சரிபார்க்கப்பட்டது</string>
@@ -72,10 +72,10 @@
     <string name="name_it">மருந்தின் பெயர்</string>
     <string name="keep_where">இந்த போனில் மட்டுமே, மறைகுறியாக்கப்பட்டு சேமிக்கப்படும்.</string>
     <string name="save">சேமி</string>
-    <string name="search">பேட்ச், மருந்து அல்லது தயாரிப்பாளர்</string>
+    <string name="search">பேட்ச், மருந்து, நிறுவனம்</string>
     <string name="nothing">%1$s வரையான பட்டியல்களில் இப்படி எதுவும் இல்லை</string>
     <string name="compare_all">பேட்ச், பெயர், காலாவதியை உங்கள் பாக்கெட்டுடன் ஒப்பிடுங்கள்</string>
-    <string name="maker">தயாரிப்பாளர்</string>
+    <string name="maker">நிறுவனம்</string>
     <string name="lab">சோதித்த இடம்</string>
     <string name="listen">சத்தமாகப் படி</string>
     <string name="draft">இந்த மொழிபெயர்ப்பு ஒரு வரைவு. யாரும் இன்னும் சரிபார்க்கவில்லை.</string>
@@ -133,7 +133,7 @@
     <string name="ask_do">மருத்துவர் அல்லது மருந்தாளரிடம் கேளுங்கள். நீங்களாக மருந்தை நிறுத்த வேண்டாம்.</string>
     <string name="nothing_limit">இந்தச் சோதனைகளில் எதுவும் கிடைக்கவில்லை. இது சான்று அல்ல.</string>
     <string name="no_name">பெயர் தெரியவில்லை</string>
-    <string name="parts">இதில் உள்ளவை</string>
+    <string name="parts">உள்ளவை</string>
     <string name="parts_not_read">உட்பொருள்கள் படிக்கப்படவில்லை. பேட்ச், காலாவதி மட்டும் சரிபார்க்கப்பட்டன.</string>
     <string name="parts_maybe_more">பேக்கில் மேலும் உட்பொருள்கள் இருக்கலாம்.</string>
     <string name="parts_unknown">எல்லாப் பெயர்களும் இங்கே இல்லை</string>
@@ -153,7 +153,7 @@
     <string name="bill_none">பேட்ச் நெடுவரிசை கிடைக்கவில்லை. பில்லை விரித்து அருகில் எடுங்கள்.</string>
     <string name="bill_compare">பில்லுடன் ஒப்பிட்டுத் தேர்வு செய்யுங்கள்</string>
     <string name="bill_compare_all">வரிகளை உங்கள் பில்லுடன் ஒப்பிடுங்கள்.</string>
-    <string name="card">மருந்தாளருக்கான அட்டை</string>
+    <string name="card">மருந்தாளர் அட்டை</string>
     <string name="shop_card">கடையில் காட்டு</string>
     <string name="share">அனுப்பு</string>
     <string name="throw_away">அகற்றும் முறை</string>
@@ -165,7 +165,7 @@
     <string name="pass_open">பட்டியல் கோப்பைத் திற</string>
     <string name="pass_send">என் பட்டியலைக் கோப்பாக அனுப்பு</string>
     <string name="list_old">பட்டியல் %1$d மாதங்கள் பழையது. புதியதைப் பெறுங்கள்.</string>
-    <string name="expired_short">காலாவதியானவை</string>
+    <string name="expired_short">காலாவதி</string>
     <string name="ban_short">ஆணையில் உள்ளவை</string>
     <plurals name="bill_add"><item quantity="one">%1$d பாக்கெட்டைச் சேர்</item><item quantity="other">%1$d பாக்கெட்டுகளைச் சேர்</item></plurals>
     <plurals name="on_new"><item quantity="one">புதிய பட்டியலில் (%2$s) உங்கள் %1$d பாக்கெட் உள்ளது</item><item quantity="other">புதிய பட்டியலில் (%2$s) உங்கள் %1$d பாக்கெட்டுகள் உள்ளன</item></plurals>

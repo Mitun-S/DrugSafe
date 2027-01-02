@@ -76,7 +76,9 @@ fun Letters(pack: String, list: String?, ink: Color, back: Color) {
 }
 
 @Composable
-fun Fact(name: String, value: String, lines: Int = 3) = Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+fun Fact(name: String, value: String, lines: Int = 3) = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.1f) Column(Modifier.fillMaxWidth()) { // large letters need the whole width
+    Text(name, color = Ink.quiet, style = Type.small); Text(value, color = Ink.text, style = Type.strong, maxLines = lines + 2, overflow = TextOverflow.Ellipsis)
+} else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
     Text(name, Modifier.weight(.52f), Ink.quiet, style = Type.small)
     Text(value, Modifier.weight(1f), Ink.text, style = Type.strong, maxLines = lines, overflow = TextOverflow.Ellipsis)
 }

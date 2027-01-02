@@ -78,6 +78,8 @@ class BoxTest {
     }
 
     /** What is shown to a shop or a pharmacist: every line comes from the pack, the list or a rule. */
+    @Test fun `the card says the same warning about several packs in one line`() { val all = box(pack("Each tablet contains Paracetamol IP 650 mg", "QZX90101"), pack("Each tablet contains Paracetamol IP 500 mg", "QZX90102"), pack("Each 5 ml contains Paracetamol IP 125 mg", "QZX90103"))
+        for ((n, l) in Note.box(all)) { val same = l.filter { "is also in" in it }; assertEquals(1, same.size, "$n: $l"); assertEquals(1, same[0].count { it == ';' }, same[0]) } }
     @Test fun `the cards say only what the pack and the list say`() {
         val c = rows.first { it.batch == "SR-13" }; val k = pack("COLDRIF SYRUP ${c.product} ${c.maker}", c.batch, c.exp); val w = pack("Warfarin Sodium Tablets IP 5 mg"); val a = pack("Aspirin Tablets IP 75 mg")
         val s = Note.shop(k, c); val known = setOf(k.batch, "04/2027", c.batch, "10/2025", c.product, c.maker, c.reason, c.lab, c.brand, c.product.substringBefore(" (")); assertTrue(s.all { it.second in known }, "$s"); assertTrue(s.any { it.first == "Failed for" && it.second == c.reason })

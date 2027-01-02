@@ -78,13 +78,16 @@ class ScreensTest {
         val dp = screen.density.density
         val small = screen.onAllNodes(hasClickAction()).fetchSemanticsNodes().filter { it.size.width < 47.5f * dp || it.size.height < 47.5f * dp }.map { "small: ${it.size.width / dp} x ${it.size.height / dp} ${it.config}" }
         val texts = screen.onAllNodes(SemanticsMatcher("text") { SemanticsProperties.Text in it.config }, useUnmergedTree = true).fetchSemanticsNodes().flatMap { n -> ArrayList<TextLayoutResult>().also { n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(it) } }
-        return small + texts.filter { it.layoutInput.text.text !in theirs }.mapNotNull { t -> val s = t.layoutInput.text.text; if (cutOff(t)) "cut off: $s" else if (broken(t)) "broken: $s" else null }
+        return small + texts.filter { it.layoutInput.text.text !in theirs }.mapNotNull { t -> val s = t.layoutInput.text.text; if (cutOff(t)) "cut off: $s" else if (broken(t) || torn(t)) "broken: $s" else null }
     }
     private val theirs by lazy { official.rows.flatMap { listOf(it.product, it.maker, it.reason, it.brand, it.batch, short(it)) }.toSet() }
     /** Compose's own hasVisualOverflow compares with the widest room a text may take, so it is true for short words as well. Here the lines themselves are measured. */
     private fun cutOff(t: TextLayoutResult) = t.multiParagraph.didExceedMaxLines || t.multiParagraph.height > t.size.height + 1 || (0 until t.lineCount).any { t.isLineEllipsized(it) || t.getLineEnd(it, visibleEnd = true).let { e -> val a = t.getLineStart(it); e > a && t.getBoundingBox(e - 1).right - t.getBoundingBox(a).left > t.size.width + 1 } } // its own width, because centred words are handed back in a wider box; the space at the end does not count
     private fun ofWord(c: Char) = c.isLetter() || c.category.code.startsWith("M") // Tamil and Hindi letters can end in a mark
     private fun broken(t: TextLayoutResult): Boolean { val s = t.layoutInput.text.text; return (0 until t.lineCount - 1).any { val e = t.getLineEnd(it); e in 1 until s.length && ofWord(s[e - 1]) && ofWord(s[e]) } }
+
+    /** Compose works the lines out again for this check. When the text on the screen is taller than that by a whole line, it was drawn with one line more: a word broke. */
+    private fun torn(t: TextLayoutResult) = t.size.height - t.multiParagraph.height > .7f * (t.getLineBottom(0) - t.getLineTop(0))
 
     /** The check itself, on texts and a button that are wrong on purpose, and on one that is right. */
     @Test fun theCheckSeesFaults() {
@@ -93,6 +96,7 @@ class ScreensTest {
         assertTrue("dots", "cut off" in of { Text("Do not use this medicine", Modifier.width(60.dp), maxLines = 1, overflow = TextOverflow.Ellipsis) })
         assertTrue("height", "cut off" in of { Text("Do not use this medicine", Modifier.width(60.dp).height(12.dp)) })
         assertTrue("inside a word", "broken" in of { Text("Unmistakably", Modifier.width(30.dp)) })
+        assertTrue("a tight Hindi word", "broken" in of { Text("सूची", style = Type.title) })
         assertTrue("inside a Tamil word", "broken" in of { Text("தேர்ந்தெடுங்கள்", Modifier.width(44.dp)) })
         assertTrue("small", "small" in of { Text("Go", Modifier.clickable { }.size(30.dp)) })
         assertEquals("", of { Text("Do not use this medicine", Modifier.clickable { }.width(160.dp).height(60.dp)) })
