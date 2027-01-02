@@ -70,7 +70,8 @@ class SecondTest {
         val l = s.mapIndexed { i, c -> t[i * 2 * n + maxOf(0, Reader.LETTERS.indexOf(c))] = .99f; t[(i * 2 + 1) * n] = .99f; Letter(c, i * 2, i * 2, .99f) }; val y = r * 50f; Line(s, l, Quad(floatArrayOf(x * 1f, x + s.length * 12f, x + s.length * 12f, x * 1f), floatArrayOf(y, y, y + 24, y + 24)), t, s.length * 2, .99f) } }, emptyList(), true, Times(1, 1, 2))
     @Test fun `what stands under the table of a bill is no part of a medicine`() {
         val head = listOf("Item" to 0, "Batch" to 500, "Exp" to 800); val one = listOf("TELMAVIO 40" to 0, "TLM4481" to 500, "05/28" to 800); val two = listOf("CETRIVIN 10 TAB" to 0, "CTV7712" to 500, "11/27" to 800)
-        fun read(p: Page) = Bill.read(p, p); val long = read(sheet(head, one, two, listOf("STRIP OF TEN" to 0))); assertEquals(listOf("TELMAVIO 40", "CETRIVIN 10 TAB STRIP OF TEN"), long.map { it.name }, "a long name goes on in the next line")
+        fun read(p: Page) = Bill.read(p, p)
+        val long = read(sheet(head, one, two, listOf("STRIP OF TEN" to 0))); assertEquals(listOf("TELMAVIO 40", "CETRIVIN 10 TAB STRIP OF TEN"), long.map { it.name }, "a long name goes on in the next line")
         for (end in listOf(listOf(listOf<Pair<String, Int>>(), listOf("Thank you, visit again" to 0)), listOf(listOf(), listOf(), listOf("Pharmacist signature" to 0)))) { val got = read(sheet(head, one, two, *end.toTypedArray())); assertEquals(listOf("TELMAVIO 40", "CETRIVIN 10 TAB"), got.map { it.name }); assertTrue(got.all { it.sure }) }
         val loud = read(sheet(head, one, two, listOf("Thank you" to 0), listOf("Get well soon" to 0), listOf("Open on Sunday" to 0))); assertEquals(2, loud.size); assertFalse(loud[1].sure && "Sunday" in loud[1].name, loud[1].name)
     }
