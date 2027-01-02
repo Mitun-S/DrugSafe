@@ -64,6 +64,8 @@ object Substance {
     private val single by lazy { names.keys.filter { it.length >= 7 && ' ' !in it }.groupBy { it.length } }
     private val values by lazy { names.values.toSet() }
     fun known(name: String) = name in values
+    /** Every name once, for a person who types the first letters. */
+    internal val all: List<String> by lazy { values.sorted() }
 
     /** The name that starts at [at] in these words: how many words it takes, its name, and whether every letter was right. */
     internal fun at(words: List<String>, at: Int): Triple<Int, String, Boolean>? {

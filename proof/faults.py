@@ -70,6 +70,14 @@ FAULTS = {
     "round-near-is-lost": ("brain", BRAIN + "Live.kt", "open?.let { open = null; left(it) }", "open = null"),
     "round-counts-twice": ("brain", BRAIN + "Round.kt", "val at = all.indexOfFirst { Shelf.samePack(it, here) }", "val at = mine"),
     "round-next-pack-not-noticed": ("brain", BRAIN + "Round.kt", "if (!gone(f, d)) {", "if (true) {"),
+    "paper-half-an-instruction-is-explained": ("brain", BRAIN + "Paper.kt", ".trim()] ?: return emptyList() }", ".trim()] ?: continue }"),
+    "paper-unclear-writing-gets-a-name": ("brain", BRAIN + "Paper.kt", "if (sure < SURE) emptyList() else text", "text"),
+    "paper-short-writing-gets-a-name": ("brain", BRAIN + "Paper.kt", "filter { it.length >= LETTERS }", "filter { it.length >= 4 }"),
+    "paper-other-strength-is-the-same": ("brain", BRAIN + "Paper.kt", "&& mine[it] == o[it] } && b.contents.whole", "} && b.contents.whole"),
+    "paper-says-more-than-ask": ("brain", BRAIN + "Paper.kt", "it.danger in ASK && ", ""),
+    "paper-line-that-was-not-read-is-checked": ("brain", BRAIN + "Paper.kt", "if (l.unread) Have.NONE else have", "have"),
+    "paper-almost-same-name-is-not-told": ("brain", BRAIN + "Paper.kt", "Codes.edits(it, name) <= 2 }", "Codes.edits(it, name) < 0 }"),
+    "paper-two-rows-become-one": ("brain", BRAIN + "Paper.kt", ") * .25f) row += x", ") * -9f) row += x"),
     "bill-two-readings-may-differ": ("brain", BRAIN + "Bill.kt", "x.sure && y != null && y.batch == x.batch && y.exp == x.exp &&", "x.sure && y != null &&"),
     "bill-without-a-second-reading": ("brain", BRAIN + "Bill.kt", "Billed(it.name, it.batch, it.exp, false, it.at) }; val b", "Billed(it.name, it.batch, it.exp, true, it.at) }; val b"),
     "bill-zero-in-a-name": ("brain", BRAIN + "Bill.kt", '.replace(Regex("(?<=[A-Za-z])0(?=[A-Za-z]{2})"), "O")', ""),
@@ -109,6 +117,7 @@ if __name__ == "__main__":
     only = "*StockTest" if name.startswith("stock-") else "*RelayTest" if name.startswith("passed-") else "*LiveTest" if name.startswith("photo-") else only
     only = "*BoxTest" if name.startswith(("box-", "card-")) else "*BillTest" if name.startswith("bill-") else "*ShelfTest" if name.startswith("reminder-") else "*StockTest" if name.startswith("stock-") else "*RoundTest" if name.startswith("round-") else "*SecondTest" if name.startswith("second-") else only
     only = "*AttackTest" if name.endswith("list-is-taken") or name.startswith("attack-") else "*PartsTest" if name.startswith("parts-") else only
+    only = "*PaperTest" if name.startswith("paper-") else only
     only = "*BrainTest" if module == "brain" and only == "*" else only
     path = ROOT / file
     good = path.read_text(encoding="utf8")

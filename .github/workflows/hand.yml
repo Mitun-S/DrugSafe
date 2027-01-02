@@ -1,0 +1,32 @@
+name: hand
+# Real handwriting in front of the prescription check. The blind part is opened by hand, once.
+on:
+  push:
+    branches: [v4]
+    paths: [brain/src/main/kotlin/drugsafe/brain/Paper.kt, "reader/src/main/**", brain/src/test/kotlin/drugsafe/brain/HandTest.kt, .github/workflows/hand.yml]
+  workflow_dispatch:
+    inputs: { part: { type: choice, options: [learn, blind], default: learn } }
+permissions: { contents: read }
+concurrency: { group: "hand-${{ github.ref }}-${{ inputs.part || 'learn' }}", cancel-in-progress: true }
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { share: [0, 1, 2, 3, 4, 5, 6, 7] } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: "~/.gradle/caches\n~/.gradle/wrapper", key: "app-brain-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/*') }}" }
+      - id: kept
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: hand.zip, key: rxhandbd-18478741 }
+      - if: steps.kept.outputs.cache-hit != 'true'
+        run: curl -sSfL --retry 4 -o hand.zip https://zenodo.org/api/records/18478741/files/RxHandBD.zip/content
+      - env: { HAND: "${{ github.workspace }}/hand.zip", PART: "${{ inputs.part || 'learn' }}", SHARE: "${{ matrix.share }}/8" }
+        run: |
+          set -o pipefail; export JAVA_HOME=$JAVA_HOME_21_X64; test "$(stat -c %s hand.zip)" = 32464605
+          chmod +x gradlew && ./gradlew --no-daemon :brain:test --tests "*HandTest" -i | grep -E "^\s*(learn:|blind:)|FAILED|BUILD|^e: |Exception"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "hand-${{ matrix.share }}", path: "brain/build/hand/*.json" }
