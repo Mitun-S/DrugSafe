@@ -30,7 +30,7 @@ class BillState(val reading: Boolean = false, val trouble: Int? = null, val line
 
 /** One photo of the pharmacy bill instead of many packs. Nothing goes into the box before a person has seen the lines. */
 @Composable
-fun BillView(s: BillState, onShoot: () -> Unit, onPick: () -> Unit, onTurn: (Int) -> Unit, onEdit: (Int) -> Unit, onAdd: () -> Unit, onBack: () -> Unit) = Page(stringResource(R.string.bill), onBack) { Fixed(roomy()) { Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+fun BillView(s: BillState, onShoot: () -> Unit, onPick: () -> Unit, onTurn: (Int) -> Unit, onEdit: (Int) -> Unit, onAdd: () -> Unit, onBack: () -> Unit) = Page(stringResource(R.string.bill), onBack) { Fixed(lists()) { Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
     val all = s.lines
     if (s.reading) Text(stringResource(R.string.reading), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, Ink.text, style = Type.lead)
     else if (all == null) {
@@ -68,7 +68,7 @@ fun NoteView(title: Int, lines: List<Pair<String, List<String>>>, from: List<Str
 
 /** From the guide of the drug regulator, WI/01/DCC-P-25, page 9. */
 @Composable
-fun ThrowView(onBack: () -> Unit) = Page(stringResource(R.string.throw_away), onBack) { Fixed(roomy()) { Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+fun ThrowView(onBack: () -> Unit) = Page(stringResource(R.string.throw_away), onBack) { Fixed(lists()) { Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
     for (w in listOf(R.string.throw_1, R.string.throw_2, R.string.throw_3, R.string.throw_4)) Text(stringResource(w), color = Ink.text, style = Type.lead)
     Text(stringResource(R.string.from_pages, stringResource(R.string.throw_from)), color = Ink.quiet, style = Type.small); Draft(Ink.quiet)
 } } }

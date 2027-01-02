@@ -1,15 +1,17 @@
 # Film: every shot and every word
 
-Length about 4:20. The rule says 3 to 5 minutes. Film each shot on its own, then join them. No pause longer than 2 seconds.
+Length 4:20. The rule says 3 to 5 minutes. Film each shot on its own, then join them. No pause longer than 2 seconds.
 **Bold** is spoken. Speak as to a friend. Read each line once aloud before you film it.
+The live page shows the same things in the same order, so a viewer can stop the film and do each step.
 
-## Before you film (5 minutes)
+## Before you film (10 minutes)
 
-1. Install the new `DrugSafe.apk`. Open it once and allow the camera.
-2. On the laptop open `data/film/packs.html` in Chrome, press F11, brightness full. Right arrow shows the next pack, left arrow the one before.
-3. Go through all five packs once with the phone. Expected: 1 Match, 2 Match, 3 Near match, 4 Not listed, 5 Match. The reader of the app gave exactly these answers on this laptop, a phone has not tried them yet. If a pack fails twice, skip it with the arrow key and say so in your own words. Never film a wrong answer as a right one.
-4. On the laptop open http://127.0.0.1:8080 in two Chrome windows, side by side, one of them in private mode. Left: key of "Marudham Medicals". Right: key of "District inspector". Both keys are in `.keys/cloud_demo.json`. **Do not film that file.**
-5. Phone: do not disturb on, battery above 40%, screen recorder on (sound from the microphone).
+1. Install the last `DrugSafe.apk`. Open it once and allow the camera. Empty "My medicines".
+2. On the laptop open `data/film/packs.html` in Chrome, press F11, brightness full. Right arrow shows the next pack, left arrow the one before. Packs 1 to 7 are the box, pack 8 has one wrong letter, 9 is the bill.
+3. Go through all packs once with the phone. Expected on the phone: packs 1 and 2 "Do not take", packs 3, 4, 5 and 6 "Ask first", pack 7 "Nothing found", pack 8 "Near match". This has been tried in a browser and on an emulator, not on a phone. Never film a wrong answer as a right one.
+4. Look up three batches by hand in the official PDF files and stop the time. Write it down: ______ . Say that number in shot 2, no other.
+5. Open the live page on the laptop, step "New list", and show the 7 packs there once before you film shot 7.
+6. Phone: do not disturb on, battery above 40%, screen recorder on with sound from the microphone.
 
 | Take | How |
 |---|---|
@@ -21,32 +23,32 @@ Length about 4:20. The rule says 3 to 5 minutes. Film each shot on its own, then
 
 | # | Time | You see | You say |
 |---|---|---|---|
-| 1 | 0:00 to 0:20 | Your face, or the pack of shot 4 large | **In October 2025 the World Health Organization warned the world about a cough syrup from India. Its name was Coldrif. Children had died. The batch was SR-13. The government named that batch on a public list. But who checks a list before giving a child a spoon of syrup?** |
-| 2 | 0:20 to 0:40 | The CDSCO PDF on the laptop. Scroll fast through its pages | **This is such a list. Page after page of small codes, new every month. The one for November 2026 alone has 305 failed batches. A shopkeeper would have to compare every strip on the shelf with every line here. Nobody has time for that.** |
-| 3 | 0:40 to 0:55 | Phone: swipe down, turn on airplane mode, open DrugSafe | **This is DrugSafe. I turn on airplane mode, so there is no internet at all. The app does not even have permission to use it. All 5,442 listed batches are already inside the phone.** |
-| 4 | 0:55 to 1:15 | One take from here to shot 7. Phone in front of pack 1 | **I made these packs myself, around real listed batches, because I will not hold real poison. I point, and I press nothing. Match. Do not use this medicine. Same batch, same expiry, same maker. It failed for being adulterated.** |
-| 5 | 1:15 to 1:30 | Pack 2, worn print | **Next pack, no button between them. This print is rubbed off. It still reads it. Match.** |
-| 6 | 1:30 to 1:52 | Pack 3, one letter differs | **Now the important one. This code is one letter away from a failed batch. A fuzzy search would call it failed and accuse an honest seller. DrugSafe says near match, marks the one letter that differs, and asks me to show it closer. It does not accuse.** |
-| 7 | 1:52 to 2:12 | Pack 4, then pack 5 | **This batch is not on the lists. Look at the words. It does not say safe, and there is no green tick, because nobody tested this pack. And the last one, printed sideways: match again. Five packs, airplane mode, one take.** |
-| 8 | 2:12 to 2:40 | Back to pack 1. Tap "I already took it", scroll, tap "Show the doctor" | **But what if the child already drank it? One tap. It may contain poison, get help now, even without signs. The danger signs come from the WHO alert. One button calls 112. And this card is for the doctor: name, batch, maker, and what the laboratory found. No doctor has checked this page yet, and the app says so itself.** |
-| 9 | 2:40 to 2:58 | Tap the loudspeaker. Change the language to Tamil, tap it again | **Many people cannot read English on a pack, so it speaks.** Let the phone speak Tamil. **Tamil and Hindi are drafts. Next a native speaker must check them.** |
-| 10 | 2:58 to 3:10 | "My medicines", with a pack saved before | **At home I keep my medicines here, encrypted. Each new list checks them again, and it warns when two of them hold the same ingredient.** |
-| 11 | 3:10 to 3:42 | Laptop, two windows. Left, the shop: "Check a stock file", choose `demo/shop_test.csv`. Then "Set aside" on one batch. The right window changes by itself | **A warning is worth nothing until the medicine leaves the shelf. A shop drops in its stock file, here one thousand lines. The listed ones come up at once. The shop sets a batch aside, and the inspector sees it the same second: how many packs are held, set aside, sent back and destroyed. These shops are made up. The batches are real.** |
-| 12 | 3:42 to 4:08 | Slide 6 with the table, full screen | **Does it work? We fixed our marks before we wrote the code, then opened the exam once. 300 made packs. Of 150 listed packs, none was called not listed. Of 150 others, none was called a match. A simple search missed eight. And here is what we missed: the camera starts too slowly, the server slows down on an old processor, and we have not tested enough real strips.** |
-| 13 | 4:08 to 4:20 | Your face, or the scan screen | **No cost for each check. No internet. No false comfort. The government already knows which batches failed. DrugSafe brings that to the hand that holds the medicine. We are codersnextDoor.** |
+| 1 | 0:00 to 0:22 | A drawer full of medicines. Your hand takes out one pack after the other | **Every home has a drawer like this. In October 2025 the World Health Organization warned about a cough syrup from India, Coldrif, batch SR-13. Children had died. The batch stood on a public list. Is one of these packs on that list? Nobody can see that by looking.** |
+| 2 | 0:22 to 0:40 | The CDSCO PDF on the laptop. Scroll fast | **This is the list. Small codes, page after page, new every month. November 2026 alone has 305 failed batches. I looked up three packs by hand. It took me ____ minutes. And this is only one of the dangers in that drawer.** |
+| 3 | 0:40 to 0:52 | Phone: turn on airplane mode, open DrugSafe | **This is DrugSafe. Airplane mode is on. All 5,442 listed batches are inside the phone, and the app has no permission to use the internet.** |
+| 4 | 0:52 to 1:30 | One take. "Show my medicines". Packs 1 to 7, one after the other. The counter goes up. Then "Done" | **I made these packs myself, around real listed batches, because I will not hold real poison. I show one pack after the other and press nothing. It finds the batch and the expiry, gives a short buzz, and counts. Two. Three. It reads what is inside the medicine too. If something is missing, it asks for that one thing. Seven packs. Done.** |
+| 5 | 1:30 to 2:05 | The result list. Scroll slowly from top to bottom | **Now the whole box is checked together. Do not take: this batch failed a government test. Ask first: this combination is named in a government order. These two hold the same ingredient, so you could take it twice. And these two need a question before you take them together. Each line names its official page. At the bottom it says nothing found. It does not say safe, because nobody tested that pack.** |
+| 6 | 2:05 to 2:20 | Tap "Card for the pharmacist". Back. Change to Tamil, tap the loudspeaker on one pack | **One card for the pharmacist, with all packs. And for everybody who cannot read the small print, it speaks.** Let the phone speak Tamil. |
+| 7 | 2:20 to 2:45 | Laptop, live page, step "New list", the box is already there. Press "Take the list of November 2026" | **One month later the next list arrives. A friend's phone can pass it on as a code, without internet. Look at this pack. It was quiet. Now it says do not take. Nobody scanned it again. That is the point: the box keeps being watched.** |
+| 8 | 2:45 to 3:00 | Phone: "Photo of a bill", photograph pack 9 on the laptop. The lines appear | **The strip is cut and the batch is gone? The bill still has it. One photo, and I confirm each line. We tried this only with bills that we made.** |
+| 9 | 3:00 to 3:15 | Phone: "One pack", pack 1, then pack 8 | **One pack alone works too. Match. And this code is one letter away from a failed batch. It says near match, marks the letter and accuses nobody.** |
+| 10 | 3:15 to 3:32 | Pack 1 again. "I already took it", scroll, "Show the doctor" | **And if the child already drank it? It may contain poison, get help now, even without signs. One button calls 112. This card is for the doctor. No doctor has checked this page yet, and the app says so itself.** |
+| 11 | 3:32 to 3:48 | Laptop, live page, step "For shops": "Use the sample stock file". Then "Off the shelf": set one batch aside | **A shop checks its whole stock file, here one thousand lines. What it sets aside, the inspector sees. This shop is made up, the listed batches are real.** |
+| 12 | 3:48 to 4:08 | The table with the results, full screen | Read three lines from the last table in `proof/BOX.md`, then one missed mark. Example for today's table: **We fixed the marks before the code. 50 made boxes, 106 planted dangers, none missed. Two hundred photos of other things, no answer. And this we missed: the first camera picture comes too late on a slow phone.** |
+| 13 | 4:08 to 4:20 | Your face, or the drawer again. The phone closes it | **The government knows which batches failed. Now your medicine box knows too. No cost for a check, no internet, no false comfort.** In Tamil: **உங்கள் மருந்துகளை ஒருமுறை காட்டுங்கள்.** **We are codersnextDoor.** |
 
 ## If something goes wrong
 
-- **The voice says nothing:** the phone has no Tamil voice. Drop the Tamil half of shot 9.
-- **Shot 10 is empty:** scan pack 4, tap "Keep in My medicines", then film.
-- **The board does not open:** drop shot 11 and add its first sentence to shot 13. The app works without it.
-- **Little time:** shots 1, 3, 4, 6, 7, 8, 12 and 13 are enough for 3 minutes.
+- **The voice says nothing:** the phone has no Tamil voice. Drop the second half of shot 6.
+- **A pack is not counted in shot 4:** go on with the next one and come back to it. That is how people use it.
+- **The bill is not read:** hold the phone flat in front of the screen. If it fails twice, film the bill on the live page.
+- **Little time:** shots 1, 3, 4, 5, 7, 10, 12 and 13 are enough for 3 minutes.
 
 ## What must not be in the film
 
-- "Safe", "genuine", "100%", "AI doctor", "first in the world".
+- "Safe", "genuine", "100%", "AI doctor", "first in the world", "illegal".
 - The number of children who died. Newspapers give different numbers.
-- That the closer look or the tuning made the numbers better. Our exam did not show that.
+- A time for the search by hand that you did not stop yourself.
 - `.keys`, your notifications, names of medicines somebody at home takes (unless you choose to).
 
-Sources: [WHO medical product alert 5/2025](https://www.who.int/news/item/13-10-2025-medical-product-alert-n-5-2025--substandard-(contaminated)-oral-liquid-medicines), CDSCO list of November 2026, `proof/results.json`.
+Sources: [WHO medical product alert 5/2025](https://www.who.int/news/item/13-10-2025-medical-product-alert-n-5-2025--substandard-(contaminated)-oral-liquid-medicines), CDSCO list of November 2026, `proof/BOX.md`, `proof/results.json`.

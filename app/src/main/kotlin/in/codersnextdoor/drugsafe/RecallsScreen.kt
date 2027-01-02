@@ -28,7 +28,7 @@ fun short(r: Listed) = r.brand.ifEmpty { r.product.substringBefore('(').trim().i
 @Composable
 fun RecallsView(lists: Official?, search: Search?, typed: String, onType: (String) -> Unit, onRow: (Listed) -> Unit, onShop: () -> Unit = {}, onPass: () -> Unit = {}, onPlace: (Place) -> Unit) =
     Page(stringResource(R.string.recalls), null, { Places(Place.RECALLS, onPlace) }, scroll = false) {
-        OutlinedTextField(typed, { onType(it.take(60)) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.search), style = Type.small) }, textStyle = Type.lead.copy(color = Ink.text), singleLine = true, shape = RoundedCornerShape(14.dp),
+        OutlinedTextField(typed, { onType(it.take(60)) }, Modifier.fillMaxWidth(), label = { Fixed(1.3f) { Text(stringResource(R.string.search), style = Type.small) } }, textStyle = Type.lead.copy(color = Ink.text), singleLine = true, shape = RoundedCornerShape(14.dp),
             keyboardOptions = KeyboardOptions(KeyboardCapitalization.Characters, autoCorrectEnabled = false, imeAction = ImeAction.Search))
         if (lists == null || search == null) return@Page
         val rows = remember(lists, typed) { if (typed.isBlank()) search.month(lists.month) else search.find(typed) }

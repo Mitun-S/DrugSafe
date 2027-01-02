@@ -47,7 +47,7 @@ fun text(all: List<Warning>): String { val w = all[0]; val others = all.mapNotNu
 /** The whole box: what to do with each pack, the most urgent first. [all] is null while the list is being read. */
 @Composable
 fun BoxView(all: List<Checked>?, listMonth: String, trouble: Int?, child: Boolean?, onChild: (Boolean) -> Unit, onEdit: (Kept) -> Unit, onTook: (Listed) -> Unit, onRound: () -> Unit, onBill: () -> Unit, onShop: (Kept, Listed) -> Unit, onCard: () -> Unit, onThrow: () -> Unit, onList: () -> Unit, remind: Boolean, onRemind: (Boolean) -> Unit, onPlace: (Place) -> Unit) =
-    Page(stringResource(R.string.mine), null, { Places(Place.MINE, onPlace) }) { Fixed(roomy()) { Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Page(stringResource(R.string.mine), null, { Places(Place.MINE, onPlace) }) { Fixed(lists()) { Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         if (trouble != null) Text(stringResource(trouble), color = Ink.text, style = Type.strong)
         if (all != null && all.isEmpty()) {
             Text(stringResource(R.string.box_empty), color = Ink.text, style = Type.body)
@@ -99,7 +99,7 @@ private fun One(c: Checked, onEdit: () -> Unit, onTook: (Listed) -> Unit, onShop
 }
 
 @Composable
-private fun Write(word: Int, value: String, below: String? = null, last: Boolean = false, caps: KeyboardCapitalization = KeyboardCapitalization.Sentences, on: (String) -> Unit) = OutlinedTextField(value, on, Modifier.fillMaxWidth(), label = { Text(stringResource(word), style = Type.small) }, textStyle = Type.lead.copy(color = Ink.text), singleLine = true, shape = RoundedCornerShape(14.dp),
+private fun Write(word: Int, value: String, below: String? = null, last: Boolean = false, caps: KeyboardCapitalization = KeyboardCapitalization.Sentences, on: (String) -> Unit) = OutlinedTextField(value, on, Modifier.fillMaxWidth(), label = { Fixed(1.3f) { Text(stringResource(word), style = Type.small) } }, textStyle = Type.lead.copy(color = Ink.text), singleLine = true, shape = RoundedCornerShape(14.dp),
     supportingText = below?.let { { Text(it, color = Ink.text, style = Type.small) } }, keyboardOptions = KeyboardOptions(caps, autoCorrectEnabled = false, imeAction = if (last) ImeAction.Done else ImeAction.Next))
 
 /** A person corrects what was read. A warning that the camera gave stays, whatever is written here. */
@@ -126,7 +126,7 @@ fun KeepView(k: Kept, onSave: (Kept) -> Unit, onBack: () -> Unit) {
     Page(stringResource(R.string.keep), onBack) {
         Text(own, color = Ink.text, style = Type.lead)
         Fact(stringResource(R.string.batch), k.batch); Fact(stringResource(R.string.expiry), if (k.exp.isEmpty()) stringResource(R.string.not_read) else month(k.exp))
-        OutlinedTextField(name, { name = it.take(60) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.name_it), style = Type.small) }, textStyle = Type.lead.copy(color = Ink.text), singleLine = true, shape = RoundedCornerShape(14.dp),
+        OutlinedTextField(name, { name = it.take(60) }, Modifier.fillMaxWidth(), label = { Fixed(1.3f) { Text(stringResource(R.string.name_it), style = Type.small) } }, textStyle = Type.lead.copy(color = Ink.text), singleLine = true, shape = RoundedCornerShape(14.dp),
             keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { save() }))
         Text(stringResource(R.string.keep_where), color = Ink.quiet, style = Type.small)
         Say(stringResource(R.string.save), Ink.action, Ink.onAction) { save() }

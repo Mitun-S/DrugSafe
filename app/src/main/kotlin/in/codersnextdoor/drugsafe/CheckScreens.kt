@@ -35,7 +35,7 @@ class Typed { var batch by mutableStateOf(""); var name by mutableStateOf(""); v
 fun TypeView(t: Typed, onCheck: (Pack) -> Unit, onBack: () -> Unit) {
     val exp = Stock.day(t.date.trim()); val ready = Codes.fold(t.batch).isNotEmpty() && (t.date.isBlank() || exp.isNotEmpty()); val go = { if (ready) onCheck(Pack(listOf(t.batch.trim()), exp, t.name)) }
     @Composable fun ask(word: Int, value: String, last: Boolean = false, caps: KeyboardCapitalization = KeyboardCapitalization.Characters, below: String? = null, on: (String) -> Unit) =
-        OutlinedTextField(value, { on(it.take(60)) }, Modifier.fillMaxWidth(), label = { Text(stringResource(word), style = Type.small) }, textStyle = Type.lead.copy(color = Ink.text), singleLine = true, shape = RoundedCornerShape(14.dp),
+        OutlinedTextField(value, { on(it.take(60)) }, Modifier.fillMaxWidth(), label = { Fixed(1.3f) { Text(stringResource(word), style = Type.small) } }, textStyle = Type.lead.copy(color = Ink.text), singleLine = true, shape = RoundedCornerShape(14.dp),
             supportingText = below?.let { { Text(it, color = Ink.text, style = Type.small) } }, keyboardOptions = KeyboardOptions(caps, autoCorrectEnabled = false, imeAction = if (last) ImeAction.Done else ImeAction.Next), keyboardActions = KeyboardActions(onDone = { go() }))
     Page(stringResource(R.string.type_batch), onBack) {
         ask(R.string.batch, t.batch) { t.batch = it }

@@ -246,6 +246,10 @@ fun roomy() = if (androidx.compose.ui.platform.LocalConfiguration.current.screen
 @Composable
 fun largest() = if (language() == "ta") roomy() else 2f
 
+/** Cards in a list have less room than a whole page. */
+@Composable
+fun lists() = if (language() == "ta") roomy() else 1.4f
+
 /** Short labels beside an icon grow with the phone's letter size only up to [most], so that no word breaks. */
 @Composable
 fun Fixed(most: Float, content: @Composable () -> Unit) { val d = LocalDensity.current; CompositionLocalProvider(LocalDensity provides Density(d.density, minOf(d.fontScale, most)), content = content) }
