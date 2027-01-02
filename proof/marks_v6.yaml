@@ -1,5 +1,5 @@
 # Marks for the new app (version 6), fixed on 31 December 2026 before any of its code.
-# eval/gates.yaml and eval/gates_v5.yaml stay. Where this file names the same thing, the stricter mark counts.
+# proof/old/gates.yaml and proof/old/gates_v5.yaml stay. Where this file names the same thing, the stricter mark counts.
 # No mark here is lowered after a result is seen.
 scan:
   median_s_max: 2

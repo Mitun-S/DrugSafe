@@ -1,4 +1,4 @@
-# First group whose word appears in the official result wins. Plain words are in web/src/i18n.
+# First group whose word appears in the official result wins.
 contaminated: [ethylene glycol, diethylene, adulterat, toxic]
 not_sterile: [steril, endotoxin, pyrogen, microbial, bacterial]
 fake: [spurious]

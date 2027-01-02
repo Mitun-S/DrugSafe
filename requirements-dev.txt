@@ -1,6 +1,6 @@
-# Everything for tests, measures and scans. The app needs none of it; the server needs only server/requirements.txt
+# Everything for tests, measures and scans. The app needs none of it; the board needs only cloud/requirements.txt
 -r requirements.txt
--r server/requirements.txt
+-r cloud/requirements.txt
 bandit==1.9.4
 duckdb==2.0.1
 httpx==0.29.0

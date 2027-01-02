@@ -113,6 +113,8 @@ These are the main lines. [The whole table](proof/BOX.md) has every one. The mar
 | `proof/` | Marks, made packs, planted faults, results, lab log |
 | `demo/` | Made packs, a made bill and a made stock file |
 
+The first version, a web app, is in commit `1e26bc1`. Its marks and misses are kept in [`proof/old/`](proof/old).
+
 Read more: [how it works](docs/ARCHITECTURE.md), [limits](docs/LIMITATIONS.md), [data and licences](docs/DATA.md), [threats](docs/THREAT_MODEL.md), [the plan](docs/PLAN.md).
 
 ## Licence and help

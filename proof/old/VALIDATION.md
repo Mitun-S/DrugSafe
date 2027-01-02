@@ -1,3 +1,5 @@
+> This page is about the first version (December 2026). Its code is in commit 1e26bc1, in the folders `web/`, `ledger/`, `server/` and `eval/`. It is kept because of its missed marks. The results of today are in [BOX.md](../BOX.md).
+
 # Validation
 
 > **This page describes the older version** (`web/`, `ledger/`, `server/`, `eval/`). For the app of today see the [README](../README.md) and the [results](../proof/RESULTS.md).

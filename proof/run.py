@@ -136,10 +136,6 @@ def main(folder):
              f"| Matching alone, later months, misread letters added, \"look again\" counted as found: precision 98%, recall 97% | {p(again['precision'])}, {p(again['recall'])} | {met(again['precision'] >= .98 and again['recall'] >= .97)} |",
              f"| Printed dates read whole on {d['tuned, both looks']['photos']} real photos (ExpDate) | {p(d['tuned, both looks']['read_without_a_mistake'])}; before our own tuning {p(d['untouched, both looks']['read_without_a_mistake'])}, so the tuning did not help here | no mark |"]
     (HERE / "RESULTS.md").write_text("\n".join(line) + "\n", encoding="utf8", newline="\n")
-    readme = HERE.parent / "README.md"
-    a, b = "<!-- results: written by proof/run.py -->", "<!-- end of results -->"
-    text = readme.read_text(encoding="utf8")
-    readme.write_text(text[:text.index(a) + len(a)] + "\n" + "\n".join(line[4:]).replace("## ", "### ") + "\n" + text[text.index(b):], encoding="utf8", newline="\n")
     print("\n".join(line))
 
 

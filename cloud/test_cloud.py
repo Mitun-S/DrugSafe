@@ -125,7 +125,7 @@ def test_one_shared_ingredient_is_not_the_same_medicine():
 
 def test_the_same_answers_as_the_phone(world):
     """1,000 lines, compared one by one with what the phone's rule said (StockTest writes and checks proof/phone_answers.txt). Made-up shop around real listed batches."""
-    truth = json.loads((server.ROOT / "eval/shop_test_answers.json").read_text())
+    truth = json.loads((server.ROOT / "demo/shop_test_answers.json").read_text())
     phone = (server.ROOT / "proof/phone_answers.txt").read_text().strip()
     items = rules.read_stock((server.ROOT / "demo/shop_test.csv").read_bytes())
     with world.pool.connection() as c:

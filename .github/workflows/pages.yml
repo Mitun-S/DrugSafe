@@ -1,0 +1,27 @@
+name: pages
+on:
+  workflow_dispatch: # only by hand: this puts the live page online
+permissions: { contents: read }
+concurrency: { group: pages, cancel-in-progress: false }
+jobs:
+  page: # built from the code, then walked through once more before it goes online
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: |
+          export JAVA_HOME=$JAVA_HOME_21_X64; chmod +x gradlew; ./gradlew -p live -q compileProductionLibraryKotlinJs -x kotlinNpmInstall
+          cd live; npm ci --no-audit --no-fund --loglevel=error; npx vite build
+          npx playwright install --with-deps chromium > /dev/null; npx playwright test --project=chromium --workers=2
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with: { path: live/dist }
+  online:
+    needs: page
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.go.outputs.page_url }}" }
+    steps:
+      - id: go
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

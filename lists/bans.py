@@ -1,4 +1,4 @@
-"""Banned combinations for the app, from the words of the orders (data/fdc_review.csv, read from the gazettes by program).
+"""Banned combinations for the app, from the words of the orders (data/fdc_review.csv, read from the gazettes by ledger/fdc.py of commit 1e26bc1).
 
 python -m lists.bans        writes brain/src/main/resources/bans.json and prints what was left out
 

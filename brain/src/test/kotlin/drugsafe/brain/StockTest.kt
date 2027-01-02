@@ -7,7 +7,7 @@ import kotlin.test.*
 class StockTest {
     /** A made-up shop with real listed codes, typed with changes: 24 listed, 24 one letter away, 952 others. */
     @Test fun `a thousand lines`() {
-        val truth = Json.parseToJsonElement(File("../eval/shop_test_answers.json").readText()).jsonArray.map { it.jsonArray.map { c -> c.jsonPrimitive.content } }
+        val truth = Json.parseToJsonElement(File("../demo/shop_test_answers.json").readText()).jsonArray.map { it.jsonArray.map { c -> c.jsonPrimitive.content } }
         val t = System.nanoTime(); val done = Stock.check(Stock.read(File("../demo/shop_test.csv").readBytes()), official.rows); val ms = (System.nanoTime() - t) / 1_000_000
         assertEquals(1000, done.size)
         fun n(kind: String, a: Answer) = done.indices.count { truth[it][0] == kind && done[it].answer == a }

@@ -2,7 +2,7 @@
 
 DrugSafe-Link reads the batch on a medicine pack and checks it, offline, against India's official failed-batch lists. A wrong answer can hurt someone, so correct beats clever.
 
-The new app (v6) lives in `reader/` (finds and reads print), `brain/` (lists, rule, scan clock), `app/` (Android) and `proof/` (marks, photos, planted faults). `web/`, `ledger/`, `server/` and `eval/` are the old version: each goes only after its new part has passed its gate.
+The app lives in `reader/` (finds and reads print), `brain/` (lists, rule, medicine box), `app/` (Android), `live/` (page for the browser), `cloud/` (recall board), `lists/` (from PDF to sealed list) and `proof/` (marks, photos, planted faults). The first version is in commit `1e26bc1`, its marks in `proof/old/`.
 
 Read `docs/PLAN.md` for the work plan, `docs/ARCHITECTURE.md` for how it fits together and `docs/LIMITATIONS.md` for what is not proven.
 
@@ -18,18 +18,18 @@ Read `docs/PLAN.md` for the work plan, `docs/ARCHITECTURE.md` for how it fits to
 
 ## Numbers
 
-- Every number shown anywhere comes from `eval_manifest.json`, written by `python -m eval.run`. Never type a result by hand. Never show a target as a result.
+- Every number shown anywhere comes from `proof/box.json`, written by `python proof/box.py` from the runs on GitHub (old scan: `proof/results.json`). Never type a result by hand. Never show a target as a result.
 - Seed 42. Split by month, or by pack for photos. Never at random.
-- Do not tune on November 2026. Score photo sets P and O once.
+- Do not tune on November 2026. Sets T, U and V and the blind photos are used up: never open them as blind again, never tune on them.
 - Leave missed marks visible. Say what is made up or simulated, next to the number.
-- `eval/gates.yaml` and `eval/gates_v5.yaml` are frozen. New marks go in a new file, fixed before the code they judge.
+- `proof/old/gates.yaml`, `proof/old/gates_v5.yaml` and all `proof/marks_*.yaml` are frozen. New marks go in a new file, fixed before the code they judge.
 
 ## Working
 
 - Do one stage of `docs/PLAN.md`, stop at its gate, and show the results. Do not start the next one.
-- A change in `web/src/core/` needs every test green, and `eval.run` again. A change in `reader/` or `brain/` needs the `app` and `faults` runs on GitHub green.
+- A change in `reader/` or `brain/` needs the `app`, `live` and `faults` runs on GitHub green.
 - Every scan ends within 3 seconds, with an answer or one instruction. Nothing on the scan path may wait without a limit.
-- Reuse what is in `core/`, `ledger/` and `server/` before writing something new.
+- Reuse what is in `brain/`, `lists/` and `cloud/` before writing something new.
 - Look up current library docs before using an API.
 - Short code, plain words. No em or en dashes in text people read. LF line endings.
 - Test on a real phone before saying that something works on a phone.
@@ -45,10 +45,8 @@ Read `docs/PLAN.md` for the work plan, `docs/ARCHITECTURE.md` for how it fits to
 ## Checks before a commit
 
 ```
-python -m pytest -q ledger server
-npm --prefix web test
-npm --prefix web run build
-npm --prefix web run e2e
+python -m pytest -q lists
+python proof/box.py readme
 ```
 
-GitHub builds and tests the new Android app: `.github/workflows/app.yml`. This laptop has no Android tools.
+GitHub builds and tests the rest: `app.yml`, `live.yml`, `cloud.yml`, `faults.yml`, `security.yml`. This laptop has no Android tools.
