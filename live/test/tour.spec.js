@@ -15,12 +15,12 @@ const next = (page) => press(page, 'Next')
 const pack = (page, batch) => page.locator(`[data-batch="${batch}"]`)
 const answer = async (page) => { await press(page, 'Scan this pack'); const a = page.locator('[data-answer]'); await expect(a).toBeVisible({ timeout: 45_000 }); return a.getAttribute('data-answer') }
 const wider = (page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
-const all = ['start', 'round', 'new-list', 'bill', 'paper', 'match', 'near', 'taken', 'shop', 'aside', 'proof', 'batch', 'search', 'install', 'scan']
+const all = ['start', 'round', 'new-list', 'bill', 'paper', 'match', 'near', 'taken', 'shop', 'aside', 'proof', 'batch', 'search', 'install', 'scan', 'app', 'app/scan', 'app/type', 'app/recalls', 'app/paper', 'app/card', 'app/mine', 'app/round', 'app/bill', 'app/throw', 'app/stock']
 
 test('all steps work with the network off', async ({ page }) => {
   test.setTimeout(300_000)
   const { wrong, asked } = await open(page)
-  await press(page, 'Start the tour')
+  await press(page, 'Step by step')
   // the whole box, with the lists of October
   await press(page, 'Show these 7 packs'); await expect(pack(page, 'SR-13')).toBeVisible({ timeout: 150_000 })
   await expect(page.locator('article')).toHaveCount(7); await expect(page.locator('.box')).not.toContainText(/null|undefined|NaN/); await expect(pack(page, 'XFV51288')).toContainText('Coldrif')
@@ -53,6 +53,27 @@ test('all steps work with the network off', async ({ page }) => {
   await next(page); await press(page, 'Check'); await expect(page.locator('[data-answer=MATCH]')).toBeVisible()
   await next(page); await expect(page.getByText('DrugSafe.apk')).toBeVisible()
   expect(asked).toEqual([]); expect(wrong).toEqual([])
+})
+
+test('the guide leads into the app, and every feature of its menu works with the network off', async ({ page }) => {
+  test.setTimeout(300_000)
+  const { wrong, asked } = await open(page)
+  for (const want of ['Scan one pack', 'Check a prescription', 'If somebody already took it']) await expect(page.getByRole('heading', { name: want })).toBeVisible()
+  await page.locator('.move').getByRole('link', { name: 'Dive in' }).click()
+  const menu = async (name) => { await page.locator('.places').getByRole('link', { name: 'Menu' }).click(); await page.locator('.groups').getByRole('link', { name }).click() }
+  for (const want of ['Check a medicine', 'From the doctor', 'Medicines at home', 'Help now', 'Lists and shops']) await expect(page.getByRole('heading', { name: want })).toBeVisible()
+  for (const number of ['112', '108', '1800116117']) await expect(page.locator(`a[href="tel:${number}"]`)).toBeVisible()
+  await menu(/^My medicines/); await expect(page.getByText('Show your medicines one after another')).toBeVisible()
+  await menu(/^Scan a pack/); expect(await answer(page)).toBe('MATCH'); await press(page, 'I already took it'); await expect(page.getByText('It may contain poison')).toBeVisible()
+  await menu(/^Type batch/); await expect(page.getByLabel('Batch', { exact: true })).toHaveValue(''); await page.getByLabel('Batch', { exact: true }).fill('XQZ70001'); await page.getByLabel('Expiry').fill('05/2031'); await page.getByLabel('Name of the medicine').fill('Made pack'); await press(page, 'Check'); await expect(page.locator('[data-answer=NOT_LISTED]')).toBeVisible(); await press(page, 'Keep in My medicines'); await expect(pack(page, 'XQZ70001')).toBeVisible()
+  await menu(/^Recalls/); await page.getByRole('searchbox').fill('SR-13'); await expect(page.locator('main li').filter({ hasText: 'Coldrif' }).first()).toBeVisible()
+  await menu(/^Check a prescription/); await press(page, 'Show the lines'); await expect(page.getByText('Choose each line with a medicine')).toBeVisible({ timeout: 90_000 })
+  await menu(/^Photo of a bill/); await press(page, 'Read this bill'); await expect(page.getByText('XTM40917')).toBeVisible({ timeout: 90_000 }); await page.getByRole('button', { name: /^Add \d packs$/ }).click(); await expect(pack(page, 'XTM40917')).toBeVisible()
+  await menu(/^Show my medicines/); await press(page, 'Show these 7 packs'); await expect(pack(page, 'SR-13')).toHaveAttribute('data-todo', 'NO', { timeout: 150_000 })
+  await menu(/^Card for the pharmacist/); await expect(page.locator('.note')).toContainText('SR-13')
+  await menu(/^How to throw it away/); await expect(page.getByText('take-back place')).toBeVisible()
+  await menu(/^Check a stock file/); await press(page, 'Use the sample stock file'); await expect(page.getByText('in 1,000 lines')).toBeVisible()
+  await expect(page.locator('main')).not.toContainText(/null|undefined|NaN/); expect(asked).toEqual([]); expect(wrong).toEqual([])
 })
 
 test('a pack is kept, corrected, thrown away and asked about', async ({ page }) => {
@@ -146,6 +167,6 @@ for (const tongue of (process.env.PICTURES ?? '').split(' ').filter(Boolean)) fo
   await page.locator('.paper article button').first().click(); await page.locator('.paper input').first().fill('Ibuprofen 400 mg'); await page.locator('.paper input').last().fill('1-0-1 pc'); await see('paper_edit'); await page.locator('.paper form .go').click(); await expect(page.locator('.paper h3')).toBeVisible(); await see('paper_told'); await page.locator('.paper p > .go').click(); await see('paper_card')
   await go(page, 'match'); await page.getByRole('button', { name: o('scan_this'), exact: true }).click(); await page.waitForTimeout(500); await see('match_runs'); await expect(page.locator('[data-answer]')).toBeVisible({ timeout: 60_000 }); await see('match_answer'); await scan('near')
   await go(page, 'taken'); await expect(page.locator('.care')).toBeVisible({ timeout: 20_000 }); await see('taken'); await go(page, 'shop'); await page.getByRole('button', { name: o('sample_stock'), exact: true }).click(); await expect(page.locator('.sum')).toBeVisible(); await see('shop')
-  for (const k of ['aside', 'proof', 'batch', 'search', 'install', 'scan']) { await go(page, k); await see(k) }
+  for (const k of ['aside', 'proof', 'batch', 'search', 'install', 'scan', 'app', 'app/scan', 'app/type', 'app/recalls', 'app/mine', 'app/stock']) { await go(page, k); await see(k.replace('/', '_')) }
   expect(faults).toEqual([]); expect(wrong).toEqual([])
 })

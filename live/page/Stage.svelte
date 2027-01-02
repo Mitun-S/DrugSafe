@@ -6,7 +6,7 @@
   import { ask, counted, hint, month, word } from './words.js'
   import Answer from './Answer.svelte'
   /** [round]: pack after pack for the whole box. [packs] are the samples for it, [old]: with the lists of one month ago. */
-  let { pack, packs = [], round = false, old = false, upTo, tongue, done = () => {}, took, keep } = $props()
+  let { pack, packs = [], round = false, old = false, upTo, tongue, done = () => {}, took, keep, typeAt = '#search' } = $props()
 
   const t = (n, ...p) => word(tongue, n, ...p), o = (n, ...p) => own(tongue, n, ...p)
   const none = { batch: '', exp: '', hint: null, ask: null, choose: false, marks: [] }
@@ -112,7 +112,7 @@
       <div class="others">
         <button onclick={again}>{t('back')}</button>
         {#if from === 'camera' && !round}<label class={['button', { white: now.choose }]}><input type="file" accept="image/*" class="hidden" onchange={file} />{t('choose_photo')}</label><button class={{ white: now.choose }} onclick={shoot}>{t('take_photo')}</button>{/if}
-        {#if from === 'camera' && (now.choose || !round)}<a class={['button', { white: now.choose }]} href="#search">{t('type_batch')}</a>{/if}
+        {#if from === 'camera' && (now.choose || !round)}<a class={['button', { white: now.choose }]} href={typeAt}>{t('type_batch')}</a>{/if}
       </div>
     {/if}
   </div>

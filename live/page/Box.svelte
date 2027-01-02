@@ -3,7 +3,9 @@
   import { box, card, drop, edit, forShop } from './engine.js'
   import { counted, month, warn, word } from './words.js'
   import Listen from './Listen.svelte'
-  let { old = false, upTo, tongue, more, took } = $props()
+  import { onMount } from 'svelte'
+  let { old = false, upTo, tongue, more, took, show = '' } = $props()
+  onMount(async () => { if (show === 'card') note = { name: 'card', ...(await card()) } })
   const t = (n, ...p) => word(tongue, n, ...p)
   let child = $state(''), turn = $state(0), note = $state.raw(null), change = $state(null), wrong = $state('')
   const groups = { NO: ['do_not', ''], ASK: ['ask_first', 'ask_do'], NOTHING: ['nothing_found', 'nothing_limit'] }

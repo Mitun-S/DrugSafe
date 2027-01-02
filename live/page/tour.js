@@ -14,8 +14,6 @@ const whole = [demo.match,
   new URL('../../demo/box/5_blood.jpg', import.meta.url).href, new URL('../../demo/box/6_heart.jpg', import.meta.url).href, new URL('../../demo/box/7_stomach.jpg', import.meta.url).href]
 const paper = new URL('../../demo/box/bill.jpg', import.meta.url).href
 const hand = new URL('../../demo/box/prescription.jpg', import.meta.url).href
-/** Every feature in its own section, as in the menu of the app. */
-export const sections = [['g_check', ['match', 'near', 'search', 'batch']], ['g_doctor', ['paper']], ['g_home', ['round', 'new-list', 'bill']], ['g_help', ['taken']], ['g_lists', ['shop', 'aside']]]
 export const scanned = Object.keys(demo)
 /** All samples come at once, so that every step works after the network is gone. */
 export async function samples() {
