@@ -24,7 +24,7 @@
 
 <style>
   .care { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-  .say { font-size: min(1.6rem, 7vw); line-height: 1.2; font-weight: 700; }
+  .say { font-size: min(1.6rem, 10.5vw); line-height: 1.2; font-weight: 700; }
   .now { padding: 1.1rem min(1.25rem, 5vw); border-radius: 1rem; background: var(--listed); color: #fff; }
   ul { display: grid; gap: 0.6rem; }
   li { padding-left: 1.1rem; text-indent: -1.1rem; }

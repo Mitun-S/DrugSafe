@@ -101,7 +101,7 @@ class ScreensTest {
         assertTrue("small", "small" in of { Text("Go", Modifier.clickable { }.size(30.dp)) })
         assertEquals("", of { Look(false) { Say("Do not use this medicine", Ink.soft, Ink.quiet, Modifier.width(150.dp)) { } } })
         assertEquals("", of { Look(false) { Back(Ink.quiet) { } } })
-        assertEquals("", of { Text("Scan", textAlign = androidx.compose.ui.text.style.TextAlign.Center) })
+        assertEquals("", of { Look(false) { Text("Scan", style = Type.strong, textAlign = androidx.compose.ui.text.style.TextAlign.Center) } })
     }
     private val coldrif by lazy { official.rows.first { it.batch == "SR-13" } }; private val germs by lazy { official.rows.first { it.group == "not_sterile" } }; private val search by lazy { Search(official.rows) }
     private val home by lazy { listOf(Kept("Coldrif", "SR-13", "2027-04", "COLDRIF SYRUP SRESAN PHARMACEUTICAL MANUFACTURER PARACETAMOL", "2026-12-31"), Kept("Samplex 500", "QZX90817", "2028-05", "SAMPLEX PARACETAMOL TABLETS IP", "2026-12-31"), Kept("Eye drops", "ZZT5521", "2026-10", "EYE DROPS", "2026-12-31")) }

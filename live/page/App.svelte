@@ -104,7 +104,7 @@
 
 <footer>
   <p class="small">{lists ? o('lists_to', month(lists.month, tongue)) : ''} {o('from_us')} <a href={code}>{o('code')}</a></p>
-  <p class="small">{o('limits')}{#if tongue !== 'en'} {word(tongue, 'draft')}{/if}</p>
+  <p class="small">{o('limits')}{#if tongue !== 'en'}{' ' + word(tongue, 'draft')}{/if}</p>
 </footer>
 
 <style>

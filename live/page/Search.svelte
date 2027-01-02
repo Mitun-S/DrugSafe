@@ -24,7 +24,7 @@
 <ul>{#each shown as r (r.id)}<li><strong>{r.batch}</strong><span>{short(r)}</span><span class="small">{r.maker}. {r.reason}</span></li>{/each}</ul>
 
 <style>
-  form { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+  form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: 0.9rem; }
   form label:last-of-type, form button { grid-column: 1 / -1; }
   .said { margin-top: 1rem; border-radius: 1.2rem; overflow: hidden; border: 1px solid var(--edge); }
   .find { margin: 2rem 0 0.4rem; }

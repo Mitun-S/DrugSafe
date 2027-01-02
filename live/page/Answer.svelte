@@ -51,7 +51,7 @@
   .NEAR .head { background: var(--again); }
   h2 { font-size: min(clamp(3rem, 2.4rem + 3vw, 4.6rem), 13vw); line-height: 0.9; font-weight: 800; font-stretch: 112%; letter-spacing: -0.03em; }
   h2:lang(ta), h2:lang(hi) { font-size: min(clamp(2.2rem, 2rem + 1.5vw, 3rem), 9vw); line-height: 1.2; letter-spacing: 0; }
-  .todo { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin: 0.7rem 0 1rem; font-size: min(1.4rem, 7vw); line-height: 1.2; font-weight: 600; }
+  .todo { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin: 0.7rem 0 1rem; font-size: min(1.4rem, 10vw); line-height: 1.2; font-weight: 600; }
   .letters { display: grid; font-size: min(1.9rem, 9vw); line-height: 1.25; font-weight: 700; }
   .letters + .letters { margin-top: 0.3rem; }
   .name { font-size: 1rem; font-weight: 400; }

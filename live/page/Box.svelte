@@ -72,7 +72,7 @@
 <style>
   .box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
   .new { padding: 0.9rem 1.1rem; border: 3px solid var(--listed); border-radius: 1rem; font-size: 1.35rem; line-height: 1.2; font-weight: 700; }
-  .ask { display: grid; gap: 0.7rem; padding: 1rem min(1.1rem, 5vw); border-radius: 1rem; background: var(--soft); font-size: min(1.25rem, 6.5vw); font-weight: 600; }
+  .ask { display: grid; gap: 0.7rem; padding: 1rem min(1.1rem, 5vw); border-radius: 1rem; background: var(--soft); font-size: min(1.25rem, 9.5vw); font-weight: 600; }
   .ask button:not(.go) { background: #fff; }
   .head { margin-top: 0.5rem; }
   .head span { color: var(--quiet); font-weight: 500; }

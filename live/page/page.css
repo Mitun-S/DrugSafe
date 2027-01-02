@@ -8,13 +8,13 @@ h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; padding: 0; }
 /* Titles stop growing where a long word would leave a small screen. */
 h1 { font-size: min(clamp(2rem, 1.3rem + 2.6vw, 3.4rem), 11vw); line-height: 1.02; font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; text-wrap: balance; }
 h1:lang(ta), h1:lang(hi) { font-size: min(clamp(1.7rem, 1.2rem + 2vw, 2.7rem), 9vw); line-height: 1.25; letter-spacing: 0; }
-h2 { font-size: min(1.5rem, 8vw); line-height: 1.2; font-weight: 700; }
+h2 { font-size: min(1.5rem, 10vw); line-height: 1.2; font-weight: 700; }
 /* Nothing may push the page wider than the screen: what is too long goes to the next line. */
 main :where(*) { min-width: 0; overflow-wrap: break-word; }
 ul, ol { list-style: none; }
 a { color: var(--action); text-underline-offset: 0.18em; }
 button, input, select { font: inherit; color: inherit; }
-button, .button { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: 0.5rem min(1.25rem, 5vw); border: 0; border-radius: 1rem; font-size: min(1.125rem, 5.8vw); background: var(--soft); color: var(--ink); font-weight: 600; text-decoration: none; cursor: pointer; text-align: center; }
+button, .button { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: 0.5rem min(1.25rem, 5vw); border: 0; border-radius: 1rem; font-size: min(1.125rem, 8.6vw); background: var(--soft); color: var(--ink); font-weight: 600; text-decoration: none; cursor: pointer; text-align: center; }
 button:disabled { opacity: 0.55; cursor: default; }
 .go { background: var(--action); color: #fff; }
 .dark { background: var(--ink); color: #fff; }

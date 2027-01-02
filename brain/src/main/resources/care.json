@@ -19,20 +19,20 @@
   {"id": "allergy_faint", "en": "Fainting or dizziness", "ta": "மயக்கம் அல்லது தலைச்சுற்றல்", "hi": "बेहोशी या चक्कर", "source": "nhs_allergy"}
  ],
  "groups": {
-  "contaminated": {"now": true, "say": {"id": "say_poison", "en": "It may contain poison. Get medical help now, even without signs.", "ta": "இதில் விஷம் இருக்கலாம். அறிகுறி இல்லாவிட்டாலும் உடனே மருத்துவ உதவி பெறுங்கள்.", "hi": "इसमें ज़हर हो सकता है. लक्षण न हों तब भी तुरंत इलाज लें.", "source": "who_alert"},
+  "contaminated": {"now": true, "say": {"id": "say_poison", "en": "It may contain poison. Get medical help now, even without signs.", "ta": "இதில் விஷம் இருக்கலாம். அறிகுறி இல்லாவிட்டாலும் உடனே மருத்துவ உதவி பெறுங்கள்.", "hi": "इसमें ज़हर हो सकता है। लक्षण न हों तब भी तुरंत इलाज लें।", "source": "who_alert"},
    "signs": [
     {"id": "poison_urine", "en": "Little or no urine", "ta": "சிறுநீர் குறைவு அல்லது இல்லை", "hi": "पेशाब कम या बंद", "source": "who_alert"},
     {"id": "poison_vomit", "en": "Vomiting or loose motions", "ta": "வாந்தி அல்லது வயிற்றுப்போக்கு", "hi": "उल्टी या दस्त", "source": "who_alert"},
     {"id": "poison_belly", "en": "Belly pain", "ta": "வயிற்று வலி", "hi": "पेट में दर्द", "source": "who_alert"},
     {"id": "poison_mind", "en": "Headache or confusion", "ta": "தலைவலி அல்லது குழப்பம்", "hi": "सिरदर्द या भ्रम", "source": "who_alert"}]},
-  "not_sterile": {"now": false, "say": {"id": "say_germs", "en": "It may carry germs. Ask a doctor today.", "ta": "இதில் கிருமிகள் இருக்கலாம். இன்றே மருத்துவரிடம் கேளுங்கள்.", "hi": "इसमें कीटाणु हो सकते हैं. आज ही डॉक्टर से पूछें.", "source": "who_facts"},
+  "not_sterile": {"now": false, "say": {"id": "say_germs", "en": "It may carry germs. Ask a doctor today.", "ta": "இதில் கிருமிகள் இருக்கலாம். இன்றே மருத்துவரிடம் கேளுங்கள்.", "hi": "इसमें कीटाणु हो सकते हैं। आज ही डॉक्टर से पूछें।", "source": "who_facts"},
    "signs": [
     {"id": "germ_breath", "en": "Breathing very fast", "ta": "மிக வேகமாக மூச்சு விடுதல்", "hi": "बहुत तेज़ साँस चलना", "source": "nhs_sepsis"},
     {"id": "germ_mind", "en": "Confusion or slurred speech", "ta": "குழப்பம் அல்லது பேச்சுக் குழறல்", "hi": "भ्रम या लड़खड़ाती बोली", "source": "nhs_sepsis"},
     {"id": "germ_skin", "en": "Blue, grey, pale or blotchy skin", "ta": "தோல் நீலம், சாம்பல், வெளிர் அல்லது திட்டுத்திட்டாக மாறுதல்", "hi": "त्वचा नीली, धूसर, पीली या चकत्तेदार", "source": "nhs_sepsis"},
     {"id": "germ_rash", "en": "A rash that does not fade when pressed", "ta": "அழுத்தினாலும் மறையாத தடிப்பு", "hi": "दबाने पर भी न मिटने वाले चकत्ते", "source": "nhs_sepsis"}]},
-  "weak": {"now": false, "say": {"id": "say_weak", "en": "It may not treat the illness. Ask a doctor or pharmacist today.", "ta": "இது நோயைக் குணப்படுத்தாமல் போகலாம். இன்றே மருத்துவர் அல்லது மருந்தாளரிடம் கேளுங்கள்.", "hi": "यह बीमारी में असर न करे, ऐसा हो सकता है. आज ही डॉक्टर या फ़ार्मासिस्ट से पूछें.", "source": "who_facts"}, "signs": []},
-  "unknown": {"now": false, "say": {"id": "say_unknown", "en": "It failed an official test. Ask a doctor or pharmacist today.", "ta": "இது அரசு சோதனையில் தோல்வியடைந்தது. இன்றே மருத்துவர் அல்லது மருந்தாளரிடம் கேளுங்கள்.", "hi": "यह सरकारी जाँच में फ़ेल हुई. आज ही डॉक्टर या फ़ार्मासिस्ट से पूछें.", "source": "who_facts"}, "signs": []}
+  "weak": {"now": false, "say": {"id": "say_weak", "en": "It may not treat the illness. Ask a doctor or pharmacist today.", "ta": "இது நோயைக் குணப்படுத்தாமல் போகலாம். இன்றே மருத்துவர் அல்லது மருந்தாளரிடம் கேளுங்கள்.", "hi": "यह बीमारी में असर न करे, ऐसा हो सकता है। आज ही डॉक्टर या फ़ार्मासिस्ट से पूछें।", "source": "who_facts"}, "signs": []},
+  "unknown": {"now": false, "say": {"id": "say_unknown", "en": "It failed an official test. Ask a doctor or pharmacist today.", "ta": "இது அரசு சோதனையில் தோல்வியடைந்தது. இன்றே மருத்துவர் அல்லது மருந்தாளரிடம் கேளுங்கள்.", "hi": "यह सरकारी जाँच में फ़ेल हुई। आज ही डॉक्टर या फ़ार्मासिस्ट से पूछें।", "source": "who_facts"}, "signs": []}
  },
  "of": {"contaminated": "contaminated", "not_sterile": "not_sterile", "wrong_strength": "weak", "dissolves_badly": "weak", "fake": "unknown", "wrong_medicine": "unknown", "impure": "unknown", "label": "unknown", "looks_or_ph": "unknown", "other": "unknown"}
 }

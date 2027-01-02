@@ -40,7 +40,7 @@ fun TookView(row: Listed, at: Taken?, onAt: (Taken) -> Unit, onCall: (String) ->
             Back(ink, onBack)
             Fixed(1.4f) { Text(stringResource(R.string.took_title), Modifier.fillMaxWidth().semantics { heading() }, ink, style = Type.heading) }
             val l = language(); val words = care.say.draft(l) ?: care.say.en
-            for (s in words.split(". ")) Text(s.trimEnd('.') + ".", color = ink, style = Type.lead)
+            for (s in words.split(Regex("(?<=[.।]) "))) Text(s, color = ink, style = Type.lead)
             if (words != care.say.en) Text(care.say.en, color = ink, style = Type.small) // the official sentence always stands beside a draft
             Listen(words + " " + stringResource(R.string.signs) + ": " + (care.signs + Care.always).joinToString(". ") { it.draft(l) ?: it.en }, ink, back)
             if (care.now) Say(stringResource(R.string.call, help), Ink.onListed, Ink.listed) { onCall(help) }
