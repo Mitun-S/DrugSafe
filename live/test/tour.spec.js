@@ -70,7 +70,7 @@ test('two medicines with one batch number are two packs, and a line without a ba
   for (const name of ['Telmisartan 40 mg', 'Metformin 500 mg']) { await go(page, 'search'); await page.getByLabel('Batch', { exact: true }).fill('XQZ70002'); await page.getByLabel('Expiry').fill('05/2031'); await page.getByLabel('Name of the medicine').fill(name); await press(page, 'Check'); await press(page, 'Keep in My medicines'); await expect(page.locator('article').filter({ hasText: name })).toHaveCount(1) }
   await expect(pack(page, 'XQZ70002')).toHaveCount(2); await pack(page, 'XQZ70002').filter({ hasText: 'Metformin' }).getByRole('button', { name: 'Edit' }).click(); await press(page, 'Remove'); await expect(pack(page, 'XQZ70002')).toHaveCount(1); await expect(pack(page, 'XQZ70002')).toContainText('Telmisartan')
   await go(page, 'shop'); await page.locator('input[type=file]').setInputFiles({ name: 'stock.csv', mimeType: 'text/csv', buffer: Buffer.from('Batch,Item,Expiry\n,Telmisartan,05/2031\nSR-13,Coldrif,04/2027\n') })
-  await expect(page.getByText('1 listed and 0 to look at again, in 2 lines')).toBeVisible(); await expect(page.locator('.unread')).toHaveText('1: No batch in the line, not checked'); expect(wrong).toEqual([])
+  await expect(page.getByText('1 listed and 0 to look at again, in 2 lines')).toBeVisible(); await expect(page.locator('.unread')).toHaveText('1: No batch number'); expect(wrong).toEqual([])
 })
 
 test('reads aloud only with a voice of this device, and says what the screen says', async ({ page }) => {

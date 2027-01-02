@@ -81,7 +81,7 @@ Built last night and kept: the answer stays until a tap, the quiet check, the sc
 | **2.2** | **Ingredient and strength** from "Each tablet contains". Names in Tamil and Hindi from Wikidata (free licence CC0). Nothing found: "not read", never a guess | `Shelf.ingredients`, `Names.same` |
 | **2.3** | **The six checks** in one place. Every warning carries its official page and date | new `Dangers.kt`, `Rule.decide`, `Shelf.twice`, `Care.kt` |
 | **2.4** | **Banned combination** only when all ingredients are the same as in the order. Text: "Order S.O. ... names this combination. Ask a pharmacist." Courts have stopped some bans, so the app does not say "illegal" | new `bans.json`, made by a program from `data/fdc_review.csv` |
-| **2.5** | **Children:** one question for the box: "Is a child under 5 at home?" | new lines in `care.json` |
+| **2.5** | **Children:** one question for the box: "Is a child under 5 at home?" Changed on 2 January to **under 16**: the NHS pages name ages up to 16, and "no" had silenced them | new lines in `care.json` |
 | **2.6** | **About ten pairs** from official labels or NHS pages. A pair without a page does not go in. Each ends with: "Do not stop a medicine by yourself. Ask a doctor or pharmacist" | new `pairs.json` |
 | **2.7** | **Result page** and **Review and edit.** An edit never removes a warning that the camera gave | `MineScreen.kt`, new `BoxScreen.kt`, `Vault` |
 
