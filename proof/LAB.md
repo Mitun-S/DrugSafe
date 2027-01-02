@@ -266,4 +266,7 @@ The marks were written first (`proof/marks_paper.yaml`). The numbers are in `pro
 4. **One line became two** when two words stood a little higher and lower. A test found it. Repaired before the blind part was opened.
 5. **The button said "Read this prescription"**, and below it stood that the app does not read handwriting. It now says "Show the lines".
 
+6. **The blind part proves nothing about the suggestions.** It was opened once, GitHub run 53321483544. The app suggested no name at all, and hardly any word of that part is an ingredient on our list. So the mark is not met, and it stays that way in the table. What helps the person is the large line, the typing help and the card, not the guess.
+7. **A walk on the emulator failed.** The pack on the wall was scanned before the walk reached the menu, so "Match" stood in front of it. The mistake was in the walk, not in the app.
+
 Not solved: the names offered for the first letters come from the whole list of ingredients. For "par" the third one is "paraoxon", which hardly anybody will find on a prescription.

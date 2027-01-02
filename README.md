@@ -154,6 +154,18 @@ The marks were fixed before the code they judge. **Missed marks stay in the tabl
 **Real handwriting.** Words cut from real prescriptions in Bangladesh ([RxHandBD](https://zenodo.org/records/18478741), MIT). We found no free set from India. The marks are in `proof/marks_paper.yaml`, the numbers come from `proof/hand.py`.
 
 <!-- hand: written by proof/hand.py -->
+| Mark | Result | |
+|---|---|---|
+| Learning part: handwritten words read right, letter by letter, by the app alone | 477 of 4463 (10.7%) |  |
+| Learning part: words for which the app suggests a name | 47 of 4463 (1.1%) |  |
+| Learning part: the right name is among the suggested ones, at least 80% | 44 of 47 (93.6%) | met |
+| Learning part: words that are not on our list of names, and still get one: at most 5% | 2 of 4177 (0.05%) | met |
+| Blind part, opened once: handwritten words read right, letter by letter, by the app alone | 85 of 1115 (7.6%) |  |
+| Blind part, opened once: words for which the app suggests a name | 0 of 1115 (0.0%) |  |
+| Blind part, opened once: the right name is among the suggested ones, at least 80% | 0 of 0 | **missed** |
+| Blind part, opened once: words that are not on our list of names, and still get one: at most 5% | 0 of 1113 (0.0%) | met |
+| Pages put together from these words: lines on them, lines the app cut out | 512, 512 |  |
+| From photo to lines on a GitHub computer, middle and slowest: 8 seconds at most | 0.1 s, 0.2 s | met |
 <!-- end of hand -->
 
 These are the main lines. [The whole table](proof/BOX.md) has every one. The marks of the first version, met and missed, are in [the results of the old scan](proof/RESULTS.md).

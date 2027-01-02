@@ -7,6 +7,7 @@ import json
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -15,9 +16,10 @@ gh = lambda *a: subprocess.run(["gh", *a], capture_output=True, text=True, encod
 
 def read(run, part):
     jobs = json.loads(gh("api", f"repos/Mitun-S/DrugSafe/actions/runs/{run}/jobs?per_page=100"))["jobs"]
+    with ThreadPoolExecutor(8) as pool: logs = list(pool.map(lambda j: gh("api", "--allow-escape-sequences", f"repos/Mitun-S/DrugSafe/actions/jobs/{j['id']}/logs"), jobs))
     shares = []
-    for j in jobs:
-        found = re.findall(part + r": (\{.*\})", gh("api", "--allow-escape-sequences", f"repos/Mitun-S/DrugSafe/actions/jobs/{j['id']}/logs"))
+    for j, log in zip(jobs, logs):
+        found = re.findall(part + r": (\{.*\})", log)
         if len(found) != 1: raise SystemExit(f"{j['name']}: {len(found)} results")
         shares.append(json.loads(found[0]))
     if sorted(s["share"] for s in shares) != list(range(8)): raise SystemExit("a share is missing")
