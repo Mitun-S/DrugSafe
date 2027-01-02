@@ -93,14 +93,14 @@ class ScreensTest {
     /** The check itself, on texts and a button that are wrong on purpose, and on one that is right. */
     @Test fun theCheckSeesFaults() {
         var now by mutableStateOf<@Composable () -> Unit>({}); screen.setContent { now() }
-        fun of(v: @Composable () -> Unit): String { now = v; screen.waitForIdle(); return faults().joinToString() }
+        fun of(v: @Composable () -> Unit): String { now = v; screen.waitForIdle(); return faults().joinToString().also { File("build/screens").mkdirs(); File("build/screens/self_check.txt").appendText("$it\n") } }
         assertTrue("dots", "cut off" in of { Text("Do not use this medicine", Modifier.width(60.dp), maxLines = 1, overflow = TextOverflow.Ellipsis) })
         assertTrue("height", "cut off" in of { Text("Do not use this medicine", Modifier.width(60.dp).height(12.dp)) })
         assertTrue("inside a word", "broken" in of { Text("Unmistakably", Modifier.width(30.dp)) })
         assertTrue("a tight Hindi word", "broken" in of { Text("सूची", style = Type.title) })
         assertTrue("inside a Tamil word", "broken" in of { Text("தேர்ந்தெடுங்கள்", Modifier.width(44.dp)) })
         assertTrue("small", "small" in of { Text("Go", Modifier.clickable { }.size(30.dp)) })
-        assertEquals("", of { Text("Do not use this medicine", Modifier.clickable { }.padding(vertical = 16.dp).width(160.dp)) })
+        assertEquals("", of { Text("Do not use this medicine", Modifier.clickable { }.padding(vertical = 16.dp).width(110.dp)) })
         assertEquals("", of { Text("Scan", textAlign = androidx.compose.ui.text.style.TextAlign.Center) })
     }
     private val coldrif by lazy { official.rows.first { it.batch == "SR-13" } }; private val germs by lazy { official.rows.first { it.group == "not_sterile" } }; private val search by lazy { Search(official.rows) }

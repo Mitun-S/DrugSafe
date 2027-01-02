@@ -1,13 +1,15 @@
 // The camera of the page. Chromium plays a picture again and again as if a camera saw it.
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { chromium, expect, test } from '@playwright/test'
+import sharp from 'sharp'
 
 /** [pack] stands in front of the camera. Without one, Chromium's own test pattern does, which is no medicine. */
 async function camera(pack, size, work) {
   const args = ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream']
-  if (pack) { const one = readFileSync(new URL(`../../demo/${pack}.jpg`, import.meta.url)), film = join(mkdtempSync(join(tmpdir(), 'pack-')), 'pack.mjpeg'); writeFileSync(film, Buffer.concat(Array(30).fill(one))); args.push(`--use-file-for-fake-video-capture=${film}`) }
+  if (pack) { const one = await sharp(fileURLToPath(new URL(`../../demo/${pack}.jpg`, import.meta.url))).resize(1280, 960, { fit: 'contain', background: '#555' }).jpeg({ quality: 92 }).toBuffer(), film = join(mkdtempSync(join(tmpdir(), 'pack-')), 'pack.mjpeg'); writeFileSync(film, Buffer.concat(Array(30).fill(one))); args.push(`--use-file-for-fake-video-capture=${film}`) }
   const browser = await chromium.launch({ args })
   try {
     const page = await (await browser.newContext({ viewport: size, permissions: ['camera'] })).newPage(), wrong = []; page.on('pageerror', (e) => wrong.push(e.message))
