@@ -138,7 +138,7 @@ class ScreensTest {
     private val lines get() = listOf(BillLine(Kept("DOLORIN 650 TAB", "QZX90101", "2028-09", "", ""), true, true), BillLine(Kept("TELMAVIO 40", "KTX40917", "2027-11", "", ""), true, true), BillLine(Kept("COFTARA SYP 100ML", "BD-77", "", "", ""), false, false))
     private val hand by lazy { BitmapFactory.decodeFile("../demo/box/bill.jpg").asImageBitmap() }
     private val asked by lazy { listOf(Written("Aspirin 75 mg", "1-0-0"), Written("Prednisone 5 mg", "BD PC"), Written("Xyzabc", "zz"), Written("", unread = true)) }
-    private val cutOut by lazy { listOf(Spot(.05f, .22f, .9f, .27f, emptyList()), Spot(.05f, .27f, .9f, .32f, listOf("paracetamol"))) }
+    private val cutOut by lazy { listOf(Writing(.05f, .22f, .9f, .27f, emptyList()), Writing(.05f, .27f, .9f, .32f, listOf("paracetamol"))) }
     private val sheet by lazy { PaperState(photo = hand, spots = cutOut, lines = asked.map { PaperLine(it, null) }, open = true) }
     @Composable private fun Sheet(s: PaperState, t: List<Told> = Paper(official.rows).check(s.lines.map { it.line }, full, "2026-12-31")) = PaperView(s, t, {}, {}, {}, { _, _ -> }, {}) {}
     @Composable private fun Menu() = MenuView({}, {}, {}, {}, {}, {}, {}, {}, {}, {})

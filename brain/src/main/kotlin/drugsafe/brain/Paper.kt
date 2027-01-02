@@ -13,7 +13,7 @@ class Written(val name: String, val dose: String = "", val unread: Boolean = fal
 }
 
 /** One line of writing on the photo, its place from 0 to 1, and the names it may be. Empty nearly always with handwriting. */
-class Spot(val left: Float, val top: Float, val right: Float, val bottom: Float, val maybe: List<String>)
+class Writing(val left: Float, val top: Float, val right: Float, val bottom: Float, val maybe: List<String>)
 
 /** Is this medicine in the box? */
 enum class Have { NONE, SAME, STRENGTH, COMPARE }
@@ -48,7 +48,8 @@ class Paper(private val rows: List<Row>) {
     private fun find(k: Kept, box: List<Kept>): Pair<Have, Kept?> { val x = k.contents.names
         if (x.isEmpty()) { val n = plain(k.name); return box.firstOrNull { n.length >= 3 && (plain(it.name) == n) }?.let { Have.SAME to it } ?: (Have.NONE to null) }
         val some = box.filter { it.contents.names == x }; if (some.isEmpty()) return Have.NONE to null
-        fun strengths(c: Kept) = c.contents.parts.filter { it.name in x }.associate { it.name to it.amount }; val mine = strengths(k)
+        fun strengths(c: Kept) = c.contents.parts.filter { it.name in x }.associate { it.name to it.amount }
+        val mine = strengths(k)
         some.firstOrNull { b -> val o = strengths(b); x.all { mine[it].orEmpty().isNotEmpty() && mine[it] == o[it] } && b.contents.whole }?.let { return Have.SAME to it }
         some.firstOrNull { b -> val o = strengths(b); x.any { mine[it].orEmpty().isEmpty() || o[it].orEmpty().isEmpty() } || !b.contents.whole }?.let { return Have.COMPARE to it }
         return Have.STRENGTH to some[0] }
@@ -65,13 +66,13 @@ class Paper(private val rows: List<Row>) {
             .flatMap { w -> Substance.all.filter { ' ' !in it && Codes.edits(w, it) <= 1 }.sortedBy { Codes.edits(w, it) } }.distinct().take(MOST)
 
         /** The lines of writing from top to bottom. What stands at one height is one line. */
-        fun spots(p: Page): List<Spot> { if (p.wide <= 0 || p.tall <= 0) return emptyList()
+        fun spots(p: Page): List<Writing> { if (p.wide <= 0 || p.tall <= 0) return emptyList()
             class Part(val l: Float, val t: Float, val r: Float, val b: Float) { val mid get() = (t + b) / 2 }
             val parts = p.boxes.map { q -> Part(q.x.min(), q.y.min(), q.x.max(), q.y.max()) }.filter { it.b - it.t >= p.tall * .006f }.sortedBy { it.mid }; val out = ArrayList<ArrayList<Part>>()
             for (x in parts) { val row = out.lastOrNull(); if (row != null && x.mid < row.maxOf { it.b } - (row.maxOf { it.b } - row.minOf { it.t }) * .25f) row += x else out += arrayListOf(x) }
             return out.take(ROWS).map { row -> val t = row.minOf { it.t }; val b = row.maxOf { it.b }; val gap = (b - t) * .25f
                 val read = p.lines.filter { l -> val m = (l.quad.y.min() + l.quad.y.max()) / 2; m in t..b }
-                Spot(((row.minOf { it.l } - gap) / p.wide).coerceIn(0f, 1f), ((t - gap) / p.tall).coerceIn(0f, 1f), ((row.maxOf { it.r } + gap) / p.wide).coerceIn(0f, 1f), ((b + gap) / p.tall).coerceIn(0f, 1f), read.flatMap { maybe(it.text, it.sure) }.distinct().take(MOST)) } }
+                Writing(((row.minOf { it.l } - gap) / p.wide).coerceIn(0f, 1f), ((t - gap) / p.tall).coerceIn(0f, 1f), ((row.maxOf { it.r } + gap) / p.wide).coerceIn(0f, 1f), ((b + gap) / p.tall).coerceIn(0f, 1f), read.flatMap { maybe(it.text, it.sure) }.distinct().take(MOST)) } }
 
         /** The NHS page that explains the short words. It has no word for 1-0-1, SOS and HS. */
         val source = Source("NHS, Understanding abbreviations", "https://www.nhs.uk/nhs-app/help/understanding-abbreviations/", "2027-01-02")

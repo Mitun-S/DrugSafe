@@ -30,16 +30,16 @@ import androidx.compose.ui.unit.dp
 import drugsafe.brain.*
 
 /** One line the person has chosen, and where it stands on the photo. */
-class PaperLine(val line: Written, val spot: Spot?)
+class PaperLine(val line: Written, val spot: Writing?)
 /** The photo stays in memory only, and goes away with the page. */
-class PaperState(val reading: Boolean = false, val trouble: Int? = null, val photo: ImageBitmap? = null, val spots: List<Spot> = emptyList(), val lines: List<PaperLine> = emptyList(), val open: Boolean = false)
+class PaperState(val reading: Boolean = false, val trouble: Int? = null, val photo: ImageBitmap? = null, val spots: List<Writing> = emptyList(), val lines: List<PaperLine> = emptyList(), val open: Boolean = false)
 /** The line that is being written. [at] is its number, or null for a new one. */
-class PaperEdit(val at: Int?, val spot: Spot?, val was: Written?)
+class PaperEdit(val at: Int?, val spot: Writing?, val was: Written?)
 fun shown(p: drugsafe.reader.Picture): ImageBitmap = Bitmap.createBitmap(p.pixels, p.width, p.height, Bitmap.Config.ARGB_8888).asImageBitmap()
 
 /** One line, cut out of the photo and drawn as wide as the screen. */
 @Composable
-private fun Cut(photo: ImageBitmap, s: Spot) { val x = (s.left * photo.width).toInt(); val y = (s.top * photo.height).toInt(); val w = ((s.right - s.left) * photo.width).toInt().coerceIn(1, photo.width - x); val h = ((s.bottom - s.top) * photo.height).toInt().coerceIn(1, photo.height - y); val say = stringResource(R.string.p_line)
+private fun Cut(photo: ImageBitmap, s: Writing) { val x = (s.left * photo.width).toInt(); val y = (s.top * photo.height).toInt(); val w = ((s.right - s.left) * photo.width).toInt().coerceIn(1, photo.width - x); val h = ((s.bottom - s.top) * photo.height).toInt().coerceIn(1, photo.height - y); val say = stringResource(R.string.p_line)
     Canvas(Modifier.fillMaxWidth().aspectRatio((w.toFloat() / h).coerceIn(1.6f, 12f)).clip(RoundedCornerShape(10.dp)).background(Ink.paper).semantics { contentDescription = say }) {
         val k = minOf(size.width / w, size.height / h); val a = (w * k).toInt(); val b = (h * k).toInt(); drawImage(photo, IntOffset(x, y), IntSize(w, h), IntOffset(((size.width - a) / 2).toInt(), ((size.height - b) / 2).toInt()), IntSize(a, b)) } }
 
@@ -52,7 +52,7 @@ private fun doses(typed: String): String { val all = Paper.doses(typed); return 
 
 /** A prescription: the person reads it, line by line, and the app helps. [told] has one answer for each chosen line. */
 @Composable
-fun PaperView(s: PaperState, told: List<Told>, onShoot: () -> Unit, onPick: () -> Unit, onEdit: (PaperEdit) -> Unit, onPut: (Spot, Written) -> Unit, onCard: () -> Unit, onBack: () -> Unit) = Page(stringResource(R.string.paper), onBack) { Fixed(lists()) { Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+fun PaperView(s: PaperState, told: List<Told>, onShoot: () -> Unit, onPick: () -> Unit, onEdit: (PaperEdit) -> Unit, onPut: (Writing, Written) -> Unit, onCard: () -> Unit, onBack: () -> Unit) = Page(stringResource(R.string.paper), onBack) { Fixed(lists()) { Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
     if (s.reading) Text(stringResource(R.string.p_looking), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, Ink.text, style = Type.lead)
     else if (!s.open) {
         Text(stringResource(s.trouble ?: R.string.p_what), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, Ink.text, style = Type.body)
@@ -77,7 +77,7 @@ private fun Name(word: String, onClick: () -> Unit) = Text(word, Modifier.clip(R
 
 /** One chosen line: what the person read, what the short words mean, and what to ask. Never a green sign, never "right". */
 @Composable
-private fun Chosen(t: Told, spot: Spot?, photo: ImageBitmap?, onEdit: () -> Unit) { val l = t.line; val ask = l.unread || !t.known || t.alike.isNotEmpty() || t.warnings.isNotEmpty() || t.have == Have.STRENGTH || t.have == Have.COMPARE; val (back, ink) = if (ask) Ink.again to Ink.onAgain else Ink.soft to Ink.text
+private fun Chosen(t: Told, spot: Writing?, photo: ImageBitmap?, onEdit: () -> Unit) { val l = t.line; val ask = l.unread || !t.known || t.alike.isNotEmpty() || t.warnings.isNotEmpty() || t.have == Have.STRENGTH || t.have == Have.COMPARE; val (back, ink) = if (ask) Ink.again to Ink.onAgain else Ink.soft to Ink.text
     val all = if (l.unread) listOf(stringResource(R.string.p_unread)) else listOfNotNull(if (l.dose.isBlank()) null else l.dose + ": " + doses(l.dose), if (t.known) null else stringResource(R.string.p_unknown), if (t.alike.isEmpty()) null else stringResource(R.string.p_alike, t.alike.joinToString(", ") { it.replaceFirstChar(Char::uppercase) })) +
         t.warnings.groupBy { "${it.danger} ${it.what}" }.values.map { text(it) } + stringResource(when (t.have) { Have.NONE -> R.string.p_not_in; Have.SAME -> R.string.p_same; Have.STRENGTH -> R.string.p_strength; Have.COMPARE -> R.string.p_compare }, t.pack?.let { title(it) } ?: "")
     Column(Modifier.fillMaxWidth().background(back, RoundedCornerShape(18.dp)).padding(18.dp, 14.dp, 14.dp, 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
