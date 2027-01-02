@@ -40,7 +40,7 @@ FAULTS = {
     "live-speaks-about-things": ("brain", BRAIN + "Scan.kt", "return frames.labelled && sign }", "return true }"),
     "live-food-is-a-medicine": ("brain", BRAIN + "Scan.kt", "return frames.labelled && sign }", "return frames.labelled }"),
     "live-near-without-asking": ("brain", BRAIN + "Live.kt", "if (ask != null) t - nearAt >= GIVE_UP else", ""),
-    "live-no-choice": ("brain", BRAIN + "Live.kt", "&& wait >= GIVE_UP)", "&& false)"),
+    "live-no-choice": ("brain", BRAIN + "Live.kt", "n.marks, n.ask, true)", "n.marks, n.ask, false)"),
     "live-stands-still": ("brain", BRAIN + "Live.kt", "        plain = false // only", "        // only"),
     "live-near-look-never-ends": ("brain", BRAIN + "Live.kt", "nears < 2 &&", ""),
     "live-near-look-cuts-the-batch": ("brain", READER + "Picture.kt", "(from - room - more) / all", "(from + room + more) / all"),

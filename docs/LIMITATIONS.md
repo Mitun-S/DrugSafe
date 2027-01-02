@@ -8,6 +8,8 @@
 - **Passing a list between two real phones** has only been tested by program, not by hand.
 - **No doctor has checked the care page.** Its lines come from WHO, NHS, AIIMS and Indian government pages. The app says so itself.
 - **Nobody has checked the Tamil and Hindi words.** They are marked as drafts.
+- **Large letters in the app.** The phone can ask for letters of 200%. In English and Hindi most text follows; titles and the labels on the camera stop earlier. Tamil words are long and would break, so Tamil stops at 140%, and at 115% on a narrow phone. The cards in My medicines stop at 140% in every language. Reading aloud helps where the phone has a voice. The live page grows to 200% in all three.
+- **Two strips with one batch number.** The app keeps them apart by their ingredients or names. When neither was read, they count as one pack.
 - **Warnings of the medicine box.** No doctor or pharmacist has checked them. Each one names its official page and the day we read it. A page can change after that day. The app knows only the few pairs of medicines in `dangers.json`: two medicines without a warning can still be a danger together.
 - **Names of ingredients** come from Wikidata, which everybody can edit. A name that is not known is shown as "not read", and then the checks for ingredients stay silent for that pack.
 - **Strengths** are shown only when every ingredient of the composition has one in the same picture. Otherwise the app shows the names alone.

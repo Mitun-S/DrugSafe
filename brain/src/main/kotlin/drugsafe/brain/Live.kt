@@ -88,7 +88,7 @@ class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, 
 
     /** Print that never agrees with itself, or one thing after another, starts the memory again and again. The person's own clock goes on: after [GIVE_UP] there is always a way on. */
     private fun late(n: Now): Now { val t = clock(); if (n.done != null) silent = t
-        if (n.done != null || n.ask == null && n.choose && n.hint != null || t - silent < if (n.ask != null) GIVE_UP * 2 else GIVE_UP) return n // a question has its own eight seconds
+        if (n.done != null || t - silent < if (n.ask != null) GIVE_UP * 2 else GIVE_UP) return n // a question has its own eight seconds
         return Now(n.batch, n.exp, null, if (n.ask != null) null else n.hint ?: scan.problem ?: Hint.SHOW_BATCH, n.marks, n.ask, true).also { now = it } }
 
     /** Once the batch is found, only its place is read again: that is faster and finer. After two such looks the whole pack is looked at once more, and also whenever something else is missing. */
@@ -195,7 +195,7 @@ class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, 
         if (batch != now.batch || fr.exp != now.exp) moved = t // something new was read: that is progress, no instruction needed
         val wait = t - if (batch.isEmpty()) began else maxOf(began, moved)
         val hint = if (done != null || ask != null) null else if (nameless && pictures > 1) Hint.NAME else if (wait < limitMs) now.hint.takeIf { it != Hint.NAME } else if (batch.isNotEmpty()) (scan.problem?.takeIf { it in HELP } ?: Hint.STILL) else scan.problem ?: Hint.SHOW_BATCH
-        return Now(batch, fr.exp, done, hint, marks, if (done == null) ask else null, done == null && ask == null && wait >= GIVE_UP).also { now = it }
+        return Now(batch, fr.exp, done, hint, marks, if (done == null) ask else null).also { now = it }
     }
 
     companion object {
