@@ -34,7 +34,7 @@
         {#each some as c (c.id)}
           <article class={todo} data-todo={todo} data-batch={c.batch}>
             {#if change?.id === c.id}
-              <form onsubmit={save}>
+              <form onsubmit={save} oninput={() => (wrong = '')}>
                 <label>{t('name_it')}<input bind:value={change.name} maxlength="60" autocomplete="off" /></label>
                 <label>{t('batch')}<input bind:value={change.batch} maxlength="40" autocomplete="off" /></label>
                 <label>{t('expiry')}<input bind:value={change.exp} maxlength="20" placeholder={t('type_like')} autocomplete="off" /></label>
@@ -70,7 +70,7 @@
   </section>
 
 <style>
-  .box { display: grid; gap: 0.8rem; }
+  .box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
   .new { padding: 0.9rem 1.1rem; border: 3px solid var(--listed); border-radius: 1rem; font-size: 1.35rem; line-height: 1.2; font-weight: 700; }
   .ask { display: grid; gap: 0.7rem; padding: 1rem 1.1rem; border-radius: 1rem; background: var(--soft); font-size: 1.25rem; font-weight: 600; }
   .ask button:not(.go) { background: #fff; }

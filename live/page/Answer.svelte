@@ -46,22 +46,22 @@
 
 <style>
   .answer { display: flex; flex-direction: column; background: var(--paper); color: var(--ink); overflow: auto; }
-  .head { padding: 1.2rem 1.5rem 1.2rem; background: var(--soft); }
+  .head { padding: 1.2rem min(1.5rem, 6vw); background: var(--soft); }
   .MATCH .head { background: var(--listed); color: #fff; }
   .NEAR .head { background: var(--again); }
-  h2 { font-size: min(clamp(3rem, 2.4rem + 3vw, 4.6rem), 14vw); line-height: 0.9; font-weight: 800; font-stretch: 112%; letter-spacing: -0.03em; }
-  h2:lang(ta), h2:lang(hi) { font-size: min(clamp(2.2rem, 2rem + 1.5vw, 3rem), 10vw); line-height: 1.2; letter-spacing: 0; }
+  h2 { font-size: min(clamp(3rem, 2.4rem + 3vw, 4.6rem), 13vw); line-height: 0.9; font-weight: 800; font-stretch: 112%; letter-spacing: -0.03em; }
+  h2:lang(ta), h2:lang(hi) { font-size: min(clamp(2.2rem, 2rem + 1.5vw, 3rem), 9vw); line-height: 1.2; letter-spacing: 0; }
   .todo { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin: 0.7rem 0 1rem; font-size: 1.4rem; line-height: 1.2; font-weight: 600; }
-  .letters { display: grid; font-size: 1.9rem; line-height: 1.25; font-weight: 700; }
+  .letters { display: grid; font-size: min(1.9rem, 9vw); line-height: 1.25; font-weight: 700; }
   .letters + .letters { margin-top: 0.3rem; }
   .name { font-size: 1rem; font-weight: 400; }
   b { display: inline-block; min-width: 0.72em; margin-right: 0.06em; text-align: center; border-radius: 0.15em; font-weight: 700; }
   .NEAR .off { background: var(--ink); color: var(--again); }
   .MATCH .off { background: #fff; color: var(--listed); }
-  dl { display: grid; gap: 0.6rem; padding: 1.2rem 1.5rem; }
+  dl { display: grid; gap: 0.6rem; padding: 1.2rem min(1.5rem, 6vw); }
   dl div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.75rem; }
   dt { color: var(--quiet); font-size: 1rem; }
   dd { font-weight: 600; overflow-wrap: anywhere; }
-  .foot { display: grid; gap: 0.6rem; margin-top: auto; padding: 0.5rem 1.5rem 1.3rem; }
+  .foot { display: grid; gap: 0.6rem; margin-top: auto; padding: 0.5rem min(1.5rem, 6vw) 1.3rem; }
   @media (max-width: 420px) { dl div { grid-template-columns: 1fr; gap: 0; } }
 </style>

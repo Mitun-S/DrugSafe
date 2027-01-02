@@ -45,5 +45,6 @@
   td .missed { font-size: inherit; font-weight: 700; }
   h2 { margin: 1.75rem 0 0.6rem; }
   ul { display: grid; gap: 0.5rem; }
-  @media (max-width: 560px) { td strong { white-space: normal; } }
+  /* On a narrow screen each result stands below its mark. */
+  @media (max-width: 560px) { thead { position: absolute; clip-path: inset(50%); } tbody, tr, th, td { display: block; } tr { padding: 0.7rem 0; border-top: 1px solid var(--edge); } th, td { padding: 0; border: 0; } }
 </style>

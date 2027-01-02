@@ -133,14 +133,14 @@
   .wait { display: grid; gap: 0.75rem; padding: 2rem; border-radius: 1.2rem; background: var(--soft); font-weight: 600; }
   progress { width: 100%; height: 0.8rem; accent-color: var(--action); }
   .install ol { display: grid; gap: 1.1rem; margin-bottom: 1.25rem; }
-  .install li { display: grid; grid-template-columns: 3rem 1fr; gap: 0.75rem; font-size: 1.2rem; }
-  .install b { font-size: 2.4rem; line-height: 1; font-weight: 800; color: var(--action); }
+  .install li { display: grid; grid-template-columns: min(3rem, 11vw) minmax(0, 1fr); gap: 0.75rem; font-size: min(1.2rem, 7vw); }
+  .install b { font-size: min(2.4rem, 11vw); line-height: 1; font-weight: 800; color: var(--action); }
   footer { display: grid; gap: 0.3rem; padding-block: 1.25rem 2rem; border-top: 1px solid var(--edge); }
   @media (max-width: 800px) {
     main { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding-top: 0.75rem; }
     .text { position: static; gap: 0.9rem; }
     .move { position: fixed; inset: auto 0 0; z-index: 2; flex-wrap: nowrap; padding: 0.6rem 1rem; background: var(--paper); border-top: 1px solid var(--edge); }
-    .move button { flex: 1; }
+    .move button { flex: 1; min-width: 0; padding-inline: 0.4rem; }
     footer { padding-bottom: 6rem; }
     header { gap: 0.4rem; }
     header .button, .tongue select { min-height: 2.75rem; padding: 0.3rem 0.7rem; font-size: 1rem; }

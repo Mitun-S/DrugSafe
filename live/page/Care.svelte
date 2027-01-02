@@ -23,7 +23,7 @@
 {/if}{/await}
 
 <style>
-  .care { display: grid; gap: 1rem; }
+  .care { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .say { font-size: 1.6rem; line-height: 1.2; font-weight: 700; }
   .now { padding: 1.1rem 1.25rem; border-radius: 1rem; background: var(--listed); color: #fff; }
   ul { display: grid; gap: 0.6rem; }
@@ -35,7 +35,7 @@
   .chosen { background: var(--ink); color: #fff; }
   .row label:focus-within { outline: 3px solid var(--action); outline-offset: 3px; }
   .card { display: grid; gap: 0.6rem; padding: 1.25rem; border: 2px solid var(--ink); border-radius: 1rem; }
-  .card div { display: grid; grid-template-columns: 10rem 1fr; gap: 0.75rem; }
+  .card div { display: grid; grid-template-columns: min(10rem, 40%) minmax(0, 1fr); gap: 0.75rem; }
   dt { color: var(--quiet); font-size: 1rem; }
   dd { font-weight: 600; overflow-wrap: anywhere; }
   @media (max-width: 480px) { .card div { grid-template-columns: 1fr; gap: 0; } }

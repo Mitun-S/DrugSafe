@@ -21,10 +21,10 @@
 <p class="small">{own(tongue, 'drawn')}</p>
 
 <style>
-  .pack { display: grid; grid-template-columns: repeat(2, auto); gap: 0.15rem 1rem; justify-content: start; padding: 1.6rem 1.4rem; border-radius: 1.2rem; background: repeating-linear-gradient(115deg, #d4d9e1 0 2px, #dfe3ea 2px 7px); }
+  .pack { display: grid; grid-template-columns: repeat(2, minmax(0, auto)); gap: 0.15rem 1rem; justify-content: start; padding: min(1.6rem, 6vw) min(1.4rem, 5vw); border-radius: 1.2rem; background: repeating-linear-gradient(115deg, #d4d9e1 0 2px, #dfe3ea 2px 7px); }
   button { grid-column: 1 / -1; justify-content: flex-start; min-height: 2.9rem; padding: 0.2rem 0.6rem; border-radius: 0.5rem; background: none; font-weight: 500; text-align: left; }
   button:hover:not(.picked) { background: rgb(255 255 255 / 0.6); }
-  .big { font-size: 2.3rem; font-weight: 800; line-height: 1.1; }
+  .big { font-size: min(2.3rem, 11vw); font-weight: 800; line-height: 1.1; }
   .picked { background: #fff; }
   .found { background: var(--action); color: #fff; }
   .say { min-height: 6.5rem; margin: 1.1rem 0 0.5rem; font-size: 1.25rem; line-height: 1.35; font-weight: 600; }

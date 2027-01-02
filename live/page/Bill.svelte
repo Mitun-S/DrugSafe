@@ -32,7 +32,7 @@
 </div>
 
 <style>
-  .bill { display: grid; gap: 0.9rem; }
+  .bill { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
   img { display: block; width: 100%; max-height: 24rem; object-fit: contain; border-radius: 1rem; background: var(--soft); }
   .lead { font-size: 1.3rem; font-weight: 600; }
   li { border-radius: 0.9rem; background: var(--soft); }
