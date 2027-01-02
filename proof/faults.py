@@ -77,6 +77,7 @@ FAULTS = {
     "paper-says-more-than-ask": ("brain", BRAIN + "Paper.kt", "it.danger in ASK && ", ""),
     "paper-line-that-was-not-read-is-checked": ("brain", BRAIN + "Paper.kt", "if (l.unread) Have.NONE else have", "have"),
     "paper-almost-same-name-is-not-told": ("brain", BRAIN + "Paper.kt", "Codes.edits(it, name) <= 2 }", "Codes.edits(it, name) < 0 }"),
+    "paper-speck-is-a-line": ("brain", BRAIN + "Paper.kt", "it.b - it.t >= high * .5f || ", "true || "),
     "paper-two-rows-become-one": ("brain", BRAIN + "Paper.kt", ") * .25f) row += x", ") * -9f) row += x"),
     "bill-two-readings-may-differ": ("brain", BRAIN + "Bill.kt", "x.sure && y != null && y.batch == x.batch && y.exp == x.exp &&", "x.sure && y != null &&"),
     "bill-without-a-second-reading": ("brain", BRAIN + "Bill.kt", "Billed(it.name, it.batch, it.exp, false, it.at) }; val b", "Billed(it.name, it.batch, it.exp, true, it.at) }; val b"),

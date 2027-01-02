@@ -67,7 +67,17 @@ No doctor has checked this page yet. The app says so itself.
 2. Compare the lines with the bill. Tick the right ones, tap **Edit** for a wrong one.
 3. Tap the button **Add ... packs**. This was tried only with bills that we made.
 
-## 7. Get a newer list, without internet
+## 7. Check a prescription
+
+1. **Menu**, then **Check a prescription**, then **Take photo**, **Choose photo** or **Type without a photo**.
+2. Each line of the paper is shown large. On a line with a medicine tap **Write what you read**. Type at least three letters and tap the right name. Add the strength, for example 650 mg.
+3. Under **When, as written** type what stands on the paper, for example 1-0-1 or BD.
+4. Cannot read it? Tap **I cannot read it**. The line becomes a question.
+5. Tap **Card for the pharmacist** and show it before you take anything new.
+
+The app does not read handwriting for you, and it never says a dose. The photo is not saved.
+
+## 8. Get a newer list, without internet
 
 1. On the phone with the newer list: **Recalls**, **Pass the list on**, **Show my list**.
 2. On the other phone: **Recalls**, **Pass the list on**, **Take a list**. Hold it in front of the moving code until all parts are there.
@@ -75,12 +85,12 @@ No doctor has checked this page yet. The app says so itself.
 
 The saved box is checked again by itself. A list that was changed or is older is refused. **Remind me each month** is at the bottom of My medicines.
 
-## 8. For a shop
+## 9. For a shop
 
 1. **Recalls**, **Check a stock file**, **Choose the file**. It must be a CSV file with a batch column, at most 20,000 lines.
 2. Set the listed lines aside. **Share the return note** makes the text for the supplier.
 
-## 9. Look something up
+## 10. Look something up
 
 **Recalls** shows the newest list. Type a batch, a medicine or a maker to search all lists in the phone.
 

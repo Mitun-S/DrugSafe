@@ -110,7 +110,7 @@ class ScreensTest {
     /** A made box with every kind of warning. Only the Coldrif row and the order are real. */
     private val full by lazy { home + listOf(kept("DOLORIN Each tablet contains Paracetamol IP 650 mg", "QZX90101", "2028-09"), kept("Each tablet contains Cetirizine HCl 5 mg Phenylephrine HCl 10 mg Paracetamol 325 mg", "QZX90102", "2028-09"),
         kept("Warfarin Sodium Tablets IP 5 mg", "QZX90103", "2028-09"), kept("Aspirin Tablets IP 75 mg", "QZX90104", "2028-09"), kept("Metformin Hydrochloride Tablets IP 500 mg", "QZX90105", "2027-01"), kept("TABLETS", "QZX90106", "2028-09")) }
-    @Composable private fun Mine(all: List<Kept>, child: Boolean? = null) = BoxView(remember { Box(official.rows) }.check(all, "2026-12-31", child), official.month, null, child, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, {}, false, {}, {})
+    @Composable private fun Mine(all: List<Kept>, child: Boolean? = null) = BoxView(remember { Box(official.rows) }.check(all, "2026-12-31", child), official.month, null, child, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, {}, false, {}) {}
 
     @Test fun took() = page("a_took_poison") { TookView(coldrif, Taken.TODAY, {}, {}, {}, {}) }
     @Test fun tookGerms() = page("a_took_germs") { TookView(germs, null, {}, {}, {}, {}) }

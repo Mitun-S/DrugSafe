@@ -68,7 +68,9 @@ class Paper(private val rows: List<Row>) {
         /** The lines of writing from top to bottom. What stands at one height is one line. */
         fun spots(p: Page): List<Writing> { if (p.wide <= 0 || p.tall <= 0) return emptyList()
             class Part(val l: Float, val t: Float, val r: Float, val b: Float) { val mid get() = (t + b) / 2 }
-            val parts = p.boxes.map { q -> Part(q.x.min(), q.y.min(), q.x.max(), q.y.max()) }.filter { it.b - it.t >= p.tall * .006f }.sortedBy { it.mid }; val out = ArrayList<ArrayList<Part>>()
+            val every = p.boxes.map { q -> Part(q.x.min(), q.y.min(), q.x.max(), q.y.max()) }.filter { it.b - it.t >= p.tall * .006f }; val out = ArrayList<ArrayList<Part>>()
+            val high = every.map { it.b - it.t }.sorted().let { if (it.isEmpty()) 0f else it[it.size * 3 / 4] } // a speck of ink is small both ways, a short word is not
+            val parts = every.filter { it.b - it.t >= high * .5f || it.r - it.l >= high * 1.5f }.sortedBy { it.mid }
             for (x in parts) { val row = out.lastOrNull(); if (row != null && x.mid < row.maxOf { it.b } - (row.maxOf { it.b } - row.minOf { it.t }) * .25f) row += x else out += arrayListOf(x) }
             return out.take(ROWS).map { row -> val t = row.minOf { it.t }; val b = row.maxOf { it.b }; val gap = (b - t) * .25f
                 val read = p.lines.filter { l -> val m = (l.quad.y.min() + l.quad.y.max()) / 2; m in t..b }

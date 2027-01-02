@@ -14,6 +14,8 @@
 | Names of ingredients, Wikidata | names in English, Tamil and Hindi | CC0 | Reading the composition | Names that nobody has entered |
 | Made packs (`proof/set_s.py`, seed 42) | 100 to tune; 300 for the exam of the old scan; sets T, U and V with 300 each, opened once | Ours, MIT | Tuning and the exams | How real foil, wear and light look |
 | Made boxes and made bills | 50 boxes, 36 bills | Ours, MIT | Dangers and bill reading | Real homes and real bills |
+| [RxHandBD](https://zenodo.org/records/18478741) by Md. Masudul Islam, handwritten words from prescriptions in Bangladesh | 4,463 words to learn from, 1,115 opened once | MIT | How well the app helps with handwriting, and the sample prescription of the live page (four words, put together by `proof/demo_paper.py`) | Whole prescriptions, and India |
+| NHS page on abbreviations | 9 short words used | Facts in our own words | What BD or TDS means | 1-0-1, SOS and HS |
 | Photos of a few packs at home | a few | Private, not in this repository | Repairing the app | Never used as a score |
 
 The photos of things are fetched on GitHub for a test and are not in this repository.

@@ -14,6 +14,9 @@ flowchart LR
   N --> BX
   L[Photo of a bill] --> BX
   A -->|new list| BX
+  RX[Photo of a prescription] -->|person reads each line| PP[Prescription check]
+  BX --> PP
+  PP --> C2[Card for the pharmacist]
   BX --> W[Do not take, Ask first, Nothing found]
   F[Stock file of a shop] --> B[Recall board] --> D[Set aside, returned, destroyed]
 ```
@@ -31,6 +34,7 @@ The app and the board share the sealed lists and the same rule. They do not talk
 | Round | `brain/src/main/kotlin/drugsafe/brain/Round.kt` | Pack after pack. Which pack is a new one, and which was shown before |
 | Ingredients | `brain/src/main/kotlin/drugsafe/brain/Contents.kt` | Names and strengths from the composition. An unknown word means "not complete", and then no order is named |
 | Medicine box | `brain/src/main/kotlin/drugsafe/brain/Dangers.kt` | The warnings. Each has its official page in `dangers.json` or `bans.json` |
+| Prescription | `brain/src/main/kotlin/drugsafe/brain/Paper.kt` | Cuts out the lines, offers names by their first letters, explains short words, compares with the box. Never fills in a name |
 | Bill | `brain/src/main/kotlin/drugsafe/brain/Bill.kt` | The lines of a pharmacy bill. Read twice, and a line is marked when the two differ |
 | Cards | `brain/src/main/kotlin/drugsafe/brain/Note.kt` | Text for the shop and the pharmacist, only from the pack and the lists |
 | Care page | `brain/src/main/resources/care.json` | What to do. The build stops if a line has no official source |

@@ -28,7 +28,7 @@ Every month India's drug regulator publishes the medicine batches that failed it
 
 DrugSafe-Link closes this last mile. Show your medicines to the phone, one pack after the other, without pressing a button. The app reads batch, expiry and ingredients and checks the whole box together, offline. It looks for a batch on the failed lists (5,433 batches are inside the phone), a date that is over, a combination named in a government order, the same ingredient twice, medicines that need a question before they are taken together, and medicines that are not for small children. The result is one short list: Do not take, Ask first, Nothing found. Each warning names its official page.
 
-When the next official list arrives, the box is checked again by itself. A friend's phone can pass the list on as a moving code, without internet. If somebody already took a listed medicine, one tap shows what to do now, a button for 112 and a card for the doctor.
+When the next official list arrives, the box is checked again by itself. A friend's phone can pass the list on as a moving code, without internet. A prescription can be checked line by line, with a card of questions for the pharmacist. If somebody already took a listed medicine, one tap shows what to do now, a button for 112 and a card for the doctor.
 
 It never says that a medicine is safe, because nobody tested that pack. The app has no permission to use the internet, so nothing can leave the phone.
 
@@ -44,7 +44,7 @@ Recall board (optional): Python, FastAPI, Granian, PostgreSQL 18, live updates b
 
 Data: official CDSCO and state lists, read from PDF with pdfplumber and Camelot, which must agree; government orders on combinations; pages of NHS, WHO and FDA; ingredient names from Wikidata; points of the rule learned with Splink.
 
-Tests: Kotlin tests, pytest, Schemathesis, Playwright in three browsers, Android emulators (8, 11, 14, 16), 85 planted faults, load runs with 200 users, Semgrep, Bandit, Trivy and Gitleaks, all on GitHub Actions.
+Tests: Kotlin tests, pytest, Schemathesis, Playwright in three browsers, Android emulators (8, 11, 14, 16), 94 planted faults, load runs with 200 users, Semgrep, Bandit, Trivy and Gitleaks, all on GitHub Actions.
 
 ## Key Features Implemented
 
@@ -55,6 +55,8 @@ Tests: Kotlin tests, pytest, Schemathesis, Playwright in three browsers, Android
 - Match, Near match, Not listed for one pack. A batch number alone never gives a Match, and the letter that differs is marked
 - "I already took it": danger signs, buttons for the Indian help numbers (112, ambulance 108, AIIMS poison centre), card for the doctor
 - Card for the pharmacist and a page for the shop
+- Check a prescription: each handwritten line large, names by their first letters, 1-0-1 and BD in plain words, almost equal names, comparison with the medicines at home, and a card with the questions. The person reads, the app never fills in a name
+- Every feature in its own section of one menu
 - Photo of a bill for strips whose batch was cut off, each line confirmed by the person (tried with made bills only)
 - New lists pass from phone to phone by moving QR code, without internet, and only with the right seal
 - English, Tamil and Hindi, read aloud (Tamil and Hindi are drafts)

@@ -95,7 +95,7 @@ class Engine(manifest: ByteArray, file: (String) -> ByteArray, private val run: 
     fun keep(chosen: Array<Int>, today: String): Int { kept = Round.join(kept, chosen.map { lines[it] }.map { Kept(it.name, it.batch, it.exp, "", today) }); return chosen.size }
 
     private val paper by lazy { Paper(official.rows) }
-    private fun words(name: String) = of("en" to name, "ta" to Substance.word(name, "ta")?.let { "$it ($name)" }, "hi" to Substance.word(name, "hi")?.let { "$it ($name)" })
+    private fun words(name: String) = of("en" to named(name, "en"), "ta" to named(name, "ta"), "hi" to named(name, "hi"))
     /** One photo of a prescription: where its lines are. The person reads them. */
     fun sheet(dots: ByteArray, w: Int, h: Int): Promise<dynamic> = GlobalScope.promise { Paper.spots(read(picture(dots, w, h), Paper.LIMIT * 3, Paper.LINES, Paper.SIDE)).map { of("left" to it.left, "top" to it.top, "right" to it.right, "bottom" to it.bottom, "maybe" to it.maybe.map(::words).toTypedArray()) }.toTypedArray() }
     fun names(typed: String): Array<dynamic> = paper.names(typed).map(::words).toTypedArray()

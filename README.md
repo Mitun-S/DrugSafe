@@ -74,10 +74,22 @@ The page shows the danger signs, a card for the doctor and the help numbers of I
 
 No doctor has checked this page yet, and the app says so itself.
 
-### 5. Bills, new lists, shops, languages
+### 5. Check a prescription
+
+Many people cannot read what the doctor wrote. Take a photo. The app cuts out each line and shows it large. **You read it, the app helps:** type the first letters and tap the name, or press "I cannot read it". Then it tells you
+
+- what 1-0-1, BD or TDS usually means,
+- which other medicine has almost the same name,
+- whether you already have it at home, in the same or another strength,
+- what to ask before you take it with your other medicines.
+
+All questions stand on one card for the pharmacist. **The app does not claim to read handwriting.** The results below show why. It never fills in a name by itself and never says a dose.
+
+### 6. Bills, new lists, shops, languages
 
 ![Photo of a bill, passing the list on as a moving code, a shop's stock file, and My medicines in Tamil](docs/img/more.png)
 
+- **Menu** holds every feature in its own section: check a medicine, from the doctor, medicines at home, help now, lists and shops.
 - **Photo of a bill,** for strips whose batch was cut off. You confirm each line. Tried with made bills only.
 - **The next list** passes from phone to phone as a moving code, without internet. The box is checked again by itself. A changed or older list is refused.
 - **Shops** check a whole stock file (CSV) and get a return note.
@@ -138,6 +150,11 @@ The marks were fixed before the code they judge. **Missed marks stay in the tabl
 | Jobs of the live page green: three browsers, three languages, network off | 48 of 48 | met |
 | Faults planted on purpose that a test notices | 85 of 85 | met |
 <!-- end of box -->
+
+**Real handwriting.** Words cut from real prescriptions in Bangladesh ([RxHandBD](https://zenodo.org/records/18478741), MIT). We found no free set from India. The marks are in `proof/marks_paper.yaml`, the numbers come from `proof/hand.py`.
+
+<!-- hand: written by proof/hand.py -->
+<!-- end of hand -->
 
 These are the main lines. [The whole table](proof/BOX.md) has every one. The marks of the first version, met and missed, are in [the results of the old scan](proof/RESULTS.md).
 

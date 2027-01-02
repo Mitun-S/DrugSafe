@@ -58,6 +58,7 @@ class PaperTest {
     }
     @Test fun `lines on the photo`() {
         assertEquals(emptyList(), Paper.spots(Page(emptyList(), emptyList(), false, Times(0, 0, 0)))); assertEquals(3, Paper.spots(page(100f, 200f, 300f)).size); assertEquals(1, Paper.spots(page(100f, 110f)).size); assertEquals(24, Paper.spots(page(*FloatArray(27) { 20f + it * 50 })).size)
+        val speck = Quad(floatArrayOf(700f, 712f, 712f, 700f), floatArrayOf(150f, 150f, 162f, 162f)); assertEquals(3, Paper.spots(Page(emptyList(), page(100f, 200f, 300f).boxes + speck, true, Times(0, 0, 0), 1000, 1400)).size, "a speck of ink is no line")
         for (s in Paper.spots(page(0f, 1355f))) assertTrue(s.left in 0f..1f && s.top in 0f..1f && s.right > s.left && s.bottom > s.top && s.bottom <= 1f && s.maybe.isEmpty())
     }
 }

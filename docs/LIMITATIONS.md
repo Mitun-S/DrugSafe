@@ -17,6 +17,9 @@
 - **Zoom.** The camera of the emulator cannot zoom, so zoom has not been tried on any device yet.
 - **Camera of the live page.** Tested only in Chromium, with made pictures played as if a camera saw them. Firefox and WebKit ran the page with sample pictures and photos, without a camera.
 - **Bills.** The bill photo was tried only with bills drawn by a program. Nobody has given us a real one.
+- **Prescriptions.** The reader learned print, not handwriting, and alone it reads only a small part of handwritten words right. So the person reads, and the app only helps. The test words come from prescriptions in Bangladesh, because no free Indian set was found, and each word was cut out already. No whole real prescription was tried, and no pharmacist has checked this part.
+- **Short words on prescriptions.** OD, BD, TDS, QDS, AC, PC, PRN, nocte and stat come from an NHS page. That page does not have 1-0-1, SOS and HS, so there the app says "usually" and sends you to the pharmacist.
+- **Brand names on prescriptions.** The app knows ingredients, not brands. A brand is found only when a pack with that name is in the box. Otherwise the card asks what is in it.
 - **One order cannot be found on a pack.** S.O. 3299(E) speaks of a flavoured syrup base, and no pack prints that in a form the app can compare.
 - **Banned combinations.** Courts have stopped some orders. So the app names the order and asks for a pharmacist. It does not say "illegal".
 - **The monthly reminder** comes from the phone's own clock. Some phones hold back reminders of apps that are seldom opened.
