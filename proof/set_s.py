@@ -4,6 +4,7 @@
     python proof/set_s.py exam 300 out        rows first listed in November 2026: for the score only
     python proof/set_s.py blind 300 out       set T: rows first listed before September 2026, never used for settings or for a score before. Opened once, on 2 January 2027
     python proof/set_s.py fresh 300 out       set U: rows from the same months that are not in set T. For the code that was repaired after set T. Opened once as well
+    python proof/set_s.py last 300 out        set V: rows that are neither in set T nor in set U, after the second repair. Opened once as well
     PART=0/6 draws every sixth pack only, so that several computers share the work. The packs are the same however they are shared.
 
 Half of the packs are listed. A quarter are "neighbours": the same medicine with one letter of the batch changed, not listed.
@@ -182,13 +183,13 @@ def shot(img, box, worn, rng, close=None):
 
 def packs(name, n):
     all_rows = rows()
-    months = {"tune": ("2026-09", "2026-10"), "exam": ("2026-11",), "screen": ("2026-11",), "blind": {min(r["months"]) for r in all_rows if min(r["months"]) < "2026-09"}}["blind" if name == "fresh" else name]
+    months = {"tune": ("2026-09", "2026-10"), "exam": ("2026-11",), "screen": ("2026-11",), "blind": {min(r["months"]) for r in all_rows if min(r["months"]) < "2026-09"}}["blind" if name in ("fresh", "last") else name]
     taken = {plain(r["batch"]) for r in all_rows}
     rng = random.Random(f"42 {name}")
-    new = [r for r in all_rows if min(r["months"]) in months and 3 <= len(plain(r["batch"])) and len(r["batch"]) <= 16 and r["exp"] >= ("2026-01" if name in ("blind", "fresh") else "1")]
+    new = [r for r in all_rows if min(r["months"]) in months and 3 <= len(plain(r["batch"])) and len(r["batch"]) <= 16 and r["exp"] >= ("2026-01" if name in ("blind", "fresh", "last") else "1")]
     old = [r for r in all_rows if min(r["months"]) < "2026-08" and r["exp"] and len(r["batch"]) <= 16]
-    if name == "fresh":
-        gone = {p["listed"] for p in packs("blind", 300)}
+    if name in ("fresh", "last"):
+        gone = {p["listed"] for s in (("blind",) if name == "fresh" else ("blind", "fresh")) for p in packs(s, 300)}
         new = [r for r in new if r["batch"] not in gone]
     rng.shuffle(new)
     out = []

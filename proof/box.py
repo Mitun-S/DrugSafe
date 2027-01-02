@@ -31,7 +31,7 @@ def numbers(pattern, text):
 
 def main():
     runs = json.loads((HERE / "box_runs.json").read_text(encoding="utf8"))
-    app, near, things, faults, closed, made, fresh, more, live = [[logs(r) for r in runs[k]] for k in ("app", "near", "things", "faults", "things_blind", "set_t", "set_u", "more", "live")]
+    app, near, things, faults, closed, made, fresh, last, more, live = [[logs(r) for r in runs[k]] for k in ("app", "near", "things", "faults", "things_blind", "set_t", "set_u", "set_v", "more", "live")]
     every = [x for run in app for x in run]
     def job(part): return "\n".join(t for n, _, t in app[-1] if part in n)
     packs, planted, missed, false = numbers(r"boxes 50, packs (\d+), planted (\d+), missed (\d+), false warnings (\d+)", job("BoxTest"))
@@ -40,6 +40,7 @@ def main():
     of, shown, names, strengths, bad, whole, falsely = numbers(r"ingredients (\d+), shown (\d+), wrong names (\d+); strengths shown (\d+), wrong (\d+); called complete (\d+), falsely (\d+)", job("PartsTest"))
     looks, stuck = numbers(r"looks after 8 s without an answer (\d+), without a choice (\d+)", job("SecondTest"))
     asked, early = numbers(r"near matches with a missing fact (\d+), said before it was asked for (\d+)", job("SecondTest"))
+    of_all, all_match, all_near, all_none, all_hidden = numbers(r"all (\d+) listed batches: match (\d+), near (\d+), no batch read (\d+), called not listed (\d+)", job("SecondTest"))
     steps, gone = numbers(r"warnings followed through (\d+) steps, gone (\d+)", job("SecondTest"))
     changed, wrongly = numbers(r"orders tried with other ingredients (\d+), named wrongly (\d+)", job("BoxTest"))
     pages, foreign = numbers(r"pages behind the warnings (\d+), not official (\d+)", job("BoxTest"))
@@ -70,9 +71,10 @@ def main():
     share = lambda a, b: f"{a} of {b} ({a / b:.1%})"
     table = [  # mark, result, met
         ("Photos of things that are no medicine, learning part, that get an answer: 0", f"{answered} of {shownthings}", answered == 0),
-        ("The same for the blind part, opened once, before the repair: 0", f"{answeredblind} of {shownblind}", answeredblind == 0),
+        ("The same for the blind part, opened once, before any repair: 0", f"{answeredblind} of {shownblind}", answeredblind == 0),
         ("Photos of products with a printed date, mostly food, called \"Match\" or \"Near match\", blind part: 0", f"{foodwarned} of {food}", foodwarned == 0),
-        *[row for name, (t, differ) in (("Blind set T, 300 new made packs, opened once, before the repair", twice(made)), ("Set U, 300 other new packs, opened once, after the repair", twice(fresh))) for row in (
+        ("Every listed batch, one by one, printed as the list writes it and read without a mistake, called \"Not listed\": 0", f"{all_hidden} of {of_all}", all_hidden == 0),
+        *[row for name, (t, differ) in (("Blind set T, 300 new made packs, opened once, before any repair", twice(made)), ("Set U, 300 other new packs, opened once, after the first repair", twice(fresh)), ("Set V, 300 more new packs, opened once, after the second repair", twice(last))) for row in (
             (f"{name}: listed packs called \"Not listed\": 0", f"{t['listed_called_not_listed']} of {t['listed']}", t["listed_called_not_listed"] == 0),
             (f"{name}: other packs called \"Match\": 0", f"{t['others_called_match']} of {t['other']}", t["others_called_match"] == 0),
             (f"{name}: \"Near match\" before the missing fact was asked for: 0", f"{t['near_before_it_was_asked']} of {t['near_with_a_missing_fact']}", t["near_before_it_was_asked"] == 0),

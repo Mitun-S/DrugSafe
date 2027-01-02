@@ -108,6 +108,17 @@ object Rule {
         return null
     }
 
+    /** What was read is only a piece of a listed batch: "CMT242" of "CMT242 202B". The print can have a gap there, or the picture ends. If the expiry, or the medicine or maker, agrees too, we ask. */
+    private fun piece(pack: Pack, rows: List<Row>, p: Points): Scored? {
+        val codes = pack.batches.map { it to Codes.fold(it) }.filter { it.second.length >= 4 }; val seen by lazy { Names.telling(pack.text) }
+        for (r in rows) { val c = codes.firstOrNull { (_, f) -> f.length < r.fold.length && f in r.fold } ?: continue
+            val e = date(pack.exp, r.exp); if (e == Date.DIFFERENT) continue
+            val m = words(r.makerWords, seen).first; val n = words(r.nameWords, seen, r.brandWords).first
+            val named = m == Word.FOUND || n == Word.FOUND
+            if (if (c.second.length >= 5) e == Date.SAME || named else e != Date.DIGIT && named) return Scored(r, c.first, Code.ONE, e, m, n, 0.0, p.exp.getValue(e), p.maker.getValue(m), p.name.getValue(n)) }
+        return null
+    }
+
     /** The answer for one listed row by itself. */
     fun judge(s: Scored, p: Points) = when {
         s.total >= p.match && mayMatch(s) -> Answer.MATCH
@@ -140,7 +151,7 @@ object Rule {
             }
         }.filter { it.code != Code.ONE || size(it.row.fold) != "short" || (it.fit ?: -99.0) >= CLOSE || neighbour(it) }.sortedByDescending { it.total }
         val match = ranked.firstOrNull { it.total >= p.match && mayMatch(it) }
-        val best = match ?: ranked.firstOrNull()?.takeIf { it.total >= p.near } ?: ranked.firstOrNull(::mustAsk) ?: ranked.firstOrNull(::neighbour) ?: inside(pack, rows, p)
+        val best = match ?: ranked.firstOrNull()?.takeIf { it.total >= p.near } ?: ranked.firstOrNull(::mustAsk) ?: ranked.firstOrNull(::neighbour) ?: inside(pack, rows, p) ?: piece(pack, rows, p)
         return Verdict(if (match != null) Answer.MATCH else if (best != null) Answer.NEAR else Answer.NOT_LISTED, best, ranked.filter { it !== best }.take(4))
     }
 }

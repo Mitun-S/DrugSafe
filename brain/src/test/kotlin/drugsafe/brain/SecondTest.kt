@@ -84,6 +84,13 @@ class SecondTest {
         for (p in listOf(.2f, .45f, .55f)) { var t = 0L; val live = Live(rows, stay = true, clock = { t }); var n = Now(); repeat(40) { t += 400; n = live.add(page("SAMPLEX TABLETS", "B.No. QZW7731", "EXP 03/2029", p = p), clear); assertNotEquals(Answer.NOT_LISTED, n.done?.verdict?.answer, "sureness $p") }; assertTrue(n.choose, "there is always a way on") }
         var t = 0L; val live = Live(rows, stay = true, clock = { t }); var n = Now(); repeat(6) { t += 400; n = live.add(page("SAMPLEX TABLETS", "B.No. QZW7731", "EXP 03/2029"), clear) }; assertEquals(Answer.NOT_LISTED, n.done?.verdict?.answer, "a sure reading still gets its answer")
     }
+    /** Not a sample: each listed batch, printed as the list writes it, with its medicine and its expiry. */
+    @Test fun `no listed batch is ever called not listed`() {
+        val hidden = ArrayList<String>(); val none = ArrayList<String>(); var match = 0; var near = 0
+        for (x in rows) { val f = Pick.fields(page(x.product.uppercase().take(40) + " TABLETS", "Batch No. ${x.batch.uppercase()}", if (x.exp.length == 7) "EXP ${x.exp.drop(5)}/${x.exp.take(4)}" else "STORE COOL").lines)
+            when (Rule.decide(Pack(f.spots.map { it.code }, f.exp, f.text), rows).answer) { Answer.MATCH -> match++; Answer.NEAR -> near++; Answer.UNREAD -> none += x.batch; Answer.NOT_LISTED -> if (!f.labelled) none += x.batch /* then the app says nothing and asks for the batch */ else hidden += "${x.batch} read as ${f.spots.map { it.code }} ${f.exp}" } }
+        println("all ${rows.size} listed batches: match $match, near $near, no batch read ${none.size}, called not listed ${hidden.size}"); println("hidden $hidden"); println("unread ${none.take(80)}"); assertEquals(0, hidden.size, "${hidden.take(20)}")
+    }
     @Test fun `what stands under the table of a bill is no part of a medicine`() {
         val head = listOf("Item" to 0, "Batch" to 500, "Exp" to 800); val one = listOf("TELMAVIO 40" to 0, "TLM4481" to 500, "05/28" to 800); val two = listOf("CETRIVIN 10 TAB" to 0, "CTV7712" to 500, "11/27" to 800)
         fun read(p: Page) = Bill.read(p, p)

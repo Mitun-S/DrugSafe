@@ -1,11 +1,11 @@
 name: blind
-# Made packs in front of the live scan. A push tries the test on the 100 open packs. Set T (300 packs, never used before) is opened by hand, once, and set U the same way for the code that was repaired after set T; round 2 is the same work again.
+# Made packs in front of the live scan. A push tries the test on the 100 open packs. Set T (300 packs, never used before) is opened by hand, once, and sets U and V the same way, each for the code that was repaired after the set before; round 2 is the same work again.
 on:
   push:
     branches: [v4]
     paths: [brain/src/test/kotlin/drugsafe/brain/BlindTest.kt, .github/workflows/blind.yml, proof/blind.py]
   workflow_dispatch:
-    inputs: { set: { type: choice, options: [tune, blind, fresh], default: tune } }
+    inputs: { set: { type: choice, options: [tune, blind, fresh, last], default: tune } }
 permissions: { contents: read }
 concurrency: { group: "blind-${{ github.ref }}-${{ inputs.set || 'tune' }}", cancel-in-progress: true }
 jobs:
@@ -27,11 +27,11 @@ jobs:
           python3 proof/blind.py said.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: "said-${{ matrix.round }}-${{ matrix.part }}", path: said.txt }
-  look: # the packs of set T that went wrong, with everything that was read: to find the cause, never for a score
+  look: # the packs of sets T and U that went wrong, with everything that was read: to find the cause, never for a score
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy: { fail-fast: false, matrix: { pack: [68, 128, 220, 242, 270] } }
+    strategy: { fail-fast: false, matrix: { set: [blind, fresh], pack: [0, 68, 108, 128, 218, 220, 240, 242, 270, 288, 294] } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -40,5 +40,5 @@ jobs:
       - env: { PART: "${{ matrix.pack }}/300", SEEN: "1", BLIND: /tmp/s }
         run: |
           set -o pipefail; sudo apt-get install -y -qq fonts-liberation > /dev/null && pip install -q pillow==13.0.0
-          python3 proof/set_s.py blind 300 /tmp/s; export JAVA_HOME=$JAVA_HOME_21_X64; chmod +x gradlew
+          python3 proof/set_s.py ${{ matrix.set }} 300 /tmp/s; export JAVA_HOME=$JAVA_HOME_21_X64; chmod +x gradlew
           ./gradlew --no-daemon :brain:test --tests "*BlindTest" -i | grep -E '^\s*(\{"n"|seen )|FAILED|BUILD|^e: '

@@ -90,6 +90,7 @@ FAULTS = {
     "second-no-way-on": ("brain", BRAIN + "Live.kt", "if (n.ask != null) GIVE_UP * 2 else GIVE_UP)", "GIVE_UP * 99)"),
     "second-near-without-asking": ("brain", BRAIN + "Live.kt", "if (ask != null) t - nearAt >= GIVE_UP else", "if (ask != null) true else"),
     "attack-date-stops-the-check": ("brain", BRAIN + "Shelf.kt", "= MONTH.matches(exp) && !over(exp, today)", "= exp.length == 7 && !over(exp, today)"),
+    "second-piece-gives-not-listed": ("brain", BRAIN + "Rule.kt", "?: piece(pack, rows, p)", ""),
     "second-guess-gives-not-listed": ("brain", BRAIN + "Scan.kt", "&& !frames.guessed(it))", ")"),
     "second-scrap-hides-the-batch": ("brain", BRAIN + "Fields.kt", "own?.takeIf { it.sure >= Frames.WEAK }", "own"),
     "second-bracket-cuts-the-batch": ("brain", BRAIN + "Fields.kt", "ahead.find(s.substring(i))?.let", "ahead.find(\"\")?.let"),
