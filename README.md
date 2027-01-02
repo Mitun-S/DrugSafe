@@ -1,50 +1,57 @@
-# DrugSafe-Link
+# DrugSafe-Link: the guard for the family medicine box
 
-**Show your medicines once. The app finds dangers that no eye can see, tells you what to do with each pack, and checks the whole box again with every new official list. Without internet.**
+**Show your medicines to the phone once. It finds dangers that no eye can see, tells you what to do with each pack, and checks the whole box again with every new official list. Without internet.**
 
-Team codersnextDoor, SKCET Coimbatore. INCURSION 2027, problem FH-2, Last-Mile Recall.
+[![app](https://github.com/Mitun-S/DrugSafe/actions/workflows/app.yml/badge.svg?branch=main)](https://github.com/Mitun-S/DrugSafe/actions/workflows/app.yml) [![live page](https://github.com/Mitun-S/DrugSafe/actions/workflows/live.yml/badge.svg?branch=main)](https://github.com/Mitun-S/DrugSafe/actions/workflows/live.yml) [![security](https://github.com/Mitun-S/DrugSafe/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/Mitun-S/DrugSafe/actions/workflows/security.yml) [![check](https://github.com/Mitun-S/DrugSafe/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/Mitun-S/DrugSafe/actions/workflows/check.yml) [![licence MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
-**[Try it in your browser](https://mitun-s.github.io/DrugSafe/)** | [Android app](https://github.com/Mitun-S/DrugSafe/releases/latest) | [Technical and Tests (PDF)](docs/TECHNICAL_AND_TESTS.pdf) | [All results](proof/BOX.md)
+**[Try it in your browser](https://mitun-s.github.io/DrugSafe/)** | **[Android app](https://github.com/Mitun-S/DrugSafe/releases/latest)** | **[Every step on the phone](docs/USE.md)** | [Technical and Tests (PDF)](docs/TECHNICAL_AND_TESTS.pdf) | [All results](proof/BOX.md) | [What is not proven](docs/LIMITATIONS.md)
 
-Every month government laboratories in India name batches that failed their tests. The names sit in long PDF tables. A family or a small shop has no easy way to compare them with the packs in the drawer. In October 2025 the World Health Organization warned about the cough syrup Coldrif, batch SR-13, after children had died. That batch stood on a public list.
+Team codersnextDoor, SKCET Coimbatore. INCURSION 2027, problem FH-2, Last-Mile Recall: offline batch check for substandard medicines.
 
-![Pack after pack, My medicines, Ask first, Card for the pharmacist](docs/img/box.png)
+![Four screens: pack after pack is counted, the list My medicines with Do not take and Ask first, and the card for the pharmacist](docs/img/box.png)
 
-## What an eye cannot see
+## The problem
+
+- Every month government laboratories in India name medicine batches that failed their tests. The list of November 2026 alone has 305.
+- The names sit in long PDF tables. Nobody at home or behind a counter can compare a drawer of packs with them.
+- In October 2025 the World Health Organization [warned](https://www.who.int/news/item/13-10-2025-medical-product-alert-n-5-2025--substandard-(contaminated)-oral-liquid-medicines) about the cough syrup Coldrif, batch SR-13, after children had died. That batch stood on a public list.
+- A failed pack looks the same as a good one. Only the printed batch tells them apart.
+
+## Try it in one minute
+
+1. Open [the live page](https://mitun-s.github.io/DrugSafe/). No account, nothing to install, nothing is sent.
+2. Show the seven sample packs. You get one list: what not to take, and where to ask first.
+3. Take the November list. One pack that was quiet before now warns by itself.
+
+Then use your own camera, or install the app. It needs Android 8 or newer: [every step on the phone](docs/USE.md). To test it, show it the pictures in [`demo/box`](demo/box) on another screen. They are made pictures, some around real listed batches.
+
+## What it finds
 
 | Hidden danger | What the app knows | It says |
 |---|---|---|
-| The batch failed in a government laboratory | 5,433 listed batches, sealed, inside the phone | Do not take |
-| The expiry date is over | the printed date | Do not take |
-| Almost the same as a failed batch | which letter differs | Ask first |
-| The combination is named in a government order | 185 combinations | Ask first |
-| The same ingredient twice | ingredients read from the packs | Ask first |
-| Two medicines that need a question first | 23 pairs, each with its official page | Ask first |
-| Not for a small child | 5 rules, each with its official page | Ask first |
+| The batch failed in a government laboratory | 5,433 listed batches, sealed, inside the phone | **Do not take** |
+| The expiry date is over | the printed date | **Do not take** |
+| Almost the same as a failed batch | which letter differs | **Ask first** |
+| The combination is named in a government order | 185 combinations | **Ask first** |
+| The same ingredient twice | ingredients read from the packs | **Ask first** |
+| Two medicines that need a question first | 23 pairs, each with its official page | **Ask first** |
+| Not for a small child | 5 rules, each with its official page | **Ask first** |
 
 If nothing is found, it says "Nothing found" and that this is no proof. **It never says that a medicine is safe**, because most medicines are never tested.
 
-## Try it
+## Use it, step by step
 
-**In the browser.** Open [the live page](https://mitun-s.github.io/DrugSafe/). It leads through each step in the order of the film, with sample packs, or with your own camera. Everything runs in your browser and nothing is sent.
+### 1. Show the whole box
 
-**On a phone.** Android 8 or newer. Install `DrugSafe.apk` from [Releases](https://github.com/Mitun-S/DrugSafe/releases/latest), allow the camera, and turn on airplane mode: it makes no difference. Then show it the pictures in [`demo/box`](demo/box) on another screen. They are made pictures, some around real listed batches. **[Every step on the phone](docs/USE.md)**
+Hold up one pack after another and press nothing. Each one is caught with a short buzz and counted. If a fact is missing, the app asks for that one thing, for example "Now show the expiry date".
 
-## What it does
+### 2. Do what the list says
 
-- **Pack after pack, no button.** Each one is caught with a short buzz and counted. If a fact is missing, the app asks for that one thing.
-- **One list for the whole box.** Do not take, Ask first, Nothing found. Each warning names its official page.
-- **The next list arrives, and the box is checked again.** Nobody has to scan again. A list passes from phone to phone as a moving code, without internet. A changed or older list is refused.
-- **Photo of a bill,** for strips whose batch was cut off. You confirm each line.
-- **"I already took it".** Danger signs, buttons for the Indian help numbers (112, ambulance 108, AIIMS poison centre, side effect helpline), and a card for the doctor.
-- **Card for the pharmacist,** and a page for the shop.
-- **English, and drafts in Tamil and Hindi,** read aloud by the phone's own voice.
-- **Shops** check a whole stock file (CSV) and get a return note.
-- **It cannot send anything.** The app has no internet permission. Pictures are not saved. The box is kept encrypted on the phone.
+The most urgent pack stands on top. Each warning names the official page it comes from. One card for the pharmacist holds all packs. Every line can be read aloud, for people who cannot read the small print.
 
-One pack alone gets one of three answers:
+### 3. Or check one pack
 
-![Scanning, Match, Near match, Not listed](docs/img/answers.png)
+![Scanning, then the three answers Match, Near match and Not listed](docs/img/answers.png)
 
 | Answer | When | It does not mean |
 |---|---|---|
@@ -52,28 +59,62 @@ One pack alone gets one of three answers:
 | **Near match** | Something is close but not sure, for example one letter | that the pack is listed |
 | **Not listed** | The batch is on no list we hold | **that the medicine is safe** |
 
-![Already took it, card for the doctor, photo of a bill, list from phone to phone](docs/img/after.png)
+### 4. If somebody already took it
 
-## The recall board (optional)
+![Already took it, with the Indian help numbers, the card for the doctor, and the same page in Tamil](docs/img/help.png)
 
-The app never needs it. A shop brings its stock file to the board, sets listed batches aside, and the supplier and inspector see what is held, set aside, returned and destroyed. The shops in this picture are made up, the batches are real.
+The page shows the danger signs, a card for the doctor and the help numbers of India. A tap opens the dialler, it never calls by itself.
 
-![Inspector board](docs/img/board.png)
+| Number | Who answers | Official page |
+|---|---|---|
+| **112** | The one emergency number for all of India | [Ministry of Home Affairs](https://www.mha.gov.in/emergency-response-support-system-erss) |
+| **108** | Ambulance, in most states | [National Health Mission](https://nhm.gov.in/index1.php?lang=1&level=2&sublinkid=1217&lid=189) |
+| **1800 116 117** | AIIMS poison centre, free, day and night | [AIIMS](https://www.aiims.edu/index.php/en/npic_intro) |
+| **1800 180 3024** | Report a side effect, on working days | [Indian Pharmacopoeia Commission](https://www.ipc.gov.in/PvPI/adr.html) |
 
+No doctor has checked this page yet, and the app says so itself.
+
+### 5. Bills, new lists, shops, languages
+
+![Photo of a bill, passing the list on as a moving code, a shop's stock file, and My medicines in Tamil](docs/img/more.png)
+
+- **Photo of a bill,** for strips whose batch was cut off. You confirm each line. Tried with made bills only.
+- **The next list** passes from phone to phone as a moving code, without internet. The box is checked again by itself. A changed or older list is refused.
+- **Shops** check a whole stock file (CSV) and get a return note.
+- **English, and drafts in Tamil and Hindi.**
+
+## How it works
+
+```mermaid
+flowchart LR
+  P[Government PDFs] --> T[Two table readers must agree] --> S[List with Ed25519 seal]
+  S --> A[Phone, no internet]
+  A -->|moving code| B[Next phone]
+  C[Camera] --> R[Two small networks read the print] --> Q[Fixed rule]
+  A --> Q --> W[Do not take, Ask first, Nothing found]
+  A -->|new list| W
 ```
-docker run -d --name drugsafe-pg -e POSTGRES_PASSWORD=local -p 127.0.0.1:5433:5432 postgres:18
-docker exec drugsafe-pg createdb -U postgres drugsafe
-python -m pip install -r cloud/requirements.txt
-npm --prefix cloud/board ci && npm --prefix cloud/board run build
-python -m cloud demo
-python -m cloud serve
-```
 
-Then open http://127.0.0.1:8080. The keys of the made-up shops are in `.keys/cloud_demo.json`.
+- **The networks only read letters. They never decide.** A fixed rule gives the answer, and the same print gives the same answer each time.
+- **A batch number alone never gives a Match.** Expiry and name or maker must agree too.
+- **One brain for both.** The app and the live page are made from the same Kotlin code. A test compares them on the same 100 packs.
+- **It cannot send anything.** The app has no internet permission. Pictures are not saved. The box is kept encrypted on the phone.
 
-## Results
+Read more: [how it fits together](docs/ARCHITECTURE.md), [threats](docs/THREAT_MODEL.md), [data and licences](docs/DATA.md).
 
-The marks were fixed before the code they judge. **Missed marks stay in the table. The packs, boxes and bills are drawn by a program around real listed batches. They are not photos of real packs, and nothing in this table was measured on a phone.** No number is typed by hand: `proof/box.py` takes them from the logs of the GitHub runs named in `proof/box_runs.json`.
+### Other ways, and where they stop
+
+| Way | What it can do | Where it stops |
+|---|---|---|
+| Looking at the pack | See an expiry date | Cannot know 5,433 failed batches |
+| Searching the PDF lists | Find one batch, if you know where | One pack at a time, every month again |
+| Square code on the pack | Open what the maker stored | On most packs it does not hold the batch |
+| Camera search or a chatbot | Say what a medicine looks like | A failed batch looks like a good one |
+| **DrugSafe-Link** | Check the whole box, offline, and again with each list | Knows only tested and listed batches, and the rules inside it |
+
+## Does it work?
+
+The marks were fixed before the code they judge. **Missed marks stay in the table. The packs, boxes and bills are drawn by a program around real listed batches. They are not photos of real packs, and nothing in this table was measured on a phone.** No number in it is typed by hand: `proof/box.py` takes them from the logs of the GitHub runs named in `proof/box_runs.json`.
 
 <!-- box: written by proof/box.py -->
 | Mark | Result | |
@@ -98,7 +139,41 @@ The marks were fixed before the code they judge. **Missed marks stay in the tabl
 | Faults planted on purpose that a test notices | 85 of 85 | met |
 <!-- end of box -->
 
-These are the main lines. [The whole table](proof/BOX.md) has every one. The marks of the first version, met and missed, are in [the results of the old scan](proof/RESULTS.md). [What we missed, why, and what is not proven](docs/LIMITATIONS.md) is a page of its own, and the [lab log](proof/LAB.md) tells what went wrong on the way.
+These are the main lines. [The whole table](proof/BOX.md) has every one. The marks of the first version, met and missed, are in [the results of the old scan](proof/RESULTS.md).
+
+**What we missed.** In the first two new sets a few listed packs were called "Not listed". That is the worst mistake this app can make. We found both causes, repaired them and opened a third set. The misses stay. The recall board below also missed its speed mark in one of our last runs. [Causes, and all that is not proven](docs/LIMITATIONS.md), have a page of their own. The [lab log](proof/LAB.md) tells what went wrong on the way.
+
+## For the jury: where to look
+
+| You want to judge | Look here |
+|---|---|
+| Does it work? | [Live page](https://mitun-s.github.io/DrugSafe/), then the app in airplane mode |
+| What is new? | The whole box is checked together, and again with each new list |
+| Technical depth | [Technical and Tests, 5 pages](docs/TECHNICAL_AND_TESTS.pdf), the rule in [`Rule.kt`](brain/src/main/kotlin/drugsafe/brain/Rule.kt), the [runs on GitHub](https://github.com/Mitun-S/DrugSafe/actions) |
+| Can it grow? | A check costs no server and no data. A list passes by code or file, sealed |
+| Can it be done? | The lists are public and come every month. Before a pilot we must ask CDSCO for permission to use them |
+| Whom does it help? | Families, small shops, and with the board also suppliers and inspectors |
+
+## The recall board (optional)
+
+The app never needs it. A shop brings its stock file to the board and sets listed batches aside. The supplier and the inspector see what is held, set aside, returned and destroyed. The shops in this picture are made up, the batches are real.
+
+![Inspector board](docs/img/board.png)
+
+<details><summary>Run the board on your computer</summary>
+
+```
+docker run -d --name drugsafe-pg -e POSTGRES_PASSWORD=local -p 127.0.0.1:5433:5432 postgres:18
+docker exec drugsafe-pg createdb -U postgres drugsafe
+python -m pip install -r cloud/requirements.txt
+npm --prefix cloud/board ci && npm --prefix cloud/board run build
+python -m cloud demo
+python -m cloud serve
+```
+
+Then open http://127.0.0.1:8080. The keys of the made-up shops are in `.keys/cloud_demo.json`.
+
+</details>
 
 ## Where things are
 
@@ -113,10 +188,10 @@ These are the main lines. [The whole table](proof/BOX.md) has every one. The mar
 | `proof/` | Marks, made packs, planted faults, results, lab log |
 | `demo/` | Made packs, a made bill and a made stock file |
 
-The first version, a web app, is in commit `1e26bc1`. Its marks and misses are kept in [`proof/old/`](proof/old).
-
-Read more: [how it works](docs/ARCHITECTURE.md), [limits](docs/LIMITATIONS.md), [data and licences](docs/DATA.md), [threats](docs/THREAT_MODEL.md), [the plan](docs/PLAN.md).
+GitHub builds and tests all of it, see [how to work on it](CONTRIBUTING.md). Found a hole? See [SECURITY](SECURITY.md). [The plan](docs/PLAN.md) is public too. The first version, a web app, is in commit `1e26bc1`, its marks and misses are in [`proof/old/`](proof/old).
 
 ## Licence and help
 
 Our code is under the [MIT licence](LICENSE). Other parts keep their own, see [DATA](docs/DATA.md). An AI coding assistant (Claude) helped to write the code, the tests and these pages.
+
+DrugSafe-Link does not replace a doctor or a pharmacist. Do not stop a medicine by yourself.
