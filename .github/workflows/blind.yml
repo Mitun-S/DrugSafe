@@ -27,3 +27,18 @@ jobs:
           python3 proof/blind.py said.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: "said-${{ matrix.round }}-${{ matrix.part }}", path: said.txt }
+  look: # the packs of set T that went wrong, with everything that was read: to find the cause, never for a score
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy: { fail-fast: false, matrix: { pack: [68, 128, 220, 242, 270] } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: "~/.gradle/caches\n~/.gradle/wrapper", key: "app-brain-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/*') }}" }
+      - env: { PART: "${{ matrix.pack }}/300", SEEN: "1", BLIND: /tmp/s }
+        run: |
+          set -o pipefail; sudo apt-get install -y -qq fonts-liberation > /dev/null && pip install -q pillow==13.0.0
+          python3 proof/set_s.py blind 300 /tmp/s; export JAVA_HOME=$JAVA_HOME_21_X64; chmod +x gradlew
+          ./gradlew --no-daemon :brain:test --tests "*BlindTest" -i | grep -E '^\s*(\{"n"|seen )|FAILED|BUILD|^e: '
