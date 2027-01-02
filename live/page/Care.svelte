@@ -12,7 +12,7 @@
   <section class="care">
     <p class="small">{short(row)}, {t('batch')} <span class="one">{row.batch}</span></p>
     <p class={['say', { now: c.now }]}>{text(c.say)}</p>
-    <div class="row"><a class="button dark" href="tel:{c.emergency}">{t('call', c.emergency)}</a><a class="button" href="tel:{c.poison}">{t('call_poison', c.poison)}</a></div>
+    <div class="row"><a class="button dark" href="tel:{c.emergency}">{t('call', c.emergency)}</a><a class="button" href="tel:{c.ambulance}">{t('call_ambulance', c.ambulance)}</a><a class="button" href="tel:{c.poison}">{t('call_poison', c.poison)}</a></div>
     <h2>{t('signs')}</h2>
     <ul>{#each c.signs as s}<li>{text(s)} <a class="from" href={s.link} target="_blank" rel="noreferrer">{s.source}</a></li>{/each}</ul>
     <fieldset><legend>{t('when_taken')}</legend><div class="row">{#each ['today', 'yesterday', 'earlier'] as w}<label class={['button', { chosen: when === w }]}><input class="hidden" type="radio" name="when" value={w} bind:group={when} />{t(w)}</label>{/each}</div></fieldset>

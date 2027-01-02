@@ -36,7 +36,7 @@ If nothing is found, it says "Nothing found" and that this is no proof. **It nev
 - **One list for the whole box.** Do not take, Ask first, Nothing found. Each warning names its official page.
 - **The next list arrives, and the box is checked again.** Nobody has to scan again. A list passes from phone to phone as a moving code, without internet. A changed or older list is refused.
 - **Photo of a bill,** for strips whose batch was cut off. You confirm each line.
-- **"I already took it".** Danger signs, a button to call 112, and a card for the doctor.
+- **"I already took it".** Danger signs, buttons for the Indian help numbers (112, ambulance 108, AIIMS poison centre, side effect helpline), and a card for the doctor.
 - **Card for the pharmacist,** and a page for the shop.
 - **English, and drafts in Tamil and Hindi,** read aloud by the phone's own voice.
 - **Shops** check a whole stock file (CSV) and get a return note.

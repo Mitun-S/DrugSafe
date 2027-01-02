@@ -53,7 +53,7 @@ Tests: Kotlin tests, pytest, Schemathesis, Playwright in three browsers, Android
 - The box is checked again with every new official list, nobody scans again
 - Works in airplane mode, no internet permission, pictures are not saved, the box is kept encrypted
 - Match, Near match, Not listed for one pack. A batch number alone never gives a Match, and the letter that differs is marked
-- "I already took it": danger signs, button for 112, card for the doctor
+- "I already took it": danger signs, buttons for the Indian help numbers (112, ambulance 108, AIIMS poison centre), card for the doctor
 - Card for the pharmacist and a page for the shop
 - Photo of a bill for strips whose batch was cut off, each line confirmed by the person (tried with made bills only)
 - New lists pass from phone to phone by moving QR code, without internet, and only with the right seal

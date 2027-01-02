@@ -33,7 +33,7 @@ fun taken(t: Taken?, today: LocalDate): String { val f = DateTimeFormatter.ofPat
 @Composable
 fun TookView(row: Listed, at: Taken?, onAt: (Taken) -> Unit, onCall: (String) -> Unit, onCard: () -> Unit, onBack: () -> Unit) {
     val care = Care.of(row.group); val back = if (care.now) Ink.listed else Ink.soft; val ink = if (care.now) Ink.onListed else Ink.text
-    val help = Care.call("emergency").number; val poison = Care.call("poison").number; val report = Care.call("report").number
+    val help = Care.call("emergency").number; val ambulance = Care.call("ambulance").number; val poison = Care.call("poison").number; val report = Care.call("report").number
     Bars(back)
     Column(Modifier.fillMaxSize().background(Ink.paper).navigationBarsPadding().verticalScroll(rememberScrollState())) {
         Column(Modifier.fillMaxWidth().background(back).statusBarsPadding().padding(24.dp, 4.dp, 24.dp, 22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -50,6 +50,7 @@ fun TookView(row: Listed, at: Taken?, onAt: (Taken) -> Unit, onCall: (String) ->
             Column { for (f in care.signs + Care.always) { val own = f.draft(language())
                 Column(Modifier.padding(vertical = 9.dp)) { Text(own ?: f.en, color = Ink.text, style = Type.strong); if (own != null) Text(f.en, color = Ink.quiet, style = Type.small) }; Line() } }
             if (!care.now) Say(stringResource(R.string.call, help), Ink.listed, Ink.onListed) { onCall(help) }
+            Say(stringResource(R.string.call_ambulance, ambulance), Ink.text, Ink.paper) { onCall(ambulance) }
             Say(stringResource(R.string.call_poison, spaced(poison)), Ink.text, Ink.paper) { onCall(poison) }
             Spacer(Modifier.height(4.dp))
             Text(stringResource(R.string.when_taken), Modifier.semantics { heading() }, Ink.text, style = Type.lead)

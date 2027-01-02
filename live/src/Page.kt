@@ -115,5 +115,5 @@ class Engine(manifest: ByteArray, file: (String) -> ByteArray, private val run: 
     /** What to do after it was taken, and the card for the doctor. Every sentence has its official page. */
     fun care(id: String, taken: String): dynamic { val r = official.rows.first { it.id == id }; val c = Care.of(r.group)
         return of("now" to c.now, "say" to fact(c.say), "signs" to (c.signs + Care.always).map(::fact).toTypedArray(), "card" to Care.card(r, taken).map { arrayOf(it.first, it.second) }.toTypedArray(),
-            "emergency" to Care.call("emergency").number, "poison" to Care.call("poison").number, "report" to Care.call("report").number) }
+            "emergency" to Care.call("emergency").number, "ambulance" to Care.call("ambulance").number, "poison" to Care.call("poison").number, "report" to Care.call("report").number) }
 }

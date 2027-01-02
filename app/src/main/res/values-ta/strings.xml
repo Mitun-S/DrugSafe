@@ -53,7 +53,8 @@
     <string name="took_title">சாப்பிட்டு விட்டால்</string>
     <string name="signs">இவை இருந்தால் உடனே உதவி பெறுங்கள்</string>
     <string name="call">%1$s அழைக்கவும்</string>
-    <string name="call_poison">விஷ மையம், %1$s</string>
+    <string name="call_ambulance">ஆம்புலன்ஸ், %1$s</string>
+    <string name="call_poison">எய்ம்ஸ் விஷ மையம், %1$s</string>
     <string name="call_report">பக்க விளைவைத் தெரிவிக்க, %1$s</string>
     <string name="when_taken">எப்போது எடுத்தீர்கள்?</string>
     <string name="today">இன்று</string>

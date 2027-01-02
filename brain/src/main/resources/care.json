@@ -5,11 +5,13 @@
   "nhs_allergy": {"name": "NHS, anaphylaxis", "url": "https://www.nhs.uk/conditions/anaphylaxis/", "read": "2026-12-31"},
   "nhs_sepsis": {"name": "NHS, sepsis", "url": "https://www.nhs.uk/conditions/sepsis/", "read": "2026-12-31"},
   "mha_112": {"name": "Ministry of Home Affairs, emergency number 112", "url": "https://www.mha.gov.in/emergency-response-support-system-erss", "read": "2026-12-31"},
+  "nhm_108": {"name": "National Health Mission, ambulance number 108", "url": "https://nhm.gov.in/index1.php?lang=1&level=2&sublinkid=1217&lid=189", "read": "2027-01-02"},
   "aiims_poison": {"name": "AIIMS, National Poisons Information Centre", "url": "https://www.aiims.edu/index.php/en/npic_intro", "read": "2026-12-31"},
   "pvpi": {"name": "Indian Pharmacopoeia Commission, side effect helpline", "url": "https://www.ipc.gov.in/PvPI/adr.html", "read": "2026-12-31"}
  },
  "calls": {
   "emergency": {"number": "112", "source": "mha_112"},
+  "ambulance": {"number": "108", "source": "nhm_108"},
   "poison": {"number": "1800116117", "source": "aiims_poison"},
   "report": {"number": "18001803024", "source": "pvpi"}
  },

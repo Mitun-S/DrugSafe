@@ -57,7 +57,8 @@
     <string name="took_title">If you already took it</string>
     <string name="signs">Get help at once for</string>
     <string name="call">Call %1$s</string>
-    <string name="call_poison">Poison centre, %1$s</string>
+    <string name="call_ambulance">Ambulance, %1$s</string>
+    <string name="call_poison">AIIMS poison centre, %1$s</string>
     <string name="call_report">Report a side effect, %1$s</string>
     <string name="when_taken">When did you take it?</string>
     <string name="today">Today</string>

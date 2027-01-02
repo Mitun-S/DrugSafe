@@ -49,8 +49,15 @@ At the top you see which list is inside the phone, the language and the light. A
 ## 5. If somebody already took it
 
 1. On a pack with a failed batch tap **I already took it**.
-2. Read the signs. **Call 112** opens the phone with the number ready.
+2. Read the signs. **Call 112** opens the phone with the number ready. Nothing is called until you press call.
 3. Choose **Today**, **Yesterday** or **Earlier**, then **Show the doctor**.
+
+| Number | Who answers | Official page |
+|---|---|---|
+| **112** | The one emergency number for all of India | [Ministry of Home Affairs](https://www.mha.gov.in/emergency-response-support-system-erss) |
+| **108** | Ambulance, in most states | [National Health Mission](https://nhm.gov.in/index1.php?lang=1&level=2&sublinkid=1217&lid=189) |
+| **1800 116 117** | AIIMS poison centre, free, day and night | [AIIMS](https://www.aiims.edu/index.php/en/npic_intro) |
+| **1800 180 3024** | Report a side effect, working days 9:00 to 17:30 | [Indian Pharmacopoeia Commission](https://www.ipc.gov.in/PvPI/adr.html) |
 
 No doctor has checked this page yet. The app says so itself.
 
