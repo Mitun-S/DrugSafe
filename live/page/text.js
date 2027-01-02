@@ -25,7 +25,7 @@ export const text = {
   film: ['In the film', 'வீடியோவில்', 'वीडियो में'],
   at: ['at {1}', '{1} நேரத்தில்', '{1} पर'],
   watch: ['Watch the film (4 minutes)', 'வீடியோ பாருங்கள் (4 நிமிடம்)', 'वीडियो देखें (4 मिनट)'],
-  begin: ['Step by step', 'படிப்படியாக', 'कदम दर कदम'],
+  begin: ['Step by step', 'படிகள்', 'कदम दर कदम'],
   next: ['Next', 'அடுத்து', 'आगे'],
   free: ['Scan a medicine pack', 'மருந்தை ஸ்கேன் செய்யுங்கள்', 'दवा का पैक स्कैन करें'],
   free_how: ['Show the side with the batch number, or choose a photo.', 'பேட்ச் எண் உள்ள பக்கத்தைக் காட்டுங்கள், அல்லது படம் தேர்ந்தெடுங்கள்.', 'बैच नंबर वाली तरफ़ दिखाएँ, या फ़ोटो चुनें।'],
