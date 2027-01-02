@@ -35,7 +35,7 @@ test('all steps work with the network off', async ({ page }) => {
   await page.getByRole('button', { name: /^Add \d packs$/ }).click(); await expect(pack(page, 'XTM40917')).toBeVisible(); await expect(page.locator('article')).toHaveCount(10)
   await go(page, 'bill')
   // a prescription: nothing is chosen by itself, a name comes from its first letters, and the card asks
-  await next(page); await press(page, 'Read this prescription'); await expect(page.getByText('Choose each line with a medicine')).toBeVisible({ timeout: 90_000 }); await expect(page.getByText('In your box')).toHaveCount(0)
+  await next(page); await press(page, 'Show the lines'); await expect(page.getByText('Choose each line with a medicine')).toBeVisible({ timeout: 90_000 }); await expect(page.getByText('In your box')).toHaveCount(0)
   await page.getByRole('button', { name: 'Write what you read' }).first().click(); await page.getByLabel('Medicine and strength').fill('ibu 400 mg'); await page.getByRole('button', { name: 'Ibuprofen' }).or(page.getByRole('button', { name: 'ibuprofen' })).first().click(); await expect(page.getByLabel('Medicine and strength')).toHaveValue('Ibuprofen 400 mg')
   await page.getByLabel('When, as written').fill('1-0-1'); await press(page, 'Save'); await expect(page.getByText('Usually: morning, night')).toBeVisible(); await expect(page.locator('.paper')).not.toContainText(/null|undefined|NaN/)
   await page.getByRole('button', { name: 'I cannot read it' }).first().click(); await expect(page.getByText('You cannot read this line')).toBeVisible()
