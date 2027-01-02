@@ -26,7 +26,7 @@ https://github.com/Mitun-S/DrugSafe#readme
 
 Every month India's drug regulator publishes the medicine batches that failed its tests. The November 2026 list alone names 305. The lists are long PDF files. The person who holds the medicine, at home or behind a counter, has no practical way to check a pack against them.
 
-DrugSafe-Link closes this last mile. Hold the pack in front of the phone. The app finds the print, reads batch, expiry and name, and compares them with 5,442 listed rows that are stored in the phone. It works without internet and has no permission to use it.
+DrugSafe-Link closes this last mile. Hold the pack in front of the phone. The app finds the print, reads batch, expiry and name, and compares them with 5,433 listed batches that are stored in the phone. It works without internet and has no permission to use it.
 
 It gives three answers only. Match: this batch is on the list, do not use it. Near match: one letter or one fact is different or missing, look again. Not listed: no failed batch like this is on the lists. It never says that a medicine is safe, and there is no green tick, because nobody tested this pack.
 

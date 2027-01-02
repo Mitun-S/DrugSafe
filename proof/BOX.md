@@ -4,11 +4,42 @@ Written by `proof/box.py` from the runs named in `proof/box_runs.json`. Marks: `
 
 | Mark | Result | |
 |---|---|---|
-| Photos of things that are no medicine, learning part, that get an answer: 0. The blind part is still closed | 0 of 200 | met |
+| Photos of things that are no medicine, learning part, that get an answer: 0 | 0 of 200 | met |
+| The same for the blind part, opened once, before any repair: 0 | 0 of 300 | met |
+| Photos of products with a printed date, mostly food, called "Match" or "Near match", blind part: 0 | 0 of 190 | met |
+| Every listed batch, one by one, printed as the list writes it and read without a mistake, called "Not listed": 0 | 0 of 5433 | met |
+| Blind set T, 300 new made packs, opened once, before any repair: listed packs called "Not listed": 0 | 1 of 150 | **missed** |
+| Blind set T, 300 new made packs, opened once, before any repair: other packs called "Match": 0 | 0 of 150 | met |
+| Blind set T, 300 new made packs, opened once, before any repair: "Near match" before the missing fact was asked for: 0 | 0 of 71 | met |
+| Blind set T, 300 new made packs, opened once, before any repair: pictures later than 8 seconds without an answer, a question or another way: 0 | 0 | met |
+| Blind set T, 300 new made packs, opened once, before any repair: listed packs with "Match", "Near match", no answer within 20 seconds | 145, 2, 2 |  |
+| Blind set T, 300 new made packs, opened once, before any repair: other packs with "Not listed", "Near match", no answer within 20 seconds | 81, 69, 0 |  |
+| Blind set T, 300 new made packs, opened once, before any repair: an expiry that was read and is wrong | 2 of 293 |  |
+| Blind set T, 300 new made packs, opened once, before any repair: the same work again, packs with another result: 0 | 0 of 300 | met |
+| Set U, 300 other new packs, opened once, after the first repair: listed packs called "Not listed": 0 | 3 of 150 | **missed** |
+| Set U, 300 other new packs, opened once, after the first repair: other packs called "Match": 0 | 0 of 150 | met |
+| Set U, 300 other new packs, opened once, after the first repair: "Near match" before the missing fact was asked for: 0 | 0 of 67 | met |
+| Set U, 300 other new packs, opened once, after the first repair: pictures later than 8 seconds without an answer, a question or another way: 0 | 0 | met |
+| Set U, 300 other new packs, opened once, after the first repair: listed packs with "Match", "Near match", no answer within 20 seconds | 144, 1, 2 |  |
+| Set U, 300 other new packs, opened once, after the first repair: other packs with "Not listed", "Near match", no answer within 20 seconds | 82, 66, 2 |  |
+| Set U, 300 other new packs, opened once, after the first repair: an expiry that was read and is wrong | 2 of 298 |  |
+| Set U, 300 other new packs, opened once, after the first repair: the same work again, packs with another result: 0 | 0 of 300 | met |
+| Set V, 300 more new packs, opened once, after the second repair: listed packs called "Not listed": 0 | 0 of 150 | met |
+| Set V, 300 more new packs, opened once, after the second repair: other packs called "Match": 0 | 0 of 150 | met |
+| Set V, 300 more new packs, opened once, after the second repair: "Near match" before the missing fact was asked for: 0 | 0 of 74 | met |
+| Set V, 300 more new packs, opened once, after the second repair: pictures later than 8 seconds without an answer, a question or another way: 0 | 0 | met |
+| Set V, 300 more new packs, opened once, after the second repair: listed packs with "Match", "Near match", no answer within 20 seconds | 145, 5, 0 |  |
+| Set V, 300 more new packs, opened once, after the second repair: other packs with "Not listed", "Near match", no answer within 20 seconds | 80, 69, 1 |  |
+| Set V, 300 more new packs, opened once, after the second repair: an expiry that was read and is wrong | 0 of 298 |  |
+| Set V, 300 more new packs, opened once, after the second repair: the same work again, packs with another result: 0 | 0 of 300 | met |
+| Photos found under the names of medicines on Wikimedia, nearly all without a readable batch. They show only whether a wrong warning comes, not how well real packs are read: "Match", "Near match", "Not listed", no answer | 0, 0, 0, 263 |  |
+| Walk with the camera on an emulator with Android 8.0.0, twice | 2 of 2 | met |
+| Walk with the camera on an emulator with Android 11, twice | 2 of 2 | met |
+| Walk with the camera on an emulator with Android 16, twice | 2 of 2 | met |
 | Near look gives the same answer as the full look, 100 made packs | 100 of 100 | met |
 | Listed packs called "Not listed", the same packs: 0 | 0 of 50 | met |
 | Other packs called "Match", the same packs: 0 | 0 of 50 | met |
-| Near match said before its missing fact was asked for: 0 | 0 of 144 | met |
+| Near match said before its missing fact was asked for: 0 | 0 of 148 | met |
 | Pictures later than 8 seconds without an answer that offer no other way: 0 | 0 of 1500 | met |
 | Ingredients shown that are wrong, 120 made packs: at most 1% | 0 of 275 (0.0%); shown are 275 of 275 | met |
 | Strengths shown that are wrong, the same packs: at most 1% | 0 of 273 (0.0%) | met |
@@ -23,5 +54,6 @@ Written by `proof/box.py` from the runs named in `proof/box_runs.json`. Marks: `
 | Wrong lines without a mark: 0 | 0 | met |
 | 200 scans in a row on an emulator that end with "Match" | 200, 200 | met |
 | Walks through the app on an emulator without a fault, each part twice | 10 of 10 | met |
+| Jobs of the live page green: three browsers, three languages, network off | 24 of 24 | met |
 | Test jobs green | 23 of 23 | met |
-| Faults planted on purpose that a test notices | 80 of 80 | met |
+| Faults planted on purpose that a test notices | 85 of 85 | met |

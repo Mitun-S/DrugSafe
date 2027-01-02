@@ -1,22 +1,195 @@
 {
  "runs": {
   "app": [
-   53271798270
+   53300700222
   ],
   "near": [
-   53271798262
+   53300700157
   ],
   "things": [
-   53271798277
+   53300700263
   ],
   "faults": [
-   53271798263
+   "53300700155/2"
+  ],
+  "things_blind": [
+   53293193118
+  ],
+  "set_t": [
+   53294619784
+  ],
+  "set_u": [
+   53298578460
+  ],
+  "set_v": [
+   53301925232
+  ],
+  "more": [
+   53297180190
+  ],
+  "live": [
+   53300700412
   ]
  },
  "rows": [
   {
-   "mark": "Photos of things that are no medicine, learning part, that get an answer: 0. The blind part is still closed",
+   "mark": "Photos of things that are no medicine, learning part, that get an answer: 0",
    "result": "0 of 200",
+   "met": true
+  },
+  {
+   "mark": "The same for the blind part, opened once, before any repair: 0",
+   "result": "0 of 300",
+   "met": true
+  },
+  {
+   "mark": "Photos of products with a printed date, mostly food, called \"Match\" or \"Near match\", blind part: 0",
+   "result": "0 of 190",
+   "met": true
+  },
+  {
+   "mark": "Every listed batch, one by one, printed as the list writes it and read without a mistake, called \"Not listed\": 0",
+   "result": "0 of 5433",
+   "met": true
+  },
+  {
+   "mark": "Blind set T, 300 new made packs, opened once, before any repair: listed packs called \"Not listed\": 0",
+   "result": "1 of 150",
+   "met": false
+  },
+  {
+   "mark": "Blind set T, 300 new made packs, opened once, before any repair: other packs called \"Match\": 0",
+   "result": "0 of 150",
+   "met": true
+  },
+  {
+   "mark": "Blind set T, 300 new made packs, opened once, before any repair: \"Near match\" before the missing fact was asked for: 0",
+   "result": "0 of 71",
+   "met": true
+  },
+  {
+   "mark": "Blind set T, 300 new made packs, opened once, before any repair: pictures later than 8 seconds without an answer, a question or another way: 0",
+   "result": "0",
+   "met": true
+  },
+  {
+   "mark": "Blind set T, 300 new made packs, opened once, before any repair: listed packs with \"Match\", \"Near match\", no answer within 20 seconds",
+   "result": "145, 2, 2",
+   "met": null
+  },
+  {
+   "mark": "Blind set T, 300 new made packs, opened once, before any repair: other packs with \"Not listed\", \"Near match\", no answer within 20 seconds",
+   "result": "81, 69, 0",
+   "met": null
+  },
+  {
+   "mark": "Blind set T, 300 new made packs, opened once, before any repair: an expiry that was read and is wrong",
+   "result": "2 of 293",
+   "met": null
+  },
+  {
+   "mark": "Blind set T, 300 new made packs, opened once, before any repair: the same work again, packs with another result: 0",
+   "result": "0 of 300",
+   "met": true
+  },
+  {
+   "mark": "Set U, 300 other new packs, opened once, after the first repair: listed packs called \"Not listed\": 0",
+   "result": "3 of 150",
+   "met": false
+  },
+  {
+   "mark": "Set U, 300 other new packs, opened once, after the first repair: other packs called \"Match\": 0",
+   "result": "0 of 150",
+   "met": true
+  },
+  {
+   "mark": "Set U, 300 other new packs, opened once, after the first repair: \"Near match\" before the missing fact was asked for: 0",
+   "result": "0 of 67",
+   "met": true
+  },
+  {
+   "mark": "Set U, 300 other new packs, opened once, after the first repair: pictures later than 8 seconds without an answer, a question or another way: 0",
+   "result": "0",
+   "met": true
+  },
+  {
+   "mark": "Set U, 300 other new packs, opened once, after the first repair: listed packs with \"Match\", \"Near match\", no answer within 20 seconds",
+   "result": "144, 1, 2",
+   "met": null
+  },
+  {
+   "mark": "Set U, 300 other new packs, opened once, after the first repair: other packs with \"Not listed\", \"Near match\", no answer within 20 seconds",
+   "result": "82, 66, 2",
+   "met": null
+  },
+  {
+   "mark": "Set U, 300 other new packs, opened once, after the first repair: an expiry that was read and is wrong",
+   "result": "2 of 298",
+   "met": null
+  },
+  {
+   "mark": "Set U, 300 other new packs, opened once, after the first repair: the same work again, packs with another result: 0",
+   "result": "0 of 300",
+   "met": true
+  },
+  {
+   "mark": "Set V, 300 more new packs, opened once, after the second repair: listed packs called \"Not listed\": 0",
+   "result": "0 of 150",
+   "met": true
+  },
+  {
+   "mark": "Set V, 300 more new packs, opened once, after the second repair: other packs called \"Match\": 0",
+   "result": "0 of 150",
+   "met": true
+  },
+  {
+   "mark": "Set V, 300 more new packs, opened once, after the second repair: \"Near match\" before the missing fact was asked for: 0",
+   "result": "0 of 74",
+   "met": true
+  },
+  {
+   "mark": "Set V, 300 more new packs, opened once, after the second repair: pictures later than 8 seconds without an answer, a question or another way: 0",
+   "result": "0",
+   "met": true
+  },
+  {
+   "mark": "Set V, 300 more new packs, opened once, after the second repair: listed packs with \"Match\", \"Near match\", no answer within 20 seconds",
+   "result": "145, 5, 0",
+   "met": null
+  },
+  {
+   "mark": "Set V, 300 more new packs, opened once, after the second repair: other packs with \"Not listed\", \"Near match\", no answer within 20 seconds",
+   "result": "80, 69, 1",
+   "met": null
+  },
+  {
+   "mark": "Set V, 300 more new packs, opened once, after the second repair: an expiry that was read and is wrong",
+   "result": "0 of 298",
+   "met": null
+  },
+  {
+   "mark": "Set V, 300 more new packs, opened once, after the second repair: the same work again, packs with another result: 0",
+   "result": "0 of 300",
+   "met": true
+  },
+  {
+   "mark": "Photos found under the names of medicines on Wikimedia, nearly all without a readable batch. They show only whether a wrong warning comes, not how well real packs are read: \"Match\", \"Near match\", \"Not listed\", no answer",
+   "result": "0, 0, 0, 263",
+   "met": null
+  },
+  {
+   "mark": "Walk with the camera on an emulator with Android 8.0.0, twice",
+   "result": "2 of 2",
+   "met": true
+  },
+  {
+   "mark": "Walk with the camera on an emulator with Android 11, twice",
+   "result": "2 of 2",
+   "met": true
+  },
+  {
+   "mark": "Walk with the camera on an emulator with Android 16, twice",
+   "result": "2 of 2",
    "met": true
   },
   {
@@ -36,7 +209,7 @@
   },
   {
    "mark": "Near match said before its missing fact was asked for: 0",
-   "result": "0 of 144",
+   "result": "0 of 148",
    "met": true
   },
   {
@@ -110,13 +283,18 @@
    "met": true
   },
   {
+   "mark": "Jobs of the live page green: three browsers, three languages, network off",
+   "result": "24 of 24",
+   "met": true
+  },
+  {
    "mark": "Test jobs green",
    "result": "23 of 23",
    "met": true
   },
   {
    "mark": "Faults planted on purpose that a test notices",
-   "result": "80 of 80",
+   "result": "85 of 85",
    "met": true
   }
  ]

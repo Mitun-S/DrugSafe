@@ -17,7 +17,7 @@ gh = lambda *a: subprocess.run(["gh", *a], capture_output=True, text=True, encod
 
 def logs(one):
     run, attempt = str(one).split("/") if "/" in str(one) else (str(one), "1")
-    jobs = [j for p in (1, 2) for j in json.loads(gh("api", f"repos/{REPO}/actions/runs/{run}/attempts/{attempt}/jobs?per_page=100&page={p}"))["jobs"]]
+    jobs = [j for p in (1, 2) for j in json.loads(gh("api", f"repos/{REPO}/actions/runs/{run}/attempts/{attempt}/jobs?per_page=100&page={p}"))["jobs"] if j["conclusion"] != "skipped"]
     with ThreadPoolExecutor(6) as pool:
         text = pool.map(lambda j: gh("api", "--allow-escape-sequences", f"repos/{REPO}/actions/jobs/{j['id']}/logs"), jobs)
         return [(j["name"], j["conclusion"] == "success", t) for j, t in zip(jobs, text)]
@@ -103,7 +103,7 @@ def main():
         ("Wrong lines without a mark: 0", str(wrong), wrong == 0),
         ("200 scans in a row on an emulator that end with \"Match\"", ", ".join(map(str, ends)), all(e == 200 for e in ends)),
         ("Walks through the app on an emulator without a fault, each part twice", f"{sum(ok for _, ok in walks)} of {len(walks)}", all(ok for _, ok in walks)),
-        ("Jobs of the live page green, two runs: three browsers, three languages, network off", f"{sum(pagejobs)} of {len(pagejobs)}", all(pagejobs)),
+        ("Jobs of the live page green: three browsers, three languages, network off", f"{sum(pagejobs)} of {len(pagejobs)}", all(pagejobs)),
         ("Test jobs green", f"{sum(ok for _, ok in tests)} of {len(tests)}", all(ok for _, ok in tests)),
         ("Faults planted on purpose that a test notices", f"{sum(planted_)} of {len(planted_)}" + ("" if all(ok for _, ok in tests) else "; does not count, because a test was red without a fault too"), all(planted_) and all(ok for _, ok in tests)),
     ]

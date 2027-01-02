@@ -24,7 +24,12 @@
 
 ## Marks we missed
 
-**Blind set T, opened once.** One listed pack was called "Not listed". That is the worst mistake this app can make. The label "B.NO" stood far from the stamp, the reader saw only scraps of the stamp beside the label, and two equal scraps were enough for an answer. Now a guess never gives "Not listed", and a sure code beside the label counts more than a scrap. The missed mark stays in the [table](../proof/BOX.md). The repaired app was tried on set U, 300 other new packs, also opened once.
+**Blind sets T and U, each opened once.** In both, a few listed packs were called "Not listed". That is the worst mistake this app can make, and there were two causes.
+
+- **Scraps (set T).** The label "B.NO" stood far from the stamp. The reader saw only scraps of the stamp beside the label, and two equal scraps were enough for an answer. Now a guess never gives "Not listed", and a sure code beside the label counts more than a scrap.
+- **Gaps (set U).** Hundreds of batches stand in the official PDF files with a gap in the middle, such as "CMT242 202B". The app read only the first piece and found nothing. Now it asks when the code is a piece of a listed one and the expiry, medicine or maker agrees.
+
+After that, every listed batch was tried one by one, and set V, 300 more new packs, was opened once. All results stand in the [table](../proof/BOX.md), the missed ones too. A few batches, such as "HM-SB 003" or batches of one digit, are not taken from the picture at all. Then the app gives no answer and the person types the batch.
 
 **The old scan.** They are marked "missed" in the [results](../proof/RESULTS.md): the first picture alone gives batch and expiry too seldom, the camera starts too slowly on the emulator, memory grows too much, the server is too slow on older processors, and matching by itself asks "look again" too often for its precision mark. Before the exam: 96.8% of the rows of a government PDF were found by the two table readers, the mark was 98%. Rows that are not sure go to a person.
 
