@@ -6,7 +6,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
@@ -79,7 +78,7 @@ class ScreensTest {
         val dp = screen.density.density
         val small = screen.onAllNodes(hasClickAction()).fetchSemanticsNodes().filter { it.size.width < 47.5f * dp || it.size.height < 47.5f * dp }.map { "small: ${it.size.width / dp} x ${it.size.height / dp} ${it.config}" }
         val texts = screen.onAllNodes(SemanticsMatcher("text") { SemanticsProperties.Text in it.config }, useUnmergedTree = true).fetchSemanticsNodes().flatMap { n -> ArrayList<TextLayoutResult>().also { n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(it) } }
-        return small + texts.filter { it.layoutInput.text.text !in theirs }.mapNotNull { t -> val s = t.layoutInput.text.text; if (cutOff(t)) "cut off: $s" else if (broken(t) || torn(t)) "broken: $s" else null }
+        return small + texts.filter { it.layoutInput.text.text !in theirs }.mapNotNull { t -> val s = t.layoutInput.text.text; if (cutOff(t)) "cut off: $s" else if (broken(t) || torn(t)) "broken: $s (${t.size}, ${t.lineCount} lines, ${t.multiParagraph.height} high)" else null }
     }
     private val theirs by lazy { official.rows.flatMap { listOf(it.product, it.maker, it.reason, it.brand, it.batch, short(it)) }.toSet() }
     /** Compose's own hasVisualOverflow compares with the widest room a text may take, so it is true for short words as well. Here the lines themselves are measured. */
@@ -100,7 +99,8 @@ class ScreensTest {
         assertTrue("a tight Hindi word", "broken" in of { Text("सूची", style = Type.title) })
         assertTrue("inside a Tamil word", "broken" in of { Text("தேர்ந்தெடுங்கள்", Modifier.width(44.dp)) })
         assertTrue("small", "small" in of { Text("Go", Modifier.clickable { }.size(30.dp)) })
-        assertEquals("", of { Text("Do not use this medicine", Modifier.clickable { }.padding(vertical = 16.dp).width(110.dp)) })
+        assertEquals("", of { Look(false) { Say("Do not use this medicine", Ink.soft, Ink.quiet, Modifier.width(150.dp)) { } } })
+        assertEquals("", of { Look(false) { Back(Ink.quiet) { } } })
         assertEquals("", of { Text("Scan", textAlign = androidx.compose.ui.text.style.TextAlign.Center) })
     }
     private val coldrif by lazy { official.rows.first { it.batch == "SR-13" } }; private val germs by lazy { official.rows.first { it.group == "not_sterile" } }; private val search by lazy { Search(official.rows) }
