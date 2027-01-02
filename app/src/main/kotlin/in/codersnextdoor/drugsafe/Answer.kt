@@ -43,7 +43,7 @@ fun AnswerHead(d: Step.Done, listMonth: String, modifier: Modifier = Modifier, s
         Spacer(Modifier.height(if (small) 2.dp else 10.dp))
         val told = told ?: when (v) {
             Answer.MATCH -> stringResource(R.string.match_do)
-            Answer.NEAR -> stringResource(when (d.ask) { Ask.EXPIRY -> R.string.near_expiry; Ask.NAME -> R.string.near_name; Ask.MAKER -> R.string.near_maker; else -> R.string.near_do })
+            Answer.NEAR -> stringResource(R.string.near_tell) // what is missing stands on the button
             else -> stringResource(R.string.not_listed_do, month(listMonth))
         }
         val code = d.pack.batches.firstOrNull() ?: ""

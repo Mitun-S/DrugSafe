@@ -26,6 +26,7 @@
     <string name="near">Near match</string>
     <string name="not_listed">Not listed</string>
     <string name="match_do">Do not use this medicine</string>
+    <string name="near_tell">It looks like a failed batch. Not certain yet.</string>
     <string name="near_do">Show the letters closer</string>
     <string name="near_expiry">Now show the expiry date</string>
     <string name="near_name">Now show the medicine name</string>

@@ -166,6 +166,43 @@ class ScreensTest {
     @Test @Config(qualifiers = "ta-rIN-w320dp-h640dp-xhdpi") fun passTamil() = page("k_ta_pass_big", big = 2f) { PassView(official.month, {}, {}, {}, {}, null, {}) }
     @Test @Config(qualifiers = "hi-rIN-w360dp-h740dp-xhdpi") fun typeHindi() = page("j_hi_type") { TypeView(Typed(), {}, {}) }
 
+    /** Every screen that a person can come to, by name. */
+    private fun scans(): List<Pair<String, @Composable () -> Unit>> {
+        fun v(n: Now, tour: Tour? = null, lights: Seen? = lit): @Composable () -> Unit = { ScanView(official.month, lights, n, false, {}, {}, onTook = {}, onKeep = {}, tour = tour) { Pack() } }
+        fun say(d: Step.Done) = Now(d.pack.batches.first(), d.pack.exp, d)
+        return listOf("scan_start" to v(Now(), lights = null), "scan_batch" to v(Now("SR-13", "2027-04")), "scan_asks" to v(Now("SR-13", ask = Ask.EXPIRY)), "scan_asks_name" to v(Now("SR-13", ask = Ask.NAME)), "scan_asks_maker" to v(Now("SR-13", ask = Ask.MAKER)), "scan_chooses" to v(Now(hint = Hint.MEDICINE, choose = true), lights = null), "match" to v(say(match)), "near" to v(say(near)), "near_letter" to v(say(look)), "not_listed" to v(say(none)),
+            "round_start" to v(Now(), Tour(0, false), null), "round_next" to v(say(none), Tour(5, false)), "round_same" to v(say(none), Tour(12, true)), "round_chooses" to v(Now(hint = Hint.SHOW_BATCH, choose = true), Tour(3, false), null)) + Hint.entries.map { "hint_${it.name.lowercase()}" to v(Now(hint = it), lights = null) } }
+    private fun pages(): List<Pair<String, @Composable () -> Unit>> { val shop = Stock.check(Stock.read(File("../demo/shop_test.csv").readBytes()), official.rows, "2026-12-31").sortedBy { it.answer }; val all = Box(official.rows).check(full, "2026-12-31")
+        fun take(t: Taking): @Composable () -> Unit = { TakeView(t, {}, {}, {}) { Image(code.asImageBitmap(), null, Modifier.fillMaxSize()) } }
+        fun lists(s: String): @Composable () -> Unit = { RecallsView(official, search, s, {}, {}, {}, {}, {}) }
+        fun typed(d: Step.Done): @Composable () -> Unit = { ResultView(d, official.month, {}, {}, {}, {}, {}) }
+        return listOf<Pair<String, @Composable () -> Unit>>("box" to { Mine(full) }, "box_child" to { Mine(full, true) }, "box_no_child" to { Mine(home, false) }, "box_empty" to { Mine(emptyList()) }, "edit" to { EditView(full[3], {}, {}, {}) }, "keep" to { KeepView(home[1], {}, {}) }, "took_poison" to { TookView(coldrif, Taken.TODAY, {}, {}, {}, {}) }, "took_germs" to { TookView(germs, null, {}, {}, {}, {}) },
+            "doctor" to { CardView(coldrif, taken(Taken.TODAY, java.time.LocalDate.of(2026, 12, 31)), {}) }, "to_shop" to { NoteView(R.string.shop_card, Note.shop(home[0], coldrif).map { it.first to listOf(it.second) }, onShare = {}, onBack = {}) }, "to_pharmacist" to { NoteView(R.string.card, Note.box(all), Note.sources(all), {}, {}) }, "throw" to { ThrowView {} },
+            "bill_start" to { BillView(BillState(), {}, {}, {}, {}, {}, {}) }, "bill_reading" to { BillView(BillState(reading = true), {}, {}, {}, {}, {}, {}) }, "bill_lines" to { BillView(BillState(lines = lines), {}, {}, {}, {}, {}, {}) }, "bill_none" to { BillView(BillState(trouble = R.string.bill_none), {}, {}, {}, {}, {}, {}) }, "type" to { TypeView(typed, {}, {}) },
+            "typed_match" to typed(answer("SR-13", "2027-04", "Coldrif")), "typed_near" to typed(answer("SR-13", "", "")), "typed_none" to typed(none), "photo_none" to { PhotoView(R.string.photo_none, {}, {}) }, "photo_bad" to { PhotoView(R.string.photo_bad, {}, {}) }, "recalls" to lists(""), "recalls_found" to lists("SR-13"), "recalls_nothing" to lists("QZX90817"), "recall" to { RowView(coldrif, {}, {}) },
+            "shop_start" to { ShopView(ShopState(), official.month, {}, {}, {}) }, "shop_done" to { ShopView(ShopState(found = shop), official.month, {}, {}, {}) }, "shop_trouble" to { ShopView(ShopState(trouble = R.string.shop_column), official.month, {}, {}, {}) }, "pass" to { PassView(official.month, {}, {}, {}, {}, null, {}) }, "pass_show" to { ShowView(code, official.month, {}) },
+            "take" to take(Taking(31, 53)), "take_done" to take(Taking(month = official.month)), "take_gap" to take(Taking(trouble = R.string.pass_gap)), "take_bad" to take(Taking(trouble = R.string.pass_bad)), "camera" to { Notice(androidx.compose.ui.res.stringResource(R.string.camera_title), androidx.compose.ui.res.stringResource(R.string.camera_why), androidx.compose.ui.res.stringResource(R.string.camera_allow), {}) {} }) }
+
+    /** All of them in one language and one letter size. The pages are drawn on a tall screen, so that nothing hides below the edge. */
+    private fun every(tag: String, big: Float, all: List<Pair<String, @Composable () -> Unit>>) {
+        var now by mutableStateOf(all.first()); val wrong = ArrayList<String>(); val small = com.github.takahirom.roborazzi.RoborazziOptions(recordOptions = com.github.takahirom.roborazzi.RoborazziOptions.RecordOptions(resizeScale = .5))
+        screen.setContent { CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, big)) { androidx.compose.runtime.key(now.first) { Look(false, now.second) } } }
+        for (v in all) { now = v; screen.waitForIdle(); screen.onRoot().captureRoboImage("build/screens/all/${v.first}.$tag.png", roborazziOptions = small); wrong += faults().map { "${v.first}: $it" } }
+        println("$tag: ${all.size} screens, ${wrong.size} faults"); if (wrong.isNotEmpty()) File("build/screens/found.txt").appendText("$tag\n" + wrong.joinToString("") { "  $it\n" }); assertTrue("$tag: ${wrong.joinToString("\n")}", wrong.isEmpty())
+    }
+    @Test @Config(qualifiers = "w360dp-h740dp-xhdpi") fun everyScanEnglish() = every("1en", 1f, scans())
+    @Test @Config(qualifiers = "ta-rIN-w360dp-h740dp-xhdpi") fun everyScanTamil() = every("2ta", 1f, scans())
+    @Test @Config(qualifiers = "hi-rIN-w360dp-h740dp-xhdpi") fun everyScanHindi() = every("3hi", 1f, scans())
+    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun everyScanEnglishBig() = every("4en_big", 2f, scans())
+    @Test @Config(qualifiers = "ta-rIN-w320dp-h640dp-xhdpi") fun everyScanTamilBig() = every("5ta_big", 2f, scans())
+    @Test @Config(qualifiers = "hi-rIN-w320dp-h640dp-xhdpi") fun everyScanHindiBig() = every("6hi_big", 2f, scans())
+    @Test @Config(qualifiers = "w360dp-h3000dp-xhdpi") fun everyPageEnglish() = every("1en", 1f, pages())
+    @Test @Config(qualifiers = "ta-rIN-w360dp-h3000dp-xhdpi") fun everyPageTamil() = every("2ta", 1f, pages())
+    @Test @Config(qualifiers = "hi-rIN-w360dp-h3000dp-xhdpi") fun everyPageHindi() = every("3hi", 1f, pages())
+    @Test @Config(qualifiers = "w320dp-h3000dp-xhdpi") fun everyPageEnglishBig() = every("4en_big", 2f, pages())
+    @Test @Config(qualifiers = "ta-rIN-w320dp-h3000dp-xhdpi") fun everyPageTamilBig() = every("5ta_big", 2f, pages())
+    @Test @Config(qualifiers = "hi-rIN-w320dp-h3000dp-xhdpi") fun everyPageHindiBig() = every("6hi_big", 2f, pages())
+
     /** Every ink on every ground it is used on, day and night. */
     @Test fun contrast() { fun Color.on(b: Color): Float { val x = luminance() + .05f; val y = b.luminance() + .05f; return maxOf(x, y) / minOf(x, y) }
         val low = listOf("day" to Day, "night" to Night).flatMap { (n, i) -> listOf("text on paper" to i.text.on(i.paper), "quiet on paper" to i.quiet.on(i.paper), "text on soft" to i.text.on(i.soft), "quiet on soft" to i.quiet.on(i.soft), "action on paper" to i.action.on(i.paper), "action on soft" to i.action.on(i.soft),

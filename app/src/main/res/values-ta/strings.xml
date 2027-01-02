@@ -25,6 +25,7 @@
     <string name="near">ஓரளவு பொருந்துகிறது</string>
     <string name="not_listed">பட்டியலில் இல்லை</string>
     <string name="match_do">இந்த மருந்தைப் பயன்படுத்த வேண்டாம்</string>
+    <string name="near_tell">தோல்வியடைந்த பேட்ச் போல் உள்ளது. இன்னும் உறுதி இல்லை.</string>
     <string name="near_do">எழுத்துகளை அருகில் காட்டுங்கள்</string>
     <string name="near_expiry">காலாவதி தேதியைக் காட்டுங்கள்</string>
     <string name="near_name">மருந்தின் பெயரைக் காட்டுங்கள்</string>

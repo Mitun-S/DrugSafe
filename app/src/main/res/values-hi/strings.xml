@@ -25,6 +25,7 @@
     <string name="near">कुछ मेल खाता है</string>
     <string name="not_listed">सूची में नहीं</string>
     <string name="match_do">यह दवा इस्तेमाल न करें</string>
+    <string name="near_tell">यह फ़ेल बैच जैसा दिखता है। अभी पक्का नहीं है।</string>
     <string name="near_do">अक्षर पास से दिखाएँ</string>
     <string name="near_expiry">अब एक्सपायरी तारीख दिखाएँ</string>
     <string name="near_name">अब दवा का नाम दिखाएँ</string>
