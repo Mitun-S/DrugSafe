@@ -94,6 +94,17 @@ class Engine(manifest: ByteArray, file: (String) -> ByteArray, private val run: 
     /** Only the lines that a person has ticked. */
     fun keep(chosen: Array<Int>, today: String): Int { kept = Round.join(kept, chosen.map { lines[it] }.map { Kept(it.name, it.batch, it.exp, "", today) }); return chosen.size }
 
+    private val paper by lazy { Paper(official.rows) }
+    private fun words(name: String) = of("en" to name, "ta" to Substance.word(name, "ta")?.let { "$it ($name)" }, "hi" to Substance.word(name, "hi")?.let { "$it ($name)" })
+    /** One photo of a prescription: where its lines are. The person reads them. */
+    fun sheet(dots: ByteArray, w: Int, h: Int): Promise<dynamic> = GlobalScope.promise { Paper.spots(read(picture(dots, w, h), Paper.LIMIT * 3, Paper.LINES, Paper.SIDE)).map { of("left" to it.left, "top" to it.top, "right" to it.right, "bottom" to it.bottom, "maybe" to it.maybe.map(::words).toTypedArray()) }.toTypedArray() }
+    fun names(typed: String): Array<dynamic> = paper.names(typed).map(::words).toTypedArray()
+    /** The lines as the person wrote them, compared with the box of this page. */
+    fun asks(lines: Array<dynamic>, today: String): dynamic { val all = paper.check(lines.map { Written("${it.name}", "${it.dose}", it.unread == true) }, kept, today)
+        return of("lines" to all.map { t -> of("name" to t.line.name, "dose" to t.line.dose, "unread" to t.line.unread, "known" to t.known, "doses" to t.doses.map(::word).toTypedArray(), "official" to t.doses.all { it.official }, "alike" to t.alike.toTypedArray(), "have" to t.have.name, "pack" to (t.pack?.let { Note.name(it) } ?: ""), "warnings" to t.warnings.map(::danger).toTypedArray()) }.toTypedArray(),
+            "card" to pairs(Paper.card(all)), "from" to "${Paper.source.name}, read on ${Paper.source.read}: ${Paper.source.url}") }
+    private fun word(d: Dose) = when (d) { Dose.NEEDED, Dose.SOS -> "d_needed"; else -> "d_" + d.name.lowercase() }
+
     /** One photo, looked at up to three times. */
     fun photo(dots: ByteArray, w: Int, h: Int, codes: Array<String>, limitMs: Int): Promise<dynamic> = GlobalScope.promise {
         val p = picture(dots, w, h); val t = clockMs()

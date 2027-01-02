@@ -57,6 +57,9 @@ const can = {
   forShop: (id) => engine.forShop(id),
   bill: async (image) => engine.bill(new Int8Array(image.data.buffer), image.width, image.height),
   keep: (chosen, today) => engine.keep(chosen, today),
+  sheet: async (image) => engine.sheet(new Int8Array(image.data.buffer), image.width, image.height),
+  names: (typed) => engine.names(typed),
+  asks: (lines, today) => engine.asks(lines, today),
   care: (id, taken) => engine.care(id, taken),
 }
 let line = Promise.resolve() // one question at a time

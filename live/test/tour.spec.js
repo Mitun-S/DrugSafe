@@ -15,7 +15,7 @@ const next = (page) => press(page, 'Next')
 const pack = (page, batch) => page.locator(`[data-batch="${batch}"]`)
 const answer = async (page) => { await press(page, 'Scan this pack'); const a = page.locator('[data-answer]'); await expect(a).toBeVisible({ timeout: 45_000 }); return a.getAttribute('data-answer') }
 const wider = (page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
-const all = ['start', 'round', 'new-list', 'bill', 'match', 'near', 'taken', 'shop', 'aside', 'proof', 'batch', 'search', 'install', 'scan']
+const all = ['start', 'round', 'new-list', 'bill', 'paper', 'match', 'near', 'taken', 'shop', 'aside', 'proof', 'batch', 'search', 'install', 'scan']
 
 test('all steps work with the network off', async ({ page }) => {
   test.setTimeout(300_000)
@@ -34,6 +34,12 @@ test('all steps work with the network off', async ({ page }) => {
   await next(page); await press(page, 'Read this bill'); await expect(page.getByText('XTM40917')).toBeVisible({ timeout: 90_000 }); for (const b of ['XDL90101', 'XMF33871', 'XPN40127']) await expect(page.getByText(b)).toBeVisible()
   await page.getByRole('button', { name: /^Add \d packs$/ }).click(); await expect(pack(page, 'XTM40917')).toBeVisible(); await expect(page.locator('article')).toHaveCount(10)
   await go(page, 'bill')
+  // a prescription: nothing is chosen by itself, a name comes from its first letters, and the card asks
+  await next(page); await press(page, 'Read this prescription'); await expect(page.getByText('Choose each line with a medicine')).toBeVisible({ timeout: 90_000 }); await expect(page.getByText('In your box')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Write what you read' }).first().click(); await page.getByLabel('Medicine and strength').fill('ibu 400 mg'); await page.getByRole('button', { name: 'Ibuprofen' }).or(page.getByRole('button', { name: 'ibuprofen' })).first().click(); await expect(page.getByLabel('Medicine and strength')).toHaveValue('Ibuprofen 400 mg')
+  await page.getByLabel('When, as written').fill('1-0-1'); await press(page, 'Save'); await expect(page.getByText('Usually: morning, night')).toBeVisible(); await expect(page.locator('.paper')).not.toContainText(/null|undefined|NaN/)
+  await page.getByRole('button', { name: 'I cannot read it' }).first().click(); await expect(page.getByText('You cannot read this line')).toBeVisible()
+  await press(page, 'Card for the pharmacist'); await expect(page.locator('.note')).toContainText('Does 1-0-1 mean morning, night?'); await expect(page.locator('.note')).toContainText('Which medicine is it?')
   for (const want of ['MATCH', 'NEAR']) { await next(page); expect(await answer(page)).toBe(want) }
   await expect(page.getByText('It looks like a failed batch. Not certain yet.')).toBeVisible()
   await next(page)

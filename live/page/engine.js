@@ -28,6 +28,10 @@ export const card = () => ask('card', [today()])
 export const forShop = (id) => ask('forShop', [id])
 export const bill = (image) => ask('bill', [image], [image.data.buffer])
 export const keep = (chosen) => ask('keep', [chosen, today()])
+/** A prescription: where its lines are, names by their first letters, and what to ask about the lines a person wrote. */
+export const sheet = (image) => ask('sheet', [image], [image.data.buffer])
+export const names = (typed) => ask('names', [typed])
+export const asks = (lines) => ask('asks', [lines, today()])
 export const care = (id, taken = '') => ask('care', [id, taken])
 
 /** Anything that can be drawn, as dots. Not larger than a camera picture of the app. */

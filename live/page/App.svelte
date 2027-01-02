@@ -2,7 +2,7 @@
   import { onMount } from 'svelte'
   import { find, hold, open, stock } from './engine.js'
   import { guide, own } from './text.js'
-  import { code, film, samples, scanned, steps } from './tour.js'
+  import { code, film, samples, scanned, sections, steps } from './tour.js'
   import { month, tongues, word } from './words.js'
   import Stage from './Stage.svelte'
   import Batch from './Batch.svelte'
@@ -12,6 +12,7 @@
   import Search from './Search.svelte'
   import Shop from './Shop.svelte'
   import Aside from './Aside.svelte'
+  import Paper from './Paper.svelte'
   import Proof from './Proof.svelte'
 
   let at = $state(0), free = $state(false), tongue = $state('en'), loaded = $state(0), lists = $state.raw(null), broken = $state(''), last = $state.raw(null), checked = $state.raw(null), title = $state(), demo = $state.raw(null)
@@ -76,6 +77,7 @@
   <div class="thing">
     {#if step.id === 'start' && !free}<img class="front" width="1019" height="806" src={demo?.packs.match ?? null} alt={o('front_alt')} />
       <p class="small">{o('front_label')}</p>
+      <nav class="sections" aria-label={word(tongue, 'menu')}>{#each sections as [name, all]}<h2>{word(tongue, name)}</h2><ul>{#each all as id}<li><a href="#{id}"><strong>{guide(tongue, id).name}</strong><span>{guide(tongue, id).title}</span></a></li>{/each}</ul>{/each}</nav>
     {:else if step.id === 'batch' && !free}<Batch {tongue} />
     {:else if step.id === 'proof' && !free}<Proof {tongue} />
     {:else if step.id === 'install' && !free}
@@ -94,6 +96,7 @@
         <Box {old} upTo={old ? lists.before : lists.month} {tongue} {took} more={() => (adding = true)} />
       {/if}
     {:else if step.id === 'bill' && !free}<Bill sample={demo.bill} {tongue} added={(n) => { filled(n); location.hash = 'round' }} />
+    {:else if step.id === 'paper' && !free}<Paper sample={demo.paper} {tongue} />
     {:else if scans}{#key free ? 'free' : step.id}<Stage pack={free ? '' : demo.packs[step.id]} upTo={lists.month} {tongue} done={(d) => { if (d.answer === 'MATCH') last = d.row }} took={() => took()} {keep} />{/key}
     {:else if step.id === 'taken'}{#key last?.id}<Care row={last} {tongue} />{/key}
     {:else if step.id === 'search'}<Search {lists} {tongue} {keep} />
@@ -113,9 +116,9 @@
   .name { margin-right: auto; color: var(--ink); font-size: 1.4rem; font-weight: 800; font-stretch: 112%; text-decoration: none; }
   .tongue select { width: auto; min-height: 3rem; }
   nav ol { display: flex; gap: 0.3rem; }
-  nav li { flex: 1; }
-  nav a { display: block; padding: 0.7rem 0; }
-  nav a::before { content: ''; display: block; height: 0.5rem; border-radius: 0.25rem; background: var(--edge); }
+  nav > ol li { flex: 1; }
+  nav > ol a { display: block; padding: 0.7rem 0; }
+  nav > ol a::before { content: ''; display: block; height: 0.5rem; border-radius: 0.25rem; background: var(--edge); }
   nav a.past::before { background: #8b9bd6; }
   nav a[aria-current]::before { background: var(--action); }
   main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(1.5rem, 5vw, 5rem); align-items: start; padding-block: 1.5rem 3rem; }
@@ -129,6 +132,13 @@
   .move button { min-width: 7rem; }
   .lists { display: grid; gap: 0.7rem; margin-bottom: 1.2rem; padding: 1.1rem; border-radius: 1rem; background: var(--soft); font-weight: 600; }
   .back { justify-content: center; margin-top: 0.8rem; }
+  .sections { padding: 0; margin-top: 1.5rem; }
+  .sections h2 { margin: 1.1rem 0 0.5rem; font-size: 1.3rem; }
+  .sections ul { border-radius: 1rem; background: var(--soft); overflow: hidden; }
+  .sections li + li { border-top: 1px solid var(--edge); }
+  .sections a { display: block; padding: 0.8rem 1rem; text-decoration: none; }
+  .sections strong, .sections span { display: block; }
+  .sections span { color: var(--ink); }
   .front { display: block; width: 100%; height: auto; border-radius: 1.2rem; margin-bottom: 0.6rem; }
   .wait { display: grid; gap: 0.75rem; padding: 2rem; border-radius: 1.2rem; background: var(--soft); font-weight: 600; }
   progress { width: 100%; height: 0.8rem; accent-color: var(--action); }
