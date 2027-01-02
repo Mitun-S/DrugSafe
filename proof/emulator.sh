@@ -12,8 +12,8 @@ emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader
 sleep 8; kill -0 $! 2>/dev/null || { cat shots/emulator.log; exit 1; }
 timeout 240 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
 adb install -g app/build/outputs/apk/release/app-release.apk
-echo "Android $(adb shell getprop ro.build.version.release)"; [ "$API" -ge 30 ] && adb shell cmd connectivity airplane-mode enable || { adb shell svc wifi disable || true; adb shell svc data disable || true; adb shell dumpsys wifi | grep -m1 "Wi-Fi is" || true; } # older ones have no such command, and Android 8 may stop this one. The app has no permission for the internet on any of them
-adb logcat -c
+echo "Android $(adb shell getprop ro.build.version.release)"; [ "$API" -ge 30 ] && adb shell cmd connectivity airplane-mode enable || { adb root || true; adb wait-for-device; adb shell settings put global airplane_mode_on 1 || true; adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true || true; sleep 5; adb shell dumpsys wifi | grep -m1 "Wi-Fi is" || true; } # older ones have no such command. The app has no permission for the internet on any of them
+adb logcat -c || true # Android 8 cannot always clear it
 # The camera of the emulator shows the old wall for a moment after it opens. So the picture is changed while the camera runs, and then the app starts anew.
 fresh() { adb shell am force-stop $APP; adb emu virtualscene-image wall "$1" > /dev/null; adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 6; adb shell am force-stop $APP; sleep 1; adb shell am start -W -n $APP/.MainActivity > /dev/null; }
 adb shell am start -W -n $APP/.MainActivity | tee shots/start.txt

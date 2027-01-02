@@ -4,6 +4,7 @@
 
 - **Real packs.** The exam used 300 pictures drawn by a program. They are cleaner than life. Only a few real packs have been tried, and those were used to repair the app, so they prove nothing.
 - **Real phones.** One phone was tried with an older build, and it was too slow then. The times in the results come from an emulator.
+- **Free photos of real packs.** We looked for photos of medicines with a free licence. Nearly all show pills, bottles or the front of a pack, and hardly any shows a batch that can be read. So they show only that no wrong warning came. They do not show how well real packs are read.
 - **0 of 150 is not zero.** With 150 packs, up to about 2.5% could still be missed.
 - **Passing a list between two real phones** has only been tested by program, not by hand.
 - **No doctor has checked the care page.** Its lines come from WHO, NHS, AIIMS and Indian government pages. The app says so itself.
@@ -23,7 +24,9 @@
 
 ## Marks we missed
 
-They are marked "missed" in the [results](../proof/RESULTS.md): the first picture alone gives batch and expiry too seldom, the camera starts too slowly on the emulator, memory grows too much, the server is too slow on older processors, and matching by itself asks "look again" too often for its precision mark. Before the exam: 96.8% of the rows of a government PDF were found by the two table readers, the mark was 98%. Rows that are not sure go to a person.
+**Blind set T, opened once.** One listed pack was called "Not listed". That is the worst mistake this app can make. The label "B.NO" stood far from the stamp, the reader saw only scraps of the stamp beside the label, and two equal scraps were enough for an answer. Now a guess never gives "Not listed", and a sure code beside the label counts more than a scrap. The missed mark stays in the [table](../proof/BOX.md). The repaired app was tried on set U, 300 other new packs, also opened once.
+
+**The old scan.** They are marked "missed" in the [results](../proof/RESULTS.md): the first picture alone gives batch and expiry too seldom, the camera starts too slowly on the emulator, memory grows too much, the server is too slow on older processors, and matching by itself asks "look again" too often for its precision mark. Before the exam: 96.8% of the rows of a government PDF were found by the two table readers, the mark was 98%. Rows that are not sure go to a person.
 
 Two ideas did not help and we say so. Our own training of the reader did not make it better on real photos. The closer look the app asks for changed no answer in the exam.
 

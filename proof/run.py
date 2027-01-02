@@ -109,6 +109,7 @@ def main(folder):
     e, met = r["exam"], lambda ok: "met" if ok else "**missed**"
     look, p = e["look"], lambda x: f"{x:.1%}"
     line = ["# Results", "", "Written by `proof/run.py` from the runs named in `proof/runs.json`. Marks: `proof/marks_v7.yaml`. Made packs are pictures drawn by a program, not real packs.", "",
+            "**These are numbers of the old scan, up to version 9.** What the new scan and the medicine box do stands in `proof/BOX.md`.", "",
             "## The exam: 300 made packs of the November 2026 list, opened once", "", "| Mark | Result | |", "|---|---|---|"]
     hidden = look["listed_called_not_listed"]
     line += [f"| Listed packs called \"Not listed\": at most 1% | {hidden} of {look['listed']} | {met(look['listed_called_not_listed_share'] <= .01)} |",

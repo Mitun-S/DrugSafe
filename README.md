@@ -56,6 +56,8 @@ Then open http://127.0.0.1:8080. The keys of the made-up shops are in `.keys/clo
 The marks were fixed before the code they judge. Missed marks stay in the table. **The packs are pictures drawn by a program around real listed batches. Only a few real packs and one real phone have been tried so far.** Nothing here is typed by hand: `proof/run.py` writes it from the logs of the runs named in `proof/runs.json`.
 
 <!-- results: written by proof/run.py -->
+**These are numbers of the old scan, up to version 9.** What the new scan and the medicine box do stands in `proof/BOX.md`.
+
 ### The exam: 300 made packs of the November 2026 list, opened once
 
 | Mark | Result | |
