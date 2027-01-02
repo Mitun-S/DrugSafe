@@ -3,7 +3,7 @@
 PART=$1
 set -e
 SDK=$ANDROID_HOME; export PATH="$SDK/platform-tools:$SDK/emulator:$SDK/cmdline-tools/latest/bin:$PATH"
-IMG="system-images;android-34;google_apis;x86_64"; APP=in.codersnextdoor.drugsafe; mkdir -p shots
+API=${API:-34}; IMG="system-images;android-$API;google_apis;x86_64"; APP=in.codersnextdoor.drugsafe; mkdir -p shots
 export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
 sudo chmod 666 /dev/kvm
 yes | sdkmanager --install "$IMG" emulator > /dev/null 2>&1 || true
@@ -12,7 +12,7 @@ emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader
 sleep 8; kill -0 $! 2>/dev/null || { cat shots/emulator.log; exit 1; }
 timeout 240 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
 adb install -g app/build/outputs/apk/release/app-release.apk
-adb shell cmd connectivity airplane-mode enable
+echo "Android $(adb shell getprop ro.build.version.release)"; [ "$API" -ge 30 ] && adb shell cmd connectivity airplane-mode enable || { adb shell svc wifi disable; adb shell svc data disable; } # older ones have no such command
 adb logcat -c
 # The camera of the emulator shows the old wall for a moment after it opens. So the picture is changed while the camera runs, and then the app starts anew.
 fresh() { adb shell am force-stop $APP; adb emu virtualscene-image wall "$1" > /dev/null; adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 6; adb shell am force-stop $APP; sleep 1; adb shell am start -W -n $APP/.MainActivity > /dev/null; }

@@ -1,0 +1,29 @@
+name: blind
+# Made packs in front of the live scan. A push tries the test on the 100 open packs. Set T (300 packs, never used before) is opened by hand, once; round 2 is the same work again.
+on:
+  push:
+    branches: [v4]
+    paths: [brain/src/test/kotlin/drugsafe/brain/BlindTest.kt, .github/workflows/blind.yml, proof/blind.py]
+  workflow_dispatch:
+    inputs: { set: { type: choice, options: [tune, blind], default: tune } }
+permissions: { contents: read }
+concurrency: { group: "blind-${{ github.ref }}-${{ inputs.set || 'tune' }}", cancel-in-progress: true }
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { round: [1, 2], part: [0, 1, 2, 3, 4, 5] } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: "~/.gradle/caches\n~/.gradle/wrapper", key: "app-brain-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/*') }}" }
+      - env: { SET_NAME: "${{ inputs.set || 'tune' }}", PART: "${{ matrix.part }}/6" }
+        run: |
+          set -o pipefail; sudo apt-get install -y -qq fonts-liberation > /dev/null && pip install -q pillow==13.0.0
+          python3 proof/set_s.py "$SET_NAME" "$([ "$SET_NAME" = blind ] && echo 300 || echo 100)" /tmp/s
+          export JAVA_HOME=$JAVA_HOME_21_X64 BLIND=/tmp/s; chmod +x gradlew
+          ./gradlew --no-daemon :brain:test --tests "*BlindTest" -i | grep -E '^\s*\{"n"|FAILED|BUILD|^e: ' | tee said.txt
+          python3 proof/blind.py said.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "said-${{ matrix.round }}-${{ matrix.part }}", path: said.txt }

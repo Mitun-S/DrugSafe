@@ -1,0 +1,43 @@
+name: more
+# Stage 5: photos of real packs in front of the live scan, and the app on other Android versions.
+on:
+  push:
+    branches: [v4]
+    paths: ["proof/real_packs.*", .github/workflows/more.yml]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "more-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  real:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: real, key: "real-${{ hashFiles('proof/real_packs.*') }}" }
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: "~/.gradle/caches\n~/.gradle/wrapper", key: "app-brain-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/*') }}" }
+      - env: { THINGS: "${{ github.workspace }}/real", PART: real, SHARE: 0/1 }
+        run: |
+          set -o pipefail; python3 proof/real_packs.py real; export JAVA_HOME=$JAVA_HOME_21_X64
+          chmod +x gradlew && ./gradlew --no-daemon :brain:test --tests "*ThingsTest" -i | grep -E "^\s*(\{|real:)|FAILED|BUILD|^e: "
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: real, path: "real/*.json" }
+  android: # Android 14 is in the app run. Here 8, 11 and the newest that has a picture for the emulator, each twice
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy: { fail-fast: false, matrix: { api: [26, 30, 36], round: [1, 2] } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: "~/.gradle/caches\n~/.gradle/wrapper", key: "app-apk-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/*') }}" }
+      - run: |
+          export JAVA_HOME=$JAVA_HOME_21_X64; $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --list 2> /dev/null | grep -oE "system-images;android-3[6-9][^ ]*x86_64" | sort -u | head -20
+          chmod +x gradlew; b() { ./gradlew --no-daemon -Pabi=x86_64 :app:assembleRelease; }; b || { sleep 45; b; }
+          FRAMES=1 ./gradlew --no-daemon :brain:test --tests "*RelayTest.every drawn*"
+      - run: API=${{ matrix.api }} bash proof/emulator.sh scan
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "android-${{ matrix.api }}-${{ matrix.round }}", path: "shots/*" }

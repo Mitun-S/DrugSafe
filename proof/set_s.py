@@ -2,6 +2,7 @@
 
     python proof/set_s.py tune 100 out        rows first listed in September and October 2026: for choosing settings
     python proof/set_s.py exam 300 out        rows first listed in November 2026: for the score only
+    python proof/set_s.py blind 300 out       set T: rows first listed before September 2026, never used for settings or for a score before. Opened once, on 2 January 2027
     PART=0/6 draws every sixth pack only, so that several computers share the work. The packs are the same however they are shared.
 
 Half of the packs are listed. A quarter are "neighbours": the same medicine with one letter of the batch changed, not listed.
@@ -179,11 +180,11 @@ def shot(img, box, worn, rng, close=None):
 
 
 def packs(name, n):
-    months = {"tune": ("2026-09", "2026-10"), "exam": ("2026-11",), "screen": ("2026-11",)}[name]
     all_rows = rows()
+    months = {"tune": ("2026-09", "2026-10"), "exam": ("2026-11",), "screen": ("2026-11",), "blind": {min(r["months"]) for r in all_rows if min(r["months"]) < "2026-09"}}[name]
     taken = {plain(r["batch"]) for r in all_rows}
     rng = random.Random(f"42 {name}")
-    new = [r for r in all_rows if min(r["months"]) in months and 3 <= len(plain(r["batch"])) and len(r["batch"]) <= 16 and r["exp"]]
+    new = [r for r in all_rows if min(r["months"]) in months and 3 <= len(plain(r["batch"])) and len(r["batch"]) <= 16 and r["exp"] >= ("2026-01" if name == "blind" else "1")]
     old = [r for r in all_rows if min(r["months"]) < "2026-08" and r["exp"] and len(r["batch"]) <= 16]
     rng.shuffle(new)
     out = []
