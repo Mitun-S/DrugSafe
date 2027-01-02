@@ -89,6 +89,7 @@ FAULTS = {
     "second-weaker-age-for-a-child": ("brain", BRAIN + "Dangers.kt", "compareBy({ it.strict }, { it.age })", "compareBy({ it.strict }, { -it.age })"),
     "second-no-way-on": ("brain", BRAIN + "Live.kt", "if (n.ask != null) GIVE_UP * 2 else GIVE_UP)", "GIVE_UP * 99)"),
     "second-near-without-asking": ("brain", BRAIN + "Live.kt", "if (ask != null) t - nearAt >= GIVE_UP else", "if (ask != null) true else"),
+    "attack-date-stops-the-check": ("brain", BRAIN + "Shelf.kt", "= MONTH.matches(exp) && !over(exp, today)", "= exp.length == 7 && !over(exp, today)"),
     "second-guess-gives-not-listed": ("brain", BRAIN + "Scan.kt", "&& !frames.guessed(it))", ")"),
     "second-scrap-hides-the-batch": ("brain", BRAIN + "Fields.kt", "own?.takeIf { it.sure >= Frames.WEAK }", "own"),
     "second-bracket-cuts-the-batch": ("brain", BRAIN + "Fields.kt", "ahead.find(s.substring(i))?.let", "ahead.find(\"\")?.let"),
@@ -106,7 +107,7 @@ if __name__ == "__main__":
     only = "*LiveTest" if name.startswith("live-") else only
     only = "*StockTest" if name.startswith("stock-") else "*RelayTest" if name.startswith("passed-") else "*LiveTest" if name.startswith("photo-") else only
     only = "*BoxTest" if name.startswith(("box-", "card-")) else "*BillTest" if name.startswith("bill-") else "*ShelfTest" if name.startswith("reminder-") else "*StockTest" if name.startswith("stock-") else "*RoundTest" if name.startswith("round-") else "*SecondTest" if name.startswith("second-") else only
-    only = "*AttackTest" if name.endswith("list-is-taken") else "*PartsTest" if name.startswith("parts-") else only
+    only = "*AttackTest" if name.endswith("list-is-taken") or name.startswith("attack-") else "*PartsTest" if name.startswith("parts-") else only
     only = "*BrainTest" if module == "brain" and only == "*" else only
     path = ROOT / file
     good = path.read_text(encoding="utf8")
