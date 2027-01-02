@@ -36,6 +36,11 @@ def main():
     new, silent = numbers(r"new list: (\d+) packs, without a warning (\d+)", job("BoxTest"))
     lines, right, marked, wrong = numbers(r"made bills 36, lines (\d+), right (\d+) \(.*?\), with a mark (\d+), wrong without a mark (\d+)", job("BillTest"))
     of, shown, names, strengths, bad, whole, falsely = numbers(r"ingredients (\d+), shown (\d+), wrong names (\d+); strengths shown (\d+), wrong (\d+); called complete (\d+), falsely (\d+)", job("PartsTest"))
+    looks, stuck = numbers(r"looks after 8 s without an answer (\d+), without a choice (\d+)", job("SecondTest"))
+    asked, early = numbers(r"near matches with a missing fact (\d+), said before it was asked for (\d+)", job("SecondTest"))
+    steps, gone = numbers(r"warnings followed through (\d+) steps, gone (\d+)", job("SecondTest"))
+    changed, wrongly = numbers(r"orders tried with other ingredients (\d+), named wrongly (\d+)", job("BoxTest"))
+    pages, foreign = numbers(r"pages behind the warnings (\d+), not official (\d+)", job("BoxTest"))
     walks = [(n, ok) for n, ok, _ in every if n.startswith("emulator")]
     ends = [int(x) for n, _, t in every if "exam" in n for x in re.findall(r"ends: (\d+) x MATCH", t)]
     rows = [json.loads(m) for run in near for _, _, t in run for m in re.findall(r'(\{"n":.*\})', t)]
@@ -52,11 +57,16 @@ def main():
         ("Near look gives the same answer as the full look, 100 made packs", f"{same} of {len(rows)}", same >= len(rows) - 1),
         ("Listed packs called \"Not listed\", the same packs: 0", f"{count('look', 'listed', 'NOT_LISTED')} of {listed}", count("look", "listed", "NOT_LISTED") == 0),
         ("Other packs called \"Match\", the same packs: 0", f"{sum(count('look', k, 'MATCH') for k in kinds if k != 'listed')} of {other}", all(count("look", k, "MATCH") == 0 for k in kinds if k != "listed")),
+        ("Near match said before its missing fact was asked for: 0", f"{early} of {asked}", early == 0),
+        ("Pictures later than 8 seconds without an answer that offer no other way: 0", f"{stuck} of {looks}", stuck == 0),
         ("Ingredients shown that are wrong, 120 made packs: at most 1%", share(names, shown) + f"; shown are {shown} of {of}", names <= .01 * shown),
         ("Strengths shown that are wrong, the same packs: at most 1%", share(bad, strengths), bad <= .01 * strengths),
         ("Packs falsely called completely read, so that an order could be named wrongly: 0", f"{falsely} of {whole}", falsely == 0),
         ("Planted dangers missed, 50 made boxes: 0", f"{missed} of {planted}", missed == 0),
         ("False warnings in these boxes: at most 1 in 50 packs", f"{false} in {packs} packs", false <= .02 * packs),
+        ("Warnings that go away after a scan, a bill line or an edit of the same pack: 0", f"{gone} in {steps} steps", gone == 0),
+        ("An order named for a pack with other ingredients: 0", f"{wrongly} of {changed}", wrongly == 0),
+        ("Pages behind the warnings that are not official: 0", f"{foreign} of {pages}", foreign == 0),
         ("Packs of the new list without a warning after the change from October to November: 0", f"{silent} of {new}", silent == 0),
         ("Lines of made bills read right: at least 90%. No real bill was tried", share(right, lines) + f"; {marked} lines carry a mark", right >= .9 * lines),
         ("Wrong lines without a mark: 0", str(wrong), wrong == 0),

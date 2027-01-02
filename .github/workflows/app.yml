@@ -21,7 +21,7 @@ jobs:
           - { part: brain, only: "*ShelfTest" }
           - { part: brain, only: "*BoxTest" }
           - { part: brain, only: "*RoundTest" }
-          - { part: brain, only: "*SecondTest" }
+          - { part: brain, only: "*SecondTest" } # cases of the second look at Stages 1 to 4
           - { part: brain, only: "*PartsTest" }
           - { part: brain, only: "*BillTest" }
           - { part: brain, only: "*KeepTest" }

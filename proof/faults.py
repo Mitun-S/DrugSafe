@@ -54,7 +54,7 @@ FAULTS = {
     "passed-list-false-part": ("brain", BRAIN + "Relay.kt", "packet.takeIf { good }", "packet"),
     "photo-unsure-not-listed": ("brain", BRAIN + "Still.kt", "done.verdict.answer == Answer.NOT_LISTED || ", ""),
     "photo-scrap-is-a-batch": ("brain", BRAIN + "Still.kt", " || !scan.frames.labelled", ""),
-    "box-edit-takes-warning-away": ("brain", BRAIN + "Dangers.kt", "for (x in listOfNotNull(k, k.seen))", "for (x in listOf(k))"),
+    "box-edit-takes-warning-away": ("brain", BRAIN + "Dangers.kt", "for (x in k.all)", "for (x in listOf(k))"),
     "box-strength-of-another-row": ("brain", BRAIN + "Contents.kt", "if (!typed && (stray || out.any { it.amount.isEmpty() }))", "if (false)"),
     "box-strength-of-an-unknown-word": ("brain", BRAIN + "Contents.kt", "if (other) other = false", "if (false) other = false"),
     "parts-slant-not-straightened": ("brain", BRAIN + "Fields.kt", "val c = cos(turn); val s = sin(turn)\n        class At", "val c = 1f; val s = 0f\n        class At"),
@@ -68,7 +68,7 @@ FAULTS = {
     "box-letter-guessed-at-once": ("brain", BRAIN + "Contents.kt", "if (p.sure) 2 else 1", "2"),
     "box-unknown-word-is-ignored": ("brain", BRAIN + "Contents.kt", "return out to (strange == 0 && out.isNotEmpty())", "return out to out.isNotEmpty()"),
     "round-near-is-lost": ("brain", BRAIN + "Live.kt", "open?.let { open = null; left(it) }", "open = null"),
-    "round-counts-twice": ("brain", BRAIN + "Round.kt", "val at = all.indexOfFirst { Codes.fold(it.batch) == fold && (it.exp == exp || it.exp.isEmpty() || exp.isEmpty()) }", "val at = mine"),
+    "round-counts-twice": ("brain", BRAIN + "Round.kt", "val at = all.indexOfFirst { Shelf.samePack(it, here) }", "val at = mine"),
     "round-next-pack-not-noticed": ("brain", BRAIN + "Round.kt", "if (!gone(f, d)) {", "if (true) {"),
     "bill-two-readings-may-differ": ("brain", BRAIN + "Bill.kt", "x.sure && y != null && y.batch == x.batch && y.exp == x.exp &&", "x.sure && y != null &&"),
     "bill-without-a-second-reading": ("brain", BRAIN + "Bill.kt", "Billed(it.name, it.batch, it.exp, false, it.at) }; val b", "Billed(it.name, it.batch, it.exp, true, it.at) }; val b"),
@@ -81,6 +81,15 @@ FAULTS = {
     "reminder-in-the-past": ("brain", BRAIN + "Shelf.kt", "< 25) 0 else 1", "< 32) 0 else 1"),
     "stock-expiry-not-checked": ("brain", BRAIN + "Stock.kt", "today.isNotEmpty() && Shelf.over(it.exp, today)", "false"),
     "stock-order-not-checked": ("brain", BRAIN + "Stock.kt", "Ban.of(Composition.read(it.name))", "null"),
+    "stock-no-batch-is-not-listed": ("brain", BRAIN + "Stock.kt", "val unread get() = answer == Answer.UNREAD", "val unread get() = false"),
+    "second-bill-takes-the-order-away": ("brain", BRAIN + "Round.kt", "return if (a?.whole == true) a else b", "return b"),
+    "second-edit-stops-the-camera": ("brain", BRAIN + "Round.kt", "if (o == null) out += n else {", "if (o == null) out += n else if (o.seen == null) {"),
+    "second-weaker-word-wins": ("brain", BRAIN + "Round.kt", "o.said != null && o.said <= n.said", "o.said != null && o.said >= n.said"),
+    "second-one-batch-two-medicines": ("brain", BRAIN + "Shelf.kt", "&& !other(a, b) &&", "&&"),
+    "second-weaker-age-for-a-child": ("brain", BRAIN + "Dangers.kt", "compareBy({ it.strict }, { it.age })", "compareBy({ it.strict }, { -it.age })"),
+    "second-no-way-on": ("brain", BRAIN + "Live.kt", "if (n.ask != null) GIVE_UP * 2 else GIVE_UP)", "GIVE_UP * 99)"),
+    "second-near-without-asking": ("brain", BRAIN + "Live.kt", "if (ask != null) t - nearAt >= GIVE_UP else", "if (ask != null) true else"),
+    "second-end-of-the-bill-is-a-name": ("brain", BRAIN + "Bill.kt", "&& r[0].y < near)", ")"),
     "votes-by-luck": ("brain", BRAIN + "Scan.kt", "v[1].value * 2 > v[0].value", "v[1].value > v[0].value"),
 }
 
@@ -93,7 +102,7 @@ if __name__ == "__main__":
     only = "*PhotoTest" if name == "evidence-added-up" else "*"
     only = "*LiveTest" if name.startswith("live-") else only
     only = "*StockTest" if name.startswith("stock-") else "*RelayTest" if name.startswith("passed-") else "*LiveTest" if name.startswith("photo-") else only
-    only = "*BoxTest" if name.startswith(("box-", "card-")) else "*BillTest" if name.startswith("bill-") else "*ShelfTest" if name.startswith("reminder-") else "*StockTest" if name.startswith("stock-") else "*RoundTest" if name.startswith("round-") else only
+    only = "*BoxTest" if name.startswith(("box-", "card-")) else "*BillTest" if name.startswith("bill-") else "*ShelfTest" if name.startswith("reminder-") else "*StockTest" if name.startswith("stock-") else "*RoundTest" if name.startswith("round-") else "*SecondTest" if name.startswith("second-") else only
     only = "*AttackTest" if name.endswith("list-is-taken") else "*PartsTest" if name.startswith("parts-") else only
     only = "*BrainTest" if module == "brain" and only == "*" else only
     path = ROOT / file

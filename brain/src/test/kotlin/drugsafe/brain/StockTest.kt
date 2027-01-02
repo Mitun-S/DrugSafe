@@ -24,6 +24,8 @@ class StockTest {
         val f = Stock.check(Stock.read("Batch,Item,Expiry\nQZX90817,Telmisartan Tablets IP 40 mg,11/2026\nQZX90818,\"Cetirizine, Paracetamol and Phenylephrine Tablets\",05/2028\nQZX90819,Telmisartan Tablets IP 40 mg,12/2026\n".encodeToByteArray()), official.rows, "2026-12-31")
         assertEquals(listOf(true, false, false), f.map { it.over }); assertEquals(listOf(null, "S.O. 3385(E)", null), f.map { it.ban?.order }); assertTrue(f.all { it.answer == Answer.NOT_LISTED })
     }
+    @Test fun `a line without a batch is not called not listed`() { val f = Stock.check(Stock.read("Batch,Item,Expiry\n,Telmisartan Tablets IP 40 mg,11/2026\nQZX90818,Metformin,05/2028\n--,Amlodipine,05/2028\n".encodeToByteArray()), official.rows, "2026-12-31")
+        assertEquals(listOf(true, false, true), f.map { it.unread }); assertTrue(f[0].over); assertEquals("", Stock.note(f)) }
     @Test fun `files of other programs`() {
         val a = Stock.read("\uFEFFMy Shop;;\nB.No.;EXP;Item\nSR-13;2027-04-30;\"Coldrif; \"\"syrup\"\"\"\n;;\n".encodeToByteArray()).single()
         assertEquals("SR-13", a.batch); assertEquals("2027-04", a.exp); assertEquals("Coldrif; \"syrup\"", a.name)

@@ -13,12 +13,13 @@ class SecondTest {
     private val banned = "Each tablet contains Cetirizine HCl 5 mg Phenylephrine HCl 10 mg Paracetamol 325 mg"
 
     @Test fun `a bill line never takes a warning of the same pack away`() {
-        val a = Round.join(listOf(scanned(banned, "XCW60219", "2029-01")), listOf(billed("CETRIPAR TAB Cetirizine Paracetamol Phenylephrine", "XCW60219", "2029-01"))); assertEquals(1, a.size); assertTrue(Danger.BANNED in dangers(a, a[0]), "${dangers(a, a[0])}"); assertEquals("325 mg", a[0].contents.parts.first { it.name == "paracetamol" }.amount)
+        val a = Round.join(listOf(scanned(banned, "XCW60219", "2029-01")), listOf(billed("CETRIPAR Cetirizine + Phenylephrine + Paracetamol", "XCW60219", "2029-01"))); assertEquals(1, a.size); assertTrue(Danger.BANNED in dangers(a, a[0]), "${dangers(a, a[0])}"); assertEquals("325 mg", a[0].contents.parts.first { it.name == "paracetamol" }.amount)
         val b = Round.join(listOf(scanned("COLDRIF SYRUP ${coldrif.product} ${coldrif.maker}", "SR-13", "2027-04")), listOf(billed("CLDRF SYP 60ML", "SR-13", "2027-04"))).first { "COLDRIF" in it.text || it.batch == "SR-13" }; assertTrue("COLDRIF" in b.text, "the print that was read is kept")
     }
     @Test fun `a pack that was edited still hears what the camera says later`() {
         val k = Kept("", "SR-13", "", "", today).edit(name = "Cough syrup"); val all = Round.join(listOf(k), listOf(scanned("COLDRIF SYRUP ${coldrif.product}", "SR-13", "2027-04", Answer.MATCH, coldrif.id)))
         assertEquals(1, all.size); assertEquals("Cough syrup", all[0].name, "what the person wrote stays"); assertTrue(Danger.FAILED in dangers(all, all[0]), "${dangers(all, all[0])}")
+        val later = Round.join(listOf(scanned("SYRUP", "SR-13", "2027-04", Answer.MATCH, coldrif.id)), listOf(scanned("SYRUP", "SR-13", "2027-04", Answer.NOT_LISTED))).single(); assertEquals(Answer.MATCH to coldrif.id, later.said to later.row, "the stronger word stays")
     }
     @Test fun `two medicines with the same batch and expiry are two packs`() {
         assertEquals(2, Round.join(emptyList(), listOf(billed("TELMAVIO 40", "B1001", "2028-05"), billed("CETRIVIN 10 TAB", "B1001", "2028-05"))).size, "on a bill")
@@ -36,7 +37,7 @@ class SecondTest {
             val other = scanned("Aspirin Tablets IP 75 mg", "ZZQ70001", "2029-09"); var all = listOf(other); var before = emptySet<Danger>(); var way = ""
             repeat(5) { val what = r.nextInt(5); way += " $what"; val half = exp.takeIf { r.nextBoolean() } ?: ""
                 val at = all.indexOfFirst { it !== other }
-                all = when (what) { 0 -> Round.join(all, listOf(scanned(text, batch, exp, if (n % 4 == 0) Answer.MATCH else Answer.NOT_LISTED, if (n % 4 == 0) x.id else ""))); 1 -> Round.join(all, listOf(billed(text.take(12), batch, half))); 2 -> Round.join(all, listOf(scanned("TABLETS", batch, half)))
+                all = when (what) { 0 -> Round.join(all, listOf(scanned(text, batch, exp, if (n % 4 == 0) Answer.MATCH else Answer.NOT_LISTED, if (n % 4 == 0) x.id else ""))); 1 -> Round.join(all, listOf(billed(if (n % 4 == 1) "CETRIPAR Cetirizine + Phenylephrine + Paracetamol" else text.replace("Each tablet contains ", "").take(24), batch, half))); 2 -> Round.join(all, listOf(scanned("TABLETS", batch, half)))
                     3 -> if (at < 0) all else all.toMutableList().also { it[at] = it[at].edit(name = "My pill") }; else -> if (at < 0) all else all.toMutableList().also { it[at] = it[at].edit(contents = Contents(listOf(Part("metformin")), true), exp = "2030-01") } }
                 steps++; val now = Box(rows).check(all, today, true).filter { it.kept !== other }.flatMap { it.warnings }.map { it.danger }.toSet()
                 val gone = before - now - (if (Danger.FAILED in now) setOf(Danger.UNSURE) else emptySet()) - (if (Danger.EXPIRED in now) setOf(Danger.SOON) else emptySet()); if (gone.isNotEmpty()) lost += "$n:$way lost $gone"; before = now } }
@@ -60,10 +61,10 @@ class SecondTest {
         println("looks after 8 s without an answer $looks, without a choice $stuck, with no word at all $silent; kinds $which"); assertTrue(looks > 300, "$looks"); assertEquals(0, stuck, "$which")
     }
     @Test fun `near match never comes before its missing fact was asked for`() {
-        val r = Random(42); var near = 0; var early = 0; for (x in rows.filter { it.exp.isNotEmpty() && it.fold.length >= 5 && it.batch.any(Char::isDigit) && it.batch.length < 15 && it.nameWords.isNotEmpty() }.shuffled(r).take(150)) { var t = 0L; val live = Live(rows, stay = true, clock = { t }); var asked = 0L
-            for (i in 1..40) { t += 400; val n = live.add(page(x.product.uppercase().take(40) + " TABLETS", "Batch No. ${x.batch.uppercase()}"), clear); if (n.ask != null && asked == 0L) asked = t
+        val r = Random(42); var near = 0; var early = 0; for ((x, batch) in rows.filter { it.exp.isNotEmpty() && it.fold.length >= 5 && it.batch.any(Char::isDigit) && it.batch.length < 15 && it.nameWords.isNotEmpty() }.shuffled(r).take(300).withIndex().map { (i, x) -> x to if (i % 3 == 0) x.batch else x.batch.indexOfLast(Char::isDigit).let { at -> x.batch.replaceRange(at, at + 1, "${(x.batch[at] - '0' + 1 + i % 8) % 10}") } }) { var t = 0L; val live = Live(rows, stay = true, clock = { t }); var asked = 0L
+            for (i in 1..40) { t += 400; val n = live.add(page(x.product.uppercase().take(40) + " TABLETS", "Batch No. ${batch.uppercase()}"), clear); if (n.ask != null && asked == 0L) asked = t
                 val d = n.done ?: continue; if (d.verdict.answer == Answer.NEAR && d.ask != null) { near++; if (asked == 0L || t - asked < 7_000) early++ }; break } }
-        println("near matches with a missing fact $near, said before it was asked for $early"); assertEquals(0, early)
+        println("near matches with a missing fact $near, said before it was asked for $early"); assertTrue(near > 20, "$near"); assertEquals(0, early)
     }
 
     private fun sheet(vararg rows: List<Pair<String, Int>>) = Page(rows.flatMapIndexed { r, cells -> cells.map { (s, x) -> val n = Reader.LETTERS.size; val t = FloatArray(s.length * 2 * n) { 1e-4f }

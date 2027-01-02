@@ -40,7 +40,7 @@ class BoxTest {
         val h = Gathered(); repeat(3) { h.add("Each tablet contains Glimepiride 2 mg") }; h.add("Each tablet contains Glimepiride 7 mg"); assertEquals("2 mg", h.now().parts.single().amount)
     }
     @Test fun `every ingredient of a rule is a name the reader knows`() { val no = (Box.ruled + Ban.all.flatMap { it.names }).filter { !Substance.known(it) }; assertTrue(no.isEmpty(), "$no") }
-    @Test fun `every rule has an official page`() { val official = listOf("https://www.nhs.uk/", "https://www.fda.gov/", "https://cdsco.gov.in/", "https://cdscoonline.gov.in/"); for (s in Box.sources) assertTrue(official.any { s.url.startsWith(it) }, s.url) }
+    @Test fun `every rule has an official page`() { val official = listOf("https://www.nhs.uk/", "https://www.fda.gov/", "https://cdsco.gov.in/", "https://cdscoonline.gov.in/"); val no = Box.sources.filter { s -> official.none { s.url.startsWith(it) } }; println("pages behind the warnings ${Box.sources.size}, not official ${no.size}"); assertTrue(no.isEmpty(), "${no.map { it.url }}") }
     @Test fun `names in Tamil and Hindi, and nothing where there is none`() { assertTrue(Substance.word("paracetamol", "ta")!!.all { it in '\u0B80'..'\u0BFF' }); assertTrue(Substance.word("paracetamol", "hi")!!.all { it in '\u0900'..'\u097F' }); assertNull(Substance.word("paracetamol", "en")); assertNull(Substance.word("sildenafil", "ta")) }
 
     /** The text of each order as a pack would print it. */
@@ -50,9 +50,10 @@ class BoxTest {
         val lost = Ban.all.filter { Ban.of(read(print(it))) == null }.map { "${it.order} ${it.text} -> ${show(read(print(it)))}" }; println("orders ${Ban.all.size}, not found on a pack: $lost")
         // One order lists flavours that the reader does not know. It stays silent, and docs/LIMITATIONS.md says so.
         assertTrue(lost.all { it.startsWith("S.O. 3299(E)") }, "${lost.size} orders not found:\n" + lost.joinToString("\n"))
-        for (b in Ban.all) {
+        var tried = 0; var wrong = 0; for (b in Ban.all) { fun no(c: Contents, why: String) { tried++; if (Ban.of(c) != null) { wrong++; println("WRONG ORDER ${b.order} $why") } }
             if (b.names.toSet().size == b.names.size) for (i in b.names.indices) Ban.of(read(print(b, leave = i)))?.let { assertEquals(b.names.toSet() - b.names[i], it.names.toSet(), "${b.order} without ${b.names[i]}") }
-            Ban.of(read(print(b, more = ", Telmisartan 40 mg")))?.let { fail("${b.order} with telmisartan") }; Ban.of(read(print(b, more = ", Zorbexin 40 mg")))?.let { fail("${b.order} with something unknown") } }
+            no(read(print(b, more = ", Telmisartan 40 mg")), "with telmisartan"); no(read(print(b, more = ", Zorbexin 40 mg")), "with something unknown") }
+        println("orders tried with other ingredients $tried, named wrongly $wrong"); assertEquals(0, wrong)
         val a = { n: Int, p: Int -> Ban.of(read("Each tablet contains Aceclofenac IP $n mg Paracetamol IP $p mg")) }; assertNotNull(a(50, 125)); assertNull(a(100, 325), "only the strengths of the order")
         assertNull(Ban.of(read("Each tablet contains Mefenamic Acid IP 250 mg Paracetamol IP 325 mg")), "the order is about the injection")
     }
@@ -62,7 +63,7 @@ class BoxTest {
         val r = box(failed, old, dolo, cold, ban, warf, asp, clean)
         assertEquals(Todo.NO, r.of(failed).todo); assertEquals(Danger.FAILED, r.of(failed).dangers()[0]); assertEquals(listOf(Danger.EXPIRED), r.of(old).dangers()); assertTrue(Danger.TWICE in r.of(dolo).dangers()); assertEquals(Danger.BANNED, r.of(ban).dangers()[0])
         assertEquals(listOf(Danger.PAIR), r.of(warf).dangers()); assertEquals("warfarin + aspirin", r.of(asp).warnings.single().what); assertTrue(r.of(clean).warnings.isEmpty()); assertEquals(Todo.NOTHING, r.of(clean).todo)
-        assertEquals(r.map { it.todo }.sorted(), r.map { it.todo }, "the most urgent first"); assertEquals(4, box(cold, child = true).single().warnings.single { it.danger == Danger.CHILD }.age); assertEquals(Danger.CHILD, box(cold, child = null).single().dangers()[0]); assertTrue(box(cold).single().warnings.isEmpty())
+        assertEquals(r.map { it.todo }.sorted(), r.map { it.todo }, "the most urgent first"); assertEquals(listOf(4, 6), box(cold, child = true).single().warnings.filter { it.danger == Danger.CHILD }.map { it.age }); assertEquals(Danger.CHILD, box(cold, child = null).single().dangers()[0]); assertTrue(box(cold).single().warnings.isEmpty())
     }
     @Test fun `two strips of one medicine are no danger, two brands with one ingredient are`() {
         val a = pack("CALPOL 500 Paracetamol Tablets IP 500 mg GLAXO SMITHKLINE NASHIK"); val b = pack("CALPOL 500 Paracetamol Tablets IP 500 mg GLAXO SMITHKLINE NASHIK"); val c = pack("PACIMOL Paracetamol Tablets IP 500 mg IPCA LABORATORIES MUMBAI")
