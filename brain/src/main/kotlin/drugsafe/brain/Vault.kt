@@ -11,7 +11,7 @@ import javax.crypto.spec.GCMParameterSpec
 class Vault(private val file: File, private val key: () -> SecretKey) {
     /** The saved file could not be opened. It is put aside, not deleted, and the person is told. */
     var lost = false; private set
-    /** A child under five lives here: yes, no, or not asked yet. */
+    /** A child under 16 lives here: yes, no, or not asked yet. */
     var child: Boolean? = null; private set
 
     fun read(): List<Kept> {
@@ -24,7 +24,7 @@ class Vault(private val file: File, private val key: () -> SecretKey) {
     }
 
     /** First written beside the old file, then put in its place, so an empty battery cannot destroy both. */
-    fun write(all: List<Kept>, child: Boolean? = this.child) {
+    @Synchronized fun write(all: List<Kept>, child: Boolean? = this.child) {
         val text = buildJsonObject { put("child", child); put("packs", buildJsonArray { for (k in all) add(json(k)) }) }.toString()
         val c = Cipher.getInstance(HOW); c.init(Cipher.ENCRYPT_MODE, key()); val body = c.doFinal(text.encodeToByteArray())
         val new = File(file.path + ".new"); new.outputStream().use { it.write(c.iv.size); it.write(c.iv); it.write(body); it.fd.sync() }

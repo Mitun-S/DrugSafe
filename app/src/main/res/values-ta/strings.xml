@@ -122,9 +122,10 @@
     <string name="box_empty">உங்கள் மருந்துகளை ஒவ்வொன்றாகக் காட்டுங்கள். ஒவ்வொன்றும் தனியாகவும் மற்றவற்றுடனும் சரிபார்க்கப்படும்.</string>
     <string name="box_start">மருந்துகளைக் காட்டு</string>
     <string name="box_more">மேலும் சேர்க்க</string>
-    <string name="child_ask">வீட்டில் 5 வயதுக்குட்பட்ட குழந்தை உள்ளதா?</string>
-    <string name="child_yes">5 வயதுக்குட்பட்ட குழந்தை உண்டு. மாற்று</string>
-    <string name="child_no">5 வயதுக்குட்பட்ட குழந்தை இல்லை. மாற்று</string>
+    <string name="shop_no_batch">வரியில் பேட்ச் இல்லை, சரிபார்க்கவில்லை</string>
+    <string name="child_ask">வீட்டில் 16 வயதுக்குட்பட்ட குழந்தை உள்ளதா?</string>
+    <string name="child_yes">16 வயதுக்குட்பட்ட குழந்தை உண்டு. மாற்று</string>
+    <string name="child_no">16 வயதுக்குட்பட்ட குழந்தை இல்லை. மாற்று</string>
     <string name="yes">ஆம்</string>
     <string name="no">இல்லை</string>
     <string name="do_not">எடுக்க வேண்டாம்</string>

@@ -129,9 +129,10 @@
     <string name="box_empty">Show your medicines one after another. Each pack is checked alone and with the others.</string>
     <string name="box_start">Show my medicines</string>
     <string name="box_more">Add packs</string>
-    <string name="child_ask">Is a child under 5 at home?</string>
-    <string name="child_yes">A child under 5 is at home. Change</string>
-    <string name="child_no">No child under 5 at home. Change</string>
+    <string name="shop_no_batch">No batch in the line, not checked</string>
+    <string name="child_ask">Is a child under 16 at home?</string>
+    <string name="child_yes">A child under 16 is at home. Change</string>
+    <string name="child_no">No child under 16 at home. Change</string>
     <string name="yes">Yes</string>
     <string name="no">No</string>
     <string name="do_not">Do not take</string>

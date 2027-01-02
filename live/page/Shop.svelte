@@ -19,6 +19,7 @@
 {#if checked?.why}<p role="alert"><strong>{word(tongue, why[checked.why] ?? 'shop_kind')}</strong></p>
 {:else if checked}
   <p class="sum" aria-live="polite">{o('stock_sum', listed.length, near.length, checked.lines.toLocaleString('en-IN'))}</p>
+  {#if checked.unread}<p class="unread"><strong>{checked.unread}</strong>: {word(tongue, 'shop_no_batch')}</p>{/if}
   <ul>{#each [...listed, ...near].slice(0, 12) as f}<li class={f.answer}><strong>{f.batch}</strong><span>{f.name}</span><span class="small">{say(f)}</span></li>{/each}</ul>
   {#if listed.length + near.length > 12}<p class="small">{o('stock_first')}</p>{/if}
   <details><summary>{o('stock_note')}</summary><pre>{checked.note}</pre><button onclick={async () => { await navigator.clipboard.writeText(checked.note); copied = true }}>{o(copied ? 'copied' : 'copy')}</button></details>

@@ -5,16 +5,27 @@ class Kept(val name: String, val batch: String, val exp: String, val text: Strin
            /** The ingredients. Without the composition of the pack only names that stand in the text count. */ val contents: Contents = Composition.read("$name $text").let { c -> Contents(c.parts.map { Part(it.name) }, false, c.form) },
            /** What the camera said, and the row of the list it meant. */ val said: Answer? = null, val row: String = "",
            /** What the camera read, when a person has changed it since. */ val seen: Kept? = null) {
-    internal val id get() = "$batch $exp $name $added"
+    internal val id get() = "$batch $exp $name $added ${contents.names}"
+    /** What stands here now, and before that what the camera read. */
+    internal val all: List<Kept> get() = generateSequence(this) { it.seen }.toList()
     /** A person corrects the pack. The camera's own reading stays beside it, with every warning it gave. */
     fun edit(name: String = this.name, batch: String = this.batch, exp: String = this.exp, contents: Contents = this.contents) = Kept(name, batch, exp, text, added, contents, said, row, seen ?: this)
 }
 
 /** Dates and words for My medicines. The checks themselves are in [Box]. */
 object Shelf {
+    /** The same pack, seen again: the batch is the same, the expiry does not differ, and nothing says that it is another medicine. Two makers can use one batch number. */
+    fun samePack(a: Kept, b: Kept): Boolean { val x = Codes.fold(a.batch)
+        return x == Codes.fold(b.batch) && (a.exp == b.exp || a.exp.isEmpty() || b.exp.isEmpty()) && !other(a, b) && (x.isNotEmpty() || a.name.isNotEmpty() && a.name.equals(b.name, true)) }
+    /** Surely two medicines: the ingredients of both are known and none is the same. On a bill there is only a name, so then the names have to differ. */
+    private fun other(a: Kept, b: Kept): Boolean { val x = a.contents.names; val y = b.contents.names; if (x.isNotEmpty() && y.isNotEmpty()) return x.none { it in y }
+        if (a.text.isNotEmpty() && b.text.isNotEmpty()) return false
+        val p = Names.telling("${a.name} ${a.text}"); val q = Names.telling("${b.name} ${b.text}")
+        return if (p.isEmpty() || q.isEmpty()) a.text.isEmpty() && b.text.isEmpty() && !a.name.equals(b.name, true) else p.none { w -> q.any { Names.same(w, it) || Names.same(it, w) } } }
+
     /** Two strips of one medicine are no "same ingredient twice": the same ingredients in the same strength, and the print is mostly the same as well. */
     fun sameProduct(a: Kept, b: Kept): Boolean {
-        if (Codes.fold(a.batch) == Codes.fold(b.batch) && a.exp == b.exp) return true
+        if (samePack(a, b)) return true
         fun set(k: Kept) = k.contents.parts.map { it.name }.toSet()
         fun own(k: Kept) = Names.telling(k.text.ifEmpty { k.name }).filter { w -> !Substance.known(w) && w !in PLAIN }
         if (set(a) != set(b)) return false

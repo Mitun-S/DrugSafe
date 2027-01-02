@@ -61,7 +61,7 @@ fun Home(app: App, onTest: () -> Unit) {
     val pick = { photo.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
     fun close() { reading?.cancel(); result = null; bad = null; side = null; typing.batch = ""; typing.name = ""; typing.date = "" }
     fun scanNow() { close(); scan.next(); place = Place.SCAN }
-    fun hold(d: Step.Done, exp: String = d.pack.exp) { keep = Kept("", d.pack.batches.first(), exp, d.pack.text, today.toString(), d.pack.contents, d.verdict.answer, d.verdict.best?.row?.takeIf { d.verdict.answer != Answer.NOT_LISTED }?.id ?: "") }
+    fun hold(d: Step.Done, exp: String = d.pack.exp) { keep = Kept(if (side == Side.TYPE) typing.name.trim() else "", d.pack.batches.first(), exp, d.pack.text, today.toString(), d.pack.contents, d.verdict.answer, d.verdict.best?.row?.takeIf { d.verdict.answer != Answer.NOT_LISTED }?.id ?: "") }
 
     /** A bill: read twice, shown, and only what the person chose goes into the box. */
     var bill by remember { mutableStateOf(BillState()) }; var billEdit by remember { mutableStateOf<Int?>(null) }; var note by remember { mutableStateOf<Pair<Kept, Listed>?>(null) }; var cards by remember { mutableStateOf(false) }; var passed by remember { mutableStateOf<String?>(null) }
@@ -103,14 +103,14 @@ fun Home(app: App, onTest: () -> Unit) {
         t != null -> TookView(t, at, { at = it }, call, { card = true }) { took = null }
         note != null -> { val n = note!!; val l = Note.shop(n.first, n.second); NoteView(R.string.shop_card, l.map { it.first to listOf(it.second) }, onShare = { share(Note.text(l)) }) { note = null } }
         cards -> NoteView(R.string.card, Note.box(checked.orEmpty()), Note.sources(checked.orEmpty()), { share(Note.text(checked.orEmpty(), listMonth)) }) { cards = false }
-        billEdit != null -> { val n = billEdit!!; val all = bill.lines.orEmpty(); EditView(all[n].kept, { new -> bill = BillState(lines = all.mapIndexed { i, l -> if (i == n) BillLine(Kept(new.name, new.batch, new.exp, "", new.added, new.contents), l.sure, true) else l }); billEdit = null }, { bill = BillState(lines = all.filterIndexed { i, _ -> i != n }); billEdit = null }) { billEdit = null } }
-        k != null -> KeepView(k, { new -> val old = mine; if (old != null) save(old.filter { it.batch != new.batch || !it.name.equals(new.name, true) } + new) { keep = null; place = Place.MINE; close(); scan.next() } }) { keep = null }
+        billEdit != null -> { val n = billEdit!!; val all = bill.lines.orEmpty(); EditView(all[n].kept, { new -> bill = BillState(lines = all.mapIndexed { i, l -> if (i == n) BillLine(if (new.contents === l.kept.contents) Kept(new.name, new.batch, new.exp, "", new.added) else Kept(new.name, new.batch, new.exp, "", new.added, new.contents), l.sure, true) else l }); billEdit = null }, { bill = BillState(lines = all.filterIndexed { i, _ -> i != n }); billEdit = null }) { billEdit = null } }
+        k != null -> KeepView(k, { new -> val old = mine; if (old != null) save(Round.join(old, listOf(new))) { keep = null; place = Place.MINE; close(); scan.next() } }) { keep = null }
         e != null -> EditView(e, { new -> save(mine.orEmpty().map { if (it === e) new else it }) { edit = null } }, { save(mine.orEmpty().filter { it !== e }) { edit = null } }) { edit = null }
         o != null -> RowView(o, { start(o) }) { open = null }
         r != null -> ResultView(r, listMonth, { r.verdict.best?.row?.let(start) }, { hold(r) }, { toShop(r) }, ::scanNow) { if (side == Side.TYPE) result = null else close() }
         side == Side.TYPE -> TypeView(typing, { p -> lists?.let { l -> val v = Rule.decide(p, l.rows); result = Step.Done(v, p, null, 0, 0) } }) { close() }
         side == Side.PHOTO -> PhotoView(bad, pick) { close() }
-        side == Side.BILL -> BillView(bill, ::shoot, { billPick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, { n -> bill = BillState(lines = bill.lines.orEmpty().mapIndexed { i, l -> if (i == n) BillLine(l.kept, l.sure, !l.take) else l }) }, { billEdit = it },
+        side == Side.BILL -> BillView(bill, ::shoot, { billPick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, { n -> if (Codes.fold(bill.lines.orEmpty()[n].kept.batch).isEmpty()) billEdit = n /* without a batch there is nothing to check */ else bill = BillState(lines = bill.lines.orEmpty().mapIndexed { i, l -> if (i == n) BillLine(l.kept, l.sure, !l.take) else l }) }, { billEdit = it },
             { val old = mine; if (old != null) save(Round.join(old, bill.lines.orEmpty().filter { it.take }.map { it.kept })) { close(); place = Place.MINE } }) { close() }
         side == Side.THROW -> ThrowView { close() }
         side == Side.PASS -> PassView(listMonth, { side = Side.SHOW }, { side = Side.TAKE }, { listOpen.launch(arrayOf("*/*")) }, ::send, passed) { close() }

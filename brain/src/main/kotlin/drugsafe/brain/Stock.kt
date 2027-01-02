@@ -3,7 +3,9 @@ package drugsafe.brain
 /** One line of a shop's stock file. */
 class Item(val name: String, val batch: String, val exp: String, val maker: String, val from: String, val quantity: String)
 /** [over]: the expiry date has passed. [ban]: an order names this combination. */
-class Found(val item: Item, val answer: Answer, val row: Row?, val over: Boolean = false, val ban: Ban? = null)
+class Found(val item: Item, val answer: Answer, val row: Row?, val over: Boolean = false, val ban: Ban? = null) {
+    /** No batch stood in this line, so nobody knows whether it is listed. */ val unread get() = answer == Answer.UNREAD
+}
 class BadStock(val why: Why) : Exception(why.name) { enum class Why { TOO_BIG, NOT_TEXT, NO_BATCH_COLUMN, EMPTY } }
 
 /** A shop's stock file against the lists, inside the phone. The file is only read: its text stays text, whatever it says. */

@@ -43,15 +43,15 @@ class Ban(val order: String, val date: String, val text: String, internal val ra
 class Box(private val rows: List<Row>) {
     private val byId by lazy { rows.associateBy { it.id } }
 
-    /** [child]: a child under five lives here. Not answered yet counts as yes. */
+    /** [child]: a child under 16 lives here, the highest age in the rules. Not answered yet counts as yes. */
     fun check(all: List<Kept>, today: String, child: Boolean? = null): List<Checked> {
         val done = all.map { k -> val v = verdict(k); val w = LinkedHashMap<String, Warning>()
             // What the camera read still counts after an edit: an edit can add a warning, and it never takes one away.
-            for (x in listOfNotNull(k, k.seen)) for (y in alone(x, if (x === k) v else verdict(x), today, child != false) + all.filter { it !== k }.flatMap { o -> listOfNotNull(o, o.seen).flatMap { together(x, it, o) } }) w.getOrPut(y.id) { y }
+            for (x in k.all) for (y in alone(x, if (x === k) v else verdict(x), today, child != false) + all.filter { it !== k }.flatMap { o -> o.all.flatMap { together(x, it, o) } }) w.getOrPut(y.id) { y }
             if (w.values.any { it.danger == Danger.FAILED }) w.entries.removeAll { it.value.danger == Danger.UNSURE }; if (w.values.any { it.danger == Danger.EXPIRED }) w.entries.removeAll { it.value.danger == Danger.SOON }
             Checked(k, v, w.values.sortedBy { it.danger.ordinal }) }
-        val listed = done.flatMap { c -> val r = c.warnings.firstOrNull { it.danger == Danger.FAILED }?.row; listOfNotNull(c.kept, c.kept.seen).map { it.id to r } }.toMap()
-        for (c in done) for (w in c.warnings) w.other?.let { w.otherRow = listed[it.id] }
+        val listed = done.flatMap { c -> val r = c.warnings.firstOrNull { it.danger == Danger.FAILED }?.row; c.kept.all.map { it to r } }.toMap()
+        for (c in done) for (w in c.warnings) w.other?.let { w.otherRow = listed[it] }
         return done.sortedWith(compareBy({ it.todo.ordinal }, { it.warnings.firstOrNull()?.danger?.ordinal ?: 99 }, { it.kept.name.lowercase() }))
     }
 
@@ -65,8 +65,9 @@ class Box(private val rows: List<Row>) {
         if (v.answer == Answer.MATCH) out += Warning(Danger.FAILED, source("list"), v.best?.row) else if (v.answer == Answer.NEAR) out += Warning(Danger.UNSURE, source("list"), v.best?.row)
         if (Shelf.over(k.exp, today)) out += Warning(Danger.EXPIRED, source("fda_expired")) else if (Shelf.soon(k.exp, today)) out += Warning(Danger.SOON, source("fda_expired"))
         Ban.of(k.contents)?.let { out += Warning(Danger.BANNED, Ban.source, what = "${it.order}, ${it.date}") }
-        if (child) { val has = k.contents.parts.map { it.name }.toSet(); rules.firstOrNull { r -> r.all.isNotEmpty() && has.containsAll(r.all) || r.any.any { it in has } }?.let { r ->
-            out += Warning(Danger.CHILD, r.source, what = r.all.ifEmpty { r.any.filter { it in has } }.joinToString(" + "), age = r.age, strict = r.strict) } }
+        if (child) { val has = k.contents.parts.map { it.name }.toSet(); val fit = rules.filter { r -> r.all.isNotEmpty() && has.containsAll(r.all) || r.any.any { it in has } }
+            // An order that names the combination, and of the other pages the one with the highest age. A page that only says "some medicines" counts when there is no other.
+            for (r in fit.filter { it.all.isNotEmpty() } + listOfNotNull(fit.filter { it.all.isEmpty() }.maxWithOrNull(compareBy({ it.strict }, { it.age })))) out += Warning(Danger.CHILD, r.source, what = r.all.ifEmpty { r.any.filter { it in has } }.joinToString(" + "), age = r.age, strict = r.strict) }
         return out }
 
     private fun together(a: Kept, b: Kept, shown: Kept): List<Warning> { val x = a.contents.names; val y = b.contents.names; val out = ArrayList<Warning>()

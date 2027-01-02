@@ -8,7 +8,7 @@
 - **Passing a list between two real phones** has only been tested by program, not by hand.
 - **No doctor has checked the care page.** Its lines come from WHO, NHS, AIIMS and Indian government pages. The app says so itself.
 - **Nobody has checked the Tamil and Hindi words.** They are marked as drafts.
-- **Warnings of the medicine box.** No doctor or pharmacist has checked them. Each one names its official page and the day we read it. A page can change after that day.
+- **Warnings of the medicine box.** No doctor or pharmacist has checked them. Each one names its official page and the day we read it. A page can change after that day. The app knows only the few pairs of medicines in `dangers.json`: two medicines without a warning can still be a danger together.
 - **Names of ingredients** come from Wikidata, which everybody can edit. A name that is not known is shown as "not read", and then the checks for ingredients stay silent for that pack.
 - **Strengths** are shown only when every ingredient of the composition has one in the same picture. Otherwise the app shows the names alone.
 - **Zoom.** The camera of the emulator cannot zoom, so zoom has not been tried on any device yet.

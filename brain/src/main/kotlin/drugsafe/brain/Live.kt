@@ -43,7 +43,7 @@ class Diary(private val start: Long) {
 class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, private val stay: Boolean = false, private val middle: Area = Area.ALL, private val clock: () -> Long = ::clockMs) {
     private var scan = Scan(rows, clock = clock); private var now = Now()
     private var began = clock(); private var moved = began; private var printed = began; private var last = ""; private var held = 0; private var since = 0L; private var strange = 0; private var away = false; private var turn = ""; private var plain = false; private var rival = ""; private var named = false; private var pictures = 0
-    private var answered = 0L; private var asked: Ask? = null; private var nearAt = 0L
+    private var answered = 0L; private var silent = began; private var asked: Ask? = null; private var nearAt = 0L
     var diary = Diary(began); private set
     /** A near match that still waits for its missing fact. When the pack goes away before that, [left] hears of it, so that no warning is lost on the way. */
     var open: Step.Done? = null; private set
@@ -75,16 +75,21 @@ class Live(private val rows: List<Row>, private val limitMs: Long = Scan.LIMIT, 
     fun skips(sight: Sight) = (sight.blur && clock() - printed < 600).also { if (it) diary.blurred++ }
 
     /** The person goes on: another pack, or the same one from the start. */
-    fun forget() { clear(); diary = Diary(began) }
+    fun forget() { clear(); silent = began; diary = Diary(began) }
 
     /** The person wants to show the missing fact of a near match. What was read stays; without the fact the same answer comes back. */
     fun more(): Now { val d = now.done; if (d == null || warned) return now
-        asked = d.ask; nearAt = clock(); last = ""; held = 0; moved = nearAt; return Now(now.batch, now.exp, ask = d.ask).also { now = it } }
+        asked = d.ask; nearAt = clock(); last = ""; held = 0; moved = nearAt; silent = nearAt; return Now(now.batch, now.exp, ask = d.ask).also { now = it } }
 
     private fun clear() { open?.let { open = null; left(it) }; scan = Scan(rows, clock = clock); now = Now(); last = ""; held = 0; strange = 0; away = false; turn = ""; rival = ""; named = false; pictures = 0; asked = null; nearAt = 0; look = Look.MIDDLE; area = middle; nears = 0; began = clock(); moved = began; printed = began }
 
     fun add(page: Page, sight: Sight, codes: List<String> = emptyList()): Now = add(Pick.fields(page.lines), page, sight, codes)
-    internal fun add(f: Fields, page: Page, sight: Sight, codes: List<String>): Now { return see(f, page, sight, codes).also { plan(f, page) } }
+    internal fun add(f: Fields, page: Page, sight: Sight, codes: List<String>): Now { return late(see(f, page, sight, codes)).also { plan(f, page) } }
+
+    /** Print that never agrees with itself, or one thing after another, starts the memory again and again. The person's own clock goes on: after [GIVE_UP] there is always a way on. */
+    private fun late(n: Now): Now { val t = clock(); if (n.done != null) silent = t
+        if (n.done != null || n.ask == null && n.choose && n.hint != null || t - silent < if (n.ask != null) GIVE_UP * 2 else GIVE_UP) return n // a question has its own eight seconds
+        return Now(n.batch, n.exp, null, if (n.ask != null) null else n.hint ?: scan.problem ?: Hint.SHOW_BATCH, n.marks, n.ask, true).also { now = it } }
 
     /** Once the batch is found, only its place is read again: that is faster and finer. After two such looks the whole pack is looked at once more, and also whenever something else is missing. */
     private fun plan(f: Fields, page: Page) {

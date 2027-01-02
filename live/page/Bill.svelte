@@ -10,7 +10,7 @@
   const chosen = $derived((lines ?? []).flatMap((l, i) => (l.take ? [i] : [])))
   async function read(open) {
     reading = true; trouble = ''; lines = null
-    try { const b = await open(); const got = await bill(dots(b, b.naturalWidth || b.width, b.naturalHeight || b.height, 1700)); if (got.length) lines = got.map((l) => ({ ...l, take: l.sure })); else trouble = t('bill_none') }
+    try { const b = await open(); const got = await bill(dots(b, b.naturalWidth || b.width, b.naturalHeight || b.height, 1700)); if (got.length) lines = got.map((l) => ({ ...l, take: l.sure, batchless: !/[a-z0-9]/i.test(l.batch) })); else trouble = t('bill_none') }
     catch { trouble = t('photo_bad') }
     reading = false
   }
@@ -24,7 +24,7 @@
   {#if reading}<p class="lead" role="status">{t('reading')}</p>
   {:else if lines}
     <p class="lead">{t('bill_compare_all')}</p>
-    <ul>{#each lines as l}<li class={{ look: !l.sure && !l.take }}><label><input type="checkbox" bind:checked={l.take} /><span><strong>{l.name || t('no_name')}</strong>{t('batch')} {l.batch || t('not_read')}, {t('expiry').toLowerCase()} {l.exp ? month(l.exp, tongue) : t('not_read')}{#if !l.sure && !l.take}<b>{t('bill_compare')}</b>{/if}</span></label></li>{/each}</ul>
+    <ul>{#each lines as l}<li class={{ look: !l.sure && !l.take }}><label><input type="checkbox" bind:checked={l.take} disabled={l.batchless} /><span><strong>{l.name || t('no_name')}</strong>{t('batch')} {l.batch || t('not_read')}, {t('expiry').toLowerCase()} {l.exp ? month(l.exp, tongue) : t('not_read')}{#if !l.sure && !l.take}<b>{t('bill_compare')}</b>{/if}</span></label></li>{/each}</ul>
     <button class="go" disabled={!chosen.length} onclick={async () => added(await keep(chosen))}>{counted(tongue, 'bill_add', chosen.length)}</button>
   {/if}
   {#if trouble}<p class="lead" role="alert">{trouble}</p>{/if}

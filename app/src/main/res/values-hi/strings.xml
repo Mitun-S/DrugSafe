@@ -122,9 +122,10 @@
     <string name="box_empty">अपनी दवाएँ एक-एक करके दिखाएँ। हर पैक अकेले और बाकी के साथ जाँचा जाता है।</string>
     <string name="box_start">मेरी दवाएँ दिखाएँ</string>
     <string name="box_more">और पैक जोड़ें</string>
-    <string name="child_ask">क्या घर में 5 साल से छोटा बच्चा है?</string>
-    <string name="child_yes">घर में 5 साल से छोटा बच्चा है। बदलें</string>
-    <string name="child_no">घर में 5 साल से छोटा बच्चा नहीं। बदलें</string>
+    <string name="shop_no_batch">लाइन में बैच नहीं, जाँच नहीं हुई</string>
+    <string name="child_ask">क्या घर में 16 साल से छोटा बच्चा है?</string>
+    <string name="child_yes">घर में 16 साल से छोटा बच्चा है। बदलें</string>
+    <string name="child_no">घर में 16 साल से छोटा बच्चा नहीं। बदलें</string>
     <string name="yes">हाँ</string>
     <string name="no">नहीं</string>
     <string name="do_not">न लें</string>

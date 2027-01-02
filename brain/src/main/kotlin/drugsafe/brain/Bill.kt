@@ -49,16 +49,16 @@ object Bill {
     private fun lines(p: Page): List<Billed> {
         val all = bits(p); if (all.isEmpty()) return emptyList(); val rows = rows(all)
         val at = rows.indexOfFirst { r -> cells(r).let { c -> c.any { it.what == "batch" } && c.any { it.what != "batch" && it.what.isNotEmpty() } } }; if (at < 0) return emptyList()
-        val head = cells(rows[at]); val top = all.minOf { it.y }; val tall = (all.maxOf { it.y } - top).coerceAtLeast(1f); val out = ArrayList<Billed>()
+        val head = cells(rows[at]); val top = all.minOf { it.y }; val tall = (all.maxOf { it.y } - top).coerceAtLeast(1f); val out = ArrayList<Billed>(); var near = 0f; val high = all.map { it.tall }.sorted().let { it[it.size / 2] }
         for (r in rows.drop(at + 1)) {
             if (plain(r.minBy { it.from }.text) in foot || r.any { plain(it.text) in setOf("subtotal", "grandtotal", "netamount") }) break
             val of = r.groupBy { b -> head.minBy { h -> if (b.mid in h.from..h.to) 0f else minOf(abs(b.mid - h.from), abs(b.mid - h.to)) }.what }
             val name = of["name"].orEmpty().sortedBy { it.from }; val batch = of["batch"].orEmpty().sortedBy { it.from }; val exp = of["exp"].orEmpty().sortedBy { it.from }
-            if (batch.isEmpty() && exp.isEmpty()) { // a long name goes on in the next line of the paper
-                val last = out.lastOrNull(); if (last != null && name.isNotEmpty() && name.size == r.size) out[out.lastIndex] = Billed(last.name + " " + name.joinToString(" ") { it.text }, last.batch, last.exp, last.sure, last.at); continue }
+            if (batch.isEmpty() && exp.isEmpty()) { // a long name goes on in the next line of the paper. Once, right under it, and with a mark: it can also be the end of the bill
+                val last = out.lastOrNull(); if (last != null && name.isNotEmpty() && name.size == r.size && r[0].y < near) out[out.lastIndex] = Billed(last.name + " " + name.joinToString(" ") { it.text }, last.batch, last.exp, false, last.at); near = 0f; continue }
             val code = batch.joinToString("") { it.text }.trim('.', ':', ',', '-', '*'); val day = Stock.day(exp.joinToString(" ") { it.text })
             val said = name.joinToString(" ") { it.text }.trim().replace(Regex("(?<=[A-Za-z])0(?=[A-Za-z]{2})"), "O"); val sure = batch.size == 1 && code.any(Char::isDigit) && Codes.fold(code).length >= 3 && day.isNotEmpty() && Names.telling(said).isNotEmpty() && (batch + exp).all { it.p >= SURE }
-            out += Billed(said.take(80), code.take(40), day, sure, (r.map { it.y }.average().toFloat() - top) / tall)
+            near = r[0].y + high * 2.8f; out += Billed(said.take(80), code.take(40), day, sure, (r.map { it.y }.average().toFloat() - top) / tall)
         }
         return out
     }

@@ -122,7 +122,7 @@ fun EditView(k: Kept, onSave: (Kept) -> Unit, onRemove: () -> Unit, onBack: () -
 /** The pack was read by the camera. Only the name is asked, because it is what people call it at home. */
 @Composable
 fun KeepView(k: Kept, onSave: (Kept) -> Unit, onBack: () -> Unit) {
-    val own = title(k); var name by rememberSaveable { mutableStateOf("") }; val save = { onSave(Kept(name.trim().take(60), k.batch, k.exp, k.text, k.added, k.contents, k.said, k.row)) }
+    val own = title(k); var name by rememberSaveable { mutableStateOf("") }; val save = { onSave(Kept(name.trim().ifEmpty { k.name }.take(60), k.batch, k.exp, k.text, k.added, k.contents, k.said, k.row)) }
     Page(stringResource(R.string.keep), onBack) {
         Text(own, color = Ink.text, style = Type.lead)
         Fact(stringResource(R.string.batch), k.batch); Fact(stringResource(R.string.expiry), if (k.exp.isEmpty()) stringResource(R.string.not_read) else month(k.exp))
