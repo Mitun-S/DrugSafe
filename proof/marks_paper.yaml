@@ -1,0 +1,12 @@
+# Marks for "Check a prescription", fixed on 2 January 2027, 21:02, before the code and before any picture was read.
+# Real handwriting: RxHandBD, 5,578 words cut from prescriptions in Bangladesh, MIT licence, https://zenodo.org/records/18478741
+# No free set from India was found. Nothing here was measured on a phone.
+paper:
+  names_chosen_without_a_tap: 0
+  learning_part: when names are suggested, the right one is among them in at least 80 of 100 words
+  blind_part: the same 80 of 100, opened once, after the code is final
+  words_that_get_a_suggestion: shown, no mark
+  words_that_are_no_medicine_and_get_a_name: at most 5 of 100
+  photo_to_lines_ms: 8000   # on GitHub, middle and slowest are shown
+  planted_faults: every one is noticed
+# If the 80 are missed on the learning part, the app suggests no names. It then shows the writing, and the person types.
