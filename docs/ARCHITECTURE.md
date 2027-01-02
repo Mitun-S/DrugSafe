@@ -18,6 +18,8 @@ flowchart LR
   F[Stock file of a shop] --> B[Recall board] --> D[Set aside, returned, destroyed]
 ```
 
+The live page is made from the same `brain/` and `reader/` code, compiled to JavaScript. It reads in a worker of the browser and sends nothing. A test compares both on the same 100 packs.
+
 The app and the board share the sealed lists and the same rule. They do not talk to each other: the app has no internet permission.
 
 | Part | Where | What it decides |
@@ -32,6 +34,7 @@ The app and the board share the sealed lists and the same rule. They do not talk
 | Bill | `brain/src/main/kotlin/drugsafe/brain/Bill.kt` | The lines of a pharmacy bill. Read twice, and a line is marked when the two differ |
 | Cards | `brain/src/main/kotlin/drugsafe/brain/Note.kt` | Text for the shop and the pharmacist, only from the pack and the lists |
 | Care page | `brain/src/main/resources/care.json` | What to do. The build stops if a line has no official source |
+| Live page | `live/` | Nothing of its own. It shows what the shared code decides |
 | Board | `cloud/` | Who holds a listed batch, and what became of it. A chained log keeps each step |
 
 ## Rules that never bend

@@ -1,6 +1,7 @@
 """Collects the numbers of the scan and the medicine box (marks: proof/marks_v10.yaml) from the GitHub runs of one commit. No number is typed by hand.
 
-    python proof/box.py      reads the runs named in proof/box_runs.json (needs gh), writes proof/box.json and proof/BOX.md
+    python proof/box.py      reads the runs named in proof/box_runs.json (needs gh), writes proof/box.json, proof/BOX.md and the table in README.md
+    python proof/box.py readme   only the table in README.md
 """
 import json
 import re
@@ -114,5 +115,20 @@ def main():
     print("\n".join(text))
 
 
+SHORT = ("The same for the blind part", "Every listed batch", "Blind set T, 300 new made packs, opened once, before any repair: listed packs called", "Set U, 300 other new packs, opened once, after the first repair: listed packs called", "Set V, 300 more new packs, opened once, after the second repair: listed packs called",
+         "Blind set T, 300 new made packs, opened once, before any repair: other", "Set U, 300 other new packs, opened once, after the first repair: other", "Set V, 300 more new packs, opened once, after the second repair: other", "Planted dangers missed", "False warnings", "Packs of the new list", "Lines of made bills",
+         "200 scans", "Walk with the camera", "Jobs of the live page", "Faults planted")
+
+
+def readme():
+    """Puts the main lines of proof/box.json into README.md."""
+    rows = [r for r in json.loads((HERE / "box.json").read_text(encoding="utf8"))["rows"] if r["met"] is not None and r["mark"].startswith(SHORT)]
+    page = HERE.parent / "README.md"; text = page.read_text(encoding="utf8"); a, b = "<!-- box: written by proof/box.py -->", "<!-- end of box -->"
+    name = lambda m: m.replace("The same for the blind part, opened once, before any repair", "Blind photos of things that are no medicine, opened once, that get an answer")
+    lines = ["| Mark | Result | |", "|---|---|---|"] + [f"| {name(r['mark'])} | {r['result']} | {'met' if r['met'] else '**missed**'} |" for r in rows]
+    page.write_text(text[:text.index(a) + len(a)] + "\n" + "\n".join(lines) + "\n" + text[text.index(b):], encoding="utf8", newline="\n")
+
+
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] != ["readme"]: main()
+    readme()
