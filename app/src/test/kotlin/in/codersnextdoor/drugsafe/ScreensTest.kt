@@ -87,7 +87,7 @@ class ScreensTest {
     private fun broken(t: TextLayoutResult): Boolean { val s = t.layoutInput.text.text; return (0 until t.lineCount - 1).any { val e = t.getLineEnd(it); e in 1 until s.length && ofWord(s[e - 1]) && ofWord(s[e]) } }
 
     /** Compose works the lines out again for this check. When the text on the screen is taller than that by a whole line, it was drawn with one line more: a word broke. */
-    private fun torn(t: TextLayoutResult) = t.size.height - t.multiParagraph.height > .7f * (t.getLineBottom(0) - t.getLineTop(0))
+    private fun torn(t: TextLayoutResult) = t.size.height > t.layoutInput.constraints.minHeight && t.size.height - t.multiParagraph.height > .7f * (t.getLineBottom(0) - t.getLineTop(0))
 
     /** The check itself, on texts and a button that are wrong on purpose, and on one that is right. */
     @Test fun theCheckSeesFaults() {

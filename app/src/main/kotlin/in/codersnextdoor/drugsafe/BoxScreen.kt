@@ -35,7 +35,7 @@ fun title(k: Kept, row: Listed? = null): String = k.name.ifEmpty { row?.let(::sh
 
 /** The ingredients with their strength, as they were read. */
 @Composable
-fun inside(k: Kept, most: Int = 3): String = k.contents.parts.filter { it.name in k.contents.names }.ifEmpty { k.contents.parts }.take(most).map { (substance(it.name) + "\u00A0" + it.amount.replace(' ', '\u00A0')).trim('\u00A0') }.joinToString(", ")
+fun inside(k: Kept, most: Int = 3): String = (if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.2f) " " else "\u00A0").let { gap -> k.contents.parts.filter { it.name in k.contents.names }.ifEmpty { k.contents.parts }.take(most).map { (substance(it.name) + gap + it.amount.replace(' ', '\u00A0')).trim('\u00A0', ' ') }.joinToString(", ") } // with large letters name and strength may stand on two lines
 
 /** The warning in words. */
 @Composable
