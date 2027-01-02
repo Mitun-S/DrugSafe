@@ -37,6 +37,14 @@ The live page shows the same things in the same order, so a viewer can stop the 
 | 12 | 3:48 to 4:08 | Laptop, live page, step "Results", full screen | **We fixed the marks before the code. 106 dangers planted in 50 made boxes, none missed. 300 photos of other things, no answer. And this we missed: in two of three new sets, a few listed packs were called "Not listed". We found both causes, repaired them, and left the misses in the table.** |
 | 13 | 4:08 to 4:20 | Your face, or the drawer again. The phone closes it | **The government knows which batches failed. Now your medicine box knows too. No cost for a check, no internet, no false comfort.** In Tamil: **உங்கள் மருந்துகளை ஒருமுறை காட்டுங்கள்.** **We are codersnextDoor.** |
 
+## One more shot, only if there is time (20 seconds, after shot 8)
+
+Laptop, live page, step "Prescription". Press "Show the lines". On the second line press "Write what you read", type **ibu**, press **ibuprofen**, type **1-0-1**, press "Save". On the last line press "I cannot read it". Then "Card for the pharmacist".
+
+Say: **Can you read this? Many patients cannot. So you read it line by line, and the app helps with names and short words. What nobody can read becomes a question for the pharmacist. The app does not guess a medicine.**
+
+The four words are real handwriting from Bangladesh, put together on one sheet. The page says so, leave that line in the picture. Say nothing about phones here, this part was not tried on one.
+
 ## If something goes wrong
 
 - **The voice says nothing:** the phone has no Tamil voice. Drop the second half of shot 6.

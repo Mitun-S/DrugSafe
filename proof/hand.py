@@ -27,7 +27,7 @@ def read(run, part):
 
 
 def table(parts):
-    share = lambda a, b: f"{a} of {b}" + (f" ({a / b:.1%})" if b else "")
+    share = lambda a, b: f"{a} of {b}" + (f" ({a / b:.{2 if 0 < a / b < .001 else 1}%})" if b else "")
     yes = lambda ok: "met" if ok else "**missed**"
     rows = []
     for key, name in (("learn", "Learning part"), ("blind", "Blind part, opened once")):
@@ -38,7 +38,7 @@ def table(parts):
                  (f"{name}: the right name is among the suggested ones, at least 80%", share(p["right_one_among_them"], p["got_a_suggestion"]), yes(p["got_a_suggestion"] and p["right_one_among_them"] >= .8 * p["got_a_suggestion"])),
                  (f"{name}: words that are not on our list of names, and still get one: at most 5%", share(p["not_on_our_list_but_named"], p["words"] - p["name_on_our_list"]), yes(p["not_on_our_list_but_named"] <= .05 * (p["words"] - p["name_on_our_list"])))]
     p = parts["learn"]; t = p["page_ms"]
-    rows += [("Lines cut out of pages put together from these words", share(p["lines_cut"], p["lines_on_them"]), ""), ("From photo to lines on a GitHub computer, middle and slowest: 8 seconds at most", f"{t[len(t) // 2] / 1000:.1f} s, {t[-1] / 1000:.1f} s", yes(t[-1] <= 8000))]
+    rows += [("Pages put together from these words: lines on them, lines the app cut out", f"{p['lines_on_them']}, {p['lines_cut']}", ""), ("From photo to lines on a GitHub computer, middle and slowest: 8 seconds at most", f"{t[len(t) // 2] / 1000:.1f} s, {t[-1] / 1000:.1f} s", yes(t[-1] <= 8000))]
     return ["| Mark | Result | |", "|---|---|---|"] + [f"| {m} | {r} | {ok} |" for m, r, ok in rows]
 
 
