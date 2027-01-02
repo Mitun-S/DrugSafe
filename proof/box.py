@@ -5,10 +5,12 @@
 import json
 import re
 import subprocess
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 REPO = "Mitun-S/DrugSafe"
 gh = lambda *a: subprocess.run(["gh", *a], capture_output=True, text=True, encoding="utf8", check=True).stdout
 
@@ -29,7 +31,7 @@ def numbers(pattern, text):
 
 def main():
     runs = json.loads((HERE / "box_runs.json").read_text(encoding="utf8"))
-    app, near, things, faults = [[logs(r) for r in runs[k]] for k in ("app", "near", "things", "faults")]
+    app, near, things, faults, closed, made, fresh, more, live = [[logs(r) for r in runs[k]] for k in ("app", "near", "things", "faults", "things_blind", "set_t", "set_u", "more", "live")]
     every = [x for run in app for x in run]
     def job(part): return "\n".join(t for n, _, t in app[-1] if part in n)
     packs, planted, missed, false = numbers(r"boxes 50, packs (\d+), planted (\d+), missed (\d+), false warnings (\d+)", job("BoxTest"))
@@ -49,11 +51,38 @@ def main():
     same = sum(r["full"]["answer"] == r["look"]["answer"] for r in rows)
     said = [dict((k.strip(), int(v)) for k, v in re.findall(r"([\w ]+)=(\d+)", m)) for run in things for _, _, t in run for m in re.findall(r"learn: \{(.*?)\}", t)]
     shownthings, answered = sum(sum(d.values()) for d in said), sum(v for d in said for k, v in d.items() if not k.endswith("NONE"))
+    opened = [dict((k.strip(), int(v)) for k, v in re.findall(r"([\w ]+)=(\d+)", m)) for run in closed for _, _, t in run for m in re.findall(r"blind: \{(.*?)\}", t)]
+    shownblind, answeredblind = sum(sum(d.values()) for d in opened), sum(v for d in opened for k, v in d.items() if not k.endswith("NONE"))
+    food, foodwarned = sum(v for d in opened for k, v in d.items() if k.startswith("product")), sum(v for d in opened for k, v in d.items() if k.startswith("product") and k.endswith(("MATCH", "NEAR")))
+    from blind import count as counted
+    def twice(run_):
+        said = [sorted((json.loads(m) for run in run_ for name, _, t in run if f"({n}, " in name for m in re.findall(r'(\{"n":.*\})', t)), key=lambda r: int(r["n"])) for n in (1, 2)]
+        bare = [[{k: v for k, v in r.items() if k != "read_ms"} for r in rows] for rows in said]
+        return counted(said[0]), sum(a != b for a, b in zip(*bare)) + abs(len(said[0]) - len(said[1]))
+    real = [dict((k.strip(), int(v)) for k, v in re.findall(r"([\w ]+)=(\d+)", m)) for run in more for _, _, t in run for m in re.findall(r"real: \{(.*?)\}", t)][-1]; hit = lambda w: sum(v for k, v in real.items() if k.endswith(" " + w))
+    old = {}
+    for run in more:
+        for n, ok, t in run:
+            if n.startswith("android"): old.setdefault(re.search(r"^\S+ Android (\S+)", t, re.M)[1] if re.search(r"^\S+ Android (\S+)", t, re.M) else n, []).append(ok)
+    pagejobs = [ok for run in live for _, ok, _ in run]
     planted_ = [ok for run in faults for n, ok, _ in run if n != "names"]
     tests = [(n, ok) for n, ok, _ in every if not n.startswith("emulator")]
     share = lambda a, b: f"{a} of {b} ({a / b:.1%})"
     table = [  # mark, result, met
-        ("Photos of things that are no medicine, learning part, that get an answer: 0. The blind part is still closed", f"{answered} of {shownthings}", answered == 0),
+        ("Photos of things that are no medicine, learning part, that get an answer: 0", f"{answered} of {shownthings}", answered == 0),
+        ("The same for the blind part, opened once, before the repair: 0", f"{answeredblind} of {shownblind}", answeredblind == 0),
+        ("Photos of products with a printed date, mostly food, called \"Match\" or \"Near match\", blind part: 0", f"{foodwarned} of {food}", foodwarned == 0),
+        *[row for name, (t, differ) in (("Blind set T, 300 new made packs, opened once, before the repair", twice(made)), ("Set U, 300 other new packs, opened once, after the repair", twice(fresh))) for row in (
+            (f"{name}: listed packs called \"Not listed\": 0", f"{t['listed_called_not_listed']} of {t['listed']}", t["listed_called_not_listed"] == 0),
+            (f"{name}: other packs called \"Match\": 0", f"{t['others_called_match']} of {t['other']}", t["others_called_match"] == 0),
+            (f"{name}: \"Near match\" before the missing fact was asked for: 0", f"{t['near_before_it_was_asked']} of {t['near_with_a_missing_fact']}", t["near_before_it_was_asked"] == 0),
+            (f"{name}: pictures later than 8 seconds without an answer, a question or another way: 0", str(t["pictures_without_a_way_on"]), t["pictures_without_a_way_on"] == 0),
+            (f"{name}: listed packs with \"Match\", \"Near match\", no answer within 20 seconds", f"{t['listed_match']}, {t['listed_near']}, {t['listed_no_answer']}", None),
+            (f"{name}: other packs with \"Not listed\", \"Near match\", no answer within 20 seconds", f"{t['other_not_listed']}, {t['other_near']}, {t['other_no_answer']}", None),
+            (f"{name}: an expiry that was read and is wrong", f"{t['expiry_wrong']} of {t['expiry_read']}", None),
+            (f"{name}: the same work again, packs with another result: 0", f"{differ} of {t['packs']}", differ == 0))],
+        ("Photos found under the names of medicines on Wikimedia, nearly all without a readable batch. They show only whether a wrong warning comes, not how well real packs are read: \"Match\", \"Near match\", \"Not listed\", no answer", f"{hit('MATCH')}, {hit('NEAR')}, {hit('NOT_LISTED')}, {hit('NONE')}", None),
+        *[(f"Walk with the camera on an emulator with Android {v}, twice", f"{sum(o)} of {len(o)}", all(o)) for v, o in sorted(old.items(), key=lambda x: int(re.sub(r"\D.*", "", x[0]) or 0))],
         ("Near look gives the same answer as the full look, 100 made packs", f"{same} of {len(rows)}", same >= len(rows) - 1),
         ("Listed packs called \"Not listed\", the same packs: 0", f"{count('look', 'listed', 'NOT_LISTED')} of {listed}", count("look", "listed", "NOT_LISTED") == 0),
         ("Other packs called \"Match\", the same packs: 0", f"{sum(count('look', k, 'MATCH') for k in kinds if k != 'listed')} of {other}", all(count("look", k, "MATCH") == 0 for k in kinds if k != "listed")),
@@ -72,12 +101,13 @@ def main():
         ("Wrong lines without a mark: 0", str(wrong), wrong == 0),
         ("200 scans in a row on an emulator that end with \"Match\"", ", ".join(map(str, ends)), all(e == 200 for e in ends)),
         ("Walks through the app on an emulator without a fault, each part twice", f"{sum(ok for _, ok in walks)} of {len(walks)}", all(ok for _, ok in walks)),
+        ("Jobs of the live page green, two runs: three browsers, three languages, network off", f"{sum(pagejobs)} of {len(pagejobs)}", all(pagejobs)),
         ("Test jobs green", f"{sum(ok for _, ok in tests)} of {len(tests)}", all(ok for _, ok in tests)),
         ("Faults planted on purpose that a test notices", f"{sum(planted_)} of {len(planted_)}" + ("" if all(ok for _, ok in tests) else "; does not count, because a test was red without a fault too"), all(planted_) and all(ok for _, ok in tests)),
     ]
     (HERE / "box.json").write_text(json.dumps(dict(runs=runs, rows=[dict(mark=m, result=r, met=ok) for m, r, ok in table]), indent=1, ensure_ascii=False) + "\n", encoding="utf8", newline="\n")
     text = ["# Scan and medicine box", "", "Written by `proof/box.py` from the runs named in `proof/box_runs.json`. Marks: `proof/marks_v10.yaml`. Packs, boxes and bills are drawn by a program, not real ones. Nothing here was measured on a phone.", "", "| Mark | Result | |", "|---|---|---|"]
-    text += [f"| {m} | {r} | {'met' if ok else '**missed**'} |" for m, r, ok in table]
+    text += [f"| {m} | {r} | {'' if ok is None else 'met' if ok else '**missed**'} |" for m, r, ok in table]
     (HERE / "BOX.md").write_text("\n".join(text) + "\n", encoding="utf8", newline="\n")
     print("\n".join(text))
 

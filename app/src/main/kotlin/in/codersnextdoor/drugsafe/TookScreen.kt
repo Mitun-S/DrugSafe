@@ -35,7 +35,7 @@ fun TookView(row: Listed, at: Taken?, onAt: (Taken) -> Unit, onCall: (String) ->
     val care = Care.of(row.group); val back = if (care.now) Ink.listed else Ink.soft; val ink = if (care.now) Ink.onListed else Ink.text
     val help = Care.call("emergency").number; val poison = Care.call("poison").number; val report = Care.call("report").number
     Bars(back)
-    Column(Modifier.fillMaxSize().background(Ink.paper).verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().background(Ink.paper).navigationBarsPadding().verticalScroll(rememberScrollState())) {
         Column(Modifier.fillMaxWidth().background(back).statusBarsPadding().padding(24.dp, 4.dp, 24.dp, 22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Back(ink, onBack)
             Fixed(1.4f) { Text(stringResource(R.string.took_title), Modifier.fillMaxWidth().semantics { heading() }, ink, style = Type.heading) }

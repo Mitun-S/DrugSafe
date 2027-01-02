@@ -23,10 +23,12 @@ object Pick {
     private val batch = Regex("(?:\\bB(?:ATCH)?[.,:\\s]*N[O0Q][.,:;\\s]*|\\bB(?:ATCH)?[.\\s]\\s?[NMWH]{1,2}[O0QD][.:]|\\bB\\.\\s?[NMWH][O0Q](?=[A-Z0-9])|(?<![A-Z0-9])8\\.\\s?N[O0Q][.:]|\\bBATCH(?:\\s*(?:NUMBER|CODE))?|\\bLOT(?:\\s*N[O0])?|\\bB[./]?N(?=[.:\\s]))[\\s.:;,\\-]*")
     private val expiry = Regex("E[XK]P(?:IRY)?|USE\\s*BEFORE|BEST\\s*BEFORE")
     private val made = Regex("MF[GD]|M[FA]NU?F|PKD|DOM\\b")
-    private val notCode = Regex("^(?:MFG|MFD|MFR|EXP|EXPIRY|MRP|M\\.?R\\.?P|RS(?!\\d{4})|DATE|NO(?!\\d{3})|INCL|PRICE|LIC(?!\\d{3})|PKD)")
+    private val notCode = Regex("^(?:MFG|MFD|MFR|EXP(?![A-Z]{1,2}-\\d{3})|EXPIRY|MRP|M\\.?R\\.?P|RS(?!\\d{4})|DATE|NO(?!\\d{3})|INCL|PRICE|LIC(?!\\d{3})|PKD)")
     private val money = Regex("MRP|M\\.R\\.P|RS\\.?\\s*\\d|LIC|₹|TAX")
     private val price = Regex("(?:M\\.?R\\.?P|RS|INR|₹)[\\s.:,]*(?:RS|INR|₹)?[\\s.:,/]*\\d[\\d,]*(?:\\.\\d{1,2})?")
     private val word = Regex("[A-Z0-9][A-Z0-9\\-/]{3,14}")
+    private val ahead = Regex("^[A-Z]{1,2}[)\\]}]\\s?(?=\\d{3})") // "(N)251074": the letter in brackets belongs to the batch
+    private val onlyPrice = Regex("\\d+\\.\\d{1,2}")
     private val amount = Regex("\\d*(MG|ML|MCG|GM|IU)")
 
     private class Day(val at: Int, val end: Int, val ym: String)
@@ -56,9 +58,10 @@ object Pick {
         val s = up(l); var i = at
         while (i < s.length && !plainChar(s[i])) i++
         var j = i
+        ahead.find(s.substring(i))?.let { j = i + it.value.length; if (i > at && s[i - 1] in "([{") i-- }
         while (j < s.length && codeChar(s[j])) j++
         // "ABT 24001": letters, one space, digits
-        if (j - i in 1..4 && s.substring(i, j).all { it in 'A'..'Z' } && Regex(if (at > 0) "^\\s\\d{2,}" else "^\\s\\d{3,}").containsMatchIn(s.substring(j)) && !notCode.containsMatchIn(s.substring(i))) {
+        if (j - i in 1..(if (at > 0) 6 else 4) && s.substring(i, j).all { it in 'A'..'Z' } && Regex(if (at > 0) "^\\s\\d{2,}" else "^\\s\\d{3,}").containsMatchIn(s.substring(j)) && !notCode.containsMatchIn(s.substring(i))) {
             j++; while (j < s.length && codeChar(s[j])) j++
         }
         // "PAK -515" and "PAK- 515"
@@ -72,7 +75,7 @@ object Pick {
     }
 
     /** A code standing alone, away from its label: it must look like one. */
-    private fun value(l: Line) = code(l, 0)?.takeIf { it.code.count(::plainChar) > 2 && it.code.count { c -> c.isDigit() } > 1 }
+    private fun value(l: Line) = code(l, 0)?.takeIf { !onlyPrice.matches(it.code) && it.code.count(::plainChar) > 2 && it.code.count { c -> c.isDigit() } > 1 }
 
     /** Lines right of a label at the same height, then the ones just below it. */
     private fun beside(a: Line, all: List<Line>): List<Line> {
@@ -133,7 +136,9 @@ object Pick {
         for (l in lines) {
             val s = up(l); val ds = days(s); seen += ds.map { it.ym }
             batch.find(s)?.let { b ->
-                val c = code(l, b.range.last + 1) ?: beside(l, lines).filter { days(up(it)).isEmpty() }.firstNotNullOfOrNull(::value)
+                // The label's own line can reach into the stamp and show only scraps of it ("B.NO:KNSM1"). A sure code beside the label counts more than a scrap.
+                val own = code(l, b.range.last + 1)
+                val c = own?.takeIf { it.sure >= Frames.WEAK } ?: beside(l, lines).filter { days(up(it)).isEmpty() }.firstNotNullOfOrNull(::value)?.takeIf { own == null || it.sure >= Frames.WEAK } ?: own
                 if (c != null && spots.none { it.code == c.code }) spots += c
             }
             val e = expiry.find(s); val m = made.find(s)

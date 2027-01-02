@@ -1,11 +1,11 @@
 name: blind
-# Made packs in front of the live scan. A push tries the test on the 100 open packs. Set T (300 packs, never used before) is opened by hand, once; round 2 is the same work again.
+# Made packs in front of the live scan. A push tries the test on the 100 open packs. Set T (300 packs, never used before) is opened by hand, once, and set U the same way for the code that was repaired after set T; round 2 is the same work again.
 on:
   push:
     branches: [v4]
     paths: [brain/src/test/kotlin/drugsafe/brain/BlindTest.kt, .github/workflows/blind.yml, proof/blind.py]
   workflow_dispatch:
-    inputs: { set: { type: choice, options: [tune, blind], default: tune } }
+    inputs: { set: { type: choice, options: [tune, blind, fresh], default: tune } }
 permissions: { contents: read }
 concurrency: { group: "blind-${{ github.ref }}-${{ inputs.set || 'tune' }}", cancel-in-progress: true }
 jobs:
@@ -21,7 +21,7 @@ jobs:
       - env: { SET_NAME: "${{ inputs.set || 'tune' }}", PART: "${{ matrix.part }}/6" }
         run: |
           set -o pipefail; sudo apt-get install -y -qq fonts-liberation > /dev/null && pip install -q pillow==13.0.0
-          python3 proof/set_s.py "$SET_NAME" "$([ "$SET_NAME" = blind ] && echo 300 || echo 100)" /tmp/s
+          python3 proof/set_s.py "$SET_NAME" "$([ "$SET_NAME" = tune ] && echo 100 || echo 300)" /tmp/s
           export JAVA_HOME=$JAVA_HOME_21_X64 BLIND=/tmp/s; chmod +x gradlew
           ./gradlew --no-daemon :brain:test --tests "*BlindTest" -i | grep -E '^\s*\{"n"|FAILED|BUILD|^e: ' | tee said.txt
           python3 proof/blind.py said.txt

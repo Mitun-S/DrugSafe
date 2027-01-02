@@ -69,6 +69,21 @@ class SecondTest {
 
     private fun sheet(vararg rows: List<Pair<String, Int>>) = Page(rows.flatMapIndexed { r, cells -> cells.map { (s, x) -> val n = Reader.LETTERS.size; val t = FloatArray(s.length * 2 * n) { 1e-4f }
         val l = s.mapIndexed { i, c -> t[i * 2 * n + maxOf(0, Reader.LETTERS.indexOf(c))] = .99f; t[(i * 2 + 1) * n] = .99f; Letter(c, i * 2, i * 2, .99f) }; val y = r * 50f; Line(s, l, Quad(floatArrayOf(x * 1f, x + s.length * 12f, x + s.length * 12f, x * 1f), floatArrayOf(y, y, y + 24, y + 24)), t, s.length * 2, .99f) } }, emptyList(), true, Times(1, 1, 2))
+    /** A line of print at a place, with its own sureness. */
+    private fun at(s: String, x: Int, y: Int, p: Float = .97f) = page(s, p = p).lines[0].let { l -> Line(l.text, l.letters, Quad(floatArrayOf(x * 1f, x + s.length * 12f, x + s.length * 12f, x * 1f), floatArrayOf(y * 1f, y * 1f, y + 24f, y + 24f)), l.table, l.steps, l.sure) }
+    private fun seen(vararg l: Line) = Page(l.toList(), l.map { it.quad }, true, Times(1, 1, 2))
+    @Test fun `a batch with a letter in brackets is read whole`() {
+        for ((s, code) in listOf("B.NO: (N)25479" to "(N)25479", "B.NO: N)25479" to "N)25479", "Batch No. APSDN 2506" to "APSDN 2506", "B. NO: EXPN-24004" to "EXPN-24004", "B.No. ABT 24001" to "ABT 24001")) Pick.fields(page("SAMPLEX TABLETS", s).lines).let { f -> assertTrue(f.labelled, s); assertEquals(code, f.spots[0].code); assertEquals(code.length, f.spots[0].run { to - from + 1 }) }
+        for (s in listOf("B.NO: EXP 03/2027", "B.NO: EXPIRY 03/2027", "B.NO: MFG 04/2025")) assertFalse(Pick.fields(page("SAMPLEX TABLETS", s).lines).labelled, s)
+        val x = rows.first { it.batch == "(N)25479" }; var t = 0L; val live = Live(rows, clock = { t }); var n = Now(); repeat(3) { t += 400; n = live.add(seen(at(x.product.uppercase().take(40) + " INJECTION", 0, 0), at("B.NO:", 0, 60), at("(N)25479", 200, 60)), clear) }
+        assertTrue(n.done?.verdict?.answer == Answer.MATCH || n.ask != null, "${n.done?.verdict?.answer} ${n.batch}"); assertEquals(x.batch, n.batch)
+    }
+    @Test fun `scraps of a stamp never hide the batch beside them and never give not listed`() {
+        val f = Pick.fields(seen(at("SODIUM CHLORIDE INJECTION", 0, 0), at("B.NO:KNSM1", 0, 60, .2f), at("(N)25479", 200, 60), at("139.12", 200, 100)).lines); assertEquals("(N)25479", f.spots[0].code)
+        assertEquals("KNSM1", Pick.fields(seen(at("B.NO:KNSM1", 0, 60, .2f), at("139.12", 200, 60)).lines).spots[0].code, "a price is no batch")
+        for (p in listOf(.2f, .45f, .55f)) { var t = 0L; val live = Live(rows, stay = true, clock = { t }); var n = Now(); repeat(40) { t += 400; n = live.add(page("SAMPLEX TABLETS", "B.No. QZW7731", "EXP 03/2029", p = p), clear); assertNotEquals(Answer.NOT_LISTED, n.done?.verdict?.answer, "sureness $p") }; assertTrue(n.choose, "there is always a way on") }
+        var t = 0L; val live = Live(rows, stay = true, clock = { t }); var n = Now(); repeat(6) { t += 400; n = live.add(page("SAMPLEX TABLETS", "B.No. QZW7731", "EXP 03/2029"), clear) }; assertEquals(Answer.NOT_LISTED, n.done?.verdict?.answer, "a sure reading still gets its answer")
+    }
     @Test fun `what stands under the table of a bill is no part of a medicine`() {
         val head = listOf("Item" to 0, "Batch" to 500, "Exp" to 800); val one = listOf("TELMAVIO 40" to 0, "TLM4481" to 500, "05/28" to 800); val two = listOf("CETRIVIN 10 TAB" to 0, "CTV7712" to 500, "11/27" to 800)
         fun read(p: Page) = Bill.read(p, p)

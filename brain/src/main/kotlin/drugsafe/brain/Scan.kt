@@ -100,10 +100,13 @@ class Frames {
         val inside = all.firstOrNull { it.byCode }?.spots?.first()?.code ?: return false
         return printed(inside) == 0 && all.filter { !it.byCode && it.labelled }.flatMap { it.spots }.any { it.sure >= SURE && printed(it.code) >= 2 }
     }
+    /** In no picture beside the label were all letters of this code more than a guess. */
+    fun guessed(code: String) = all.none { f -> f.labelled && f.spots.any { Codes.fold(it.code) == Codes.fold(code) && it.sure >= WEAK } }
     /** Every letter of the code was read without doubt in one of the pictures. */
     fun sure(code: String) = all.any { f -> f.spots.any { it.code == code && it.sure >= SURE } }
 
     companion object {
+        /** Below this a letter is a guess. */ const val WEAK = 0.6f
         const val SURE = 0.9f; private const val CHANCE = 0.1f
         internal fun far(a: String, b: String): Boolean { val x = Codes.fold(a); val y = Codes.fold(b); return x !in y && y !in x && Compare.lines(x, y).count { it.first != it.second } > maxOf(2, maxOf(x.length, y.length) / 2) }
 
@@ -183,7 +186,7 @@ class Scan(private val rows: List<Row>, frames: Frames = Frames(), private val l
 
     /** "Not listed" from one unsure picture could hide a failed medicine: two pictures must show the same batch beside its label.
      *  Or three pictures agree letter by letter, each letter was sure at least once, and no other code comes near. */
-    internal fun known(v: Verdict, pack: Pack) = v.answer != Answer.NOT_LISTED || pack.batches.firstOrNull()?.let { (frames.sameCode(it) >= 2 && (frames.sure(it) || it.count(Char::isLetterOrDigit) >= 3)) || (pack.batches.size == 1 && it.count(Char::isLetterOrDigit) >= 4 && frames.votes(it) >= 3 && frames.everyLetter(it)) } == true
+    internal fun known(v: Verdict, pack: Pack) = v.answer != Answer.NOT_LISTED || pack.batches.firstOrNull()?.let { (frames.sameCode(it) >= 2 && (frames.sure(it) || it.count(Char::isLetterOrDigit) >= 3) && !frames.guessed(it)) || (pack.batches.size == 1 && it.count(Char::isLetterOrDigit) >= 4 && frames.votes(it) >= 3 && frames.everyLetter(it)) } == true
 
     private fun where(text: String) = when {
         Regex("REFER\\s*ON|(?:SEE|ON)\\s*(?:THE\\s*)?(?:FLAP|CRIMP|BOTTOM|TOP)").containsMatchIn(text.uppercase()) -> Hint.FLAP

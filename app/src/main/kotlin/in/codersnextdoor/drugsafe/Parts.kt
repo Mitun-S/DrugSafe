@@ -33,7 +33,7 @@ fun Bars(top: Color, bottom: Color = Ink.paper) { val view = LocalView.current
 @Composable
 fun Page(title: String, onBack: (() -> Unit)?, bottom: @Composable () -> Unit = {}, scroll: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     Bars(Ink.paper)
-    Column(Modifier.fillMaxSize().background(Ink.paper)) {
+    Column(Modifier.fillMaxSize().background(Ink.paper).navigationBarsPadding()) { // the system buttons never lie on top of the page
         Column(Modifier.weight(1f).then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier).statusBarsPadding().imePadding().padding(24.dp, 4.dp, 24.dp, if (scroll) 16.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             if (onBack != null) Back(Ink.action, onBack) else Spacer(Modifier.height(10.dp))
             Fixed(1.4f) { Text(title, Modifier.fillMaxWidth().semantics { heading() }, Ink.text, style = Type.heading) }

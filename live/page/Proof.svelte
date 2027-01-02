@@ -25,7 +25,7 @@
 <table>
   <caption class="small">{o('proof_now_how')}</caption>
   <thead><tr><th scope="col">{o('measured')}</th><th scope="col">{o('result')}</th></tr></thead>
-  <tbody>{#each now.rows as r}<tr><th scope="row">{r.mark}</th><td><strong>{r.result}</strong> <span class={{ missed: !r.met }}>{o(r.met ? 'met' : 'missed')}</span></td></tr>{/each}</tbody>
+  <tbody>{#each now.rows as r}<tr><th scope="row">{r.mark}</th><td><strong>{r.result}</strong> {#if r.met !== null}<span class={{ missed: !r.met }}>{o(r.met ? 'met' : 'missed')}</span>{/if}</td></tr>{/each}</tbody>
 </table>
 <h2>{o('proof_old')}</h2>
 <table>

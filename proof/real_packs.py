@@ -1,5 +1,5 @@
-"""Photos of real medicine packs from Wikimedia Commons, in front of the same live scan as the everyday things. Licence and author of each stand in proof/real_packs.csv.
-Most come from other countries, so nobody knows their right answer here. One thing is known: a "Match" has to be looked at by hand.
+"""Photos found under the names of medicines on Wikimedia Commons, in front of the same live scan as the everyday things. Licence and author of each stand in proof/real_packs.csv.
+Nearly all show pills, bottles or the front of a pack, without a readable batch. So they show whether a wrong warning comes, not how well real packs are read.
 
     python proof/real_packs.py OUT      fetches them, gently, and writes OUT/things.json for ThingsTest (PART=real)
 """
